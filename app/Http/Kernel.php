@@ -35,6 +35,7 @@ class Kernel extends HttpKernel
             \App\Http\Middleware\VerifyCsrfToken::class,
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
             \App\Http\Middleware\VerifierEtablissementActif::class,
+            \App\Http\Middleware\LectureSeuleSansAbonnement::class,
             \App\Http\Middleware\ExigerMotDePasseDefinitif::class,
         ],
 
@@ -42,6 +43,7 @@ class Kernel extends HttpKernel
             \Illuminate\Routing\Middleware\ThrottleRequests::class.':api',
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
             \App\Http\Middleware\VerifierEtablissementActif::class,
+            \App\Http\Middleware\LectureSeuleSansAbonnement::class,
         ],
     ];
 

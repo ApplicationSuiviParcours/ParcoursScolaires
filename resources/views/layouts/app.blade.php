@@ -299,6 +299,10 @@
                             <div class="flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 rounded-lg bg-white/10"><svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg></div>
                             <span class="flex-1 text-xs sm:text-sm font-medium">Nouvel établissement</span>
                         </a>
+                        <a href="{{ route('plateforme.formules') }}" class="nav-link flex items-center space-x-2 sm:space-x-3 px-3 sm:px-4 py-2 sm:py-3 text-white rounded-lg sm:rounded-xl group {{ request()->routeIs('plateforme.formules') ? 'bg-white/20 active' : '' }}">
+                            <div class="flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 rounded-lg bg-white/10"><svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" /></svg></div>
+                            <span class="flex-1 text-xs sm:text-sm font-medium">Formules</span>
+                        </a>
                     @elseif($user?->isComptable() && !$user->isAdmin())
                         <a href="{{ route('finances.tableau') }}" class="nav-link flex items-center space-x-2 sm:space-x-3 px-3 sm:px-4 py-2 sm:py-3 text-white rounded-lg sm:rounded-xl group {{ request()->routeIs('finances.*') ? 'bg-white/20 shadow-lg active' : 'hover:bg-white/10' }}">
                             <div class="flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 rounded-lg bg-white/10"><svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg></div>
@@ -847,6 +851,7 @@
             <div class="p-2 sm:p-3 md:p-4 lg:p-6 xl:p-8 overflow-x-hidden">
                 <!-- Messages Flash -->
                 @include('partials.mots-de-passe-provisoires')
+                @include('plateforme._bandeau')
                 @if (session('success'))
                     <div class="mb-4 p-4 rounded-lg bg-green-100 border-l-4 border-green-500 text-green-700 shadow-sm flex items-center justify-between" x-data="{ show: true }" x-show="show" x-transition.duration.500ms>
                         <div class="flex items-center">

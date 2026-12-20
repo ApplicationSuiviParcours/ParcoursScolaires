@@ -104,7 +104,7 @@ class Etablissement extends Model
     /** Une école ne disparaît que si elle n'a encore servi à rien. */
     public function supprimable(): bool
     {
-        foreach (['eleves', 'enseignants', 'parents', 'classes'] as $relation) {
+        foreach (['eleves', 'enseignants', 'parents', 'classes', 'abonnements'] as $relation) {
             if ($this->$relation()->exists()) {
                 return false;
             }
@@ -164,6 +164,11 @@ class Etablissement extends Model
     public function noteAvecMax(float|int|string|null $sur20): string
     {
         return "{$this->note($sur20)}/{$this->note_max}";
+    }
+
+    public function abonnements(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(Abonnement::class);
     }
 
     /** Montant avec séparateur de milliers : 150 000 FCFA. */

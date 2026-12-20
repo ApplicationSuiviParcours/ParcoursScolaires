@@ -107,6 +107,15 @@
         </div>
     </form>
 
+    @php $abonnement = app(\App\Services\AbonnementService::class)->situation($etablissement->id); @endphp
+    @if($abonnement['etat'] !== 'libre')
+        <section class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 sm:p-6 space-y-2 text-sm text-gray-800">
+            <h2 class="text-base font-bold text-gray-900">Abonnement GEST'PARC</h2>
+            <p class="flex flex-wrap items-center gap-2"><strong>{{ $abonnement['formule'] }}</strong> @include('plateforme._abonnement-etat', ['s' => $abonnement])</p>
+            @if($abonnement['max_eleves'])<p>{{ $abonnement['max_eleves'] }} élèves inscrits au maximum.</p>@endif
+        </section>
+    @endif
+
     <section class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 sm:p-6">
         <h2 class="text-base font-bold text-gray-900">Aperçu sur un document</h2>
         <p class="mt-1 text-sm text-gray-600">D'après les informations enregistrées.</p>

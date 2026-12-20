@@ -41,6 +41,8 @@
         </dl>
     </section>
 
+    @include('plateforme._abonnement')
+
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
         <section class="lg:col-span-2 bg-white rounded-xl border border-gray-200 shadow-sm">
             <h3 class="px-5 sm:px-6 py-4 text-base font-bold text-gray-900 border-b border-gray-200">Comptes de gestion</h3>

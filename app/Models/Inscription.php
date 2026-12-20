@@ -131,7 +131,17 @@ class Inscription extends Model
     {
         parent::boot();
 
-        static::saving(fn (Inscription $inscription) => $inscription->refuserDoublon());
+        static::saving(function (Inscription $inscription) {
+            $inscription->refuserDoublon();
+
+            $etaitActive = $inscription->exists && !$inscription->isDirty('annee_scolaire_id')
+                && in_array((string) $inscription->getOriginal('statut'), self::STATUTS_ACTIFS, true);
+
+            if ($inscription->estActive() && !$etaitActive) {
+                $ecole = \Illuminate\Support\Facades\DB::table('annee_scolaires')->where('id', $inscription->annee_scolaire_id)->value('etablissement_id');
+                app(\App\Services\AbonnementService::class)->verifierPlace((int) $ecole, (int) $inscription->annee_scolaire_id);
+            }
+        });
 
         static::saved(function ($inscription) {
             if ($inscription->eleve && $inscription->estActive()) {

@@ -95,10 +95,10 @@ class LoginRequest extends FormRequest
     {
         $users = [];
 
-        // Espace d'administration : administrateur et comptable d'une école, super administrateur
+        // Specific role lookup
         if ($role === 'administrateur') {
             return User::query()->where('email', $credential)
-                ->whereHas('roles', fn($q) => $q->whereIn('name', ['administrateur', 'comptable', 'super_admin']))
+                ->whereHas('roles', fn($q) => $q->where('name', 'administrateur'))
                 ->first();
         }
 

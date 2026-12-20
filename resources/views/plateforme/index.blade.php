@@ -43,6 +43,7 @@
                     <th class="px-4 py-3 text-right">Enseignants</th>
                     <th class="px-4 py-3 text-right">Classes</th>
                     <th class="px-4 py-3 text-right">Réussite</th>
+                    <th class="px-4 py-3">Abonnement</th>
                     <th class="px-4 py-3">État</th>
                     <th class="px-4 py-3"><span class="sr-only">Actions</span></th>
                 </tr>
@@ -60,11 +61,12 @@
                         <td class="px-4 py-3 text-right tabular-nums">{{ $etablissement->enseignants_count }}</td>
                         <td class="px-4 py-3 text-right tabular-nums">{{ $etablissement->classes_count }}</td>
                         <td class="px-4 py-3 text-right tabular-nums">{{ $bilan[$etablissement->id]['reussite'] === null ? '—' : $bilan[$etablissement->id]['reussite'] . ' %' }}</td>
+                        <td class="px-4 py-3">@include('plateforme._abonnement-etat', ['s' => $abonnements[$etablissement->id]])</td>
                         <td class="px-4 py-3">@include('plateforme.etat', ['actif' => $etablissement->actif])</td>
                         <td class="px-4 py-3 text-right"><a href="{{ route('plateforme.etablissements.edit', $etablissement) }}" class="text-blue-900 font-medium hover:underline">Modifier</a></td>
                     </tr>
                 @empty
-                    <tr><td colspan="9" class="px-4 py-10 text-center text-gray-600">Aucun établissement ne correspond à cette recherche.</td></tr>
+                    <tr><td colspan="10" class="px-4 py-10 text-center text-gray-600">Aucun établissement ne correspond à cette recherche.</td></tr>
                 @endforelse
             </tbody>
         </table>

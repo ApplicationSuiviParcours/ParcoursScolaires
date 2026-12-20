@@ -71,7 +71,12 @@ Route::middleware(['auth', 'super.admin'])->prefix('plateforme')->name('platefor
     Route::resource('etablissements', PlateformeEtablissementController::class);
     Route::patch('etablissements/{etablissement}/basculer', [PlateformeEtablissementController::class, 'basculer'])->name('etablissements.basculer');
     Route::post('etablissements/{etablissement}/comptes', [CompteController::class, 'store'])->name('comptes.store');
+    Route::get('formules', [\App\Http\Controllers\Plateforme\AbonnementController::class, 'formules'])->name('formules');
+    Route::post('formules', [\App\Http\Controllers\Plateforme\AbonnementController::class, 'enregistrerFormule'])->name('formules.store');
+    Route::put('formules/{formule}', [\App\Http\Controllers\Plateforme\AbonnementController::class, 'enregistrerFormule'])->name('formules.update');
+    Route::post('etablissements/{etablissement}/abonnements', [\App\Http\Controllers\Plateforme\AbonnementController::class, 'store'])->name('abonnements.store');
     Route::scopeBindings()->group(function () {
+        Route::patch('etablissements/{etablissement}/abonnements/{abonnement}/annuler', [\App\Http\Controllers\Plateforme\AbonnementController::class, 'annuler'])->name('abonnements.annuler');
         Route::post('etablissements/{etablissement}/comptes/{user}/mot-de-passe', [CompteController::class, 'reinitialiser'])->name('comptes.mot-de-passe');
         Route::patch('etablissements/{etablissement}/comptes/{user}/basculer', [CompteController::class, 'basculer'])->name('comptes.basculer');
     });

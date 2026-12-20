@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Plateforme;
 
 use App\Http\Controllers\Controller;
 use App\Models\Etablissement;
+use App\Models\Formule;
+use App\Services\AbonnementService;
 use App\Services\TableauPlateforme;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -29,6 +31,7 @@ class EtablissementController extends Controller
 
         return view('plateforme.index', [
             'etablissements' => $etablissements,
+            'abonnements' => app(AbonnementService::class)->situations($etablissements->getCollection()->pluck('id')),
             'bilan' => $tableau->pour($etablissements->getCollection()),
             'totaux' => $tableau->totaux(),
             'recherche' => $recherche,
@@ -54,6 +57,9 @@ class EtablissementController extends Controller
     {
         return view('plateforme.show', [
             'etablissement' => $etablissement->loadCount(['eleves', 'enseignants', 'parents', 'classes']),
+            'situation' => app(AbonnementService::class)->situation($etablissement->id),
+            'abonnements' => $etablissement->abonnements()->orderByDesc('debut')->orderByDesc('id')->get(),
+            'formules' => Formule::query()->where('actif', true)->orderBy('prix')->get(),
             'comptes' => $etablissement->gestionnaires()->with('roles')->orderBy('name')->get(),
         ]);
     }
