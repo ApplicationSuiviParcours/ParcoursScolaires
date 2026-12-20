@@ -130,7 +130,7 @@ class PlateformeTest extends TestCase
 
         $comptable = User::where('email', 'comptable@csm.test')->sole();
         $comptable->update(['must_change_password' => false]);
-        $this->actingAs($comptable)->get('/dashboard')->assertOk()->assertSee('module Paiement');
+        $this->actingAs($comptable)->get('/dashboard')->assertRedirect(route('finances.tableau'));
         $this->get('/admin/eleves')->assertForbidden();
 
         $this->actingAs($this->super);

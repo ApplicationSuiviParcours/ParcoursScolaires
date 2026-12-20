@@ -3,3 +3,6 @@
 
 // Bootstrap
 @import 'bootstrap/scss/bootstrap';
+
+/* Éléments masqués tant qu'Alpine n'est pas prêt */
+[x-cloak] { display: none !important; }

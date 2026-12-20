@@ -364,7 +364,7 @@
                                 </div>
 
                                 <!-- Actions rapides avec tooltips - responsive -->
-                                <div class="grid grid-cols-3 md:grid-cols-5 gap-1 md:gap-2 mb-3 md:mb-4">
+                                <div class="grid grid-cols-3 gap-1 md:gap-2 mb-3 md:mb-4">
                                     <a href="{{ route('parent.enfant.notes', $enfant->id) }}"
                                         class="relative flex flex-col items-center p-2 md:p-3 text-green-700 transition-all duration-300 group/btn bg-green-50 rounded-lg md:rounded-xl hover:bg-green-100 hover:scale-110"
                                         title="Voir les notes">
@@ -426,6 +426,13 @@
                                             class="absolute px-1.5 md:px-2 py-0.5 md:py-1 text-[10px] md:text-xs text-white transition-opacity transform -translate-x-1/2 bg-gray-900 rounded opacity-0 pointer-events-none -top-6 md:-top-8 left-1/2 group-hover/btn:opacity-100 whitespace-nowrap">
                                             Voir l'emploi du temps
                                         </span>
+                                    </a>
+
+                                    <a href="{{ route('parent.enfant.paiements', $enfant->id) }}"
+                                        class="relative flex flex-col items-center p-2 md:p-3 text-blue-900 transition-all duration-300 group/btn bg-blue-50 rounded-lg md:rounded-xl hover:bg-blue-100 hover:scale-110"
+                                        title="Voir les paiements">
+                                        <svg class="w-4 h-4 md:w-5 md:h-5 mb-0.5 md:mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                                        <span class="text-[8px] md:text-[10px] font-medium">Paiements</span>
                                     </a>
 
                                     <a href="{{ route('parent.enfant.parcours', $enfant->id) }}"

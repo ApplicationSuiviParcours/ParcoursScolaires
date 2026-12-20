@@ -7,6 +7,7 @@
 @endsection
 
 @section('content')
+@include('famille._blocage')
 <div class="py-12">
     <div class="mx-auto max-w-7xl sm:px-6 lg:px-8">
         

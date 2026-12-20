@@ -6,6 +6,7 @@ use App\Models\Eleve;
 use App\Models\Etablissement;
 use App\Models\FraisEleve;
 use App\Models\Paiement;
+use App\Models\PaiementAffectation;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -72,6 +73,7 @@ class EncaissementService
     public function annuler(Paiement $paiement, string $motif, User $par): void
     {
         DB::transaction(function () use ($paiement, $motif, $par) {
+            Etablissement::query()->whereKey($paiement->etablissement_id)->lockForUpdate()->first();
             $paiement = Paiement::query()->lockForUpdate()->findOrFail($paiement->id);
 
             if ($paiement->estAnnule()) {
@@ -79,8 +81,10 @@ class EncaissementService
             }
 
             $paiement->update(['statut' => 'annule', 'annule_par' => $par->name, 'annule_le' => now(), 'motif_annulation' => $motif]);
-            $paiement->affectations()->delete();
 
+            // Les versements restants couvrent de nouveau les tranches en commençant par la plus ancienne.
+            PaiementAffectation::query()->whereIn('paiement_id', Paiement::query()->where('eleve_id', $paiement->eleve_id)
+                ->where('annee_scolaire_id', $paiement->annee_scolaire_id)->select('id'))->delete();
             $this->frais->repartir((int) $paiement->eleve_id, (int) $paiement->annee_scolaire_id);
         });
     }

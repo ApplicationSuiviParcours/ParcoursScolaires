@@ -7,6 +7,7 @@
 @endsection
 
 @section('content')
+@include('famille._blocage')
     @php
         // Valeurs par défaut
         $bulletins = $bulletins ?? collect([]);
