@@ -1,3 +1,6 @@
+@php
+    $ecole = \App\Models\Etablissement::duDocument($classe);
+@endphp
 ﻿{{-- resources/views/admin/classes/exports/single-pdf.blade.php --}}
 <!DOCTYPE html>
 <html>
@@ -126,6 +129,8 @@
 </head>
 <body>
     <div class="container">
+        @include('documents.entete')
+
         <div class="header">
             <h1>Fiche de classe</h1>
             <div class="date">Créée le {{ $classe->created_at->format('d/m/Y') }}</div>
@@ -133,7 +138,7 @@
 
         <!-- Informations générales -->
         <div class="card">
-            <h2>📚 Informations générales</h2>
+            <h2>Informations générales</h2>
             <div class="info-row">
                 <span class="info-label">Niveau :</span>
                 <span class="info-value">{{ $classe->niveau }}</span>
@@ -176,7 +181,7 @@
 
         <!-- Barre de progression -->
         <div class="card">
-            <h2>📊 Taux d'occupation</h2>
+            <h2>Taux d'occupation</h2>
             <div class="progress-bar">
                 <div class="progress-fill" style="width: {{ $stats['taux_occupation'] }}%">
                     {{ $stats['taux_occupation'] }}%
@@ -191,7 +196,7 @@
         <!-- Liste des élèves -->
         @if($classe->eleves->count() > 0)
         <div class="card">
-            <h2>👥 Liste des élèves ({{ $classe->eleves->count() }})</h2>
+            <h2>Liste des élèves ({{ $classe->eleves->count() }})</h2>
             <table style="width: 100%; border-collapse: collapse; margin-top: 10px;">
                 <thead>
                     <tr style="background: #6366f1; color: white;">
@@ -216,23 +221,13 @@
         @endif
 
         <!-- Signature -->
-        <div class="signature">
-            <table style="width: 100%;">
-                <tr>
-                    <td style="text-align: center;">
-                        <div style="border-bottom: 1px solid #333; width: 200px; margin: 0 auto;"></div>
-                        <p style="margin-top: 5px;">Signature du responsable</p>
-                    </td>
-                    <td style="text-align: center;">
-                        <div style="border-bottom: 1px solid #333; width: 200px; margin: 0 auto;"></div>
-                        <p style="margin-top: 5px;">Cachet de l'établissement</p>
-                    </td>
-                </tr>
-            </table>
+        <div class="signature" style="width:45%; margin-left:55%; text-align:center;">
+            <strong>{{ $ecole->responsable_libelle }}</strong>
+            @include('documents.signature')
         </div>
 
         <div class="footer">
-            <p>Document officiel - {{ config('app.name') }}</p>
+            <p>{{ $ecole->nom }} - Document officiel</p>
             <p>Imprimé le {{ date('d/m/Y H:i') }}</p>
         </div>
     </div>

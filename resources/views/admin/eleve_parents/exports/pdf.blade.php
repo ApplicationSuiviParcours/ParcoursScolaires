@@ -1,3 +1,6 @@
+@php
+    $ecole = \App\Models\Etablissement::duDocument();
+@endphp
 {{-- resources/views/admin/eleve_parents/exports/pdf.blade.php --}}
 <!DOCTYPE html>
 <html>
@@ -115,6 +118,8 @@
 </head>
 
 <body>
+    @include('documents.entete')
+
     <div class="header">
         <h1>Relations Élèves-Parents</h1>
         <p>Liste complète des relations</p>
@@ -172,7 +177,7 @@
     </table>
 
     <div class="footer">
-        <p>Document généré automatiquement - {{ config('app.name') }}</p>
+        <p>{{ $ecole->nom }} - Document généré automatiquement</p>
     </div>
 </body>
 

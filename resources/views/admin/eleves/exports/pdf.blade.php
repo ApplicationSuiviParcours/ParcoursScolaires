@@ -1,3 +1,6 @@
+@php
+    $ecole = \App\Models\Etablissement::duDocument();
+@endphp
 {{-- resources/views/admin/eleves/exports/pdf.blade.php --}}
 <!DOCTYPE html>
 <html lang="fr">
@@ -211,8 +214,10 @@
 
 <body>
     <!-- En-tête -->
+    @include('documents.entete')
+
     <div class="header">
-        <h1>GEST'PARC - Liste des élèves</h1>
+        <h1>Liste des élèves</h1>
         <div class="subtitle">Document généré le {{ now()->format('d/m/Y à H:i') }}</div>
     </div>
 
@@ -303,7 +308,7 @@
 
     <!-- Pied de page -->
     <div class="footer">
-        GEST'PARC - Système de Gestion de Parcours Scolaire
+        {{ $ecole->nom }}
     </div>
 
     <!-- Numéro de page -->

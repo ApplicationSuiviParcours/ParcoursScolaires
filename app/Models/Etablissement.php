@@ -2,9 +2,12 @@
 
 namespace App\Models;
 
+use App\Support\ImageDocument;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 
 /**
  * Une école. Toutes les données scolaires appartiennent à un seul établissement.
@@ -29,10 +32,17 @@ class Etablissement extends Model
     /** Comptes créés par le super administrateur pour faire fonctionner une école. */
     public const ROLES_GESTION = ['administrateur', 'comptable'];
 
+    /** Images reprises sur les documents. */
+    public const IMAGES = ['logo', 'cachet', 'signature'];
+
     protected $fillable = [
-        'nom', 'sigle', 'type', 'adresse', 'ville', 'telephone', 'email', 'site_web',
-        'numero_autorisation', 'prefixe_matricule', 'actif',
+        'nom', 'sigle', 'type', 'devise', 'adresse', 'boite_postale', 'ville', 'pays', 'tutelle',
+        'telephone', 'email', 'site_web', 'numero_autorisation', 'responsable_nom', 'responsable_titre',
+        'prefixe_matricule', 'actif',
     ];
+
+    /** Chemins de fichiers privés : jamais exposés par l'API. */
+    protected $hidden = self::IMAGES;
 
     protected $casts = ['actif' => 'boolean'];
 
@@ -90,6 +100,59 @@ class Etablissement extends Model
         return true;
     }
 
+    /**
+     * École à afficher sur un document : celle de l'élève ou de la classe concernés,
+     * sinon celle du compte connecté (listes).
+     */
+    public static function duDocument(?Model $sujet = null): self
+    {
+        $id = $sujet?->getAttribute('etablissement_id') ?? auth()->user()?->etablissement_id;
+
+        return ($id ? static::find($id) : null) ?? new static(['nom' => config('app.name')]);
+    }
+
+    /** Règles de l'identité, communes au super administrateur et à l'administrateur de l'école. */
+    public static function reglesIdentite(): array
+    {
+        return [
+            'nom' => ['required', 'string', 'max:255'],
+            'sigle' => ['nullable', 'string', 'max:30'],
+            'type' => ['required', Rule::in(array_keys(self::TYPES))],
+            'devise' => ['nullable', 'string', 'max:255'],
+            'adresse' => ['nullable', 'string', 'max:255'],
+            'boite_postale' => ['nullable', 'string', 'max:50'],
+            'ville' => ['nullable', 'string', 'max:255'],
+            'pays' => ['nullable', 'string', 'max:255'],
+            'tutelle' => ['nullable', 'string', 'max:500'],
+            'telephone' => ['nullable', 'string', 'max:50'],
+            'email' => ['nullable', 'email', 'max:255'],
+            'site_web' => ['nullable', 'url:http,https', 'max:255'],
+            'numero_autorisation' => ['nullable', 'string', 'max:100'],
+            'responsable_nom' => ['nullable', 'string', 'max:255'],
+            'responsable_titre' => ['nullable', 'string', 'max:100'],
+        ];
+    }
+
+    public static function messagesIdentite(): array
+    {
+        return [
+            'nom.required' => 'Le nom de l\'établissement est obligatoire.',
+            'email.email' => 'L\'adresse e-mail n\'est pas valide.',
+            'site_web.url' => 'Le site web doit commencer par http:// ou https://.',
+        ];
+    }
+
+    /** Image intégrable dans un document, ou null si l'école ne l'a pas fournie. */
+    public function image(string $nom): ?string
+    {
+        return in_array($nom, self::IMAGES, true) ? ImageDocument::enLigne($this->$nom) : null;
+    }
+
+    public function getResponsableLibelleAttribute(): string
+    {
+        return $this->responsable_titre ?: 'La Direction';
+    }
+
     public function getTypeLibelleAttribute(): string
     {
         return self::TYPES[$this->type] ?? ucfirst((string) $this->type);
@@ -102,6 +165,8 @@ class Etablissement extends Model
 
     protected static function booted(): void
     {
+        static::deleted(fn (Etablissement $etablissement) => Storage::disk(ImageDocument::DISQUE)->deleteDirectory("etablissements/{$etablissement->id}"));
+
         static::deleting(function (Etablissement $etablissement) {
             if ($etablissement->eleves()->withoutGlobalScopes()->exists()) {
                 throw new \LogicException('Un établissement qui contient des élèves ne peut pas être supprimé, seulement désactivé.');

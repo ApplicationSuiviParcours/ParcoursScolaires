@@ -1,3 +1,6 @@
+@php
+    $ecole = \App\Models\Etablissement::duDocument($eleveParent->eleve);
+@endphp
 {{-- resources/views/admin/eleve_parents/exports/single-pdf.blade.php --}}
 <!DOCTYPE html>
 <html>
@@ -97,6 +100,8 @@
 </head>
 <body>
     <div class="container">
+        @include('documents.entete')
+
         <div class="header">
             <h1>Fiche de relation</h1>
             <div class="date">N° {{ $eleveParent->id }} - Créée le {{ $eleveParent->created_at->format('d/m/Y') }}</div>
@@ -104,7 +109,7 @@
 
         <!-- Informations de l'élève -->
         <div class="card">
-            <h2>👤 Informations de l'élève</h2>
+            <h2>Informations de l'élève</h2>
             <div class="info-row">
                 <span class="info-label">Nom complet :</span>
                 <span class="info-value">{{ $eleveParent->eleve->prenom }} {{ $eleveParent->eleve->nom }}</span>
@@ -115,7 +120,7 @@
             </div>
             <div class="info-row">
                 <span class="info-label">Date de naissance :</span>
-                <span class="info-value">{{ $eleveParent->eleve->date_naissance ?? 'Non renseignée' }}</span>
+                <span class="info-value">{{ $eleveParent->eleve->date_naissance?->format('d/m/Y') ?? 'Non renseignée' }}</span>
             </div>
             <div class="info-row">
                 <span class="info-label">Matricule :</span>
@@ -125,7 +130,7 @@
 
         <!-- Informations du parent -->
         <div class="card">
-            <h2>👪 Informations du parent</h2>
+            <h2>Informations du parent</h2>
             <div class="info-row">
                 <span class="info-label">Nom complet :</span>
                 <span class="info-value">{{ $eleveParent->parentEleve->prenom }} {{ $eleveParent->parentEleve->nom }}</span>
@@ -155,7 +160,7 @@
         <!-- Informations supplémentaires -->
         @if($eleveParent->notes)
         <div class="card">
-            <h2>📝 Notes</h2>
+            <h2>Notes</h2>
             <p>{{ $eleveParent->notes }}</p>
         </div>
         @endif
@@ -169,15 +174,15 @@
                         <p>Signature du parent</p>
                     </td>
                     <td style="text-align: center;">
-                        <div class="signature-line"></div>
-                        <p>Signature de l'administration</p>
+                        <strong>{{ $ecole->responsable_libelle }}</strong>
+                        @include('documents.signature')
                     </td>
                 </tr>
             </table>
         </div>
 
         <div class="footer">
-            <p>Document officiel - {{ config('app.name') }}</p>
+            <p>{{ $ecole->nom }} - Document officiel</p>
             <p>Imprimé le {{ date('d/m/Y H:i') }}</p>
         </div>
     </div>

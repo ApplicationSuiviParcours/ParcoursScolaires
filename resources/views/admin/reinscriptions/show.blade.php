@@ -93,7 +93,7 @@
     {{-- En-tête imprimable --}}
     <div class="hidden print:block mb-6 md:mb-8 text-center">
         <h1 class="text-xl sm:text-2xl font-bold text-gray-800">FICHE DE RÉINSCRIPTION</h1>
-        <p class="text-gray-600 text-xs sm:text-sm">Document officiel - Établissement scolaire</p>
+        <p class="text-gray-600 text-xs sm:text-sm">{{ \App\Models\Etablissement::duDocument($reinscription->eleve)->nom }}</p>
         <p class="text-gray-500 text-[10px] sm:text-xs mt-1 sm:mt-2">Généré le {{ now()->format('d/m/Y à H:i') }}</p>
     </div>
 

@@ -1,3 +1,6 @@
+@php
+    $ecole = \App\Models\Etablissement::duDocument($bulletin->classe);
+@endphp
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -20,45 +23,6 @@
             max-width: 780px;
             margin: 0 auto;
             padding: 12px 16px;
-        }
-
-        /* ─── EN-TÊTE ─── */
-        .header {
-            display: table;
-            width: 100%;
-            border-bottom: 2px solid #333;
-            padding-bottom: 8px;
-            margin-bottom: 8px;
-        }
-        .header-left, .header-center, .header-right {
-            display: table-cell;
-            vertical-align: top;
-        }
-        .header-left { width: 33%; font-size: 8px; line-height: 1.5; }
-        .header-center { width: 34%; text-align: center; }
-        .header-right { width: 33%; text-align: right; font-size: 8px; line-height: 1.5; }
-
-        .school-name {
-            font-size: 13px;
-            font-weight: bold;
-            text-transform: uppercase;
-            text-align: right;
-        }
-        .header-left strong { font-size: 8.5px; text-transform: uppercase; }
-
-        .logo-circle {
-            width: 60px;
-            height: 60px;
-            border-radius: 50%;
-            border: 2px solid #555;
-            margin: 0 auto;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 7px;
-            text-align: center;
-            background: #f0e8d0;
-            font-weight: bold;
         }
 
         /* ─── TITRE ─── */
@@ -157,7 +121,9 @@
             font-weight: bold;
             font-size: 8px;
         }
+        /* DejaVu Sans : seule police du PDF qui possède les cases cochées. */
         .checkbox-cell {
+            font-family: 'DejaVu Sans', Arial, sans-serif;
             font-size: 12px;
             line-height: 1;
         }
@@ -228,33 +194,7 @@
 <div class="page">
 
     {{-- ══════ EN-TÊTE ══════ --}}
-    <div class="header">
-        <div class="header-left">
-            <strong>MINISTÈRE DE L'ÉDUCATION NATIONALE</strong><br>
-            , CHARGÉ DE LA FORMATION CIVIQUE<br>
-            ★★★★★★★★★<br>
-            <strong>SECRÉTARIAT GÉNÉRAL</strong><br>
-            ★★★★★★★★★<br>
-            DIRECTION D'ACADÉMIE PROVINCIALE
-        </div>
-        <div class="header-center">
-            <div class="logo-circle">
-                @if(isset($bulletin->classe) && $bulletin->classe)
-                    <span>JEAN<br>PIAGET</span>
-                @else
-                    <span>JP</span>
-                @endif
-            </div>
-        </div>
-        <div class="header-right">
-            <div class="school-name">ECOLE PRIVEE LAIQUE JEAN PIAGET</div>
-            Pré-primaire / Primaire<br>
-            Discipline Panéénième-Résuelle<br>
-            66327443 / 74145088<br>
-            B.P: 20256<br>
-            jeanpiaget094@gmail.com
-        </div>
-    </div>
+    @include('documents.entete-officiel')
 
     {{-- ══════ TITRE ══════ --}}
     <div class="bulletin-title">
@@ -289,10 +229,8 @@
             <div class="photo-box">
                 @if($eleve->photo)
                     @php
-                        // public_path() pour DomPDF (chemin système absolu)
-                        // asset() pour le navigateur (URL web)
-                        $photoPath = public_path('storage/' . $eleve->photo);
-                        $photoUrl = asset('storage/' . $eleve->photo);
+                        // Intégrée au document : DomPDF ne charge pas d'adresse web.
+                        $photoUrl = \App\Support\ImageDocument::enLigne($eleve->photo, 'public');
                     @endphp
                     <img src="{{ $photoUrl }}" 
                          alt="Photo {{ $eleve->prenom }}"
@@ -596,7 +534,8 @@
     {{-- ══════ SIGNATURES ══════ --}}
     <div class="signatures">
         <div class="sig-cell">
-            <div class="sig-title">SIGNATURE DIRECTEUR/TRICE</div>
+            <div class="sig-title" style="margin-bottom:0;">{{ $ecole->responsable_libelle }}</div>
+            @include('documents.signature', ['hauteur' => 50])
         </div>
         <div class="sig-cell">
             <div class="sig-title">SIGNATURE ENSEIGNANT(E)</div>

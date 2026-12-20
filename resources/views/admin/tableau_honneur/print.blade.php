@@ -1,3 +1,6 @@
+@php
+    $ecole = \App\Models\Etablissement::duDocument();
+@endphp
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -7,55 +10,6 @@
         * { margin:0; padding:0; box-sizing:border-box; }
         body { font-family: Arial, Helvetica, sans-serif; font-size: 11.5px; color:#111; padding: 18px 24px; }
         .page { max-width: 960px; margin: 0 auto; }
-
-        /* ─── EN-TÊTE ─── */
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            border-bottom: 3px double #1e3a5f;
-            padding-bottom: 10px;
-            margin-bottom: 14px;
-        }
-        .header-left {
-            width: 38%;
-            font-size: 10.5px;
-            line-height: 1.55;
-            color: #1a1a1a;
-        }
-        .header-left strong { font-size: 11px; display:block; }
-        .stars { color: #c8a000; letter-spacing: 1px; font-size: 10px; }
-
-        .header-center {
-            width: 20%;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-        }
-        .logo-circle {
-            width: 70px; height: 70px;
-            border-radius: 50%;
-            border: 3px solid #1e3a5f;
-            display: flex; align-items: center; justify-content: center;
-            font-weight: bold; font-size: 12px; color: #1e3a5f;
-            text-align: center; line-height: 1.2;
-            background: #f0f4ff;
-        }
-
-        .header-right {
-            width: 38%;
-            text-align: right;
-            font-size: 10.5px;
-            line-height: 1.55;
-        }
-        .school-name {
-            font-weight: bold;
-            font-size: 12.5px;
-            color: #1e3a5f;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
 
         /* ─── SÉPARATEUR & TITRE ─── */
         .doc-title {
@@ -128,27 +82,7 @@
 <div class="page">
 
     {{-- ══════ EN-TÊTE ══════ --}}
-    <div class="header">
-        <div class="header-left">
-            <strong>MINISTÈRE DE L'ÉDUCATION NATIONALE</strong>
-            CHARGÉ DE LA FORMATION CIVIQUE<br>
-            <span class="stars">★★★★★★★★★</span><br>
-            <strong>SECRÉTARIAT GÉNÉRAL</strong><br>
-            <span class="stars">★★★★★★★★★</span><br>
-            DIRECTION D'ACADÉMIE PROVINCIALE
-        </div>
-        <div class="header-center">
-            <div class="logo-circle">JEAN<br>PIAGET</div>
-        </div>
-        <div class="header-right">
-            <div class="school-name">ÉCOLE PRIVÉE LAÏQUE JEAN PIAGET</div>
-            Pré-primaire / Primaire<br>
-            Discipline Panéénième-Résuelle<br>
-            <strong>Tél :</strong> 66327443 / 74145088<br>
-            <strong>B.P :</strong> 20256<br>
-            jeanpiaget094@gmail.com
-        </div>
-    </div>
+    @include('documents.entete-officiel')
 
     {{-- ══════ TITRE ══════ --}}
     <div class="doc-title">
@@ -213,7 +147,8 @@
     <div class="footer">
         <div>Date : {{ now()->format('d/m/Y') }}</div>
         <div>
-            Signature de la Direction : ________________________________
+            <div style="text-align:center;">{{ $ecole->responsable_libelle }}</div>
+            @include('documents.signature')
         </div>
     </div>
 

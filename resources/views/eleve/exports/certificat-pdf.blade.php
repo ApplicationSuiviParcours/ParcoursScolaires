@@ -1,3 +1,6 @@
+@php
+    $ecole = \App\Models\Etablissement::duDocument($eleve);
+@endphp
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -30,10 +33,13 @@
         }
         .certificate-inner-border {
             border: 2px solid #1e293b; /* Gris-bleu très foncé */
-            height: 100%;
-            box-sizing: border-box;
-            position: relative;
-            padding: 30px 50px;
+            /* Calé sur les quatre côtés : DomPDF ajoute les marges à height:100% et sortirait du cadre. */
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            right: 3px;
+            bottom: 3px;
+            padding: 22px 50px;
         }
         /* Ornements de coin */
         .corner-ornament-tl {
@@ -161,7 +167,7 @@
         /* Bas de page / Signatures */
         .footer-table {
             width: 100%;
-            margin-top: 35px;
+            margin-top: 14px;
             border-collapse: collapse;
         }
         .footer-cell {
@@ -175,7 +181,7 @@
             color: #475569;
             text-transform: uppercase;
             letter-spacing: 1px;
-            margin-bottom: 50px;
+            margin-bottom: 40px;
         }
         .signature-name {
             font-size: 11px;
@@ -208,10 +214,11 @@
 
             <!-- En-tête de l'établissement -->
             <div class="header">
-                <div class="republique">République du Gabon</div>
-                <div class="ministere">Ministère de l'Éducation Nationale, de l'Instruction Civique et de la Formation Professionnelle </div>
-                <div class="school-name">ECOLE PRIVEE LAIQUE JEAN PIAGET</div>
-                <div class="school-tagline">Excellence - Discipline - Succès</div>
+                @if($logo = $ecole->image('logo'))<img src="{{ $logo }}" alt="Logo" style="max-height:55px; max-width:120px;">@endif
+                @if($ecole->pays)<div class="republique">{{ $ecole->pays }}</div>@endif
+                @if($ecole->tutelle)<div class="ministere">{{ implode(' - ', array_filter(array_map('trim', explode("\n", $ecole->tutelle)))) }}</div>@endif
+                <div class="school-name">{{ $ecole->nom }}</div>
+                @if($ecole->devise)<div class="school-tagline">{{ $ecole->devise }}</div>@endif
             </div>
 
             <!-- Titre du Certificat -->
@@ -222,8 +229,8 @@
 
             <!-- Corps du texte -->
             <div class="certify-text">
-                Le Conseil d'Administration et la Direction de l'École Privée Laïque Jean Piaget,<br>
-                certifient solennellement par la présente que l'élève :<br>
+                La Direction de l'établissement « {{ $ecole->nom }} »<br>
+                certifie solennellement par la présente que l'élève :<br>
                 <div class="student-name">{{ $eleve->nom_complet }}</div><br>
                 Né(e) le <span class="highlight">{{ $eleve->date_naissance->format('d/m/Y') }}</span> à <span class="highlight">{{ $eleve->lieu_naissance }}</span>, titulaire du matricule <span class="highlight">{{ $eleve->matricule }}</span>,<br>
                 a suivi avec assiduité les enseignements prescrits pour la classe de :<br>
@@ -243,42 +250,18 @@
                         <div class="signature-line"></div>
                     </td>
                     <td class="footer-cell" style="vertical-align: middle;">
-                        <!-- Médaille d'or vectorielle SVG haut de gamme -->
-                        <svg width="80" height="110" viewBox="0 0 100 130" style="display: block; margin: 0 auto;">
-                            <defs>
-                                <linearGradient id="goldGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                                    <stop offset="0%" stop-color="#fde047" />
-                                    <stop offset="50%" stop-color="#eab308" />
-                                    <stop offset="100%" stop-color="#854d0e" />
-                                </linearGradient>
-                            </defs>
-                            <!-- Rubans arrières -->
-                            <path d="M35 80 L20 130 L40 120 L50 90 Z" fill="#854d0e" />
-                            <path d="M65 80 L80 130 L60 120 L50 90 Z" fill="#854d0e" />
-                            <path d="M35 80 L20 130 L40 120 L50 90 Z" fill="#eab308" opacity="0.8" />
-                            <path d="M65 80 L80 130 L60 120 L50 90 Z" fill="#eab308" opacity="0.8" />
-                            <!-- Médaille -->
-                            <polygon points="50,5 64,18 82,18 88,35 100,50 88,65 82,82 64,82 50,95 36,82 18,82 12,65 0,50 12,35 18,18 36,18" fill="#ca8a04" stroke="#854d0e" stroke-width="1" />
-                            <circle cx="50" cy="50" r="35" fill="url(#goldGradient)" stroke="#ffffff" stroke-width="1.5" />
-                            <circle cx="50" cy="50" r="31" fill="none" stroke="#854d0e" stroke-width="1" stroke-dasharray="2,2" />
-                            <text x="50" y="44" font-family="'Times New Roman', serif" font-size="6" font-weight="bold" fill="#ffffff" text-anchor="middle">JEAN</text>
-                            <text x="50" y="54" font-family="'Times New Roman', serif" font-size="6" font-weight="bold" fill="#ffffff" text-anchor="middle">PIAGET</text>
-                            <text x="50" y="64" font-family="'Times New Roman', serif" font-size="5" font-weight="bold" fill="#ffffff" text-anchor="middle">★ EXCELLENCE ★</text>
-                        </svg>
                     </td>
                     <td class="footer-cell">
-                        <div class="signature-title">Le Directeur Général</div>
-                        <div class="signature-line"></div>
-                        <div class="signature-name">
-                            Fait à Brazzaville, le {{ date('d/m/Y') }}<br>
-                        </div>
+                        <div class="signature-name">@if($ecole->ville)Fait à {{ $ecole->ville }}, le @else Le @endif {{ date('d/m/Y') }}</div>
+                        <div class="signature-title" style="margin:4px 0 0;">{{ $ecole->responsable_libelle }}</div>
+                        @include('documents.signature', ['hauteur' => 50])
                     </td>
                 </tr>
             </table>
 
             <!-- Identifiant de vérification unique -->
             <div class="metadata">
-                Certificat de réussite École Privée Laïque Jean Piaget généré officiellement le {{ date('d/m/Y H:i:s') }} | Code d'authenticité : {{ md5($eleve->matricule . $anneeScolaire->id) }}
+                Certificat de réussite {{ $ecole->nom }} généré le {{ date('d/m/Y H:i:s') }} | Code d'authenticité : {{ md5($eleve->matricule . $anneeScolaire->id) }}
             </div>
         </div>
     </div>

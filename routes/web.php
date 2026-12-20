@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\MonEtablissementController;
 use App\Http\Controllers\AvatarController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\DashboardController;
@@ -86,6 +87,10 @@ Route::middleware(['auth', 'role:administrateur'])->group(function () {
 // ROUTES ADMINISTRATEUR
 // ============================================
 Route::middleware(['auth', 'role:administrateur'])->group(function () {
+    // Identité de l'école reprise sur les documents
+    Route::get('/admin/etablissement', [MonEtablissementController::class, 'edit'])->name('admin.etablissement.edit');
+    Route::put('/admin/etablissement', [MonEtablissementController::class, 'update'])->name('admin.etablissement.update');
+
     // ========== NOUVELLES ROUTES UTILISATEURS ==========
     Route::get('/admin/users', [UserController::class, 'index'])->name('admin.users.index');
     Route::get('/admin/users/create', [UserController::class, 'create'])->name('admin.users.create');

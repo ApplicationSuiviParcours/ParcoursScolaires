@@ -101,23 +101,12 @@ class EtablissementController extends Controller
     {
         $request->merge(['prefixe_matricule' => strtoupper(trim((string) $request->input('prefixe_matricule')))]);
 
-        return $request->validate([
-            'nom' => ['required', 'string', 'max:255'],
-            'sigle' => ['nullable', 'string', 'max:30'],
-            'type' => ['required', Rule::in(array_keys(Etablissement::TYPES))],
-            'adresse' => ['nullable', 'string', 'max:255'],
-            'ville' => ['nullable', 'string', 'max:255'],
-            'telephone' => ['nullable', 'string', 'max:50'],
-            'email' => ['nullable', 'email', 'max:255'],
-            'site_web' => ['nullable', 'url:http,https', 'max:255'],
-            'numero_autorisation' => ['nullable', 'string', 'max:100'],
+        return $request->validate(Etablissement::reglesIdentite() + [
             'prefixe_matricule' => ['required', 'regex:/^[A-Z0-9]{2,10}$/', Rule::unique('etablissements', 'prefixe_matricule')->ignore($etablissement?->id)],
-        ], [
-            'nom.required' => 'Le nom de l\'établissement est obligatoire.',
+        ], Etablissement::messagesIdentite() + [
             'prefixe_matricule.required' => 'Le préfixe des matricules est obligatoire.',
             'prefixe_matricule.regex' => 'Le préfixe doit contenir de 2 à 10 lettres ou chiffres, sans accent ni espace.',
             'prefixe_matricule.unique' => 'Ce préfixe est déjà utilisé par un autre établissement.',
-            'site_web.url' => 'Le site web doit commencer par http:// ou https://.',
         ]);
     }
 }

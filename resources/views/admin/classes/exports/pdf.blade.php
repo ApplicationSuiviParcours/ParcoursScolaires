@@ -1,3 +1,6 @@
+@php
+    $ecole = \App\Models\Etablissement::duDocument();
+@endphp
 ﻿{{-- resources/views/admin/classes/exports/pdf.blade.php --}}
 <!DOCTYPE html>
 <html>
@@ -104,7 +107,7 @@
     </style>
 </head>
 <body>
-    <div class="watermark">GESTION SCOLAIRE</div>
+    @include('documents.entete')
 
     <div class="header">
         <h1>Liste des Classes</h1>
@@ -163,7 +166,7 @@
     </table>
 
     <div class="footer">
-        <p>Document généré automatiquement - {{ config('app.name') }}</p>
+        <p>{{ $ecole->nom }} - Document généré automatiquement</p>
         <p>Ce document contient {{ $classes->count() }} classe(s)</p>
     </div>
 </body>

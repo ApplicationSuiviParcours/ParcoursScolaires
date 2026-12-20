@@ -1,3 +1,6 @@
+@php
+    $ecole = \App\Models\Etablissement::duDocument($eleve);
+@endphp
 {{-- resources/views/admin/eleves/exports/profil-pdf.blade.php --}}
 <!DOCTYPE html>
 <html lang="fr">
@@ -150,6 +153,8 @@
 
 <body>
     <!-- En-tête -->
+    @include('documents.entete')
+
     <div class="header">
         <h1>Profil de l'élève</h1>
         <div class="subtitle">{{ $eleve->nom }} {{ $eleve->prenom }} - {{ $eleve->matricule }}</div>
@@ -378,7 +383,7 @@
 
     <!-- Pied de page -->
     <div class="footer">
-        Document généré le {{ now()->format('d/m/Y à H:i') }} - GEST'PARC &copy; {{ date('Y') }}
+        Document généré le {{ now()->format('d/m/Y à H:i') }} - {{ $ecole->nom }}
     </div>
 </body>
 

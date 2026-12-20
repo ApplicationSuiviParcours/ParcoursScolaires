@@ -1,3 +1,6 @@
+@php
+    $ecole = \App\Models\Etablissement::duDocument();
+@endphp
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -86,9 +89,11 @@
     </style>
 </head>
 <body>
+    @include('documents.entete')
+
     <div class="header">
         <h1>Liste des Enseignants</h1>
-        <p>Scolaire Parcours - État au {{ now()->format('d/m/Y H:i') }}</p>
+        <p>État au {{ now()->format('d/m/Y H:i') }}</p>
     </div>
 
     <table>
@@ -125,7 +130,7 @@
     </table>
 
     <div class="footer">
-        Document généré automatiquement par Scolaire Parcours - Page 1
+        {{ $ecole->nom }} - Document généré automatiquement
     </div>
 
     <script>

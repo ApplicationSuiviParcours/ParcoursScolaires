@@ -1,3 +1,6 @@
+@php
+    $ecole = \App\Models\Etablissement::duDocument($eleve ?? $classe ?? $enseignant ?? null);
+@endphp
 ﻿<!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -41,7 +44,7 @@
         }
 
         .document-title {
-            text-align: right;
+            text-align: left;
         }
 
         .document-title h2 {
@@ -142,11 +145,9 @@
     </style>
 </head>
 <body>
+    @include('documents.entete')
+
     <div class="header">
-        <div class="school-info">
-            <h1>Scolaire Parcours</h1>
-            <p>Excellence et Réussite</p>
-        </div>
         <div class="document-title">
             <h2>EMPLOI DU TEMPS</h2>
             <p>Année Scolaire {{ $anneeScolaire->nom ?? date('Y') }}</p>
@@ -205,7 +206,7 @@
     </table>
 
     <div class="footer">
-        <div>Document officiel - Scolaire Parcours</div>
+        <div>{{ $ecole->nom }}</div>
         <div>Page 1/1</div>
     </div>
 
