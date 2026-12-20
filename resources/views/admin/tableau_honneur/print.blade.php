@@ -186,7 +186,7 @@
             <tr>
                 <td style="text-align:center; font-weight:bold; font-size:12px; color:#1e3a5f;">{{ $b->rang ?? '-' }}</td>
                 <td>
-                    <strong>{{ strtoupper($b->eleve->nom) }}</strong> {{ $b->eleve->prenom }}
+                    <strong>{{ mb_strtoupper($b->eleve->nom) }}</strong> {{ $b->eleve->prenom }}
                     <div class="matricule">{{ $b->eleve->matricule ?? 'N/A' }}</div>
                 </td>
                 <td style="text-align:center;">

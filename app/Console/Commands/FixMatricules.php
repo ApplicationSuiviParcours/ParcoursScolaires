@@ -23,7 +23,7 @@ class FixMatricules extends Command
             if (strlen($matricule) === 8 && preg_match('/^\d{8}$/', $matricule)) {
                 $annee = substr($matricule, 0, 4);
                 $numero = substr($matricule, -4);
-                $premiereLettre = strtoupper(substr($eleve->nom, 0, 1));
+                $premiereLettre = (strtoupper(substr(\Illuminate\Support\Str::ascii(trim($eleve->nom)), 0, 1)) ?: 'X');
                 
                 $nouveauMatricule = $annee . $premiereLettre . $numero;
                 

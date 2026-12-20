@@ -53,7 +53,7 @@
                                     <div
                                         class="flex items-center justify-center w-16 h-16 md:w-20 md:h-20 transition-all duration-300 border-4 shadow-2xl bg-white/20 backdrop-blur-xl rounded-xl md:rounded-2xl border-white/50 group-hover:scale-110 group-hover:shadow-blue-500/50">
                                         <span class="text-2xl md:text-3xl font-bold text-white drop-shadow-lg">
-                                            {{ substr(Auth::user()->name ?? 'P', 0, 1) }}
+                                            {{ mb_substr(Auth::user()->name ?? 'P', 0, 1) }}
                                         </span>
                                     </div>
                                 </div>
@@ -266,7 +266,7 @@
                                             class="relative transition-all duration-500 transform group-hover/avatar:rotate-y-180 preserve-3d">
                                             <div
                                                 class="flex items-center justify-center w-16 h-16 md:w-24 md:h-24 text-xl md:text-3xl font-bold text-white transition-all duration-300 border-2 md:border-4 border-white shadow-2xl rounded-xl md:rounded-2xl bg-blue-900 group-hover:scale-110 group-hover:shadow-purple-500/50">
-                                                {{ substr($enfant->prenom, 0, 1) }}{{ substr($enfant->nom, 0, 1) }}
+                                                {{ mb_substr($enfant->prenom, 0, 1) }}{{ mb_substr($enfant->nom, 0, 1) }}
                                             </div>
                                         </div>
                                         <div

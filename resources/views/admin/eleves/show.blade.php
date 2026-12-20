@@ -45,7 +45,7 @@
 
                 <div class="flex items-center gap-2 text-[10px] md:text-sm text-gray-500">
                     <span>Dernière mise à jour :</span>
-                    <span class="font-medium text-gray-700">{{ $eleve->updated_at->format('d/m/Y H:i') }}</span>
+                    <span class="font-medium text-gray-700 dark:text-gray-200">{{ $eleve->updated_at->format('d/m/Y H:i') }}</span>
                 </div>
             </div>
 
@@ -54,7 +54,7 @@
                 <div class="bg-blue-900 px-4 md:px-6 py-3 md:py-4">
                     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
                         <div class="flex items-center">
-                            <div class="bg-white bg-opacity-20 p-2 md:p-3 rounded-lg">
+                            <div class="bg-white/20 p-2 md:p-3 rounded-lg">
                                 <svg class="w-5 h-5 md:w-8 md:h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
                                 </svg>
@@ -570,9 +570,9 @@
                                 </div>
                             @else
                                 <div class="flex justify-center">
-                                    <div class="w-32 h-32 md:w-48 md:h-48 rounded-lg bg-blue-900 flex items-center justify-center border-2 md:border-4 border-indigo-100 shadow-md">
+                                    <div class="w-32 h-32 md:w-48 md:h-48 rounded-lg bg-blue-100 flex items-center justify-center border-2 md:border-4 border-indigo-100 shadow-md">
                                         <span class="text-4xl md:text-6xl font-bold text-indigo-400">
-                                            {{ substr($eleve->prenom, 0, 1) }}{{ substr($eleve->nom, 0, 1) }}
+                                            {{ mb_substr($eleve->prenom, 0, 1) }}{{ mb_substr($eleve->nom, 0, 1) }}
                                         </span>
                                     </div>
                                 </div>

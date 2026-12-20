@@ -11,7 +11,7 @@
         </div>
 
         <form method="GET" class="mb-6 flex flex-wrap items-center gap-3">
-            <label for="periode" class="text-sm font-medium text-gray-700">Période</label>
+            <label for="periode" class="text-sm font-medium text-gray-700 dark:text-gray-200">Période</label>
             <select id="periode" name="periode" onchange="this.form.submit()" class="rounded-xl border-gray-300 text-sm">
                 <option value="">Toute l'année</option>
                 @foreach($periodes as $p)

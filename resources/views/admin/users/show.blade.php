@@ -16,7 +16,7 @@
                 <svg class="w-3 h-3 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
                 </svg>
-                <span class="text-gray-700 truncate">{{ $user->name }}</span>
+                <span class="text-gray-700 dark:text-gray-200 truncate">{{ $user->name }}</span>
             </div>
 
             <!-- Carte principale -->
@@ -505,7 +505,7 @@
                             <form action="{{ route('admin.users.reset-password', $user) }}" method="POST" class="inline">
                                 @csrf
                                 <button type="submit"
-                                        class="px-3 sm:px-4 md:px-5 py-1.5 sm:py-2 md:py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-lg sm:rounded-xl shadow-md text-xs sm:text-sm"
+                                        class="px-3 sm:px-4 md:px-5 py-1.5 sm:py-2 md:py-2.5 bg-amber-600 hover:bg-amber-700 text-white rounded-lg sm:rounded-xl shadow-md text-xs sm:text-sm"
                                         onclick="return confirm('Générer un nouveau mot de passe provisoire ? L\'ancien ne fonctionnera plus.')">
                                     Nouveau mot de passe
                                 </button>

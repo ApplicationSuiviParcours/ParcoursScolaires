@@ -46,7 +46,7 @@
                                 <td class="px-4 py-3">
                                     <div class="flex items-center gap-3">
                                         <div class="w-8 h-8 bg-blue-900 rounded-lg flex items-center justify-center text-white text-xs font-bold">
-                                            {{ strtoupper(substr($eleve->prenom, 0, 1)) }}{{ strtoupper(substr($eleve->nom, 0, 1)) }}
+                                            {{ mb_strtoupper(mb_substr($eleve->prenom, 0, 1)) }}{{ mb_strtoupper(mb_substr($eleve->nom, 0, 1)) }}
                                         </div>
                                         <div>
                                             <p class="font-medium text-gray-900">{{ $eleve->prenom }} {{ $eleve->nom }}</p>

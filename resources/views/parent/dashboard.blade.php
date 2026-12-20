@@ -46,7 +46,7 @@
                         <div class="relative group">
                             <div class="flex items-center justify-center w-20 h-20 transition-all duration-300 transform border-2 shadow-2xl bg-white/20 backdrop-blur-sm rounded-2xl border-white/30 group-hover:scale-110">
                                 <span class="text-3xl font-bold text-white">
-                                    {{ substr(Auth::user()->name ?? 'P', 0, 1) }}
+                                    {{ mb_substr(Auth::user()->name ?? 'P', 0, 1) }}
                                 </span>
                             </div>
                             <div class="absolute w-4 h-4 bg-green-400 border-2 border-indigo-600 rounded-full -bottom-1 -right-1 animate-pulse"></div>
@@ -233,7 +233,7 @@
                     <div class="flex items-center justify-between">
                         <div class="flex items-center space-x-4">
                             <div class="flex items-center justify-center w-16 h-16 text-2xl font-bold text-white bg-white/20 rounded-2xl backdrop-blur-sm">
-                                {{ substr($enfant->prenom ?? '', 0, 1) }}{{ substr($enfant->nom ?? '', 0, 1) }}
+                                {{ mb_substr($enfant->prenom ?? '', 0, 1) }}{{ mb_substr($enfant->nom ?? '', 0, 1) }}
                             </div>
                             <div>
                                 <h4 class="text-xl font-bold text-white">{{ $enfant->prenom ?? '' }} {{ $enfant->nom ?? '' }}</h4>

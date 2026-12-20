@@ -13,7 +13,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
                     </svg>
                 </div>
-                <h1 class="text-3xl font-bold text-gray-800">Nouvelle évaluation</h1>
+                <h1 class="text-3xl font-bold text-gray-800 dark:text-white">Nouvelle évaluation</h1>
             </div>
             <a href="{{ route('admin.evaluations.index') }}" 
                class="group inline-flex items-center px-6 py-3 bg-gray-100 text-gray-700 font-medium rounded-xl hover:bg-gray-200 hover:shadow-md transform hover:-translate-y-1 transition-all duration-300">
@@ -299,7 +299,7 @@
                             Annuler
                         </a>
                         <button type="submit" 
-                                class="inline-flex items-center px-8 py-3 bg-yellow-500 text-blue-900 font-bold text-white font-medium rounded-xl shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all duration-300">
+                                class="inline-flex items-center px-8 py-3 bg-yellow-500 text-blue-900 font-bold font-medium rounded-xl shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all duration-300">
                             <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
                             </svg>

@@ -8,7 +8,7 @@
     <div class="mx-auto max-w-7xl px-3 sm:px-4 lg:px-6">
         <!-- En-tête - Responsive -->
         <div class="mb-4 sm:mb-6 md:mb-8">
-            <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">Résultats de recherche</h1>
+            <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">Résultats de recherche</h1>
             <p class="mt-1 sm:mt-2 text-sm sm:text-base text-gray-600 break-words">
                 Recherche pour : "<strong class="break-all">{{ $query }}</strong>"
             </p>
@@ -51,7 +51,7 @@
                                         <div class="flex-shrink-0">
                                             <div class="flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 bg-blue-100 rounded-full">
                                                 <span class="text-xs sm:text-sm font-medium text-blue-900">
-                                                    {{ strtoupper(substr($eleve->prenom, 0, 1)) }}{{ strtoupper(substr($eleve->nom, 0, 1)) }}
+                                                    {{ mb_strtoupper(mb_substr($eleve->prenom, 0, 1)) }}{{ mb_strtoupper(mb_substr($eleve->nom, 0, 1)) }}
                                                 </span>
                                             </div>
                                         </div>
@@ -95,7 +95,7 @@
                                         <div class="flex-shrink-0">
                                             <div class="flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 bg-green-100 rounded-full">
                                                 <span class="text-xs sm:text-sm font-medium text-green-600">
-                                                    {{ strtoupper(substr($enseignant->prenom, 0, 1)) }}{{ strtoupper(substr($enseignant->nom, 0, 1)) }}
+                                                    {{ mb_strtoupper(mb_substr($enseignant->prenom, 0, 1)) }}{{ mb_strtoupper(mb_substr($enseignant->nom, 0, 1)) }}
                                                 </span>
                                             </div>
                                         </div>

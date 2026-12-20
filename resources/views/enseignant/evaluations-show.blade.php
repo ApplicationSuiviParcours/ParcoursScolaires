@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@section('title', 'Détails de l\'évaluation')
+
 @section('header')
     <h2 class="font-semibold text-sm text-gray-800 leading-tight">
         <a href="{{ route('enseignant.evaluations.index') }}" class="text-gray-500 hover:text-blue-900 transition-colors mr-2">Évaluations</a> 

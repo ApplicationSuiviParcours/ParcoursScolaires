@@ -48,7 +48,7 @@
         <!-- En-tête avec progression -->
         <div class="mb-4 md:mb-6">
             <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1 mb-2">
-                <h3 class="text-base md:text-lg font-medium text-gray-700">Nouvel élève</h3>
+                <h3 class="text-base md:text-lg font-medium text-gray-700 dark:text-gray-200">Nouvel élève</h3>
                 <span class="text-[10px] md:text-sm text-gray-500">Formulaire d'inscription</span>
             </div>
             <div class="w-full bg-gray-200 h-0.5">

@@ -356,7 +356,7 @@
                                     <div
                                         class="flex items-center justify-center w-8 h-8 rounded-lg shadow-md bg-blue-900 flex-shrink-0">
                                         <span
-                                            class="text-xs font-bold text-white">{{ substr($absence->matiere->nom ?? 'M', 0, 2) }}</span>
+                                            class="text-xs font-bold text-white">{{ mb_substr($absence->matiere->nom ?? 'M', 0, 2) }}</span>
                                     </div>
                                     <span class="font-medium text-gray-900 text-sm">{{ $absence->matiere->nom ?? '-' }}</span>
                                 </div>
@@ -387,9 +387,9 @@
                                             d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                                     </svg>
                                     @if($absence->heure_debut && $absence->heure_fin)
-                                        {{ substr($absence->heure_debut, 0, 5) }} - {{ substr($absence->heure_fin, 0, 5) }}
+                                        {{ mb_substr($absence->heure_debut, 0, 5) }} - {{ mb_substr($absence->heure_fin, 0, 5) }}
                                     @elseif($absence->heure_debut)
-                                        {{ substr($absence->heure_debut, 0, 5) }}
+                                        {{ mb_substr($absence->heure_debut, 0, 5) }}
                                     @else
                                         Journée entière
                                     @endif
@@ -470,7 +470,7 @@
                                             <div
                                                 class="flex items-center justify-center w-8 h-8 mr-2 sm:mr-3 rounded-lg shadow-md bg-blue-900 flex-shrink-0">
                                                 <span
-                                                    class="text-xs font-bold text-white">{{ substr($absence->matiere->nom ?? 'M', 0, 2) }}</span>
+                                                    class="text-xs font-bold text-white">{{ mb_substr($absence->matiere->nom ?? 'M', 0, 2) }}</span>
                                             </div>
                                             <span
                                                 class="font-medium text-gray-900 text-sm">{{ $absence->matiere->nom ?? '-' }}</span>
@@ -479,9 +479,9 @@
                                     <td class="px-4 py-3 sm:px-6 sm:py-4">
                                         <span class="text-xs sm:text-sm text-gray-600">
                                             @if($absence->heure_debut && $absence->heure_fin)
-                                                {{ substr($absence->heure_debut, 0, 5) }} - {{ substr($absence->heure_fin, 0, 5) }}
+                                                {{ mb_substr($absence->heure_debut, 0, 5) }} - {{ mb_substr($absence->heure_fin, 0, 5) }}
                                             @elseif($absence->heure_debut)
-                                                {{ substr($absence->heure_debut, 0, 5) }}
+                                                {{ mb_substr($absence->heure_debut, 0, 5) }}
                                             @else
                                                 Journée entière
                                             @endif

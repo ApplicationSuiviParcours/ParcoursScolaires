@@ -7,7 +7,7 @@
     <div class="max-w-4xl mx-auto">
         <!-- En-tête avec titre - Responsive -->
         <div class="mb-4 sm:mb-5 md:mb-6">
-            <h1 class="text-xl sm:text-2xl md:text-3xl font-bold text-gray-800">Mon Profil</h1>
+            <h1 class="text-xl sm:text-2xl md:text-3xl font-bold text-gray-800 dark:text-white">Mon Profil</h1>
             <p class="text-sm sm:text-base text-gray-600 mt-1">Gérez vos informations personnelles</p>
         </div>
         
@@ -39,7 +39,7 @@
             <div class="bg-blue-900 px-4 sm:px-5 md:px-6 py-5 sm:py-6 md:py-8">
                 <div class="flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left">
                     <div class="w-20 h-20 sm:w-24 sm:h-24 bg-white rounded-full flex items-center justify-center text-2xl sm:text-3xl font-bold text-yellow-600 shadow-lg flex-shrink-0">
-                        {{ substr($user->name, 0, 1) }}
+                        {{ mb_substr($user->name, 0, 1) }}
                     </div>
                     <div class="sm:ml-6 mt-3 sm:mt-0">
                         <h2 class="text-xl sm:text-2xl font-bold text-white">{{ $user->name }}</h2>

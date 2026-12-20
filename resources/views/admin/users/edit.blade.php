@@ -20,7 +20,7 @@
                 <svg class="w-3 h-3 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
                 </svg>
-                <span class="text-gray-700">Modifier</span>
+                <span class="text-gray-700 dark:text-gray-200">Modifier</span>
             </div>
 
             <div class="bg-white rounded-xl sm:rounded-2xl shadow-lg border border-gray-100 overflow-hidden hover:shadow-xl transition-shadow duration-300">
@@ -381,7 +381,7 @@
                         </div>
 
                         <!-- Dates d'audit - Responsive -->
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3 p-3 sm:p-4 bg-blue-900 rounded-lg sm:rounded-xl border border-blue-200">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3 p-3 sm:p-4 bg-blue-50 rounded-lg sm:rounded-xl border border-blue-200">
                             <div class="flex items-center gap-2 sm:gap-3">
                                 <div class="p-1.5 sm:p-2 bg-blue-200 rounded-lg">
                                     <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-blue-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">

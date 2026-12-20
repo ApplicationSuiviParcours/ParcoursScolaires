@@ -27,8 +27,8 @@
                             @foreach($emploisParJour[$numero]->sortBy('heure_debut') as $emploi)
                             <div class="flex items-center gap-4 p-4 bg-blue-50 rounded-xl hover:bg-blue-100 transition-colors">
                                 <div class="w-20 text-center">
-                                    <span class="text-sm font-bold text-indigo-800">{{ substr($emploi->heure_debut ?? '--:--', 0, 5) }}</span>
-                                    <p class="text-xs text-indigo-500">{{ substr($emploi->heure_fin ?? '--:--', 0, 5) }}</p>
+                                    <span class="text-sm font-bold text-indigo-800">{{ mb_substr($emploi->heure_debut ?? '--:--', 0, 5) }}</span>
+                                    <p class="text-xs text-indigo-500">{{ mb_substr($emploi->heure_fin ?? '--:--', 0, 5) }}</p>
                                 </div>
                                 <div class="flex-1">
                                     <p class="font-semibold text-gray-900">{{ $emploi->matiere->nom ?? 'N/A' }}</p>

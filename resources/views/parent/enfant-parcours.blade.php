@@ -48,7 +48,7 @@
                         @if($eleve->photo)
                             <img src="{{ asset('storage/' . $eleve->photo) }}" alt="{{ $eleve->nom_complet }}" class="w-full h-full object-cover">
                         @else
-                            <span class="text-4xl font-bold text-teal-600">{{ substr($eleve->prenom, 0, 1) }}{{ substr($eleve->nom, 0, 1) }}</span>
+                            <span class="text-4xl font-bold text-teal-600">{{ mb_substr($eleve->prenom, 0, 1) }}{{ mb_substr($eleve->nom, 0, 1) }}</span>
                         @endif
                     </div>
                     <div class="text-center md:text-left text-white">
@@ -175,7 +175,7 @@
 
                                 <div class="relative flex flex-col md:flex-row items-start group">
                                     <div class="absolute left-6 md:left-1/2 transform -translate-x-1/2 w-9 h-9 rounded-full bg-white border-4 border-teal-500 shadow-xl z-10 transition-all duration-300 group-hover:scale-110 group-hover:bg-teal-500 flex items-center justify-center mt-6">
-                                        <span class="text-[9px] font-black text-teal-600 group-hover:text-white transition-colors">{{ substr($item['annee_scolaire']->nom, -4) }}</span>
+                                        <span class="text-[9px] font-black text-teal-600 group-hover:text-white transition-colors">{{ mb_substr($item['annee_scolaire']->nom, -4) }}</span>
                                     </div>
 
                                     <div class="ml-14 md:ml-0 md:w-1/2 {{ $index % 2 == 0 ? 'md:pr-16' : 'md:pl-16 md:order-last' }} w-full">
@@ -208,7 +208,7 @@
                                                             {{ $b ? number_format($b->moyenne_generale, 2) : '—' }}
                                                         </p>
                                                         @if($b && $b->rang)
-                                                            <p class="text-[9px] text-{{ $r }}-400 mt-0.5">Rang {{ $b->rang }}{{ $b->effectif_classe ? '/'.$b->effectif_classe : '' }}</p>
+                                                            <p class="text-[9px] text-{{ $r }}-700 mt-0.5">Rang {{ $b->rang }}{{ $b->effectif_classe ? '/'.$b->effectif_classe : '' }}</p>
                                                         @endif
                                                     </div>
                                                 @endforeach

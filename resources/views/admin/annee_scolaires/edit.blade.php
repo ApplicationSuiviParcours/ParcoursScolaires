@@ -111,10 +111,10 @@
 
             <div class="p-4 sm:p-8">
                 <!-- Aperçu rapide -->
-                <div class="mb-6 sm:mb-8 p-3 sm:p-4 bg-blue-900 rounded-xl sm:rounded-2xl border border-amber-200">
+                <div class="mb-6 sm:mb-8 p-3 sm:p-4 bg-amber-50 rounded-xl sm:rounded-2xl border border-amber-200">
                     <div class="flex flex-col sm:flex-row items-center">
                         <div class="w-12 h-12 sm:w-16 sm:h-16 bg-blue-900 rounded-xl sm:rounded-2xl flex items-center justify-center text-white font-bold text-xl sm:text-2xl mb-3 sm:mb-0 sm:mr-4">
-                            {{ substr($anneeScolaire->nom, 0, 2) }}
+                            {{ mb_substr($anneeScolaire->nom, 0, 2) }}
                         </div>
                         <div class="text-center sm:text-left">
                             <p class="text-xs sm:text-sm text-amber-700">Modification en cours pour</p>
@@ -287,7 +287,7 @@
 
         <!-- Zone de danger (suppression) -->
         <div class="mt-6 sm:mt-8 bg-white rounded-2xl sm:rounded-3xl shadow-xl overflow-hidden border-l-4 sm:border-l-8 border-red-500">
-            <div class="bg-blue-900 px-4 sm:px-8 py-4 sm:py-6">
+            <div class="bg-red-50 px-4 sm:px-8 py-4 sm:py-6">
                 <div class="flex flex-col sm:flex-row items-center">
                     <div class="w-12 h-12 sm:w-14 sm:h-14 bg-red-500 rounded-xl sm:rounded-2xl flex items-center justify-center mb-3 sm:mb-0 sm:mr-5 animate-pulse">
                         <svg class="w-6 h-6 sm:w-7 sm:h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">

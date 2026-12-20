@@ -214,7 +214,7 @@
                         </div>
 
                         <!-- Aperçu de l'appréciation -->
-                        <div class="p-4 bg-blue-900 rounded-xl md:rounded-2xl border border-emerald-200">
+                        <div class="p-4 bg-green-50 rounded-xl md:rounded-2xl border border-emerald-200">
                             <h4 class="text-xs md:text-sm font-medium text-emerald-800 mb-2 text-center">
                                 Aperçu de l'appréciation
                             </h4>

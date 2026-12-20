@@ -22,7 +22,7 @@
                     <svg class="w-4 h-4 mx-2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
                     </svg>
-                    <span class="text-gray-700 font-medium">Nouvelle inscription</span>
+                    <span class="text-gray-700 dark:text-gray-200 font-medium">Nouvelle inscription</span>
                 </nav>
             </div>
 
@@ -32,7 +32,7 @@
                     <div class="bg-white rounded-xl shadow-lg overflow-hidden border border-gray-200">
                         <div class="bg-blue-900 px-6 py-5">
                             <div class="flex items-center">
-                                <div class="p-2 bg-white bg-opacity-20 rounded-lg backdrop-filter backdrop-blur-lg mr-4">
+                                <div class="p-2 bg-white/20 rounded-lg backdrop-filter backdrop-blur-lg mr-4">
                                     <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                             d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z">
@@ -81,6 +81,7 @@
                                             <span class="ml-2 text-gray-700 font-medium group-hover:text-green-600 transition-colors">Nouvel Parent</span>
                                         </label>
                                     </div>
+                                    </div>
                                 </div>
 
                                 <!-- Informations principales -->
@@ -108,7 +109,6 @@
                                                     </path>
                                                 </svg>
                                             </div>
-                                            </div>
                                             <select name="eleve_id" id="eleve_id"
                                                 class="block w-full py-3 text-gray-900 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all bg-white @error('eleve_id') border-red-500 ring-red-500 @enderror"
                                                 {{ old('is_new_eleve', request('is_new_eleve', '0')) == '0' ? 'required' : '' }}>
@@ -120,7 +120,6 @@
                                                     </option>
                                                 @endforeach
                                             </select>
-                                            </div>
                                         </div>
                                         @error('eleve_id')
                                             <p class="mt-2 text-sm text-red-600 flex items-center">
@@ -175,7 +174,6 @@
                                         </div>
 
                                         
-                        </div>
                                         <div class="md:col-span-2 space-y-1">
                                             <label for="photo" class="block text-sm font-semibold text-gray-700">Photo de l'élève (Optionnel)</label>
                                             <div class="mt-1 flex items-center space-x-5">
@@ -546,7 +544,7 @@
                             <div class="flex items-center justify-between space-x-4 mb-4">
                                 <h3 class="text-sm font-semibold text-green-800">Nouvel Parent</h3>
                                 <a href="{{ route('admin.parents.create', ['return_to' => 'inscriptions_create']) }}"
-                                    class="px-3 py-2 bg-white bg-opacity-20 text-white rounded-lg text-xs font-medium hover:bg-opacity-30 transition-colors">
+                                    class="px-3 py-2 bg-green-600 text-white rounded-lg text-xs font-medium hover:bg-green-700 transition-colors">
                                     Créer
                                 </a>
                             </div>
@@ -614,10 +612,6 @@
                         </div>
                     </div>
 
-                    <!-- Carte d'aide -->
-                            <div class="bg-blue-900 rounded-xl p-6 border border-green-200">
-                        <div class="flex items-start">
-                            <div class="flex-shrink-0">
                 </div>
             </div>
         </div>

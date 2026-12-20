@@ -51,7 +51,7 @@
             </div>
             <div class="flex flex-col sm:flex-row justify-center md:justify-end space-y-3 sm:space-y-0 sm:space-x-3 animate-fade-in-right">
                 <a href="{{ route('admin.notes.edit', $note) }}" 
-                   class="group relative inline-flex items-center justify-center px-4 py-2.5 md:px-5 bg-yellow-500 hover:bg-yellow-600 text-white font-medium rounded-xl transition-all duration-300 transform hover:scale-105 hover:shadow-xl overflow-hidden text-sm">
+                   class="group relative inline-flex items-center justify-center px-4 py-2.5 md:px-5 bg-yellow-500 hover:bg-yellow-600 text-blue-900 font-medium rounded-xl transition-all duration-300 transform hover:scale-105 hover:shadow-xl overflow-hidden text-sm">
                     <span class="absolute inset-0 bg-white opacity-0 group-hover:opacity-20 transition-opacity duration-300"></span>
                     <svg class="w-5 h-5 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
@@ -112,7 +112,7 @@
                             </h3>
                             <div class="flex flex-col sm:flex-row items-center text-center sm:text-left">
                                 <div class="flex-shrink-0 h-12 w-12 md:h-14 md:w-14 bg-blue-900 rounded-xl flex items-center justify-center text-white font-bold text-lg md:text-xl shadow-lg mb-3 sm:mb-0 sm:mr-4">
-                                    {{ strtoupper(substr($note->eleve->prenom, 0, 1)) }}{{ strtoupper(substr($note->eleve->nom, 0, 1)) }}
+                                    {{ mb_strtoupper(mb_substr($note->eleve->prenom, 0, 1)) }}{{ mb_strtoupper(mb_substr($note->eleve->nom, 0, 1)) }}
                                 </div>
                                 <div>
                                     <p class="text-base md:text-lg font-bold text-gray-800">{{ $note->eleve->nom }} {{ $note->eleve->prenom }}</p>
@@ -151,7 +151,7 @@
                             </h3>
                             <div class="flex items-center">
                                 <div class="w-10 h-10 md:w-12 md:h-12 bg-blue-100 rounded-lg md:rounded-xl flex items-center justify-center mr-3 flex-shrink-0">
-                                    <span class="text-blue-900 font-bold text-sm md:text-base">{{ substr($note->evaluation->matiere->code ?? 'MT', 0, 3) }}</span>
+                                    <span class="text-blue-900 font-bold text-sm md:text-base">{{ mb_substr($note->evaluation->matiere->code ?? 'MT', 0, 3) }}</span>
                                 </div>
                                 <div class="min-w-0">
                                     <p class="font-bold text-gray-800 truncate">{{ $note->evaluation->matiere->nom ?? 'N/A' }}</p>
@@ -161,7 +161,7 @@
                         </div>
 
                         <!-- Note et résultat -->
-                        <div class="bg-blue-900 rounded-xl md:rounded-2xl p-4 md:p-6 text-center">
+                        <div class="bg-gray-50 rounded-xl md:rounded-2xl p-4 md:p-6 text-center">
                             <span class="text-xs md:text-sm text-gray-500">Note obtenue</span>
                             <div class="text-5xl md:text-7xl font-bold my-2 md:my-4 {{ $note->note_sur_20 >= 10 ? 'text-green-600' : 'text-red-600' }}">
                                 {{ number_format($note->note, 2) }}
@@ -216,7 +216,7 @@
 
         <!-- Zone de danger (suppression) -->
         <div class="bg-white rounded-2xl md:rounded-3xl shadow-xl overflow-hidden border-l-4 md:border-l-8 border-red-500">
-            <div class="bg-blue-900 px-4 md:px-8 py-4 md:py-6">
+            <div class="bg-red-50 px-4 md:px-8 py-4 md:py-6">
                 <div class="flex items-center">
                     <div class="w-12 h-12 md:w-14 md:h-14 bg-red-500 rounded-xl md:rounded-2xl flex items-center justify-center mr-4 md:mr-5 flex-shrink-0">
                         <svg class="w-6 h-6 md:w-7 md:h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">

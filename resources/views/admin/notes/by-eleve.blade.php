@@ -13,7 +13,7 @@
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div class="flex items-center gap-4">
                     <div class="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center text-3xl font-bold text-white">
-                        {{ strtoupper(substr($eleve->prenom, 0, 1)) }}{{ strtoupper(substr($eleve->nom, 0, 1)) }}
+                        {{ mb_strtoupper(mb_substr($eleve->prenom, 0, 1)) }}{{ mb_strtoupper(mb_substr($eleve->nom, 0, 1)) }}
                     </div>
                     <div>
                         <h1 class="text-2xl font-bold text-white">📝 Notes de {{ $eleve->prenom }} {{ $eleve->nom }}</h1>

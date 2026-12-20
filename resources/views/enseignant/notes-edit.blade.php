@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@section('title', 'Modifier la note')
+
 @section('header')
     <h2 class="font-semibold text-sm text-gray-800 leading-tight flex justify-between items-center">
         <div>

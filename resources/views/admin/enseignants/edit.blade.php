@@ -71,7 +71,7 @@
                 <div class="px-6 py-5 bg-gradient-to-r from-gray-50 to-white border-b border-gray-200">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center">
-                            <div class="bg-blue-900 p-3 rounded-xl">
+                            <div class="bg-blue-100 p-3 rounded-xl">
                                 <svg class="w-6 h-6 text-blue-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                         d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
@@ -98,7 +98,7 @@
 
                 <!-- Barre d'information sur le matricule -->
                 <div class="px-6 pt-4">
-                    <div class="bg-blue-900 rounded-xl p-4 border border-indigo-100 flex items-center justify-between">
+                    <div class="bg-blue-50 rounded-xl p-4 border border-indigo-100 flex items-center justify-between">
                         <div class="flex items-center">
                             <div class="bg-indigo-200 p-2 rounded-lg">
                                 <svg class="w-5 h-5 text-blue-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -174,7 +174,7 @@
                                                 alt="{{ $enseignant->prenom }}" class="w-full h-full object-cover">
                                         @else
                                             <span class="text-2xl font-bold text-indigo-500">
-                                                {{ strtoupper(substr($enseignant->prenom ?? '', 0, 1)) }}{{ strtoupper(substr($enseignant->nom ?? '', 0, 1)) }}
+                                                {{ mb_strtoupper(mb_substr($enseignant->prenom ?? '', 0, 1)) }}{{ mb_strtoupper(mb_substr($enseignant->nom ?? '', 0, 1)) }}
                                             </span>
                                         @endif
                                     </div>

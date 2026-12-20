@@ -33,7 +33,7 @@
                         <div class="relative group">
                             <div class="flex items-center justify-center w-20 h-20 transition-all duration-300 transform border-2 shadow-2xl bg-white/20 backdrop-blur-sm rounded-2xl border-white/30 group-hover:scale-110">
                                 <span class="text-3xl font-bold text-white">
-                                    {{ substr($eleve->prenom, 0, 1) }}{{ substr($eleve->nom, 0, 1) }}
+                                    {{ mb_substr($eleve->prenom, 0, 1) }}{{ mb_substr($eleve->nom, 0, 1) }}
                                 </span>
                             </div>
                             <div class="absolute w-4 h-4 bg-green-400 border-2 border-blue-600 rounded-full -bottom-1 -right-1 animate-pulse"></div>

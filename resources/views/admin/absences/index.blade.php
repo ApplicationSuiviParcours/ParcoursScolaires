@@ -263,13 +263,13 @@
                 <thead class="bg-blue-900">
                     <tr>
                         <!-- Colonne Élève sticky -->
-                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-[10px] md:text-xs font-semibold text-orange-700 uppercase tracking-wider sticky left-0 bg-blue-900 z-10 min-w-[140px] md:min-w-[200px]">Élève</th>
-                        <th class="hidden md:table-cell px-6 py-4 text-left text-xs font-semibold text-orange-700 uppercase tracking-wider">Matière</th>
-                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-[10px] md:text-xs font-semibold text-orange-700 uppercase tracking-wider min-w-[80px]">Date</th>
-                        <th class="hidden lg:table-cell px-6 py-4 text-left text-xs font-semibold text-orange-700 uppercase tracking-wider">Horaire</th>
-                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-[10px] md:text-xs font-semibold text-orange-700 uppercase tracking-wider">Motif</th>
-                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-[10px] md:text-xs font-semibold text-orange-700 uppercase tracking-wider">Statut</th>
-                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-[10px] md:text-xs font-semibold text-orange-700 uppercase tracking-wider sticky right-0 bg-blue-900 z-10 shadow-[-4px_0_10px_rgba(0,0,0,0.05)] text-center">Actions</th>
+                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-[10px] md:text-xs font-semibold text-white uppercase tracking-wider sticky left-0 bg-blue-900 z-10 min-w-[140px] md:min-w-[200px]">Élève</th>
+                        <th class="hidden md:table-cell px-6 py-4 text-left text-xs font-semibold text-white uppercase tracking-wider">Matière</th>
+                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-[10px] md:text-xs font-semibold text-white uppercase tracking-wider min-w-[80px]">Date</th>
+                        <th class="hidden lg:table-cell px-6 py-4 text-left text-xs font-semibold text-white uppercase tracking-wider">Horaire</th>
+                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-[10px] md:text-xs font-semibold text-white uppercase tracking-wider">Motif</th>
+                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-[10px] md:text-xs font-semibold text-white uppercase tracking-wider">Statut</th>
+                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-[10px] md:text-xs font-semibold text-white uppercase tracking-wider sticky right-0 bg-blue-900 z-10 shadow-[-4px_0_10px_rgba(0,0,0,0.05)] text-center">Actions</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-200">
@@ -279,7 +279,7 @@
                             <td class="px-3 md:px-6 py-3 md:py-4 sticky left-0 bg-white group-hover:bg-orange-50/50 z-10">
                                 <div class="flex items-center">
                                     <div class="flex-shrink-0 h-8 w-8 md:h-10 md:w-10 bg-blue-900 rounded-lg md:rounded-xl flex items-center justify-center text-white font-bold text-sm md:text-lg shadow-lg group-hover:scale-110 transition-transform duration-300">
-                                        {{ strtoupper(substr($absence->eleve->prenom, 0, 1)) }}{{ strtoupper(substr($absence->eleve->nom, 0, 1)) }}
+                                        {{ mb_strtoupper(mb_substr($absence->eleve->prenom, 0, 1)) }}{{ mb_strtoupper(mb_substr($absence->eleve->nom, 0, 1)) }}
                                     </div>
                                     <div class="ml-2 md:ml-4 min-w-0">
                                         <div class="text-xs md:text-sm font-semibold text-gray-900 group-hover:text-orange-700 transition-colors duration-300 truncate">
@@ -294,7 +294,7 @@
                             <td class="hidden md:table-cell px-6 py-4">
                                 <div class="flex items-center">
                                     <div class="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center mr-2 flex-shrink-0">
-                                        <span class="text-blue-900 font-bold text-[10px] md:text-xs">{{ substr($absence->matiere->code ?? 'MT', 0, 3) }}</span>
+                                        <span class="text-blue-900 font-bold text-[10px] md:text-xs">{{ mb_substr($absence->matiere->code ?? 'MT', 0, 3) }}</span>
                                     </div>
                                     <span class="text-sm font-medium text-gray-900 truncate">{{ $absence->matiere->nom ?? 'Matière non précisée' }}</span>
                                 </div>
@@ -387,7 +387,7 @@
                                     </p>
                                     @if(!request()->anyFilled(['annee_scolaire_id', 'classe_id', 'matiere_id', 'justifiee']))
                                         <a href="{{ route('admin.absences.create') }}" 
-                                           class="inline-flex items-center px-5 py-2.5 md:px-6 md:py-3 bg-yellow-500 text-blue-900 font-bold hover:from-orange-700 hover:to-red-700 text-white font-semibold rounded-xl transition-all duration-300 transform hover:scale-105 text-sm md:text-base">
+                                           class="inline-flex items-center px-5 py-2.5 md:px-6 md:py-3 bg-yellow-500 text-blue-900 font-bold hover:from-orange-700 hover:to-red-700 font-semibold rounded-xl transition-all duration-300 transform hover:scale-105 text-sm md:text-base">
                                             <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
                                             </svg>

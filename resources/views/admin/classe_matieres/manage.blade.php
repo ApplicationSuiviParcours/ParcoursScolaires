@@ -162,7 +162,7 @@
                 <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
                     <div class="flex items-center">
                         <div class="w-12 h-12 sm:w-14 sm:h-14 bg-white/20 backdrop-blur-lg rounded-xl sm:rounded-2xl flex items-center justify-center mr-3 sm:mr-5">
-                            <span class="text-white font-bold text-xl sm:text-2xl">{{ substr($classe->nom, 0, 2) }}</span>
+                            <span class="text-white font-bold text-xl sm:text-2xl">{{ mb_substr($classe->nom, 0, 2) }}</span>
                         </div>
                         <div class="text-center sm:text-left">
                             <h2 class="text-xl sm:text-2xl font-bold text-white">{{ $classe->nom_complet }}</h2>
@@ -244,7 +244,7 @@
                                         <td class="px-4 sm:px-6 py-3 sm:py-4">
                                             <div class="flex items-center">
                                                 <div class="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center mr-2 sm:mr-3 flex-shrink-0">
-                                                    <span class="text-blue-900 font-bold text-xs">{{ substr($assignation->matiere->nom, 0, 2) }}</span>
+                                                    <span class="text-blue-900 font-bold text-xs">{{ mb_substr($assignation->matiere->nom, 0, 2) }}</span>
                                                 </div>
                                                 <div class="min-w-0">
                                                     <span class="text-xs sm:text-sm font-medium text-gray-900 block truncate">{{ $assignation->matiere->nom }}</span>

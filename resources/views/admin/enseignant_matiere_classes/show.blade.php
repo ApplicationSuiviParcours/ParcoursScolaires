@@ -56,7 +56,7 @@
             </div>
             <div class="flex flex-col sm:flex-row justify-center md:justify-end space-y-3 sm:space-y-0 sm:space-x-3 animate-fade-in-right">
                 <a href="{{ route('admin.enseignant_matiere_classes.edit', $enseignantMatiereClasse) }}" 
-                   class="group relative inline-flex items-center justify-center px-4 py-2.5 md:px-5 bg-yellow-500 hover:bg-yellow-600 text-white font-medium rounded-xl transition-all duration-300 transform hover:scale-105 hover:shadow-xl overflow-hidden text-sm">
+                   class="group relative inline-flex items-center justify-center px-4 py-2.5 md:px-5 bg-yellow-500 hover:bg-yellow-600 text-blue-900 font-medium rounded-xl transition-all duration-300 transform hover:scale-105 hover:shadow-xl overflow-hidden text-sm">
                     <span class="absolute inset-0 bg-white opacity-0 group-hover:opacity-20 transition-opacity duration-300"></span>
                     <svg class="w-5 h-5 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
@@ -142,7 +142,7 @@
                             @if($enseignantMatiereClasse->classe)
                                 <div class="flex flex-col sm:flex-row items-center text-center sm:text-left">
                                     <div class="w-10 h-10 md:w-12 md:h-12 bg-green-100 rounded-lg md:rounded-xl flex items-center justify-center mb-3 sm:mb-0 sm:mr-3 flex-shrink-0">
-                                        <span class="text-green-700 font-bold text-base md:text-lg">{{ substr($enseignantMatiereClasse->classe->nom, 0, 3) }}</span>
+                                        <span class="text-green-700 font-bold text-base md:text-lg">{{ mb_substr($enseignantMatiereClasse->classe->nom, 0, 3) }}</span>
                                     </div>
                                     <div>
                                         <p class="text-base md:text-lg font-bold text-gray-800">{{ $enseignantMatiereClasse->classe->nom }}</p>
@@ -168,7 +168,7 @@
                             @if($enseignantMatiereClasse->matiere)
                                 <div class="flex flex-col sm:flex-row items-center text-center sm:text-left">
                                     <div class="w-10 h-10 md:w-12 md:h-12 bg-blue-100 rounded-lg md:rounded-xl flex items-center justify-center mb-3 sm:mb-0 sm:mr-3 flex-shrink-0">
-                                        <span class="text-blue-900 font-bold text-sm md:text-base">{{ substr($enseignantMatiereClasse->matiere->code ?? 'MT', 0, 3) }}</span>
+                                        <span class="text-blue-900 font-bold text-sm md:text-base">{{ mb_substr($enseignantMatiereClasse->matiere->code ?? 'MT', 0, 3) }}</span>
                                     </div>
                                     <div>
                                         <p class="text-base md:text-lg font-bold text-gray-800">{{ $enseignantMatiereClasse->matiere->nom }}</p>
@@ -250,7 +250,7 @@
                         <a href="{{ route('admin.enseignant_matiere_classes.show', $affectation) }}" class="block p-3 md:p-4 bg-gray-50 rounded-lg md:rounded-xl hover:bg-gray-100 transition-all duration-300">
                             <div class="flex items-center">
                                 <div class="w-8 h-8 md:w-10 md:h-10 bg-blue-100 rounded-lg flex items-center justify-center mr-2 md:mr-3 flex-shrink-0">
-                                    <span class="text-blue-900 font-bold text-[10px] md:text-sm">{{ substr($affectation->matiere->code ?? 'MT', 0, 3) }}</span>
+                                    <span class="text-blue-900 font-bold text-[10px] md:text-sm">{{ mb_substr($affectation->matiere->code ?? 'MT', 0, 3) }}</span>
                                 </div>
                                 <div class="flex-1 min-w-0">
                                     <p class="font-medium text-gray-800 text-xs md:text-sm truncate">{{ $affectation->matiere->nom ?? 'N/A' }}</p>
@@ -269,7 +269,7 @@
 
         <!-- Zone de danger -->
         <div class="bg-white rounded-2xl md:rounded-3xl shadow-xl overflow-hidden border-l-4 md:border-l-8 border-red-500">
-            <div class="bg-blue-900 px-4 md:px-8 py-4 md:py-6">
+            <div class="bg-red-50 px-4 md:px-8 py-4 md:py-6">
                 <div class="flex items-center">
                     <div class="w-12 h-12 md:w-14 md:h-14 bg-red-500 rounded-xl md:rounded-2xl flex items-center justify-center mr-4 md:mr-5 flex-shrink-0">
                         <svg class="w-6 h-6 md:w-7 md:h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">

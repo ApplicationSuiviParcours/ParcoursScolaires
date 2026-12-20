@@ -229,7 +229,7 @@
                                     <td class="px-3 py-3 whitespace-nowrap">
                                         <div class="flex items-center gap-2">
                                             <div class="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                                                <span class="text-blue-900 font-bold text-xs">{{ strtoupper(substr($classe->niveau, 0, 2)) }}</span>
+                                                <span class="text-blue-900 font-bold text-xs">{{ mb_strtoupper(mb_substr($classe->niveau, 0, 2)) }}</span>
                                             </div>
                                             <span class="text-xs sm:text-sm font-medium text-gray-900">{{ $classe->niveau }}</span>
                                         </div>

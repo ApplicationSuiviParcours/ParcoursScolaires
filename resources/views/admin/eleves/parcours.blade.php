@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@section('title', 'Parcours académique')
+
 @section('header')
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <h2 class="text-lg sm:text-xl font-semibold leading-tight text-gray-800">
@@ -33,7 +35,7 @@
                             @if($eleve->photo)
                                 <img src="{{ asset('storage/' . $eleve->photo) }}" alt="{{ $eleve->nom_complet }}" class="w-full h-full object-cover">
                             @else
-                                <span class="text-4xl font-bold text-blue-900">{{ substr($eleve->prenom, 0, 1) }}{{ substr($eleve->nom, 0, 1) }}</span>
+                                <span class="text-4xl font-bold text-blue-900">{{ mb_substr($eleve->prenom, 0, 1) }}{{ mb_substr($eleve->nom, 0, 1) }}</span>
                             @endif
                         </div>
                     </div>
@@ -95,7 +97,7 @@
                                 <div class="relative flex flex-col md:flex-row items-center group">
                                     <!-- Point central avec année -->
                                     <div class="absolute left-8 md:left-1/2 transform -translate-x-1/2 flex items-center justify-center w-12 h-12 rounded-full bg-white border-4 border-indigo-600 shadow-xl z-10 transition-all duration-300 group-hover:scale-110 group-hover:bg-blue-900 group-hover:text-white">
-                                        <span class="text-[10px] font-bold">{{ substr($item['annee_scolaire']->nom, -4) }}</span>
+                                        <span class="text-[10px] font-bold">{{ mb_substr($item['annee_scolaire']->nom, -4) }}</span>
                                     </div>
                                     
                                     <!-- Contenu -->
@@ -185,7 +187,7 @@
                                                 @endphp
                                                 @if($moyenneAnneeAdmin !== null && $moyenneAnneeAdmin >= 10)
                                                     <a href="{{ route('admin.eleves.certificat', ['eleve' => $eleve->id, 'annee_scolaire_id' => $item['annee_scolaire']->id]) }}"
-                                                       class="inline-flex items-center gap-1 px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-[10px] font-black uppercase tracking-widest transition-all shadow-lg shadow-amber-200">
+                                                       class="inline-flex items-center gap-1 px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-[10px] font-black uppercase tracking-widest transition-all shadow-lg shadow-amber-200">
                                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                                                         </svg>

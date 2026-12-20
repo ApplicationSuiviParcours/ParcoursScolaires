@@ -47,7 +47,7 @@
         <!-- En-tête -->
         <div class="mb-4 md:mb-6">
             <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1 mb-2">
-                <h3 class="text-base md:text-lg font-medium text-gray-700">Modification élève</h3>
+                <h3 class="text-base md:text-lg font-medium text-gray-700 dark:text-gray-200">Modification élève</h3>
                 <span class="text-[10px] md:text-sm text-gray-500">Formulaire de modification</span>
             </div>
             <div class="w-full bg-gray-200 h-0.5">
@@ -111,7 +111,7 @@
                                     @else
                                         <div class="w-16 h-16 md:w-24 md:h-24 rounded-lg bg-gray-100 flex items-center justify-center border-2 border-indigo-100 shadow" id="photo-preview">
                                             <span class="text-xl md:text-3xl font-bold text-indigo-400">
-                                                {{ substr($eleve->prenom, 0, 1) }}{{ substr($eleve->nom, 0, 1) }}
+                                                {{ mb_substr($eleve->prenom, 0, 1) }}{{ mb_substr($eleve->nom, 0, 1) }}
                                             </span>
                                         </div>
                                     @endif

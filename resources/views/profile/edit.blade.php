@@ -61,7 +61,7 @@
                             <img src="{{ $user->photo_url }}" alt="Profile" class="h-14 w-14 rounded-full object-cover shadow-sm">
                         @else
                             <div class="h-14 w-14 rounded-full bg-blue-100 flex items-center justify-center text-indigo-500 font-bold text-xl">
-                                {{ strtoupper(substr($user->name, 0, 2)) }}
+                                {{ mb_strtoupper(mb_substr($user->name, 0, 2)) }}
                             </div>
                         @endif
                     </div>

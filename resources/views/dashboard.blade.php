@@ -111,7 +111,7 @@
                     <div class="bg-blue-900 rounded-xl shadow-lg overflow-hidden">
                         <div class="p-8 text-white">
                             <div class="flex items-center mb-4">
-                                <div class="bg-white bg-opacity-20 p-3 rounded-lg mr-4">
+                                <div class="bg-white/20 p-3 rounded-lg mr-4">
                                     <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
                                     </svg>
@@ -221,7 +221,7 @@
                     <!-- Info Card -->
                     <div class="bg-blue-900 rounded-xl shadow-lg p-6 text-white">
                         <div class="flex items-center mb-4">
-                            <div class="bg-white bg-opacity-20 p-2 rounded-lg mr-3">
+                            <div class="bg-white/20 p-2 rounded-lg mr-3">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                                 </svg>

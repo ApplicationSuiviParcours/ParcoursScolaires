@@ -13,7 +13,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
                     </svg>
                 </div>
-                <h1 class="text-3xl font-bold text-gray-800">Modifier le cours</h1>
+                <h1 class="text-3xl font-bold text-gray-800 dark:text-white">Modifier le cours</h1>
             </div>
             <div class="flex space-x-3">
                 <a href="{{ route('admin.emploi_du_temps.show', $emploiDuTemps) }}" 
@@ -238,7 +238,7 @@
                                 </span>
                             </label>
                             <input type="time" name="heure_debut" id="heure_debut" 
-                                   value="{{ old('heure_debut', substr($emploiDuTemps->heure_debut, 0, 5)) }}" required
+                                   value="{{ old('heure_debut', mb_substr($emploiDuTemps->heure_debut, 0, 5)) }}" required
                                    class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 @error('heure_debut') border-red-500 ring-2 ring-red-200 @enderror">
                             @error('heure_debut')
                                 <p class="text-sm text-red-600">{{ $message }}</p>
@@ -256,7 +256,7 @@
                                 </span>
                             </label>
                             <input type="time" name="heure_fin" id="heure_fin" 
-                                   value="{{ old('heure_fin', substr($emploiDuTemps->heure_fin, 0, 5)) }}" required
+                                   value="{{ old('heure_fin', mb_substr($emploiDuTemps->heure_fin, 0, 5)) }}" required
                                    class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 @error('heure_fin') border-red-500 ring-2 ring-red-200 @enderror">
                             @error('heure_fin')
                                 <p class="text-sm text-red-600">{{ $message }}</p>

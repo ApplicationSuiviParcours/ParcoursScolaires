@@ -51,7 +51,7 @@
             </div>
             <div class="flex flex-col sm:flex-row justify-center md:justify-end space-y-3 sm:space-y-0 sm:space-x-3 animate-fade-in-right">
                 <a href="{{ route('admin.matieres.edit', $matiere) }}" 
-                   class="group relative inline-flex items-center justify-center px-4 py-2.5 md:px-5 bg-yellow-500 hover:bg-yellow-600 text-white font-medium rounded-xl transition-all duration-300 transform hover:scale-105 hover:shadow-xl overflow-hidden text-sm">
+                   class="group relative inline-flex items-center justify-center px-4 py-2.5 md:px-5 bg-yellow-500 hover:bg-yellow-600 text-blue-900 font-medium rounded-xl transition-all duration-300 transform hover:scale-105 hover:shadow-xl overflow-hidden text-sm">
                     <span class="absolute inset-0 bg-white opacity-0 group-hover:opacity-20 transition-opacity duration-300"></span>
                     <svg class="w-4 h-4 md:w-5 md:h-5 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
@@ -106,7 +106,7 @@
             <div class="p-4 md:p-6">
                 <div class="flex flex-col sm:flex-row items-center sm:items-start mb-6 text-center sm:text-left">
                     <div class="w-16 h-16 md:w-20 md:h-20 bg-blue-900 rounded-2xl flex items-center justify-center text-white font-bold text-2xl md:text-3xl shadow-lg flex-shrink-0 mb-4 sm:mb-0 sm:mr-4">
-                        {{ substr($matiere->nom, 0, 2) }}
+                        {{ mb_substr($matiere->nom, 0, 2) }}
                     </div>
                     <div class="min-w-0">
                         <h2 class="text-xl md:text-2xl font-bold text-gray-800 truncate">{{ $matiere->nom }}</h2>
@@ -229,12 +229,12 @@
                         <div class="bg-red-50 rounded-xl p-3 md:p-4 text-center">
                             <p class="text-xs text-red-600 mb-1">Note minimum</p>
                             <p class="text-xl md:text-2xl font-bold text-red-700">{{ $stats['note_min'] }}</p>
-                            <p class="text-xs text-red-500">/20</p>
+                            <p class="text-xs text-red-700">/20</p>
                         </div>
                         <div class="bg-green-50 rounded-xl p-3 md:p-4 text-center">
                             <p class="text-xs text-green-600 mb-1">Note maximum</p>
                             <p class="text-xl md:text-2xl font-bold text-green-700">{{ $stats['note_max'] }}</p>
-                            <p class="text-xs text-green-500">/20</p>
+                            <p class="text-xs text-green-700">/20</p>
                         </div>
                     </div>
 
@@ -302,10 +302,10 @@
                     @if($classes->count() > 0)
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
                             @foreach($classes as $classe)
-                                <div class="bg-blue-900 rounded-xl md:rounded-2xl p-4 md:p-5 hover:shadow-lg transition-all duration-300">
+                                <div class="bg-gray-50 rounded-xl md:rounded-2xl p-4 md:p-5 hover:shadow-lg transition-all duration-300">
                                     <div class="flex items-center">
                                         <div class="w-10 h-10 md:w-12 md:h-12 bg-blue-900 rounded-lg md:rounded-xl flex items-center justify-center text-white font-bold text-base md:text-lg flex-shrink-0">
-                                            {{ substr($classe->nom, 0, 2) }}
+                                            {{ mb_substr($classe->nom, 0, 2) }}
                                         </div>
                                         <div class="ml-3 md:ml-4 min-w-0">
                                             <h4 class="font-bold text-gray-800 text-sm md:text-base truncate">{{ $classe->nom_complet }}</h4>
@@ -325,10 +325,10 @@
                     @if($enseignants->count() > 0)
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
                             @foreach($enseignants as $enseignant)
-                                <div class="bg-blue-900 rounded-xl md:rounded-2xl p-4 md:p-5 hover:shadow-lg transition-all duration-300">
+                                <div class="bg-gray-50 rounded-xl md:rounded-2xl p-4 md:p-5 hover:shadow-lg transition-all duration-300">
                                     <div class="flex items-center">
                                         <div class="w-10 h-10 md:w-12 md:h-12 bg-blue-900 rounded-lg md:rounded-xl flex items-center justify-center text-white font-bold text-base md:text-lg flex-shrink-0">
-                                            {{ substr($enseignant->prenom, 0, 1) }}{{ substr($enseignant->nom, 0, 1) }}
+                                            {{ mb_substr($enseignant->prenom, 0, 1) }}{{ mb_substr($enseignant->nom, 0, 1) }}
                                         </div>
                                         <div class="ml-3 md:ml-4 flex-1 min-w-0">
                                             <h4 class="font-bold text-gray-800 text-sm md:text-base truncate">{{ $enseignant->prenom }} {{ $enseignant->nom }}</h4>

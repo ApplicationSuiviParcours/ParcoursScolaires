@@ -203,7 +203,7 @@
         {{-- ── FILTRES ──────────────────────────────────────────────────── --}}
         <div class="bg-white rounded-xl sm:rounded-2xl md:rounded-3xl shadow-xl mb-6 sm:mb-8 md:mb-10 overflow-hidden transition-all duration-500 hover:shadow-2xl"
             x-data="{ open: true }">
-            <div class="bg-blue-900 px-3 sm:px-4 md:px-6 lg:px-8 py-3 sm:py-4 md:py-5 border-b border-gray-200 flex items-center justify-between cursor-pointer"
+            <div class="bg-gray-50 px-3 sm:px-4 md:px-6 lg:px-8 py-3 sm:py-4 md:py-5 border-b border-gray-200 flex items-center justify-between cursor-pointer"
                 @click="open = !open">
                 <div class="flex items-center space-x-1.5 sm:space-x-2 md:space-x-3 min-w-0">
                     <div
@@ -350,7 +350,7 @@
                         <button type="submit"
                             class="group inline-flex items-center justify-center px-4 sm:px-5 md:px-6 lg:px-8 py-1.5 sm:py-2 md:py-2.5 lg:py-3
                                        bg-yellow-500 text-blue-900 font-bold hover:from-indigo-700 hover:to-purple-700
-                                       text-white font-medium rounded-lg sm:rounded-xl transition-all duration-300 transform hover:scale-105 hover:shadow-xl text-xs sm:text-sm">
+                                       font-medium rounded-lg sm:rounded-xl transition-all duration-300 transform hover:scale-105 hover:shadow-xl text-xs sm:text-sm">
                             <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 md:w-5 md:h-5 mr-1.5 group-hover:animate-bounce flex-shrink-0" fill="none"
                                 stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -392,7 +392,7 @@
         {{-- ── TABLEAU / CARTES ──────────────────────────────────────────── --}}
         <div class="bg-white rounded-xl sm:rounded-2xl md:rounded-3xl shadow-xl overflow-hidden transition-all duration-500 hover:shadow-2xl">
             <!-- En-tête -->
-            <div class="bg-blue-900 px-3 sm:px-4 md:px-6 lg:px-8 py-3 sm:py-4 md:py-5 border-b border-gray-200">
+            <div class="bg-gray-50 px-3 sm:px-4 md:px-6 lg:px-8 py-3 sm:py-4 md:py-5 border-b border-gray-200">
                 <div class="flex items-center justify-between flex-wrap gap-2 sm:gap-3">
                     <div class="flex items-center space-x-1.5 sm:space-x-2 md:space-x-3 min-w-0">
                         <div
@@ -476,7 +476,7 @@
                                         <div class="relative flex-shrink-0">
                                             <div
                                                 class="w-8 h-8 lg:w-9 lg:h-9 xl:w-10 xl:h-10 bg-blue-900 rounded-lg sm:rounded-xl flex items-center justify-center text-white font-bold text-xs sm:text-sm shadow-lg group-hover:scale-110 transition-transform duration-300">
-                                                {{ strtoupper(substr($reinscription->eleve->prenom ?? '?', 0, 1)) }}{{ strtoupper(substr($reinscription->eleve->nom ?? '?', 0, 1)) }}
+                                                {{ mb_strtoupper(mb_substr($reinscription->eleve->prenom ?? '?', 0, 1)) }}{{ mb_strtoupper(mb_substr($reinscription->eleve->nom ?? '?', 0, 1)) }}
                                             </div>
                                             <div
                                                 class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 lg:w-3 lg:h-3 bg-green-400 border-2 border-white rounded-full group-hover:animate-ping">
@@ -627,7 +627,7 @@
                                 <div class="relative flex-shrink-0">
                                     <div
                                         class="w-9 h-9 sm:w-10 sm:h-10 bg-blue-900 rounded-xl sm:rounded-2xl flex items-center justify-center text-white font-bold text-xs sm:text-sm shadow-lg">
-                                        {{ strtoupper(substr($reinscription->eleve->prenom ?? '?', 0, 1)) }}{{ strtoupper(substr($reinscription->eleve->nom ?? '?', 0, 1)) }}
+                                        {{ mb_strtoupper(mb_substr($reinscription->eleve->prenom ?? '?', 0, 1)) }}{{ mb_strtoupper(mb_substr($reinscription->eleve->nom ?? '?', 0, 1)) }}
                                     </div>
                                     <div
                                         class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 sm:w-3 sm:h-3 bg-green-400 border-2 border-white rounded-full">

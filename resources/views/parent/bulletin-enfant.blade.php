@@ -22,7 +22,7 @@
         $mentionColors = [
             'Très bien' => 'from-green-500 to-emerald-600',
             'Bien' => 'from-blue-500 to-cyan-600',
-            'Assez bien' => 'from-yellow-500 to-amber-600',
+            'Assez bien' => 'from-yellow-600 to-yellow-700',
             'Passable' => 'from-orange-500 to-amber-600',
             'Insuffisant' => 'from-red-500 to-rose-600'
         ];
@@ -64,7 +64,7 @@
                                     <div
                                         class="flex items-center justify-center w-16 h-16 md:w-24 md:h-24 transition-all duration-300 border-4 shadow-2xl bg-white/20 backdrop-blur-xl rounded-xl md:rounded-2xl border-white/50 group-hover:scale-110 group-hover:shadow-purple-500/50">
                                         <span class="text-2xl md:text-4xl font-bold text-white drop-shadow-lg">
-                                            {{ substr($eleve->prenom, 0, 1) }}{{ substr($eleve->nom, 0, 1) }}
+                                            {{ mb_substr($eleve->prenom, 0, 1) }}{{ mb_substr($eleve->nom, 0, 1) }}
                                         </span>
                                     </div>
                                 </div>
@@ -392,7 +392,7 @@
                                         @endif
                                     </div>
                                     <div
-                                        class="p-2 md:p-3 transition-transform bg-blue-900 rounded-lg md:rounded-xl group-hover:scale-110">
+                                        class="p-2 md:p-3 transition-transform bg-blue-100 rounded-lg md:rounded-xl group-hover:scale-110">
                                         <svg class="w-5 h-5 md:w-8 md:h-8 text-yellow-600" fill="none" stroke="currentColor"
                                             viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -444,7 +444,7 @@
                                 <!-- Appréciation - responsive -->
                                 @if($bulletin->appreciation)
                                     <div
-                                        class="relative p-3 md:p-4 mb-3 md:mb-4 border border-yellow-100 bg-blue-900 rounded-lg md:rounded-xl">
+                                        class="relative p-3 md:p-4 mb-3 md:mb-4 border border-yellow-100 bg-yellow-50 rounded-lg md:rounded-xl">
                                         <svg class="absolute w-6 h-6 md:w-8 md:h-8 top-1 md:top-2 right-1 md:right-2 text-yellow-200/50"
                                             fill="currentColor" viewBox="0 0 24 24">
                                             <path

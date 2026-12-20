@@ -69,7 +69,7 @@
                                             class="h-full w-full object-cover">
                                     @else
                                         <span class="text-3xl sm:text-4xl font-bold text-white">
-                                            {{ strtoupper(substr($enseignant->prenom ?? '', 0, 1)) }}{{ strtoupper(substr($enseignant->nom ?? '', 0, 1)) }}
+                                            {{ mb_strtoupper(mb_substr($enseignant->prenom ?? '', 0, 1)) }}{{ mb_strtoupper(mb_substr($enseignant->nom ?? '', 0, 1)) }}
                                         </span>
                                     @endif
                                 </div>
@@ -150,7 +150,7 @@
                 <!-- Informations personnelles -->
                 <div class="bg-white rounded-xl sm:rounded-2xl shadow border border-gray-100 overflow-hidden">
                     <div
-                        class="bg-blue-900 px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-200">
+                        class="bg-blue-50 px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-200">
                         <div class="flex items-center">
                             <div class="bg-blue-200 p-1.5 sm:p-2 rounded-lg">
                                 <svg class="w-4 h-4 sm:w-5 sm:h-5 text-blue-700" fill="none" stroke="currentColor"
@@ -199,7 +199,7 @@
                 <!-- Coordonnées -->
                 <div class="bg-white rounded-xl sm:rounded-2xl shadow border border-gray-100 overflow-hidden">
                     <div
-                        class="bg-blue-900 px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-200">
+                        class="bg-blue-50 px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-200">
                         <div class="flex items-center">
                             <div class="bg-green-200 p-1.5 sm:p-2 rounded-lg">
                                 <svg class="w-4 h-4 sm:w-5 sm:h-5 text-green-700" fill="none" stroke="currentColor"
@@ -236,7 +236,7 @@
                 <!-- Statistiques -->
                 <div class="bg-white rounded-xl sm:rounded-2xl shadow border border-gray-100 overflow-hidden">
                     <div
-                        class="bg-blue-900 px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-200">
+                        class="bg-blue-50 px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-200">
                         <div class="flex items-center">
                             <div class="bg-purple-200 p-1.5 sm:p-2 rounded-lg">
                                 <svg class="w-4 h-4 sm:w-5 sm:h-5 text-blue-900" fill="none" stroke="currentColor"

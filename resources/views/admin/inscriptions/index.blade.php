@@ -101,7 +101,7 @@
                 <div class="bg-blue-900 px-4 sm:px-6 py-4">
                     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                         <div class="flex items-center space-x-3">
-                            <div class="p-2 bg-white bg-opacity-20 rounded-lg backdrop-filter backdrop-blur-lg">
+                            <div class="p-2 bg-white/20 rounded-lg backdrop-filter backdrop-blur-lg">
                                 <svg class="w-5 h-5 sm:w-6 sm:h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                                 </svg>
@@ -112,7 +112,7 @@
                             </div>
                         </div>
                         <div class="flex gap-2 justify-end">
-                            <button onclick="resetFilters()" class="inline-flex items-center px-3 sm:px-4 py-2 bg-white bg-opacity-20 hover:bg-opacity-30 text-white rounded-lg transition duration-200 text-xs sm:text-sm font-medium">
+                            <button onclick="resetFilters()" class="inline-flex items-center px-3 sm:px-4 py-2 bg-white/20 hover:bg-white/30 text-white rounded-lg transition duration-200 text-xs sm:text-sm font-medium">
                                 <svg class="w-4 h-4 mr-1 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
                                 </svg>
@@ -233,7 +233,7 @@
                                         <div class="flex items-center">
                                             <div class="flex-shrink-0 h-8 w-8 sm:h-10 sm:w-10 bg-blue-900 rounded-full flex items-center justify-center shadow-md">
                                                 <span class="text-white font-semibold text-xs sm:text-sm">
-                                                    {{ substr($inscription->eleve->prenom ?? 'N', 0, 1) }}{{ substr($inscription->eleve->nom ?? 'A', 0, 1) }}
+                                                    {{ mb_substr($inscription->eleve->prenom ?? 'N', 0, 1) }}{{ mb_substr($inscription->eleve->nom ?? 'A', 0, 1) }}
                                                 </span>
                                             </div>
                                             <div class="ml-2 sm:ml-4">

@@ -33,7 +33,7 @@
                         </svg>
                     </div>
                     <div>
-                        <h3 class="text-base md:text-lg font-semibold text-gray-800">Modification de la classe</h3>
+                        <h3 class="text-base md:text-lg font-semibold text-gray-800 dark:text-gray-200">Modification de la classe</h3>
                         <p class="text-xs md:text-sm text-gray-500 hidden sm:block">Modifiez les informations ci-dessous</p>
                     </div>
                 </div>
@@ -293,7 +293,7 @@
         </div>
 
         <!-- Message d'aide -->
-        <div class="mt-4 md:mt-6 bg-blue-900/50 rounded-xl p-4 md:p-5 border border-amber-100">
+        <div class="mt-4 md:mt-6 bg-amber-50 rounded-xl p-4 md:p-5 border border-amber-100">
             <div class="flex items-start">
                 <div class="flex-shrink-0">
                     <div class="bg-amber-200 p-1.5 md:p-2 rounded-lg">

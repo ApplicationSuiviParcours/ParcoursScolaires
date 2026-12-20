@@ -79,7 +79,7 @@
             </div>
             <div class="mt-6 md:mt-0 flex justify-center md:justify-end space-x-3 animate-fade-in-right">
                 <a href="{{ route('admin.classe_matieres.edit', $classeMatiere) }}" 
-                   class="group relative inline-flex items-center px-3 sm:px-5 py-2 sm:py-2.5 bg-yellow-500 hover:bg-yellow-600 text-white text-sm font-medium rounded-xl transition-all duration-300 transform hover:scale-105 hover:shadow-xl overflow-hidden">
+                   class="group relative inline-flex items-center px-3 sm:px-5 py-2 sm:py-2.5 bg-yellow-500 hover:bg-yellow-600 text-blue-900 text-sm font-medium rounded-xl transition-all duration-300 transform hover:scale-105 hover:shadow-xl overflow-hidden">
                     <span class="absolute inset-0 bg-white opacity-0 group-hover:opacity-20 transition-opacity duration-300"></span>
                     <svg class="w-4 h-4 sm:w-5 sm:h-5 mr-1 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
@@ -140,7 +140,7 @@
                             @if($classeMatiere->classe)
                                 <div class="flex items-center">
                                     <div class="w-10 h-10 sm:w-12 sm:h-12 bg-blue-100 rounded-lg sm:rounded-xl flex items-center justify-center mr-3 flex-shrink-0">
-                                        <span class="text-blue-700 font-bold text-base sm:text-lg">{{ substr($classeMatiere->classe->nom, 0, 2) }}</span>
+                                        <span class="text-blue-700 font-bold text-base sm:text-lg">{{ mb_substr($classeMatiere->classe->nom, 0, 2) }}</span>
                                     </div>
                                     <div>
                                         <p class="text-base sm:text-lg font-bold text-gray-800">{{ $classeMatiere->classe->nom }}</p>
@@ -162,7 +162,7 @@
                             @if($classeMatiere->matiere)
                                 <div class="flex items-center">
                                     <div class="w-10 h-10 sm:w-12 sm:h-12 bg-blue-100 rounded-lg sm:rounded-xl flex items-center justify-center mr-3 flex-shrink-0">
-                                        <span class="text-blue-900 font-bold text-xs sm:text-sm">{{ substr($classeMatiere->matiere->code ?? 'MT', 0, 3) }}</span>
+                                        <span class="text-blue-900 font-bold text-xs sm:text-sm">{{ mb_substr($classeMatiere->matiere->code ?? 'MT', 0, 3) }}</span>
                                     </div>
                                     <div>
                                         <p class="text-base sm:text-lg font-bold text-gray-800">{{ $classeMatiere->matiere->nom }}</p>

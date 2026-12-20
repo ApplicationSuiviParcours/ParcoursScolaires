@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@section('title', 'Nouvelle note')
+
 @section('header')
     <h2 class="font-semibold text-sm text-gray-800 leading-tight">
         <a href="{{ route('enseignant.notes.index') }}" class="text-gray-500 hover:text-emerald-600 transition-colors mr-2">Notes</a> 

@@ -107,7 +107,7 @@
                                 <!-- Avatar utilisateur - Responsive -->
                                 <div class="relative">
                                     <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-blue-900 flex items-center justify-center text-white font-semibold text-xs sm:text-sm shadow-sm">
-                                        {{ substr(Auth::user()->name, 0, 1) }}{{ substr(Auth::user()->name, strpos(Auth::user()->name, ' ') + 1, 1) ?? '' }}
+                                        {{ mb_substr(Auth::user()->name, 0, 1) }}{{ mb_substr(Auth::user()->name, mb_strpos(Auth::user()->name, ' ') + 1, 1) ?? '' }}
                                     </div>
                                     <span class="absolute bottom-0 right-0 w-2 h-2 sm:w-2.5 sm:h-2.5 bg-green-500 border-2 border-white rounded-full"></span>
                                 </div>
@@ -129,7 +129,7 @@
 
                         <x-slot name="content">
                             <!-- En-tête du dropdown - Responsive -->
-                            <div class="px-3 sm:px-4 py-2 sm:py-3 border-b border-gray-100 bg-blue-900">
+                            <div class="px-3 sm:px-4 py-2 sm:py-3 border-b border-gray-100 bg-blue-50">
                                 <p class="text-[10px] sm:text-xs text-gray-500">Connecté en tant que</p>
                                 <p class="text-xs sm:text-sm font-semibold text-gray-700 truncate">{{ Auth::user()->email }}</p>
                             </div>
@@ -177,10 +177,10 @@
     <!-- Responsive Navigation Menu avec design amélioré - Responsive -->
     <div :class="{'block': open, 'hidden': !open}" class="hidden sm:hidden bg-white border-t border-gray-100 shadow-lg">
         <!-- Informations utilisateur mobile - Responsive -->
-        <div class="px-3 sm:px-4 py-2 sm:py-3 bg-blue-900">
+        <div class="px-3 sm:px-4 py-2 sm:py-3 bg-gray-50">
             <div class="flex items-center">
                 <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-blue-900 flex items-center justify-center text-white font-semibold text-sm sm:text-base">
-                    {{ substr(Auth::user()->name, 0, 1) }}{{ substr(Auth::user()->name, strpos(Auth::user()->name, ' ') + 1, 1) ?? '' }}
+                    {{ mb_substr(Auth::user()->name, 0, 1) }}{{ mb_substr(Auth::user()->name, mb_strpos(Auth::user()->name, ' ') + 1, 1) ?? '' }}
                 </div>
                 <div class="ml-2 sm:ml-3 min-w-0">
                     <div class="font-medium text-sm sm:text-base text-gray-800 truncate">{{ Auth::user()->name }}</div>

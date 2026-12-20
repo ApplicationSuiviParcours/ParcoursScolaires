@@ -241,7 +241,7 @@
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
                         <div class="flex items-center">
                             <div class="w-12 h-12 sm:w-14 sm:h-14 bg-white/20 backdrop-blur-lg rounded-xl flex items-center justify-center mr-3 sm:mr-4">
-                                <span class="text-white font-bold text-xl sm:text-2xl">{{ substr($classe->nom, 0, 2) }}</span>
+                                <span class="text-white font-bold text-xl sm:text-2xl">{{ mb_substr($classe->nom, 0, 2) }}</span>
                             </div>
                             <div>
                                 <h2 class="text-xl sm:text-2xl font-bold text-white">
@@ -283,7 +283,7 @@
                                             <td class="px-4 sm:px-6 py-3 sm:py-4">
                                                 <div class="flex items-center">
                                                     <div class="w-8 h-8 sm:w-10 sm:h-10 bg-blue-900 rounded-lg flex items-center justify-center mr-2 sm:mr-3 text-white font-bold text-xs sm:text-sm shadow">
-                                                        {{ substr($assignation->matiere->nom, 0, 2) }}
+                                                        {{ mb_substr($assignation->matiere->nom, 0, 2) }}
                                                     </div>
                                                     <span class="text-xs sm:text-sm font-medium text-gray-900">
                                                         {{ $assignation->matiere->nom }}
@@ -291,7 +291,7 @@
                                                 </div>
                                             </td>
                                             <td class="px-6 py-4 hidden sm:table-cell">
-                                                <span class="px-3 py-1 bg-blue-900 text-blue-700 text-xs font-medium rounded-full border border-blue-200">
+                                                <span class="px-3 py-1 bg-blue-50 text-blue-700 text-xs font-medium rounded-full border border-blue-200">
                                                     {{ $assignation->matiere->code }}
                                                 </span>
                                             </td>

@@ -276,7 +276,7 @@
                                     $bgColor = $index % 2 == 0 ? 'bg-white' : 'bg-gray-50/50';
                                     $noteClass = $noteValue >= 16 ? 'from-green-500 to-green-600 text-green-800 bg-green-100' : 
                                                 ($noteValue >= 14 ? 'from-blue-500 to-blue-600 text-blue-800 bg-blue-100' : 
-                                                ($noteValue >= 10 ? 'from-yellow-500 to-yellow-600 text-yellow-800 bg-yellow-100' : 
+                                                ($noteValue >= 10 ? 'from-yellow-600 to-yellow-700 text-yellow-800 bg-yellow-100' : 
                                                 'from-red-500 to-red-600 text-red-800 bg-red-100'));
                                     
                                     $appreciation = '-';
@@ -298,7 +298,7 @@
                                     <td class="px-2 py-2 whitespace-nowrap sm:px-3 sm:py-3 md:px-4 md:py-4">
                                         <div class="flex items-center">
                                             <div class="flex items-center justify-center w-5 h-5 mr-1 rounded-lg shadow-md sm:w-6 sm:h-6 sm:mr-2 md:w-8 md:h-8 md:mr-3 bg-blue-900">
-                                                <span class="text-[10px] font-bold text-white sm:text-xs md:text-sm">{{ substr($note->evaluation->matiere->nom ?? 'M', 0, 2) }}</span>
+                                                <span class="text-[10px] font-bold text-white sm:text-xs md:text-sm">{{ mb_substr($note->evaluation->matiere->nom ?? 'M', 0, 2) }}</span>
                                             </div>
                                             <span class="text-xs font-medium text-gray-900 sm:text-sm truncate max-w-[80px] sm:max-w-none">{{ optional($note->evaluation->matiere)->nom ?? '-' }}</span>
                                         </div>

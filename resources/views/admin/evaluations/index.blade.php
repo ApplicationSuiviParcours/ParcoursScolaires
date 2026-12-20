@@ -14,7 +14,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                     </svg>
                 </div>
-                <h1 class="text-2xl sm:text-3xl font-bold text-gray-800">Évaluations</h1>
+                <h1 class="text-2xl sm:text-3xl font-bold text-gray-800 dark:text-white">Évaluations</h1>
             </div>
             <!-- Boutons header : empilés sur mobile, en ligne sur sm+ -->
             <div class="flex flex-wrap gap-2 w-full sm:w-auto">
@@ -294,19 +294,19 @@
                 <!-- VUE TABLEAU — visible sur lg+ -->
                 <div class="hidden lg:block overflow-x-auto">
                     <table class="min-w-full divide-y divide-gray-200">
-                        <thead class="bg-blue-900/80">
+                        <thead class="bg-blue-900">
                             <tr>
-                                <th class="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">ID</th>
-                                <th class="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Nom</th>
-                                <th class="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Type</th>
-                                <th class="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Classe</th>
-                                <th class="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Matière</th>
-                                <th class="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Date</th>
-                                <th class="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Coef.</th>
-                                <th class="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Barème</th>
-                                <th class="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Notes</th>
-                                <th class="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Statut</th>
-                                <th class="px-6 py-4 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Actions</th>
+                                <th class="px-6 py-4 text-left text-xs font-medium text-white uppercase tracking-wider">ID</th>
+                                <th class="px-6 py-4 text-left text-xs font-medium text-white uppercase tracking-wider">Nom</th>
+                                <th class="px-6 py-4 text-left text-xs font-medium text-white uppercase tracking-wider">Type</th>
+                                <th class="px-6 py-4 text-left text-xs font-medium text-white uppercase tracking-wider">Classe</th>
+                                <th class="px-6 py-4 text-left text-xs font-medium text-white uppercase tracking-wider">Matière</th>
+                                <th class="px-6 py-4 text-left text-xs font-medium text-white uppercase tracking-wider">Date</th>
+                                <th class="px-6 py-4 text-left text-xs font-medium text-white uppercase tracking-wider">Coef.</th>
+                                <th class="px-6 py-4 text-left text-xs font-medium text-white uppercase tracking-wider">Barème</th>
+                                <th class="px-6 py-4 text-left text-xs font-medium text-white uppercase tracking-wider">Notes</th>
+                                <th class="px-6 py-4 text-left text-xs font-medium text-white uppercase tracking-wider">Statut</th>
+                                <th class="px-6 py-4 text-left text-xs font-medium text-white uppercase tracking-wider">Actions</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-200">
@@ -584,7 +584,7 @@
                 </div>
 
                 <!-- Pagination -->
-                <div class="px-4 sm:px-6 py-4 bg-blue-900/80 border-t border-gray-200">
+                <div class="px-4 sm:px-6 py-4 bg-gray-50 border-t border-gray-200">
                     <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                         <div class="text-sm text-gray-700">
                             Affichage de <span class="font-medium">{{ $evaluations->firstItem() ?? 0 }}</span>

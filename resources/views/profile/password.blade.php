@@ -7,7 +7,7 @@
     <div class="max-w-3xl mx-auto">
         <!-- En-tête - Responsive -->
         <div class="mb-4 sm:mb-5 md:mb-6">
-            <h1 class="text-xl sm:text-2xl md:text-3xl font-bold text-gray-800">Changer mon mot de passe</h1>
+            <h1 class="text-xl sm:text-2xl md:text-3xl font-bold text-gray-800 dark:text-white">Changer mon mot de passe</h1>
             <p class="text-sm sm:text-base text-gray-600 mt-1">Modifiez votre mot de passe pour sécuriser votre compte</p>
         </div>
 

@@ -206,7 +206,7 @@ class ParentEleve extends Model
         $colors = [
             'bg-blue-500',
             'bg-green-500',
-            'bg-yellow-500',
+            'bg-yellow-600',
             'bg-red-500',
             'bg-purple-500',
             'bg-pink-500',
@@ -247,7 +247,7 @@ class ParentEleve extends Model
     public static function genererMatricule($nom)
     {
         $annee = date('Y');
-        $premiereLettre = strtoupper(substr(trim($nom), 0, 1));
+        $premiereLettre = (strtoupper(substr(\Illuminate\Support\Str::ascii(trim($nom)), 0, 1)) ?: 'X');
 
         if (!preg_match('/[A-Z]/', $premiereLettre)) {
             $premiereLettre = 'X';

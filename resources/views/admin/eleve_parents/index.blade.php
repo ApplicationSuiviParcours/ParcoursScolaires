@@ -10,7 +10,7 @@
         <div class="container mx-auto px-3 sm:px-4 md:px-6 relative">
             <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-1.5 sm:gap-2">
                 <div class="flex items-center space-x-2 sm:space-x-3 md:space-x-4">
-                    <div class="p-1.5 sm:p-2 md:p-3 bg-white bg-opacity-20 rounded-lg sm:rounded-xl md:rounded-2xl backdrop-filter backdrop-blur-lg">
+                    <div class="p-1.5 sm:p-2 md:p-3 bg-white/20 rounded-lg sm:rounded-xl md:rounded-2xl backdrop-filter backdrop-blur-lg">
                         <i class="fas fa-handshake text-sm sm:text-base md:text-lg lg:text-2xl text-white"></i>
                     </div>
                     <div>
@@ -190,7 +190,7 @@
                                     <div class="flex items-center">
                                         <div class="h-6 w-6 sm:h-7 sm:w-7 md:h-8 md:w-8 lg:h-10 lg:w-10 rounded-lg md:rounded-xl bg-blue-100 flex items-center justify-center flex-shrink-0">
                                             <span class="text-blue-900 font-bold text-[8px] sm:text-[9px] md:text-xs lg:text-sm">
-                                                {{ strtoupper(substr($relation->eleve->prenom, 0, 1)) }}{{ strtoupper(substr($relation->eleve->nom, 0, 1)) }}
+                                                {{ mb_strtoupper(mb_substr($relation->eleve->prenom, 0, 1)) }}{{ mb_strtoupper(mb_substr($relation->eleve->nom, 0, 1)) }}
                                             </span>
                                         </div>
                                         <div class="ml-1.5 sm:ml-2 md:ml-3 lg:ml-4 overflow-hidden">
@@ -203,7 +203,7 @@
                                     <div class="flex items-center">
                                         <div class="h-6 w-6 sm:h-7 sm:w-7 md:h-8 md:w-8 lg:h-10 lg:w-10 rounded-lg md:rounded-xl bg-green-100 flex items-center justify-center flex-shrink-0">
                                             <span class="text-green-700 font-bold text-[8px] sm:text-[9px] md:text-xs lg:text-sm">
-                                                {{ strtoupper(substr($relation->parentEleve->prenom, 0, 1)) }}{{ strtoupper(substr($relation->parentEleve->nom, 0, 1)) }}
+                                                {{ mb_strtoupper(mb_substr($relation->parentEleve->prenom, 0, 1)) }}{{ mb_strtoupper(mb_substr($relation->parentEleve->nom, 0, 1)) }}
                                             </span>
                                         </div>
                                         <div class="ml-1.5 sm:ml-2 md:ml-3 lg:ml-4 overflow-hidden">

@@ -206,7 +206,7 @@
                         </div>
 
                         <!-- Récapitulatif -->
-                        <div class="mt-6 md:mt-8 p-4 bg-blue-900 rounded-xl md:rounded-2xl border border-green-200" id="recapSection" style="display: none;">
+                        <div class="mt-6 md:mt-8 p-4 bg-green-50 rounded-xl md:rounded-2xl border border-green-200" id="recapSection" style="display: none;">
                             <h4 class="text-xs md:text-sm font-medium text-green-800 mb-3 flex items-center">
                                 <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>

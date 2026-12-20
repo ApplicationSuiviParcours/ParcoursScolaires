@@ -56,12 +56,12 @@
             <table class="min-w-full divide-y divide-gray-200">
                 <thead class="bg-blue-900">
                     <tr>
-                        <th class="px-4 py-3 text-left text-xs font-semibold text-blue-900 uppercase">Destinataire</th>
-                        <th class="px-4 py-3 text-left text-xs font-semibold text-blue-900 uppercase">Type</th>
-                        <th class="px-4 py-3 text-left text-xs font-semibold text-blue-900 uppercase">Titre</th>
-                        <th class="px-4 py-3 text-left text-xs font-semibold text-blue-900 uppercase hidden md:table-cell">Message</th>
-                        <th class="px-4 py-3 text-left text-xs font-semibold text-blue-900 uppercase">Statut</th>
-                        <th class="px-4 py-3 text-left text-xs font-semibold text-blue-900 uppercase">Date</th>
+                        <th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase">Destinataire</th>
+                        <th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase">Type</th>
+                        <th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase">Titre</th>
+                        <th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase hidden md:table-cell">Message</th>
+                        <th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase">Statut</th>
+                        <th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase">Date</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">
@@ -79,7 +79,7 @@
                             <td class="px-4 py-3">
                                 <div class="flex items-center gap-2">
                                     <div class="w-8 h-8 rounded-lg bg-blue-900 flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
-                                        {{ strtoupper(substr($notif->user?->name ?? '?', 0, 1)) }}
+                                        {{ mb_strtoupper(mb_substr($notif->user?->name ?? '?', 0, 1)) }}
                                     </div>
                                     <div>
                                         <p class="text-sm font-medium text-gray-900">{{ $notif->user?->name ?? 'Inconnu' }}</p>

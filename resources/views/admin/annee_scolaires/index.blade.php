@@ -242,11 +242,11 @@
                 <thead class="bg-blue-900">
                     <tr>
                         <!-- Colonne Nom sticky -->
-                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-[10px] md:text-xs font-semibold text-teal-700 uppercase tracking-wider sticky left-0 bg-blue-900 z-10 min-w-[140px] md:min-w-[200px]">Nom</th>
-                        <th class="hidden md:table-cell px-6 py-4 text-left text-xs font-semibold text-teal-700 uppercase tracking-wider">Période</th>
-                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-[10px] md:text-xs font-semibold text-teal-700 uppercase tracking-wider min-w-[80px]">Statut</th>
-                        <th class="hidden lg:table-cell px-6 py-4 text-left text-xs font-semibold text-teal-700 uppercase tracking-wider">Statistiques</th>
-                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-[10px] md:text-xs font-semibold text-teal-700 uppercase tracking-wider min-w-[120px]">Actions</th>
+                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-[10px] md:text-xs font-semibold text-white uppercase tracking-wider sticky left-0 bg-blue-900 z-10 min-w-[140px] md:min-w-[200px]">Nom</th>
+                        <th class="hidden md:table-cell px-6 py-4 text-left text-xs font-semibold text-white uppercase tracking-wider">Période</th>
+                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-[10px] md:text-xs font-semibold text-white uppercase tracking-wider min-w-[80px]">Statut</th>
+                        <th class="hidden lg:table-cell px-6 py-4 text-left text-xs font-semibold text-white uppercase tracking-wider">Statistiques</th>
+                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-[10px] md:text-xs font-semibold text-white uppercase tracking-wider min-w-[120px]">Actions</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-200">
@@ -256,7 +256,7 @@
                             <td class="px-3 md:px-6 py-3 md:py-4 sticky left-0 bg-white group-hover:bg-teal-50/50 z-10">
                                 <div class="flex items-center">
                                     <div class="flex-shrink-0 h-8 w-8 md:h-10 md:w-10 bg-blue-900 rounded-lg md:rounded-xl flex items-center justify-center text-white font-bold text-sm md:text-lg shadow group-hover:scale-110 transition-transform duration-300">
-                                        {{ substr($annee->nom, 0, 2) }}
+                                        {{ mb_substr($annee->nom, 0, 2) }}
                                     </div>
                                     <div class="ml-2 md:ml-4 min-w-0">
                                         <div class="text-xs md:text-sm font-semibold text-gray-900 group-hover:text-teal-700 transition-colors duration-300 truncate">
@@ -361,7 +361,7 @@
                                     </p>
                                     @if(!request()->anyFilled(['search', 'active', 'date_debut_min', 'date_debut_max']))
                                         <a href="{{ route('admin.annee_scolaires.create') }}" 
-                                           class="inline-flex items-center px-5 py-2.5 md:px-6 md:py-3 bg-yellow-500 text-blue-900 font-bold hover:from-teal-700 hover:to-cyan-700 text-white font-semibold rounded-xl transition-all duration-300 transform hover:scale-105 text-sm md:text-base">
+                                           class="inline-flex items-center px-5 py-2.5 md:px-6 md:py-3 bg-yellow-500 text-blue-900 font-bold hover:from-teal-700 hover:to-cyan-700 font-semibold rounded-xl transition-all duration-300 transform hover:scale-105 text-sm md:text-base">
                                             <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
                                             </svg>

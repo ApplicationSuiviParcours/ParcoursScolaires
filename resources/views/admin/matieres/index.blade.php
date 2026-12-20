@@ -283,12 +283,12 @@
             <table class="min-w-full divide-y divide-gray-200">
                 <thead class="bg-blue-900">
                     <tr>
-                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-xs font-semibold text-blue-900 uppercase tracking-wider">Code</th>
-                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-xs font-semibold text-blue-900 uppercase tracking-wider">Nom</th>
-                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-xs font-semibold text-blue-900 uppercase tracking-wider">Coef.</th>
-                        <th class="hidden lg:table-cell px-6 py-4 text-left text-xs font-semibold text-blue-900 uppercase tracking-wider">Description</th>
-                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-xs font-semibold text-blue-900 uppercase tracking-wider">Stats</th>
-                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-xs font-semibold text-blue-900 uppercase tracking-wider">Actions</th>
+                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-xs font-semibold text-white uppercase tracking-wider">Code</th>
+                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-xs font-semibold text-white uppercase tracking-wider">Nom</th>
+                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-xs font-semibold text-white uppercase tracking-wider">Coef.</th>
+                        <th class="hidden lg:table-cell px-6 py-4 text-left text-xs font-semibold text-white uppercase tracking-wider">Description</th>
+                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-xs font-semibold text-white uppercase tracking-wider">Stats</th>
+                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-xs font-semibold text-white uppercase tracking-wider">Actions</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-200 bg-white">
@@ -302,7 +302,7 @@
                             <td class="px-3 md:px-6 py-3 md:py-4">
                                 <div class="flex items-center">
                                     <div class="flex-shrink-0 h-8 w-8 md:h-10 md:w-10 bg-blue-900 rounded-lg md:rounded-xl flex items-center justify-center text-white font-bold text-sm md:text-lg shadow-lg group-hover:scale-110 transition-transform duration-300">
-                                        {{ substr($matiere->nom, 0, 2) }}
+                                        {{ mb_substr($matiere->nom, 0, 2) }}
                                     </div>
                                     <div class="ml-3 md:ml-4">
                                         <div class="text-xs md:text-sm font-semibold text-gray-900 group-hover:text-blue-900 transition-colors duration-300 truncate max-w-[100px] sm:max-w-none">
@@ -383,7 +383,7 @@
                                     </p>
                                     @if(!request()->anyFilled(['search', 'coefficient_min', 'coefficient_max']))
                                         <a href="{{ route('admin.matieres.create') }}" 
-                                           class="inline-flex items-center px-5 py-2.5 md:px-6 md:py-3 bg-yellow-500 text-blue-900 font-bold hover:from-indigo-700 hover:to-purple-700 text-white font-semibold rounded-xl transition-all duration-300 transform hover:scale-105 text-sm md:text-base">
+                                           class="inline-flex items-center px-5 py-2.5 md:px-6 md:py-3 bg-yellow-500 text-blue-900 font-bold hover:from-indigo-700 hover:to-purple-700 font-semibold rounded-xl transition-all duration-300 transform hover:scale-105 text-sm md:text-base">
                                             <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
                                             </svg>

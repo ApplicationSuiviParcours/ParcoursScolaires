@@ -51,7 +51,7 @@
             </div>
             <div class="mt-6 md:mt-0 flex justify-center md:justify-end space-x-3 animate-fade-in-right">
                 <a href="{{ route('admin.annee_scolaires.edit', $anneeScolaire) }}" 
-                   class="group relative inline-flex items-center px-3 sm:px-5 py-2 sm:py-2.5 bg-yellow-500 hover:bg-yellow-600 text-white text-sm font-medium rounded-xl transition-all duration-300 transform hover:scale-105 hover:shadow-xl overflow-hidden">
+                   class="group relative inline-flex items-center px-3 sm:px-5 py-2 sm:py-2.5 bg-yellow-500 hover:bg-yellow-600 text-blue-900 text-sm font-medium rounded-xl transition-all duration-300 transform hover:scale-105 hover:shadow-xl overflow-hidden">
                     <span class="absolute inset-0 bg-white opacity-0 group-hover:opacity-20 transition-opacity duration-300"></span>
                     <svg class="w-4 h-4 sm:w-5 sm:h-5 mr-1 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
@@ -113,7 +113,7 @@
                 <div class="p-4 sm:p-6">
                     <div class="flex items-center mb-4 sm:mb-6">
                         <div class="w-12 h-12 sm:w-16 sm:h-16 bg-blue-900 rounded-xl sm:rounded-2xl flex items-center justify-center text-white font-bold text-xl sm:text-2xl shadow-lg">
-                            {{ substr($anneeScolaire->nom, 0, 2) }}
+                            {{ mb_substr($anneeScolaire->nom, 0, 2) }}
                         </div>
                         <div class="ml-3 sm:ml-4">
                             <h2 class="text-lg sm:text-xl font-bold text-gray-800">{{ $anneeScolaire->nom }}</h2>
@@ -331,7 +331,7 @@
                                                 <td class="px-3 sm:px-4 py-3">
                                                     <div class="flex items-center">
                                                         <div class="w-7 h-7 sm:w-8 sm:h-8 bg-blue-100 rounded-lg flex items-center justify-center mr-2 flex-shrink-0">
-                                                            <span class="text-blue-700 font-bold text-xs">{{ substr($inscription->eleve->prenom ?? '?', 0, 1) }}{{ substr($inscription->eleve->nom ?? '?', 0, 1) }}</span>
+                                                            <span class="text-blue-700 font-bold text-xs">{{ mb_substr($inscription->eleve->prenom ?? '?', 0, 1) }}{{ mb_substr($inscription->eleve->nom ?? '?', 0, 1) }}</span>
                                                         </div>
                                                         <div class="min-w-0">
                                                             <span class="text-xs sm:text-sm block truncate">{{ $inscription->eleve->nom ?? '' }}</span>
@@ -395,7 +395,7 @@
                                                 <p class="text-xs sm:text-sm text-gray-500">
                                                     {{ $emploi->classe->nom ?? 'N/A' }} • 
                                                     {{ $emploi->jour }} • 
-                                                    {{ substr($emploi->heure_debut, 0, 5) }} - {{ substr($emploi->heure_fin, 0, 5) }}
+                                                    {{ mb_substr($emploi->heure_debut, 0, 5) }} - {{ mb_substr($emploi->heure_fin, 0, 5) }}
                                                 </p>
                                             </div>
                                             <span class="px-2 sm:px-3 py-1 bg-blue-100 text-blue-900 text-xs font-medium rounded-full self-start sm:self-center">

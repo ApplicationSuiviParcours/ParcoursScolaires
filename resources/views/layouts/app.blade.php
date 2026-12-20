@@ -262,7 +262,7 @@
                                      class="w-12 h-12 rounded-2xl object-cover shadow-2xl border-2 border-white/30 transition-transform duration-300 group-hover:scale-110">
                             @else
                                 <div class="w-12 h-12 flex items-center justify-center bg-blue-800 rounded-2xl shadow-2xl border-2 border-white/30 transition-transform duration-300 group-hover:scale-110">
-                                    <span class="text-xl font-bold text-white font-display uppercase">{{ substr(Auth::user()->name ?? 'U', 0, 1) }}</span>
+                                    <span class="text-xl font-bold text-white font-display uppercase">{{ mb_substr(Auth::user()->name ?? 'U', 0, 1) }}</span>
                                 </div>
                             @endif
                             <div class="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 border-2 border-purple-700 rounded-full shadow-lg"></div>
@@ -559,21 +559,27 @@
 
                         <div class="w-0.5 h-8 sm:h-10 md:h-12 rounded-full bg-blue-900"></div>
                         <div class="min-w-0">
-                            <h2 class="text-sm sm:text-lg md:text-xl lg:text-2xl font-bold text-gray-900 dark:text-white font-display truncate">
-                                @yield('header')
-                            </h2>
+                            <div role="heading" aria-level="2" class="text-sm sm:text-lg md:text-xl lg:text-2xl font-bold text-gray-900 dark:text-white dark:[&_h2]:!text-white font-display truncate">
+                                {{-- Un bandeau complet (avec <h1>) s'affiche sous la barre : ici, seulement le titre de la page --}}
+                                @php
+                                    $enTete = $__env->yieldContent('header');
+                                    $estBandeau = str_contains($enTete, '<h1');
+                                    $aDesBoutons = ! $estBandeau && preg_match('/<(a|button|form)\b/', $enTete);
+                                @endphp
+                                @if($estBandeau || $aDesBoutons) @yield('title') @else {!! $enTete !!} @endif
+                            </div>
                             <p class="text-[10px] sm:text-xs text-gray-500 dark:text-gray-400 mt-0.5 truncate">Année scolaire {{ $anneeScolaireActive ? $anneeScolaireActive->nom : 'Non définie' }}</p>
                         </div>
                     </div>
 
                     <!-- Section droite -->
-                    <div class="flex items-center space-x-1 sm:space-x-2 md:space-x-3 lg:space-x-4">
+                    <div class="flex flex-shrink-0 items-center space-x-1 sm:space-x-2 md:space-x-3 lg:space-x-4">
 
                         <!-- Barre de recherche (Cachée sur très petit mobile) -->
                         @if(auth()->user()?->isAdmin())
                         <form action="{{ route('search') }}" method="GET" class="relative hidden md:block">
                             <input type="text" name="q" value="{{ request('q') }}" placeholder="Rechercher..."
-                                class="w-32 sm:w-48 md:w-64 lg:w-80 pl-8 sm:pl-10 pr-12 py-1.5 sm:py-2 border border-gray-200 dark:border-gray-700 rounded-lg sm:rounded-xl text-xs sm:text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-blue-900 transition-all placeholder:text-gray-400 dark:placeholder:text-gray-500">
+                                class="w-32 sm:w-48 md:w-40 lg:w-48 2xl:w-80 pl-8 sm:pl-10 pr-12 py-1.5 sm:py-2 border border-gray-200 dark:border-gray-700 rounded-lg sm:rounded-xl text-xs sm:text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-blue-900 transition-all placeholder:text-gray-400 dark:placeholder:text-gray-500">
                             <svg class="absolute w-3.5 h-3.5 sm:w-4 sm:h-4 text-gray-400 -translate-y-1/2 dark:text-gray-500 left-2.5 sm:left-3 top-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                             </svg>
@@ -621,7 +627,7 @@
                                      style="transform-origin: top right; width: 320px; max-width: none;">
 
                                     <!-- En-tête du panneau -->
-                                    <div class="flex items-center justify-between px-4 py-3 bg-blue-900 dark:from-purple-900/30 dark:to-indigo-900/30 border-b border-gray-100 dark:border-gray-700">
+                                    <div class="flex items-center justify-between px-4 py-3 bg-blue-50 dark:from-purple-900/30 dark:to-indigo-900/30 border-b border-gray-100 dark:border-gray-700">
                                         <div class="flex items-center gap-2">
                                             <div class="w-7 h-7 rounded-lg bg-blue-100 dark:bg-purple-900/50 flex items-center justify-center">
                                                 <svg class="w-3.5 h-3.5 text-yellow-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
@@ -706,7 +712,7 @@
                                              class="object-cover transition-transform duration-300 shadow-md w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 lg:w-10 lg:h-10 rounded-lg sm:rounded-xl group-hover:scale-105 ring-2 ring-white dark:ring-gray-900">
                                     @else
                                         <div class="flex items-center justify-center transition-transform duration-300 shadow-md w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 lg:w-10 lg:h-10 bg-blue-900 rounded-lg sm:rounded-xl group-hover:scale-105">
-                                            <span class="text-xs sm:text-sm md:text-base font-bold text-white font-display">{{ substr(Auth::user()->name ?? 'U', 0, 1) }}</span>
+                                            <span class="text-xs sm:text-sm md:text-base font-bold text-white font-display">{{ mb_substr(Auth::user()->name ?? 'U', 0, 1) }}</span>
                                         </div>
                                     @endif
 
@@ -727,14 +733,14 @@
                                      style="transform-origin: top right; width: 240px; max-width: none; margin-top: 12px;">
 
                                     <!-- En-tête du menu profil avec avatar -->
-                                    <div class="px-4 py-3 bg-blue-900 dark:from-purple-900/30 dark:to-indigo-900/30 border-b border-gray-100 dark:border-gray-700">
+                                    <div class="px-4 py-3 bg-blue-50 dark:from-purple-900/30 dark:to-indigo-900/30 border-b border-gray-100 dark:border-gray-700">
                                         <div class="flex items-center gap-3">
                                             <!-- Avatar -->
                                             @if(Auth::check() && Auth::user()->photo)
                                                 <img src="{{ Storage::url(Auth::user()->photo) }}" alt="{{ Auth::user()->name }}" class="w-10 h-10 rounded-xl object-cover ring-2 ring-white shadow-sm flex-shrink-0">
                                             @else
                                                 <div class="w-10 h-10 rounded-xl bg-blue-900 flex items-center justify-center text-white font-bold text-sm shadow-sm flex-shrink-0">
-                                                    {{ substr(Auth::user()->name ?? 'U', 0, 1) }}
+                                                    {{ mb_substr(Auth::user()->name ?? 'U', 0, 1) }}
                                                 </div>
                                             @endif
                                             <div class="min-w-0 flex-1">
@@ -788,6 +794,13 @@
                     </div>
                 </div>
             </header>
+
+            @if($estBandeau)
+                {!! $enTete !!}
+            @endif
+            @if($aDesBoutons)
+                <div class="px-4 pt-6 sm:px-6 lg:px-8 dark:[&_h2]:!text-white">{!! $enTete !!}</div>
+            @endif
 
             <!-- Zone de contenu -->
             <div class="p-2 sm:p-3 md:p-4 lg:p-6 xl:p-8 overflow-x-hidden">

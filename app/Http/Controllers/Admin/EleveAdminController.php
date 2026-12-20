@@ -181,7 +181,7 @@ class EleveAdminController extends Controller
 
             // ✅ Génération correcte du matricule
             $anneeActuelle = date('Y');
-            $premiereLettreNom = strtoupper(substr(trim($request->nom), 0, 1));
+            $premiereLettreNom = (strtoupper(substr(\Illuminate\Support\Str::ascii(trim($request->nom)), 0, 1)) ?: 'X');
 
             // Vérifier que la première lettre est valide (A-Z)
             if (!preg_match('/[A-Z]/', $premiereLettreNom)) {

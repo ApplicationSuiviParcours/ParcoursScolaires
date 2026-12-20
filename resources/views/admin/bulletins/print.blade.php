@@ -258,7 +258,7 @@
 
     {{-- ══════ TITRE ══════ --}}
     <div class="bulletin-title">
-        BULLETIN DE NOTES {{ strtoupper($bulletin->periode) }}
+        BULLETIN DE NOTES {{ mb_strtoupper($bulletin->periode) }}
     </div>
 
     {{-- ══════ INFORMATIONS ÉLÈVE ══════ --}}
@@ -311,7 +311,7 @@
             <table>
                 <tr>
                     <td class="lbl">Noms &amp; Prénoms :</td>
-                    <td><strong>{{ strtoupper($eleve->nom) }} {{ $eleve->prenom }}</strong></td>
+                    <td><strong>{{ mb_strtoupper($eleve->nom) }} {{ $eleve->prenom }}</strong></td>
                     <td class="lbl">Sexe :</td>
                     <td>{{ $sexe }}</td>
                 </tr>
@@ -345,7 +345,7 @@
         $domainesData = [];
         foreach ($notesParMatiere as $matiereId => $data) {
             $nomMatiere = strtolower($data['matiere_nom'] ?? ($data['matiere']->nom ?? ''));
-            $codeMatiere = strtoupper($data['matiere_code'] ?? ($data['matiere']->code ?? ''));
+            $codeMatiere = mb_strtoupper($data['matiere_code'] ?? ($data['matiere']->code ?? ''));
             
             if (str_contains($nomMatiere, 'math') || str_contains($codeMatiere, 'MATH') || str_contains($nomMatiere, 'numér') || str_contains($nomMatiere, 'géom') || str_contains($codeMatiere, 'MAT')) {
                 $domaine = 'MATHEMATIQUES';
@@ -496,7 +496,7 @@
                 {{-- ─── Sous-total du domaine (ex: TOTAL EVEIL / MOYENNE EVEIL) ─── --}}
                 @php
                     $moyenneDomaine = $totalCoeffsDomaine > 0 ? round($totalPointsDomaine / $totalCoeffsDomaine, 2) : 0;
-                    $libelle = $libellesDomaines[$domaineKey] ?? strtoupper($domaineKey);
+                    $libelle = $libellesDomaines[$domaineKey] ?? mb_strtoupper($domaineKey);
                 @endphp
                 <tr class="total-row">
                     <td colspan="4" class="sous-total-label">

@@ -189,8 +189,8 @@
                                 
                                 <td class="p-4">
                                     <div class="flex items-center">
-                                        <div class="h-10 w-10 shrink-0 rounded-full bg-blue-900 flex items-center justify-center text-blue-900 font-bold border border-white shadow-sm mr-3">
-                                            {{ substr($note->eleve->prenom, 0, 1) }}{{ substr($note->eleve->nom, 0, 1) }}
+                                        <div class="h-10 w-10 shrink-0 rounded-full bg-blue-100 flex items-center justify-center text-blue-900 font-bold border border-white shadow-sm mr-3">
+                                            {{ mb_substr($note->eleve->prenom, 0, 1) }}{{ mb_substr($note->eleve->nom, 0, 1) }}
                                         </div>
                                         <div>
                                             <div class="text-sm font-bold text-gray-900">{{ $note->eleve->prenom }} {{ $note->eleve->nom }}</div>

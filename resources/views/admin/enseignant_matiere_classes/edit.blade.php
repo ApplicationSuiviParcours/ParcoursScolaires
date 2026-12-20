@@ -111,7 +111,7 @@
 
             <div class="p-4 md:p-8">
                 <!-- Aperçu rapide -->
-                <div class="mb-6 md:mb-8 p-4 bg-blue-900 rounded-xl md:rounded-2xl border border-amber-200">
+                <div class="mb-6 md:mb-8 p-4 bg-amber-50 rounded-xl md:rounded-2xl border border-amber-200">
                     <div class="flex flex-col sm:flex-row items-center text-center sm:text-left">
                         <div class="w-14 h-14 md:w-16 md:h-16 bg-blue-900 rounded-xl md:rounded-2xl flex items-center justify-center text-white font-bold text-xl md:text-2xl mb-3 sm:mb-0 sm:mr-4 flex-shrink-0">
                             {{ $enseignantMatiereClasse->enseignant->initiales ?? '?' }}
@@ -305,7 +305,7 @@
 
         <!-- Zone de danger -->
         <div class="mt-6 md:mt-8 bg-white rounded-2xl md:rounded-3xl shadow-xl overflow-hidden border-l-4 md:border-l-8 border-red-500">
-            <div class="bg-blue-900 px-4 md:px-8 py-4 md:py-6">
+            <div class="bg-red-50 px-4 md:px-8 py-4 md:py-6">
                 <div class="flex items-center">
                     <div class="w-12 h-12 md:w-14 md:h-14 bg-red-500 rounded-xl md:rounded-2xl flex items-center justify-center mr-4 md:mr-5 flex-shrink-0">
                         <svg class="w-6 h-6 md:w-7 md:h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">

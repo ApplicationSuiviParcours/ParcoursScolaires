@@ -153,7 +153,7 @@
                     </div>
 
                     <div class="space-y-2 sm:space-y-3 md:space-y-4">
-                        <div class="flex items-center p-2 sm:p-3 md:p-4 bg-blue-900 rounded-lg sm:rounded-xl md:rounded-2xl group-hover:shadow-lg transition-all duration-300">
+                        <div class="flex items-center p-2 sm:p-3 md:p-4 bg-blue-50 rounded-lg sm:rounded-xl md:rounded-2xl group-hover:shadow-lg transition-all duration-300">
                             <div class="w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 lg:w-12 lg:h-12 bg-white rounded-lg sm:rounded-xl flex items-center justify-center mr-2 sm:mr-3 md:mr-4 flex-shrink-0">
                                 <svg class="w-4 h-4 sm:w-4.5 sm:h-4.5 md:w-5 md:h-5 lg:w-6 lg:h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
@@ -240,7 +240,7 @@
                     </div>
 
                     <div class="space-y-2 sm:space-y-3 md:space-y-4">
-                        <div class="relative p-3 sm:p-4 md:p-5 lg:p-6 bg-blue-900 rounded-lg sm:rounded-xl md:rounded-2xl overflow-hidden">
+                        <div class="relative p-3 sm:p-4 md:p-5 lg:p-6 bg-green-50 rounded-lg sm:rounded-xl md:rounded-2xl overflow-hidden">
                             <div class="absolute top-0 right-0 w-12 sm:w-14 md:w-16 lg:w-20 h-12 sm:h-14 md:h-16 lg:h-20 bg-green-200 rounded-full filter blur-2xl opacity-50"></div>
                             <div class="relative z-10">
                                 <p class="text-[9px] sm:text-[10px] md:text-xs text-gray-500 mb-1">Classe actuelle</p>
@@ -329,7 +329,7 @@
 
                     <div class="space-y-2 sm:space-y-3 md:space-y-4">
                         <!-- Statut -->
-                        <div class="relative p-3 sm:p-4 md:p-5 lg:p-6 bg-blue-900 rounded-lg sm:rounded-xl md:rounded-2xl overflow-hidden">
+                        <div class="relative p-3 sm:p-4 md:p-5 lg:p-6 bg-green-50 rounded-lg sm:rounded-xl md:rounded-2xl overflow-hidden">
                             <div class="absolute inset-0 bg-white/50 backdrop-blur-sm"></div>
                             <div class="relative z-10 text-center">
                                 <p class="text-[9px] sm:text-[10px] md:text-xs text-gray-500 mb-1 sm:mb-2">Statut actuel</p>

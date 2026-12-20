@@ -15,8 +15,8 @@ export default {
         { pattern: new RegExp(`^bg-${couleurs}-(50|100|500)$`), variants: ['peer-checked'] },
         { pattern: new RegExp(`^text-${couleurs}-(400|500|600|700|800)$`) },
         { pattern: new RegExp(`^border-${couleurs}-(100|300|500)$`), variants: ['hover', 'peer-checked'] },
-        { pattern: new RegExp(`^from-${couleurs}-500$`) },
-        { pattern: new RegExp(`^to-${couleurs}-600$`) },
+        { pattern: new RegExp(`^from-${couleurs}-(500|600)$`) },
+        { pattern: new RegExp(`^to-${couleurs}-(600|700)$`) },
     ],
 
     theme: {

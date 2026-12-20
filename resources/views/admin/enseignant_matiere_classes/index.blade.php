@@ -255,12 +255,12 @@
                 <thead class="bg-blue-900">
                     <tr>
                         <!-- Colonne sticky -->
-                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-[10px] md:text-xs font-semibold text-blue-900 uppercase tracking-wider sticky left-0 bg-blue-900 z-10 min-w-[150px] md:min-w-[200px]">Enseignant</th>
-                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-[10px] md:text-xs font-semibold text-blue-900 uppercase tracking-wider min-w-[100px]">Matière</th>
-                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-[10px] md:text-xs font-semibold text-blue-900 uppercase tracking-wider min-w-[80px]">Classe</th>
-                        <th class="hidden md:table-cell px-6 py-4 text-left text-xs font-semibold text-blue-900 uppercase tracking-wider">Année scolaire</th>
-                        <th class="hidden sm:table-cell px-6 py-4 text-left text-xs font-semibold text-blue-900 uppercase tracking-wider">Date</th>
-                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-[10px] md:text-xs font-semibold text-blue-900 uppercase tracking-wider">Actions</th>
+                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-[10px] md:text-xs font-semibold text-white uppercase tracking-wider sticky left-0 bg-blue-900 z-10 min-w-[150px] md:min-w-[200px]">Enseignant</th>
+                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-[10px] md:text-xs font-semibold text-white uppercase tracking-wider min-w-[100px]">Matière</th>
+                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-[10px] md:text-xs font-semibold text-white uppercase tracking-wider min-w-[80px]">Classe</th>
+                        <th class="hidden md:table-cell px-6 py-4 text-left text-xs font-semibold text-white uppercase tracking-wider">Année scolaire</th>
+                        <th class="hidden sm:table-cell px-6 py-4 text-left text-xs font-semibold text-white uppercase tracking-wider">Date</th>
+                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-[10px] md:text-xs font-semibold text-white uppercase tracking-wider">Actions</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-200">
@@ -285,7 +285,7 @@
                             <td class="px-3 md:px-6 py-3 md:py-4">
                                 <div class="flex items-center">
                                     <div class="w-7 h-7 md:w-8 md:h-8 bg-blue-100 rounded-md flex items-center justify-center mr-1 md:mr-2 flex-shrink-0">
-                                        <span class="text-blue-700 font-bold text-[10px] md:text-xs">{{ substr($affectation->matiere->code ?? 'MT', 0, 3) }}</span>
+                                        <span class="text-blue-700 font-bold text-[10px] md:text-xs">{{ mb_substr($affectation->matiere->code ?? 'MT', 0, 3) }}</span>
                                     </div>
                                     <span class="text-xs md:text-sm font-medium text-gray-900 truncate">{{ $affectation->matiere->nom }}</span>
                                 </div>
@@ -340,7 +340,7 @@
                                     </p>
                                     @if(!request()->anyFilled(['search', 'enseignant_id', 'classe_id', 'matiere_id', 'annee_scolaire_id']))
                                         <a href="{{ route('admin.enseignant_matiere_classes.create') }}" 
-                                           class="inline-flex items-center px-5 py-2.5 md:px-6 md:py-3 bg-yellow-500 text-blue-900 font-bold hover:from-indigo-700 hover:to-purple-700 text-white font-semibold rounded-xl transition-all duration-300 transform hover:scale-105 text-sm md:text-base">
+                                           class="inline-flex items-center px-5 py-2.5 md:px-6 md:py-3 bg-yellow-500 text-blue-900 font-bold hover:from-indigo-700 hover:to-purple-700 font-semibold rounded-xl transition-all duration-300 transform hover:scale-105 text-sm md:text-base">
                                             <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
                                             </svg>

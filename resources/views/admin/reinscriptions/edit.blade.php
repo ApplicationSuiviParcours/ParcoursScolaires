@@ -125,7 +125,7 @@
                 @method('PUT')
 
                 {{-- ── INFOS ÉLÈVE (lecture seule) ── --}}
-                <div class="mb-6 sm:mb-8 p-4 sm:p-6 bg-blue-900 rounded-xl sm:rounded-2xl border border-blue-100">
+                <div class="mb-6 sm:mb-8 p-4 sm:p-6 bg-blue-50 rounded-xl sm:rounded-2xl border border-blue-100">
                     <div class="flex items-center mb-4 gap-3">
                         <div class="w-9 h-9 sm:w-10 sm:h-10 bg-blue-500 rounded-xl flex items-center justify-center flex-shrink-0">
                             <svg class="w-4 h-4 sm:w-5 sm:h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -263,7 +263,7 @@
                         </div>
 
                         {{-- Aperçu du statut --}}
-                        <div class="bg-blue-900 rounded-xl p-4 sm:p-5 border border-gray-200">
+                        <div class="bg-gray-50 rounded-xl p-4 sm:p-5 border border-gray-200">
                             <div class="flex items-center justify-between mb-2">
                                 <span class="text-xs sm:text-sm font-medium text-gray-600">Aperçu du statut :</span>
                                 <div id="statusPreview" class="status-badge">
@@ -351,7 +351,7 @@
     <div class="bg-white rounded-2xl sm:rounded-3xl shadow-xl overflow-hidden border-l-4 sm:border-l-8 border-red-500 transition-all duration-500 hover:shadow-2xl">
 
         {{-- En-tête zone danger --}}
-        <div class="bg-blue-900 px-5 sm:px-8 py-5 sm:py-6">
+        <div class="bg-red-50 px-5 sm:px-8 py-5 sm:py-6">
             <div class="flex items-center gap-3 sm:gap-5">
                 <div class="w-12 h-12 sm:w-14 sm:h-14 bg-red-500 rounded-xl sm:rounded-2xl flex items-center justify-center flex-shrink-0 animate-pulse">
                     <svg class="w-6 h-6 sm:w-7 sm:h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">

@@ -9,7 +9,7 @@
         <div class="container mx-auto px-6 relative">
             <div class="flex flex-col md:flex-row md:items-center md:justify-between">
                 <div class="flex items-center space-x-4">
-                    <div class="p-3 bg-white bg-opacity-20 rounded-2xl backdrop-filter backdrop-blur-lg">
+                    <div class="p-3 bg-white/20 rounded-2xl backdrop-filter backdrop-blur-lg">
                         <i class="fas fa-edit text-2xl text-white"></i>
                     </div>
                     <div>
@@ -129,7 +129,7 @@
         <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
             <div class="bg-blue-900 px-6 py-4">
                 <div class="flex items-center">
-                    <div class="p-2 bg-white bg-opacity-20 rounded-lg">
+                    <div class="p-2 bg-white/20 rounded-lg">
                         <i class="fas fa-pen text-white text-xl"></i>
                     </div>
                     <h3 class="text-lg font-semibold text-white ml-3">Modifier les informations</h3>
@@ -331,7 +331,7 @@
         <!-- Informations complémentaires -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
             <!-- Dernière modification -->
-            <div class="bg-blue-900 rounded-2xl p-6">
+            <div class="bg-gray-50 rounded-2xl p-6">
                 <div class="flex items-center">
                     <div class="p-3 bg-blue-100 rounded-xl">
                         <i class="fas fa-clock text-blue-900"></i>
@@ -345,7 +345,7 @@
             </div>
 
             <!-- Création -->
-            <div class="bg-blue-900 rounded-2xl p-6">
+            <div class="bg-gray-50 rounded-2xl p-6">
                 <div class="flex items-center">
                     <div class="p-3 bg-green-100 rounded-xl">
                         <i class="fas fa-calendar-check text-green-600"></i>

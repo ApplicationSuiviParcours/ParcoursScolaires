@@ -111,7 +111,7 @@
                         </div>
                         <p class="text-base sm:text-lg md:text-2xl font-bold text-gray-900">{{ $activeUsers }}</p>
                         <p class="text-[10px] sm:text-xs text-gray-500">Actifs</p>
-                        <p class="text-[8px] sm:text-[9px] md:text-xs text-green-500 mt-0.5">{{ round(($activeUsers / max($totalUsers, 1)) * 100) }}%</p>
+                        <p class="text-[8px] sm:text-[9px] md:text-xs text-green-700 mt-0.5">{{ round(($activeUsers / max($totalUsers, 1)) * 100) }}%</p>
                     </div>
                 </div>
 
@@ -125,7 +125,7 @@
                         </div>
                         <p class="text-base sm:text-lg md:text-2xl font-bold text-gray-900">{{ $inactiveUsers }}</p>
                         <p class="text-[10px] sm:text-xs text-gray-500">Inactifs</p>
-                        <p class="text-[8px] sm:text-[9px] md:text-xs text-red-500 mt-0.5">{{ round(($inactiveUsers / max($totalUsers, 1)) * 100) }}%</p>
+                        <p class="text-[8px] sm:text-[9px] md:text-xs text-red-700 mt-0.5">{{ round(($inactiveUsers / max($totalUsers, 1)) * 100) }}%</p>
                     </div>
                 </div>
 
@@ -139,7 +139,7 @@
                         </div>
                         <p class="text-base sm:text-lg md:text-2xl font-bold text-gray-900">{{ $adminUsers }}</p>
                         <p class="text-[10px] sm:text-xs text-gray-500">Admins</p>
-                        <p class="text-[8px] sm:text-[9px] md:text-xs text-purple-500 mt-0.5">{{ round(($adminUsers / max($totalUsers, 1)) * 100) }}%</p>
+                        <p class="text-[8px] sm:text-[9px] md:text-xs text-purple-700 mt-0.5">{{ round(($adminUsers / max($totalUsers, 1)) * 100) }}%</p>
                     </div>
                 </div>
 
@@ -153,7 +153,7 @@
                         </div>
                         <p class="text-base sm:text-lg md:text-2xl font-bold text-gray-900">{{ $enseignantUsers }}</p>
                         <p class="text-[10px] sm:text-xs text-gray-500">Enseignants</p>
-                        <p class="text-[8px] sm:text-[9px] md:text-xs text-blue-500 mt-0.5">{{ round(($enseignantUsers / max($totalUsers, 1)) * 100) }}%</p>
+                        <p class="text-[8px] sm:text-[9px] md:text-xs text-blue-700 mt-0.5">{{ round(($enseignantUsers / max($totalUsers, 1)) * 100) }}%</p>
                     </div>
                 </div>
 
@@ -167,7 +167,7 @@
                         </div>
                         <p class="text-base sm:text-lg md:text-2xl font-bold text-gray-900">{{ $eleveUsers }}</p>
                         <p class="text-[10px] sm:text-xs text-gray-500">Élèves</p>
-                        <p class="text-[8px] sm:text-[9px] md:text-xs text-green-500 mt-0.5">{{ round(($eleveUsers / max($totalUsers, 1)) * 100) }}%</p>
+                        <p class="text-[8px] sm:text-[9px] md:text-xs text-green-700 mt-0.5">{{ round(($eleveUsers / max($totalUsers, 1)) * 100) }}%</p>
                     </div>
                 </div>
 
@@ -181,7 +181,7 @@
                         </div>
                         <p class="text-base sm:text-lg md:text-2xl font-bold text-gray-900">{{ $parentUsers }}</p>
                         <p class="text-[10px] sm:text-xs text-gray-500">Parents</p>
-                        <p class="text-[8px] sm:text-[9px] md:text-xs text-yellow-500 mt-0.5">{{ round(($parentUsers / max($totalUsers, 1)) * 100) }}%</p>
+                        <p class="text-[8px] sm:text-[9px] md:text-xs text-yellow-700 mt-0.5">{{ round(($parentUsers / max($totalUsers, 1)) * 100) }}%</p>
                     </div>
                 </div>
             </div>
@@ -277,13 +277,13 @@
                     <table class="min-w-full divide-y divide-gray-200">
                         <thead class="bg-blue-900">
                             <tr>
-                                <th class="px-2 sm:px-3 md:px-4 lg:px-6 py-2 sm:py-3 md:py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-600 uppercase tracking-wider">Utilisateur</th>
-                                <th class="px-2 sm:px-3 md:px-4 lg:px-6 py-2 sm:py-3 md:py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-600 uppercase tracking-wider">Rôle(s)</th>
-                                <th class="px-2 sm:px-3 md:px-4 lg:px-6 py-2 sm:py-3 md:py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-600 uppercase tracking-wider">Statut</th>
-                                <th class="hidden md:table-cell px-2 sm:px-3 md:px-4 lg:px-6 py-2 sm:py-3 md:py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-600 uppercase tracking-wider">Email vérifié</th>
-                                <th class="hidden lg:table-cell px-2 sm:px-3 md:px-4 lg:px-6 py-2 sm:py-3 md:py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-600 uppercase tracking-wider">Inscription</th>
-                                <th class="hidden xl:table-cell px-2 sm:px-3 md:px-4 lg:px-6 py-2 sm:py-3 md:py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-600 uppercase tracking-wider">Dernière connexion</th>
-                                <th class="px-2 sm:px-3 md:px-4 lg:px-6 py-2 sm:py-3 md:py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-600 uppercase tracking-wider">Actions</th>
+                                <th class="px-2 sm:px-3 md:px-4 lg:px-6 py-2 sm:py-3 md:py-4 text-left text-[10px] sm:text-xs font-semibold text-white uppercase tracking-wider">Utilisateur</th>
+                                <th class="px-2 sm:px-3 md:px-4 lg:px-6 py-2 sm:py-3 md:py-4 text-left text-[10px] sm:text-xs font-semibold text-white uppercase tracking-wider">Rôle(s)</th>
+                                <th class="px-2 sm:px-3 md:px-4 lg:px-6 py-2 sm:py-3 md:py-4 text-left text-[10px] sm:text-xs font-semibold text-white uppercase tracking-wider">Statut</th>
+                                <th class="hidden md:table-cell px-2 sm:px-3 md:px-4 lg:px-6 py-2 sm:py-3 md:py-4 text-left text-[10px] sm:text-xs font-semibold text-white uppercase tracking-wider">Email vérifié</th>
+                                <th class="hidden lg:table-cell px-2 sm:px-3 md:px-4 lg:px-6 py-2 sm:py-3 md:py-4 text-left text-[10px] sm:text-xs font-semibold text-white uppercase tracking-wider">Inscription</th>
+                                <th class="hidden xl:table-cell px-2 sm:px-3 md:px-4 lg:px-6 py-2 sm:py-3 md:py-4 text-left text-[10px] sm:text-xs font-semibold text-white uppercase tracking-wider">Dernière connexion</th>
+                                <th class="px-2 sm:px-3 md:px-4 lg:px-6 py-2 sm:py-3 md:py-4 text-left text-[10px] sm:text-xs font-semibold text-white uppercase tracking-wider">Actions</th>
                             </tr>
                         </thead>
                         <tbody class="bg-white divide-y divide-gray-200">

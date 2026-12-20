@@ -27,7 +27,7 @@
                     <svg class="w-4 h-4 mx-2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
                     </svg>
-                    <span class="text-gray-700 font-medium">Modification</span>
+                    <span class="text-gray-700 dark:text-gray-200 font-medium">Modification</span>
                 </nav>
             </div>
 
@@ -37,7 +37,7 @@
                     <div class="bg-white rounded-xl shadow-lg overflow-hidden border border-gray-200">
                         <div class="bg-blue-900 px-6 py-5">
                             <div class="flex items-center">
-                                <div class="p-2 bg-white bg-opacity-20 rounded-lg backdrop-filter backdrop-blur-lg mr-4">
+                                <div class="p-2 bg-white/20 rounded-lg backdrop-filter backdrop-blur-lg mr-4">
                                     <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                             d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z">
@@ -448,7 +448,7 @@
                     </div>
 
                     <!-- Carte d'aide -->
-                    <div class="bg-blue-900 rounded-xl p-6 border border-yellow-200">
+                    <div class="bg-amber-50 rounded-xl p-6 border border-yellow-200">
                         <div class="flex items-start">
                             <div class="flex-shrink-0">
                                 <svg class="h-6 w-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -471,7 +471,7 @@
 
             <!-- Zone de danger (suppression) -->
             <div class="mt-6 bg-white rounded-xl shadow-lg overflow-hidden border border-red-200">
-                <div class="bg-blue-900 px-6 py-4 border-b border-red-200">
+                <div class="bg-red-50 px-6 py-4 border-b border-red-200">
                     <h4 class="text-lg font-semibold text-red-800 flex items-center">
                         <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"

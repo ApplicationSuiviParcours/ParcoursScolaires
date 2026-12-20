@@ -64,7 +64,7 @@
                 <div
                     class="flex flex-col sm:flex-row justify-center md:justify-end space-y-3 sm:space-y-0 sm:space-x-3 animate-fade-in-right">
                     <a href="{{ route('admin.absences.edit', $absence) }}"
-                        class="group relative inline-flex items-center justify-center px-4 py-2.5 md:px-5 bg-yellow-500 hover:bg-yellow-600 text-white font-medium rounded-xl transition-all duration-300 transform hover:scale-105 hover:shadow-xl overflow-hidden text-sm">
+                        class="group relative inline-flex items-center justify-center px-4 py-2.5 md:px-5 bg-yellow-500 hover:bg-yellow-600 text-blue-900 font-medium rounded-xl transition-all duration-300 transform hover:scale-105 hover:shadow-xl overflow-hidden text-sm">
                         <span
                             class="absolute inset-0 bg-white opacity-0 group-hover:opacity-20 transition-opacity duration-300"></span>
                         <svg class="w-5 h-5 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -139,7 +139,7 @@
                                 <div class="flex flex-col sm:flex-row items-center text-center sm:text-left">
                                     <div
                                         class="flex-shrink-0 h-12 w-12 md:h-14 md:w-14 bg-blue-900 rounded-lg md:rounded-xl flex items-center justify-center text-white font-bold text-lg md:text-xl shadow-lg mb-3 sm:mb-0 sm:mr-4">
-                                        {{ strtoupper(substr($absence->eleve->prenom, 0, 1)) }}{{ strtoupper(substr($absence->eleve->nom, 0, 1)) }}
+                                        {{ mb_strtoupper(mb_substr($absence->eleve->prenom, 0, 1)) }}{{ mb_strtoupper(mb_substr($absence->eleve->nom, 0, 1)) }}
                                     </div>
                                     <div>
                                         <p class="text-base md:text-lg font-bold text-gray-800">{{ $absence->eleve->nom }}
@@ -168,7 +168,7 @@
                                     <div
                                         class="w-10 h-10 md:w-12 md:h-12 bg-blue-100 rounded-lg md:rounded-xl flex items-center justify-center mb-3 sm:mb-0 sm:mr-3 flex-shrink-0">
                                         <span
-                                            class="text-blue-900 font-bold text-sm md:text-base">{{ substr($absence->matiere->code ?? 'MT', 0, 3) }}</span>
+                                            class="text-blue-900 font-bold text-sm md:text-base">{{ mb_substr($absence->matiere->code ?? 'MT', 0, 3) }}</span>
                                     </div>
                                     <div>
                                         <p class="text-base md:text-lg font-bold text-gray-800">{{ $absence->matiere->nom ?? 'Matière non précisée' }}
@@ -292,7 +292,7 @@
             <!-- Zone de danger -->
             <div
                 class="bg-white rounded-2xl md:rounded-3xl shadow-xl overflow-hidden border-l-4 md:border-l-8 border-red-500">
-                <div class="bg-blue-900 px-4 md:px-8 py-4 md:py-6">
+                <div class="bg-red-50 px-4 md:px-8 py-4 md:py-6">
                     <div class="flex items-center">
                         <div
                             class="w-12 h-12 md:w-14 md:h-14 bg-red-500 rounded-xl md:rounded-2xl flex items-center justify-center mr-4 md:mr-5 flex-shrink-0">

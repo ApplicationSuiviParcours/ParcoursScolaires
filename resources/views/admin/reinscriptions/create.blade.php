@@ -307,7 +307,7 @@
                         </div>
 
                         {{-- Aperçu du statut --}}
-                        <div class="bg-blue-900 rounded-xl p-4 sm:p-5 border border-gray-200">
+                        <div class="bg-gray-50 rounded-xl p-4 sm:p-5 border border-gray-200">
                             <div class="flex items-center justify-between mb-2">
                                 <span class="text-xs sm:text-sm font-medium text-gray-600">Aperçu du statut :</span>
                                 <div id="statusPreview" class="status-badge">
@@ -398,7 +398,7 @@
     </div>
 
     {{-- ── INFORMATION SUPPLÉMENTAIRE ── --}}
-    <div class="mt-6 sm:mt-8 bg-blue-900 rounded-xl sm:rounded-2xl p-4 sm:p-6 border border-blue-100">
+    <div class="mt-6 sm:mt-8 bg-blue-50 rounded-xl sm:rounded-2xl p-4 sm:p-6 border border-blue-100">
         <div class="flex items-start gap-3 sm:gap-4">
             <div class="flex-shrink-0 mt-0.5">
                 <svg class="w-5 h-5 sm:w-6 sm:h-6 text-blue-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">

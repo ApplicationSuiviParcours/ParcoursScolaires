@@ -49,7 +49,7 @@
                         <div class="relative group">
                             <div class="flex items-center justify-center w-16 h-16 md:w-20 md:h-20 transition-all duration-300 transform border-2 shadow-2xl bg-white/20 backdrop-blur-sm rounded-xl md:rounded-2xl border-white/30 group-hover:scale-110">
                                 <span class="text-2xl md:text-3xl font-bold text-white">
-                                    {{ substr($eleve->prenom, 0, 1) }}{{ substr($eleve->nom, 0, 1) }}
+                                    {{ mb_substr($eleve->prenom, 0, 1) }}{{ mb_substr($eleve->nom, 0, 1) }}
                                 </span>
                             </div>
                             <div class="absolute w-3 h-3 md:w-4 md:h-4 bg-green-400 border-2 border-red-600 rounded-full -bottom-1 -right-1 animate-pulse"></div>
@@ -295,7 +295,7 @@
                                 <td class="px-3 md:px-6 py-3 md:py-4">
                                     <div class="flex items-center">
                                         <div class="flex items-center justify-center w-6 h-6 md:w-8 md:h-8 mr-2 md:mr-3 rounded-lg bg-blue-900">
-                                            <span class="text-[10px] md:text-xs font-bold text-white">{{ $absence->matiere ? substr($absence->matiere->nom, 0, 2) : 'M' }}</span>
+                                            <span class="text-[10px] md:text-xs font-bold text-white">{{ $absence->matiere ? mb_substr($absence->matiere->nom, 0, 2) : 'M' }}</span>
                                         </div>
                                         <span class="text-xs md:text-sm">{{ $absence->matiere->nom ?? '-' }}</span>
                                     </div>

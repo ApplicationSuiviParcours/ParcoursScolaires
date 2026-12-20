@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@section('title', 'Détails de la note')
+
 @section('header')
     <h2 class="font-semibold text-sm text-gray-800 leading-tight">
         <a href="{{ route('enseignant.notes.index') }}" class="text-gray-500 hover:text-blue-900 transition-colors mr-2">Notes</a> 
@@ -153,7 +155,7 @@
                         <div>
                             <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2.5">Observation / Appréciation Rédigée</p>
                             <div class="relative group">
-                                <div class="absolute -inset-0.5 bg-blue-900 rounded-2xl opacity-50 group-hover:opacity-100 transition duration-300 blur-sm"></div>
+                                <div class="absolute -inset-0.5 bg-gray-200 rounded-2xl opacity-50 group-hover:opacity-100 transition duration-300 blur-sm"></div>
                                 <div class="relative bg-white p-6 rounded-2xl shadow-sm min-h-[140px]">
                                     @if($note->observation)
                                         <p class="text-base text-gray-800 leading-relaxed italic border-l-4 border-indigo-200 pl-4 py-1">"{{ $note->observation }}"</p>

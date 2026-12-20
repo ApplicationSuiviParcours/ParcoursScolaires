@@ -98,7 +98,7 @@
                         </a>
 
                         <a href="{{ route('admin.classes.edit', $classe) }}"
-                           class="w-full sm:w-auto inline-flex items-center justify-center px-4 py-2 md:py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-lg md:rounded-xl transition-all text-xs font-medium shadow-sm group">
+                           class="w-full sm:w-auto inline-flex items-center justify-center px-4 py-2 md:py-2.5 bg-amber-600 hover:bg-amber-700 text-white rounded-lg md:rounded-xl transition-all text-xs font-medium shadow-sm group">
                             <svg class="w-4 h-4 md:w-5 md:h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
                             </svg>
@@ -187,7 +187,7 @@
             <div class="bg-gradient-to-r from-gray-50 to-white px-4 md:px-6 py-4 md:py-5 border-b border-gray-200">
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div class="flex items-center gap-2 md:gap-3">
-                        <div class="bg-blue-900 p-1.5 md:p-2.5 rounded-lg md:rounded-xl">
+                        <div class="bg-blue-100 p-1.5 md:p-2.5 rounded-lg md:rounded-xl">
                             <svg class="w-5 h-5 md:w-6 md:h-6 text-blue-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>
                             </svg>
@@ -241,7 +241,7 @@
                                         @else
                                             <div class="h-8 w-8 md:h-10 md:w-10 rounded-lg bg-blue-100 flex items-center justify-center border">
                                                 <span class="text-[10px] md:text-xs font-bold text-blue-900">
-                                                    {{ strtoupper(substr($inscription->eleve->prenom, 0, 1)) }}{{ strtoupper(substr($inscription->eleve->nom, 0, 1)) }}
+                                                    {{ mb_strtoupper(mb_substr($inscription->eleve->prenom, 0, 1)) }}{{ mb_strtoupper(mb_substr($inscription->eleve->nom, 0, 1)) }}
                                                 </span>
                                             </div>
                                         @endif

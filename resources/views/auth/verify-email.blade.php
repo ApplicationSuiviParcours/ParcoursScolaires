@@ -23,7 +23,7 @@
     </div>
 
     <!-- Message principal -->
-    <div class="mb-6 p-5 bg-blue-900 border-l-4 border-yellow-500 rounded-r-lg">
+    <div class="mb-6 p-5 bg-amber-50 border-l-4 border-yellow-500 rounded-r-lg">
         <div class="flex items-start">
             <div class="flex-shrink-0">
                 <svg class="w-5 h-5 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">

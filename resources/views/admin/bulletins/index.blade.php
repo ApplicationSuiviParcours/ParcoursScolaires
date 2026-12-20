@@ -286,15 +286,15 @@
             <table class="min-w-full divide-y divide-gray-200">
                 <thead class="bg-blue-900">
                     <tr>
-                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-xs font-semibold text-blue-900 uppercase tracking-wider">Élève</th>
-                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-xs font-semibold text-blue-900 uppercase tracking-wider">Classe</th>
-                        <th class="hidden lg:table-cell px-6 py-4 text-left text-xs font-semibold text-blue-900 uppercase tracking-wider">Année</th>
-                        <th class="hidden md:table-cell px-6 py-4 text-left text-xs font-semibold text-blue-900 uppercase tracking-wider">Période</th>
-                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-xs font-semibold text-blue-900 uppercase tracking-wider">Moyenne</th>
-                        <th class="hidden sm:table-cell px-3 md:px-6 py-3 md:py-4 text-left text-xs font-semibold text-blue-900 uppercase tracking-wider">Rang</th>
-                        <th class="hidden sm:table-cell px-3 md:px-6 py-3 md:py-4 text-left text-xs font-semibold text-blue-900 uppercase tracking-wider">Mention</th>
-                        <th class="hidden lg:table-cell px-6 py-4 text-left text-xs font-semibold text-blue-900 uppercase tracking-wider">Date</th>
-                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-xs font-semibold text-blue-900 uppercase tracking-wider">Actions</th>
+                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-xs font-semibold text-white uppercase tracking-wider">Élève</th>
+                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-xs font-semibold text-white uppercase tracking-wider">Classe</th>
+                        <th class="hidden lg:table-cell px-6 py-4 text-left text-xs font-semibold text-white uppercase tracking-wider">Année</th>
+                        <th class="hidden md:table-cell px-6 py-4 text-left text-xs font-semibold text-white uppercase tracking-wider">Période</th>
+                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-xs font-semibold text-white uppercase tracking-wider">Moyenne</th>
+                        <th class="hidden sm:table-cell px-3 md:px-6 py-3 md:py-4 text-left text-xs font-semibold text-white uppercase tracking-wider">Rang</th>
+                        <th class="hidden sm:table-cell px-3 md:px-6 py-3 md:py-4 text-left text-xs font-semibold text-white uppercase tracking-wider">Mention</th>
+                        <th class="hidden lg:table-cell px-6 py-4 text-left text-xs font-semibold text-white uppercase tracking-wider">Date</th>
+                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-xs font-semibold text-white uppercase tracking-wider">Actions</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-200">
@@ -303,7 +303,7 @@
                             <td class="px-3 md:px-6 py-3 md:py-4">
                                 <div class="flex items-center">
                                     <div class="flex-shrink-0 h-8 w-8 md:h-10 md:w-10 bg-blue-900 rounded-lg md:rounded-xl flex items-center justify-center text-white font-bold text-sm md:text-lg shadow-lg group-hover:scale-110 transition-transform duration-300">
-                                        {{ strtoupper(substr($bulletin->eleve->prenom, 0, 1)) }}{{ strtoupper(substr($bulletin->eleve->nom, 0, 1)) }}
+                                        {{ mb_strtoupper(mb_substr($bulletin->eleve->prenom, 0, 1)) }}{{ mb_strtoupper(mb_substr($bulletin->eleve->nom, 0, 1)) }}
                                     </div>
                                     <div class="ml-3 md:ml-4">
                                         <div class="text-xs md:text-sm font-semibold text-gray-900 group-hover:text-blue-900 transition-colors duration-300 truncate max-w-[120px] md:max-w-none">

@@ -62,7 +62,7 @@
                 <div
                     class="flex flex-col sm:flex-row justify-center lg:justify-end space-y-3 sm:space-y-0 sm:space-x-3 animate-fade-in-right">
                     <a href="{{ route('admin.parents.edit', $parent) }}"
-                        class="group relative inline-flex items-center justify-center px-4 py-2.5 bg-yellow-500 hover:bg-yellow-600 text-white font-medium rounded-xl transition-all duration-300 transform hover:scale-105 hover:shadow-xl overflow-hidden">
+                        class="group relative inline-flex items-center justify-center px-4 py-2.5 bg-yellow-500 hover:bg-yellow-600 text-blue-900 font-medium rounded-xl transition-all duration-300 transform hover:scale-105 hover:shadow-xl overflow-hidden">
                         <span
                             class="absolute inset-0 bg-white opacity-0 group-hover:opacity-20 transition-opacity duration-300"></span>
                         <svg class="w-5 h-5 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -454,11 +454,11 @@
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
                         @foreach($parent->eleves as $eleve)
                             <div
-                                class="group relative bg-blue-900 rounded-2xl p-4 md:p-6 hover:shadow-xl transition-all duration-300">
+                                class="group relative bg-gray-50 rounded-2xl p-4 md:p-6 hover:shadow-xl transition-all duration-300">
                                 <div class="flex items-start">
                                     <div
                                         class="w-12 h-12 md:w-16 md:h-16 bg-blue-900 rounded-xl flex items-center justify-center text-white font-bold text-xl md:text-2xl shadow-lg group-hover:scale-110 transition-transform duration-300 flex-shrink-0">
-                                        {{ strtoupper(substr($eleve->prenom, 0, 1)) }}{{ strtoupper(substr($eleve->nom, 0, 1)) }}
+                                        {{ mb_strtoupper(mb_substr($eleve->prenom, 0, 1)) }}{{ mb_strtoupper(mb_substr($eleve->nom, 0, 1)) }}
                                     </div>
                                     <div class="ml-3 md:ml-4 flex-1 min-w-0">
                                         <div class="flex items-center justify-between">

@@ -327,7 +327,7 @@ class Eleve extends Model
     public static function genererMatricule($nom)
     {
         $annee = date('Y');
-        $premiereLettre = strtoupper(substr(trim($nom), 0, 1));
+        $premiereLettre = (strtoupper(substr(\Illuminate\Support\Str::ascii(trim($nom)), 0, 1)) ?: 'X');
         
         // Vérifier que la première lettre est valide
         if (!preg_match('/[A-Z]/', $premiereLettre)) {

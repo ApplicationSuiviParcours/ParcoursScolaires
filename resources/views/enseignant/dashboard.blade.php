@@ -25,7 +25,7 @@
                         <div class="relative group">
                             <div class="flex items-center justify-center w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 transition-all duration-300 transform shadow-2xl bg-blue-900 rounded-xl sm:rounded-2xl group-hover:rotate-6">
                                 <span class="text-2xl sm:text-3xl md:text-4xl font-bold text-white">
-                                    {{ substr($enseignant->prenom ?? 'E', 0, 1) }}{{ substr($enseignant->nom ?? 'N', 0, 1) }}
+                                    {{ mb_substr($enseignant->prenom ?? 'E', 0, 1) }}{{ mb_substr($enseignant->nom ?? 'N', 0, 1) }}
                                 </span>
                             </div>
                             <div class="absolute w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6 bg-green-400 border-2 sm:border-4 border-indigo-600 rounded-full -bottom-1 -right-1 sm:-bottom-2 sm:-right-2 animate-pulse"></div>

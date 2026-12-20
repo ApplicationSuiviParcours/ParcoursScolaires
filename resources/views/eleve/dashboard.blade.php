@@ -32,7 +32,7 @@
                         <div class="relative group flex-shrink-0">
                             <div class="absolute inset-0 transition-opacity duration-500 opacity-75 bg-blue-900 rounded-2xl blur-xl group-hover:opacity-100"></div>
                             <div class="relative flex items-center justify-center w-20 h-20 sm:w-24 sm:h-24 transition-all duration-500 transform shadow-2xl bg-blue-900 rounded-2xl group-hover:scale-110 group-hover:rotate-3">
-                                <span class="text-3xl sm:text-4xl font-bold text-white drop-shadow-lg">{{ substr($eleve->prenom ?? 'E', 0, 1) }}{{ substr($eleve->nom ?? 'L', 0, 1) }}</span>
+                                <span class="text-3xl sm:text-4xl font-bold text-white drop-shadow-lg">{{ mb_substr($eleve->prenom ?? 'E', 0, 1) }}{{ mb_substr($eleve->nom ?? 'L', 0, 1) }}</span>
                             </div>
                             <div class="absolute w-5 h-5 bg-green-400 border-4 border-indigo-600 rounded-full -bottom-1 -right-1 animate-ping"></div>
                             <div class="absolute w-5 h-5 bg-green-400 border-4 border-indigo-600 rounded-full -bottom-1 -right-1"></div>
@@ -196,7 +196,7 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                                 </svg>
                                 Dernier bulletin
-                                <span class="px-3 py-1 text-xs font-medium text-blue-900 rounded-full bg-white/20 backdrop-blur-sm animate-pulse">
+                                <span class="px-3 py-1 text-xs font-medium text-white rounded-full bg-white/20 backdrop-blur-sm animate-pulse">
                                     {{ $bulletinCourant->periode ?? 'N/A' }}
                                 </span>
                             </h3>
@@ -234,7 +234,7 @@
                             </div>
                         </div>
                         @if($bulletinCourant->appreciation)
-                        <div class="p-3 sm:p-4 mt-4 border-l-4 border-blue-900 bg-blue-900 rounded-xl animate-slide-right">
+                        <div class="p-3 sm:p-4 mt-4 border-l-4 border-blue-900 bg-gray-50 rounded-xl animate-slide-right">
                             <p class="text-sm italic text-gray-600">"{{ $bulletinCourant->appreciation }}"</p>
                         </div>
                         @endif
@@ -371,7 +371,7 @@
                                         <svg class="w-3 h-3 sm:w-4 sm:h-4 mr-1 text-gray-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                                         </svg>
-                                        {{ substr($edt->heure_debut, 0, 5) }} - {{ substr($edt->heure_fin, 0, 5) }}
+                                        {{ mb_substr($edt->heure_debut, 0, 5) }} - {{ mb_substr($edt->heure_fin, 0, 5) }}
                                     </span>
                                 </td>
                                 <td class="px-2 py-2 sm:px-4 sm:py-3">

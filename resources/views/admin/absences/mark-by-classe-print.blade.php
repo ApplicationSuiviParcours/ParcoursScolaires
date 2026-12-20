@@ -217,7 +217,7 @@
             <tr>
                 <td style="text-align:center; color:#888;">{{ $i + 1 }}</td>
                 <td>
-                    {{ strtoupper($eleve->nom) }} {{ $eleve->prenom }}
+                    {{ mb_strtoupper($eleve->nom) }} {{ $eleve->prenom }}
                 </td>
                 <td style="text-align:center;" class="matricule">{{ $eleve->matricule ?? 'N/A' }}</td>
                 <td style="text-align:center;">

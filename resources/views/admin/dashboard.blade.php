@@ -916,7 +916,7 @@
                 <div class="overflow-x-auto">
                     <table class="min-w-full divide-y divide-gray-200">
                         <thead>
-                            <tr class="bg-blue-900">
+                            <tr class="bg-gray-50">
                                 <th
                                     class="px-2 sm:px-3 md:px-4 lg:px-6 py-2 sm:py-2.5 md:py-3 text-left text-[9px] sm:text-[10px] md:text-xs font-semibold text-gray-600 uppercase tracking-wider">
                                     <div class="flex items-center gap-1">
@@ -957,10 +957,10 @@
                                     <td class="px-2 sm:px-3 md:px-4 lg:px-6 py-2 sm:py-2.5 md:py-3 whitespace-nowrap">
                                         <div class="flex items-center gap-1.5 sm:gap-2 md:gap-3">
                                             <div
-                                                class="w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8 lg:w-10 lg:h-10 rounded-full bg-blue-900 flex items-center justify-center flex-shrink-0">
+                                                class="w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8 lg:w-10 lg:h-10 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
                                                 <span
                                                     class="text-blue-900 font-semibold text-[8px] sm:text-[9px] md:text-xs lg:text-sm">
-                                                    {{ strtoupper(substr($inscription->eleve->prenom ?? '', 0, 1)) }}{{ strtoupper(substr($inscription->eleve->nom ?? '', 0, 1)) }}
+                                                    {{ mb_strtoupper(mb_substr($inscription->eleve->prenom ?? '', 0, 1)) }}{{ mb_strtoupper(mb_substr($inscription->eleve->nom ?? '', 0, 1)) }}
                                                 </span>
                                             </div>
                                             <div class="min-w-0">
@@ -1022,7 +1022,7 @@
                                     <td colspan="5" class="px-3 sm:px-4 md:px-6 py-6 sm:py-8 md:py-12">
                                         <div class="flex flex-col items-center justify-center gap-2 sm:gap-3">
                                             <div
-                                                class="w-10 h-10 sm:w-12 sm:h-12 md:w-16 md:h-16 bg-blue-900 rounded-xl sm:rounded-2xl flex items-center justify-center">
+                                                class="w-10 h-10 sm:w-12 sm:h-12 md:w-16 md:h-16 bg-gray-100 rounded-xl sm:rounded-2xl flex items-center justify-center">
                                                 <i class="fas fa-inbox text-sm sm:text-base md:text-xl text-gray-400"></i>
                                             </div>
                                             <h4 class="text-xs sm:text-sm md:text-base font-semibold text-gray-700">Aucune
@@ -1048,7 +1048,7 @@
                 <div class="bg-white/80 backdrop-blur-sm rounded-lg sm:rounded-xl p-2 sm:p-3 md:p-4 border border-white/50">
                     <div class="flex items-center gap-2 sm:gap-3">
                         <div
-                            class="w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8 lg:w-10 lg:h-10 bg-blue-900 rounded-lg flex items-center justify-center flex-shrink-0">
+                            class="w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8 lg:w-10 lg:h-10 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
                             <i class="fas fa-chart-line text-blue-900 text-[10px] sm:text-xs md:text-sm"></i>
                         </div>
                         <div>
@@ -1060,7 +1060,7 @@
                 <div class="bg-white/80 backdrop-blur-sm rounded-lg sm:rounded-xl p-2 sm:p-3 md:p-4 border border-white/50">
                     <div class="flex items-center gap-2 sm:gap-3">
                         <div
-                            class="w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8 lg:w-10 lg:h-10 bg-blue-900 rounded-lg flex items-center justify-center flex-shrink-0">
+                            class="w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8 lg:w-10 lg:h-10 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
                             <i class="fas fa-check-circle text-green-600 text-[10px] sm:text-xs md:text-sm"></i>
                         </div>
                         <div>
@@ -1072,7 +1072,7 @@
                 <div class="bg-white/80 backdrop-blur-sm rounded-lg sm:rounded-xl p-2 sm:p-3 md:p-4 border border-white/50">
                     <div class="flex items-center gap-2 sm:gap-3">
                         <div
-                            class="w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8 lg:w-10 lg:h-10 bg-blue-900 rounded-lg flex items-center justify-center flex-shrink-0">
+                            class="w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8 lg:w-10 lg:h-10 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
                             <i class="fas fa-star text-yellow-600 text-[10px] sm:text-xs md:text-sm"></i>
                         </div>
                         <div>

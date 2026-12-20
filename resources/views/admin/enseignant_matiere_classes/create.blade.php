@@ -267,7 +267,7 @@
                         </div>
 
                         <!-- Récapitulatif -->
-                        <div class="mt-6 p-4 bg-blue-900 rounded-xl border border-emerald-200" id="recapSection" style="display: none;">
+                        <div class="mt-6 p-4 bg-green-50 rounded-xl border border-emerald-200" id="recapSection" style="display: none;">
                             <h4 class="text-xs md:text-sm font-medium text-emerald-800 mb-3 flex items-center">
                                 <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
@@ -301,7 +301,7 @@
                                 Annuler
                             </a>
                             <button type="submit" 
-                                    class="w-full sm:w-auto px-6 py-2.5 md:py-3 bg-yellow-500 text-blue-900 font-bold hover:from-emerald-600 hover:to-teal-700 text-white font-semibold rounded-xl transition-all duration-300 transform hover:scale-105 hover:shadow-xl text-sm md:text-base">
+                                    class="w-full sm:w-auto px-6 py-2.5 md:py-3 bg-yellow-500 text-blue-900 font-bold hover:from-emerald-600 hover:to-teal-700 font-semibold rounded-xl transition-all duration-300 transform hover:scale-105 hover:shadow-xl text-sm md:text-base">
                                 <svg class="w-5 h-5 mr-2 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path>
                                 </svg>

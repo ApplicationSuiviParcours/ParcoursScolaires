@@ -35,7 +35,7 @@
                             <div class="relative transition-all duration-500 transform group-hover:rotate-y-180 preserve-3d">
                                 <div class="flex items-center justify-center w-16 h-16 md:w-24 md:h-24 transition-all duration-300 border-4 shadow-2xl bg-white/20 backdrop-blur-xl rounded-xl md:rounded-2xl border-white/50 group-hover:scale-110 group-hover:shadow-emerald-500/50">
                                     <span class="text-2xl md:text-4xl font-bold text-white drop-shadow-lg">
-                                        {{ substr($eleve->prenom, 0, 1) }}{{ substr($eleve->nom, 0, 1) }}
+                                        {{ mb_substr($eleve->prenom, 0, 1) }}{{ mb_substr($eleve->nom, 0, 1) }}
                                     </span>
                                 </div>
                             </div>
@@ -305,14 +305,14 @@
             <!-- Tableau responsive avec défilement horizontal seulement si nécessaire -->
             <div class="overflow-x-auto">
                 <table class="min-w-full md:w-full">
-                    <thead class="bg-blue-900/80">
+                    <thead class="bg-blue-900">
                         <tr>
-                            <th class="px-3 md:px-6 py-3 md:py-4 text-xs font-bold tracking-wider text-left text-gray-600 uppercase whitespace-nowrap">Date</th>
-                            <th class="px-3 md:px-6 py-3 md:py-4 text-xs font-bold tracking-wider text-left text-gray-600 uppercase whitespace-nowrap">Matière</th>
-                            <th class="px-3 md:px-6 py-3 md:py-4 text-xs font-bold tracking-wider text-left text-gray-600 uppercase whitespace-nowrap">Type</th>
-                            <th class="px-3 md:px-6 py-3 md:py-4 text-xs font-bold tracking-wider text-left text-gray-600 uppercase whitespace-nowrap">Note</th>
-                            <th class="px-3 md:px-6 py-3 md:py-4 text-xs font-bold tracking-wider text-left text-gray-600 uppercase whitespace-nowrap">Coeff.</th>
-                            <th class="px-3 md:px-6 py-3 md:py-4 text-xs font-bold tracking-wider text-left text-gray-600 uppercase whitespace-nowrap">Appréciation</th>
+                            <th class="px-3 md:px-6 py-3 md:py-4 text-xs font-bold tracking-wider text-left text-white uppercase whitespace-nowrap">Date</th>
+                            <th class="px-3 md:px-6 py-3 md:py-4 text-xs font-bold tracking-wider text-left text-white uppercase whitespace-nowrap">Matière</th>
+                            <th class="px-3 md:px-6 py-3 md:py-4 text-xs font-bold tracking-wider text-left text-white uppercase whitespace-nowrap">Type</th>
+                            <th class="px-3 md:px-6 py-3 md:py-4 text-xs font-bold tracking-wider text-left text-white uppercase whitespace-nowrap">Note</th>
+                            <th class="px-3 md:px-6 py-3 md:py-4 text-xs font-bold tracking-wider text-left text-white uppercase whitespace-nowrap">Coeff.</th>
+                            <th class="px-3 md:px-6 py-3 md:py-4 text-xs font-bold tracking-wider text-left text-white uppercase whitespace-nowrap">Appréciation</th>
                         </tr>
                     </thead>
                     <tbody class="bg-white divide-y divide-gray-100">
@@ -321,7 +321,7 @@
                                 $noteValue = $note->note_sur_20;
                                 $noteClass = $noteValue >= 16 ? 'from-green-500 to-emerald-500' : 
                                             ($noteValue >= 14 ? 'from-blue-500 to-cyan-500' : 
-                                            ($noteValue >= 10 ? 'from-yellow-500 to-orange-500' : 
+                                            ($noteValue >= 10 ? 'from-yellow-600 to-yellow-700' : 
                                             'from-red-500 to-rose-500'));
                                 
                                 $noteBgClass = $noteValue >= 16 ? 'bg-green-100 text-green-800 border-green-200' : 
@@ -351,7 +351,7 @@
                                 <td class="px-3 md:px-6 py-3 md:py-5">
                                     <div class="flex items-center">
                                         <div class="flex items-center justify-center w-7 h-7 md:w-10 md:h-10 mr-2 md:mr-3 transition-transform shadow-lg bg-blue-900 rounded-lg md:rounded-xl group-hover:scale-110">
-                                            <span class="text-xs md:text-sm font-bold text-white">{{ $note->evaluation && $note->evaluation->matiere ? substr($note->evaluation->matiere->nom, 0, 2) : 'MAT' }}</span>
+                                            <span class="text-xs md:text-sm font-bold text-white">{{ $note->evaluation && $note->evaluation->matiere ? mb_substr($note->evaluation->matiere->nom, 0, 2) : 'MAT' }}</span>
                                         </div>
                                         <span class="text-xs md:text-sm font-semibold text-gray-800">{{ $note->evaluation && $note->evaluation->matiere ? $note->evaluation->matiere->nom : '-' }}</span>
                                     </div>
@@ -417,7 +417,7 @@
             </div>
 
             @if(method_exists($notes, 'links'))
-            <div class="p-4 md:p-6 border-t border-gray-100 bg-blue-900/50">
+            <div class="p-4 md:p-6 border-t border-gray-100 bg-gray-50">
                 <div class="flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-0">
                     <p class="text-xs md:text-sm text-gray-600">
                         Affichage de <span class="font-semibold">{{ $notes->firstItem() ?? 0 }}</span> 

@@ -98,7 +98,7 @@
                     @csrf
 
                     {{-- Aperçu rapide --}}
-                    <div class="mb-6 sm:mb-8 p-4 bg-blue-900 rounded-xl sm:rounded-2xl border border-emerald-200 hidden" id="previewSection">
+                    <div class="mb-6 sm:mb-8 p-4 bg-emerald-50 rounded-xl sm:rounded-2xl border border-emerald-200 hidden" id="previewSection">
                         <div class="flex items-center gap-3 sm:gap-4">
                             <div class="w-12 h-12 sm:w-16 sm:h-16 bg-emerald-500 rounded-xl flex items-center justify-center text-white font-bold text-lg sm:text-2xl flex-shrink-0" id="previewInitiales">
                                 ?

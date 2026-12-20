@@ -13,7 +13,7 @@
         <div class="container mx-auto px-4 md:px-6 relative">
             <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
                 <div class="flex items-center space-x-3 md:space-x-4 group">
-                    <div class="p-2 md:p-3 bg-white bg-opacity-20 rounded-xl md:rounded-2xl backdrop-filter backdrop-blur-lg transition-transform duration-300 group-hover:scale-110">
+                    <div class="p-2 md:p-3 bg-white/20 rounded-xl md:rounded-2xl backdrop-filter backdrop-blur-lg transition-transform duration-300 group-hover:scale-110">
                         <i class="fas fa-handshake text-lg md:text-2xl text-white transition-transform duration-300 group-hover:rotate-12"></i>
                     </div>
                     <div>
@@ -156,9 +156,9 @@
                 </div>
                 <div class="p-4 md:p-6">
                     <div class="flex items-center mb-4 md:mb-6">
-                        <div class="h-14 w-14 md:h-20 md:w-20 bg-blue-900 rounded-xl md:rounded-2xl flex items-center justify-center shadow-inner transition-transform duration-300 group-hover:scale-110">
+                        <div class="h-14 w-14 md:h-20 md:w-20 bg-blue-100 rounded-xl md:rounded-2xl flex items-center justify-center shadow-inner transition-transform duration-300 group-hover:scale-110">
                             <span class="text-blue-900 font-bold text-lg md:text-2xl">
-                                {{ strtoupper(substr($eleveParent->eleve->prenom, 0, 1)) }}{{ strtoupper(substr($eleveParent->eleve->nom, 0, 1)) }}
+                                {{ mb_strtoupper(mb_substr($eleveParent->eleve->prenom, 0, 1)) }}{{ mb_strtoupper(mb_substr($eleveParent->eleve->nom, 0, 1)) }}
                             </span>
                         </div>
                         <div class="ml-3 md:ml-4 overflow-hidden">
@@ -213,9 +213,9 @@
                 </div>
                 <div class="p-4 md:p-6">
                     <div class="flex items-center mb-4 md:mb-6">
-                        <div class="h-14 w-14 md:h-20 md:w-20 bg-blue-900 rounded-xl md:rounded-2xl flex items-center justify-center shadow-inner transition-transform duration-300 group-hover:scale-110">
+                        <div class="h-14 w-14 md:h-20 md:w-20 bg-blue-100 rounded-xl md:rounded-2xl flex items-center justify-center shadow-inner transition-transform duration-300 group-hover:scale-110">
                             <span class="text-green-700 font-bold text-lg md:text-2xl">
-                                {{ strtoupper(substr($eleveParent->parentEleve->prenom, 0, 1)) }}{{ strtoupper(substr($eleveParent->parentEleve->nom, 0, 1)) }}
+                                {{ mb_strtoupper(mb_substr($eleveParent->parentEleve->prenom, 0, 1)) }}{{ mb_strtoupper(mb_substr($eleveParent->parentEleve->nom, 0, 1)) }}
                             </span>
                         </div>
                         <div class="ml-3 md:ml-4 overflow-hidden">

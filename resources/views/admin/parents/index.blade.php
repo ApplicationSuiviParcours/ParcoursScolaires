@@ -247,12 +247,12 @@
             <table class="min-w-full divide-y divide-gray-200">
                 <thead class="bg-blue-900">
                     <tr>
-                        <th class="px-6 py-4 text-left text-xs font-semibold text-blue-900 uppercase tracking-wider">Parent</th>
-                        <th class="px-6 py-4 text-left text-xs font-semibold text-blue-900 uppercase tracking-wider">Contact</th>
-                        <th class="px-6 py-4 text-left text-xs font-semibold text-blue-900 uppercase tracking-wider">Informations</th>
-                        <th class="px-6 py-4 text-left text-xs font-semibold text-blue-900 uppercase tracking-wider">Enfants</th>
-                        <th class="px-6 py-4 text-left text-xs font-semibold text-blue-900 uppercase tracking-wider">Statut</th>
-                        <th class="px-6 py-4 text-left text-xs font-semibold text-blue-900 uppercase tracking-wider">Actions</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-white uppercase tracking-wider">Parent</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-white uppercase tracking-wider">Contact</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-white uppercase tracking-wider">Informations</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-white uppercase tracking-wider">Enfants</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-white uppercase tracking-wider">Statut</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-white uppercase tracking-wider">Actions</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-200">
@@ -406,7 +406,7 @@
                                     </div>
                                     @if(!request()->anyFilled(['search','statut','genre','enfants','profession']))
                                         <a href="{{ route('admin.parents.create') }}"
-                                           class="px-5 py-2.5 bg-yellow-500 text-blue-900 font-bold hover:from-purple-700 hover:to-indigo-700 text-white font-semibold rounded-xl transition-all duration-300 transform hover:scale-105 text-sm inline-flex items-center gap-2">
+                                           class="px-5 py-2.5 bg-yellow-500 text-blue-900 font-bold hover:from-purple-700 hover:to-indigo-700 font-semibold rounded-xl transition-all duration-300 transform hover:scale-105 text-sm inline-flex items-center gap-2">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
                                             Ajouter un parent
                                         </a>
@@ -550,7 +550,7 @@
                         </div>
                         @if(!request()->anyFilled(['search','statut','genre','enfants','profession']))
                             <a href="{{ route('admin.parents.create') }}"
-                               class="inline-flex items-center gap-2 px-5 py-2.5 bg-yellow-500 text-blue-900 font-bold text-white font-semibold rounded-xl text-sm transition-all duration-300">
+                               class="inline-flex items-center gap-2 px-5 py-2.5 bg-yellow-500 text-blue-900 font-bold font-semibold rounded-xl text-sm transition-all duration-300">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
                                 Ajouter un parent
                             </a>

@@ -21,7 +21,7 @@
         $hasNotes = count($notesParMatiere) > 0;
         $mentionClass = $mention == 'Très bien' ? 'from-green-500 to-emerald-600' :
             ($mention == 'Bien' ? 'from-blue-500 to-cyan-600' :
-                ($mention == 'Assez bien' ? 'from-yellow-500 to-amber-600' :
+                ($mention == 'Assez bien' ? 'from-yellow-600 to-yellow-700' :
                     ($mention == 'Passable' ? 'from-orange-500 to-amber-600' : 'from-red-500 to-rose-600')));
     @endphp
 
@@ -61,7 +61,7 @@
                                     <div
                                         class="flex items-center justify-center w-16 h-16 md:w-24 md:h-24 transition-all duration-300 border-4 shadow-2xl bg-white/20 backdrop-blur-xl rounded-xl md:rounded-2xl border-white/50 group-hover:scale-110 group-hover:shadow-purple-500/50">
                                         <span class="text-2xl md:text-4xl font-bold text-white drop-shadow-lg">
-                                            {{ substr($eleve->prenom, 0, 1) }}{{ substr($eleve->nom, 0, 1) }}
+                                            {{ mb_substr($eleve->prenom, 0, 1) }}{{ mb_substr($eleve->nom, 0, 1) }}
                                         </span>
                                     </div>
                                 </div>
@@ -412,7 +412,7 @@
             <!-- Message si aucune note - responsive -->
             @if(!$hasNotes)
                 <div
-                    class="p-6 md:p-8 mb-6 text-center border border-yellow-200 bg-blue-900 rounded-xl md:rounded-2xl">
+                    class="p-6 md:p-8 mb-6 text-center border border-yellow-200 bg-amber-50 rounded-xl md:rounded-2xl">
                     <div
                         class="inline-flex items-center justify-center w-16 h-16 md:w-20 md:h-20 mb-3 md:mb-4 bg-yellow-100 rounded-full">
                         <svg class="w-8 h-8 md:w-10 md:h-10 text-yellow-600" fill="none" stroke="currentColor"
@@ -477,7 +477,7 @@
                                             $moyenneMatiere = $data['moyenne'] ?? 0;
                                             $gradientClass = $moyenneMatiere >= 16 ? 'from-green-500 to-emerald-600' :
                                                 ($moyenneMatiere >= 14 ? 'from-blue-500 to-cyan-600' :
-                                                    ($moyenneMatiere >= 10 ? 'from-yellow-500 to-amber-600' :
+                                                    ($moyenneMatiere >= 10 ? 'from-yellow-600 to-yellow-700' :
                                                         'from-red-500 to-rose-600'));
                                         @endphp
                                         <tr
@@ -487,7 +487,7 @@
                                                     <div
                                                         class="flex items-center justify-center w-7 h-7 md:w-10 md:h-10 mr-2 md:mr-3 transition-transform shadow-lg bg-blue-900 rounded-lg md:rounded-xl group-hover:scale-110">
                                                         <span
-                                                            class="text-[10px] md:text-sm font-bold text-white">{{ substr($data['matiere_nom'] ?? 'M', 0, 3) }}</span>
+                                                            class="text-[10px] md:text-sm font-bold text-white">{{ mb_substr($data['matiere_nom'] ?? 'M', 0, 3) }}</span>
                                                     </div>
                                                     <span
                                                         class="text-xs md:text-sm font-semibold text-gray-800">{{ $data['matiere_nom'] ?? 'Matière inconnue' }}</span>
@@ -579,7 +579,7 @@
                                     @endforeach
 
                                     <!-- Ligne récapitulative -->
-                                    <tr class="font-semibold bg-blue-900">
+                                    <tr class="font-semibold bg-blue-50">
                                         <td colspan="2" class="px-3 md:px-6 py-3 md:py-5 text-xs md:text-sm text-gray-700">
                                             <span class="flex items-center">
                                                 <span
@@ -630,7 +630,7 @@
                                             <div
                                                 class="flex items-center justify-center w-8 h-8 md:w-10 md:h-10 mr-2 md:mr-3 rounded-lg shadow-md bg-blue-900">
                                                 <span
-                                                    class="text-[10px] md:text-sm font-bold text-white">{{ substr($appreciation->professeur->nom ?? 'P', 0, 2) }}</span>
+                                                    class="text-[10px] md:text-sm font-bold text-white">{{ mb_substr($appreciation->professeur->nom ?? 'P', 0, 2) }}</span>
                                             </div>
                                             <div>
                                                 <p class="text-xs md:text-sm font-semibold text-gray-900">

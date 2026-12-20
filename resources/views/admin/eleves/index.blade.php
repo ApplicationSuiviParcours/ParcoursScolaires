@@ -207,7 +207,7 @@
                                             <img class="h-8 w-8 md:h-10 md:w-10 rounded-lg object-cover border" src="{{ Storage::url($eleve->photo) }}" alt="{{ $eleve->prenom }}">
                                         @else
                                             <div class="h-8 w-8 md:h-10 md:w-10 rounded-lg bg-gray-100 flex items-center justify-center">
-                                                <span class="text-[10px] md:text-xs font-bold text-gray-500">{{ strtoupper(substr($eleve->prenom, 0, 1)) }}{{ strtoupper(substr($eleve->nom, 0, 1)) }}</span>
+                                                <span class="text-[10px] md:text-xs font-bold text-gray-500">{{ mb_strtoupper(mb_substr($eleve->prenom, 0, 1)) }}{{ mb_strtoupper(mb_substr($eleve->nom, 0, 1)) }}</span>
                                             </div>
                                         @endif
                                     </td>

@@ -159,7 +159,7 @@
                                         $mentionColor = 'bg-blue-500';
                                     } elseif(($bulletin->moyenne_generale ?? 0) >= 12) {
                                         $mention = 'Assez bien';
-                                        $mentionColor = 'bg-yellow-500';
+                                        $mentionColor = 'bg-yellow-600';
                                     } elseif(($bulletin->moyenne_generale ?? 0) >= 10) {
                                         $mention = 'Passable';
                                         $mentionColor = 'bg-orange-500';
@@ -280,11 +280,11 @@
                             <table class="min-w-full divide-y divide-gray-200">
                                 <thead class="bg-blue-900">
                                     <tr>
-                                        <th class="px-6 py-4 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Matière</th>
-                                        <th class="px-6 py-4 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Coefficient</th>
-                                        <th class="px-6 py-4 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Notes</th>
-                                        <th class="px-6 py-4 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Moyenne</th>
-                                        <th class="px-6 py-4 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Appréciation</th>
+                                        <th class="px-6 py-4 text-xs font-medium tracking-wider text-left text-white uppercase">Matière</th>
+                                        <th class="px-6 py-4 text-xs font-medium tracking-wider text-left text-white uppercase">Coefficient</th>
+                                        <th class="px-6 py-4 text-xs font-medium tracking-wider text-left text-white uppercase">Notes</th>
+                                        <th class="px-6 py-4 text-xs font-medium tracking-wider text-left text-white uppercase">Moyenne</th>
+                                        <th class="px-6 py-4 text-xs font-medium tracking-wider text-left text-white uppercase">Appréciation</th>
                                     </tr>
                                 </thead>
                                 <tbody class="bg-white divide-y divide-gray-200">
@@ -300,7 +300,7 @@
                                             <td class="px-6 py-4 whitespace-nowrap">
                                                 <div class="flex items-center">
                                                     <div class="flex items-center justify-center w-8 h-8 mr-3 rounded-lg shadow-md bg-blue-900">
-                                                        <span class="text-xs font-bold text-white">{{ substr($matiereData['matiere_nom'], 0, 2) }}</span>
+                                                        <span class="text-xs font-bold text-white">{{ mb_substr($matiereData['matiere_nom'], 0, 2) }}</span>
                                                     </div>
                                                     <span class="font-medium text-gray-900">{{ $matiereData['matiere_nom'] }}</span>
                                                 </div>
@@ -350,7 +350,7 @@
                                     @endforeach
                                     
                                     <!-- Ligne récapitulative -->
-                                    <tr class="font-semibold bg-blue-900">
+                                    <tr class="font-semibold bg-blue-50">
                                         <td colspan="2" class="px-6 py-4 text-sm text-gray-700">Total général</td>
                                         <td class="px-6 py-4 text-sm text-gray-700">{{ $totalPoints ?? 0 }} points</td>
                                         <td class="px-6 py-4 text-sm text-gray-700">Coeff. {{ $totalCoeffs ?? 0 }}</td>

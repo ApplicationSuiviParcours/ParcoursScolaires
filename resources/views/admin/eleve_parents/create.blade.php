@@ -10,7 +10,7 @@
         <div class="container mx-auto px-3 sm:px-4 md:px-6 relative">
             <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-1.5 sm:gap-2">
                 <div class="flex items-center space-x-2 sm:space-x-3 md:space-x-4">
-                    <div class="p-1.5 sm:p-2 md:p-3 bg-white bg-opacity-20 rounded-lg sm:rounded-xl md:rounded-2xl backdrop-filter backdrop-blur-lg">
+                    <div class="p-1.5 sm:p-2 md:p-3 bg-white/20 rounded-lg sm:rounded-xl md:rounded-2xl backdrop-filter backdrop-blur-lg">
                         <i class="fas fa-plus-circle text-sm sm:text-base md:text-lg lg:text-2xl text-white"></i>
                     </div>
                     <div>
@@ -105,7 +105,7 @@
             <!-- En-tête -->
             <div class="bg-blue-900 px-3 sm:px-4 md:px-5 lg:px-6 py-2 sm:py-2.5 md:py-3 lg:py-4">
                 <div class="flex items-center">
-                    <div class="p-1 sm:p-1.5 md:p-2 bg-white bg-opacity-20 rounded-lg">
+                    <div class="p-1 sm:p-1.5 md:p-2 bg-white/20 rounded-lg">
                         <i class="fas fa-pen text-white text-[10px] sm:text-xs md:text-sm lg:text-xl"></i>
                     </div>
                     <h3 class="text-xs sm:text-sm md:text-base lg:text-lg font-semibold text-white ml-2 sm:ml-2.5 md:ml-3">Informations de la relation</h3>

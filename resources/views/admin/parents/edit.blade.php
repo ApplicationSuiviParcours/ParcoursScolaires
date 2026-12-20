@@ -130,7 +130,7 @@
                     @method('PUT')
 
                     {{-- Aperçu rapide avec photo --}}
-                    <div class="mb-6 sm:mb-8 p-3 sm:p-4 bg-blue-900 rounded-xl sm:rounded-2xl border border-amber-200">
+                    <div class="mb-6 sm:mb-8 p-3 sm:p-4 bg-amber-50 rounded-xl sm:rounded-2xl border border-amber-200">
                         <div class="flex items-center gap-3 sm:gap-4">
                             @if($parent->photo)
                                 <img src="{{ Storage::url($parent->photo) }}" alt="{{ $parent->full_name }}"
@@ -621,7 +621,7 @@
 
         {{-- ── ZONE DE DANGER ───────────────────────────────────────── --}}
         <div class="mt-6 sm:mt-8 bg-white rounded-2xl sm:rounded-3xl shadow-xl overflow-hidden border-l-4 sm:border-l-8 border-red-500">
-            <div class="bg-blue-900 px-5 sm:px-8 py-5 sm:py-6">
+            <div class="bg-red-50 px-5 sm:px-8 py-5 sm:py-6">
                 <div class="flex items-center gap-3 sm:gap-5">
                     <div class="w-12 h-12 sm:w-14 sm:h-14 bg-red-500 rounded-xl sm:rounded-2xl flex items-center justify-center flex-shrink-0 animate-pulse">
                         <svg class="w-6 h-6 sm:w-7 sm:h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">

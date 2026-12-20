@@ -14,7 +14,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                     </svg>
                 </div>
-                <h1 class="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-800 truncate max-w-xs sm:max-w-sm lg:max-w-lg">
+                <h1 class="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-800 dark:text-white truncate max-w-xs sm:max-w-sm lg:max-w-lg">
                     {{ $evaluation->nom }}
                 </h1>
                 @if($evaluation->date_evaluation->isFuture())
@@ -333,7 +333,7 @@
                         @if($evaluation->enseignant)
                             <div class="flex items-center space-x-3">
                                 <div class="w-10 h-10 sm:w-12 sm:h-12 flex-shrink-0 bg-blue-800 rounded-full flex items-center justify-center text-white font-bold text-base sm:text-lg">
-                                    {{ substr($evaluation->enseignant->nom ?? 'U', 0, 1) }}{{ substr($evaluation->enseignant->prenom ?? '', 0, 1) }}
+                                    {{ mb_substr($evaluation->enseignant->nom ?? 'U', 0, 1) }}{{ mb_substr($evaluation->enseignant->prenom ?? '', 0, 1) }}
                                 </div>
                                 <div class="min-w-0">
                                     <p class="font-semibold text-gray-900 text-sm sm:text-base truncate">
@@ -387,7 +387,7 @@
                                         <td class="px-4 sm:px-6 py-4 whitespace-nowrap">
                                             <div class="flex items-center">
                                                 <div class="flex-shrink-0 h-9 w-9 sm:h-10 sm:w-10 bg-blue-800 rounded-full flex items-center justify-center text-white font-semibold text-sm">
-                                                    {{ substr($note->eleve->nom ?? 'U', 0, 1) }}{{ substr($note->eleve->prenom ?? '', 0, 1) }}
+                                                    {{ mb_substr($note->eleve->nom ?? 'U', 0, 1) }}{{ mb_substr($note->eleve->prenom ?? '', 0, 1) }}
                                                 </div>
                                                 <div class="ml-3 sm:ml-4">
                                                     <div class="text-sm font-medium text-gray-900">
@@ -436,7 +436,7 @@
                                 <div class="flex items-center justify-between mb-3">
                                     <div class="flex items-center space-x-3 min-w-0">
                                         <div class="flex-shrink-0 h-9 w-9 bg-blue-800 rounded-full flex items-center justify-center text-white font-semibold text-sm">
-                                            {{ substr($note->eleve->nom ?? 'U', 0, 1) }}{{ substr($note->eleve->prenom ?? '', 0, 1) }}
+                                            {{ mb_substr($note->eleve->nom ?? 'U', 0, 1) }}{{ mb_substr($note->eleve->prenom ?? '', 0, 1) }}
                                         </div>
                                         <div class="min-w-0">
                                             <p class="text-sm font-medium text-gray-900 truncate">

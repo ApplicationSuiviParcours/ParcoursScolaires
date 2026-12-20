@@ -14,7 +14,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
                     </svg>
                 </div>
-                <h1 class="text-2xl sm:text-3xl font-bold text-gray-800">Emplois du temps</h1>
+                <h1 class="text-2xl sm:text-3xl font-bold text-gray-800 dark:text-white">Emplois du temps</h1>
             </div>
             <!-- Boutons : wrappés sur mobile, en ligne sur sm+ -->
             <div class="flex flex-wrap gap-2 w-full sm:w-auto">
@@ -33,7 +33,7 @@
                     Par enseignant
                 </a>
                 <a href="{{ route('admin.emploi_du_temps.create') }}"
-                   class="inline-flex items-center px-4 py-2 sm:px-6 sm:py-3 bg-yellow-500 text-blue-900 font-bold text-white font-medium rounded-xl shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all duration-300 text-sm">
+                   class="inline-flex items-center px-4 py-2 sm:px-6 sm:py-3 bg-yellow-500 text-blue-900 font-bold font-medium rounded-xl shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all duration-300 text-sm">
                     <svg class="w-4 h-4 sm:w-5 sm:h-5 mr-1.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
                     </svg>
@@ -216,7 +216,7 @@
 
         <!-- Liste des emplois du temps -->
         <div class="bg-white/80 backdrop-blur-lg rounded-2xl shadow-xl overflow-hidden border border-white/20 animate__animated animate__fadeInUp">
-            <div class="bg-blue-900/80 px-4 sm:px-6 py-4 border-b border-gray-200">
+            <div class="bg-gray-50 px-4 sm:px-6 py-4 border-b border-gray-200">
                 <h2 class="text-base sm:text-lg font-semibold text-gray-700">Liste des cours</h2>
             </div>
 
@@ -266,7 +266,7 @@
                                     @if($emploi->enseignant)
                                         <div class="flex items-center">
                                             <div class="w-8 h-8 bg-blue-900 rounded-full flex items-center justify-center text-white text-xs font-bold mr-2 flex-shrink-0">
-                                                {{ substr($emploi->enseignant->nom, 0, 1) }}{{ substr($emploi->enseignant->prenom, 0, 1) }}
+                                                {{ mb_substr($emploi->enseignant->nom, 0, 1) }}{{ mb_substr($emploi->enseignant->prenom, 0, 1) }}
                                             </div>
                                             <span class="text-sm">{{ $emploi->enseignant->nom }} {{ $emploi->enseignant->prenom }}</span>
                                         </div>
@@ -386,7 +386,7 @@
                                 @if($emploi->enseignant)
                                     <div class="flex items-center space-x-2">
                                         <div class="w-6 h-6 flex-shrink-0 bg-blue-900 rounded-full flex items-center justify-center text-white text-xs font-bold">
-                                            {{ substr($emploi->enseignant->nom, 0, 1) }}{{ substr($emploi->enseignant->prenom, 0, 1) }}
+                                            {{ mb_substr($emploi->enseignant->nom, 0, 1) }}{{ mb_substr($emploi->enseignant->prenom, 0, 1) }}
                                         </div>
                                         <span class="text-gray-900 truncate">{{ $emploi->enseignant->nom }} {{ $emploi->enseignant->prenom }}</span>
                                     </div>
