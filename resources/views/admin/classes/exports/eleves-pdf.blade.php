@@ -214,9 +214,9 @@
                         <td>{{ $eleve->date_naissance ? \Carbon\Carbon::parse($eleve->date_naissance)->format('d/m/Y') : '-' }}
                         </td>
                         <td>
-                            @if($eleve->genre == 'M')
+                            @if($eleve->genre === 'm')
                                 <span class="badge badge-m">Masculin</span>
-                            @elseif($eleve->genre == 'F')
+                            @elseif($eleve->genre === 'f')
                                 <span class="badge badge-f">Féminin</span>
                             @else
                                 -

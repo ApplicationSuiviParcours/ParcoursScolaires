@@ -31,15 +31,15 @@
             padding: 3px;
             box-sizing: border-box;
         }
+        /* Dimensions fixes (A4 paysage) : DomPDF calcule mal un cadre posé dans un autre cadre. */
         .certificate-inner-border {
-            border: 2px solid #1e293b; /* Gris-bleu très foncé */
-            /* Calé sur les quatre côtés : DomPDF ajoute les marges à height:100% et sortirait du cadre. */
             position: absolute;
-            top: 3px;
-            left: 3px;
-            right: 3px;
-            bottom: 3px;
-            padding: 22px 50px;
+            top: 31px;
+            left: 31px;
+            width: 956px;
+            height: 685px;
+            border: 2px solid #1e293b; /* Gris-bleu très foncé */
+            padding: 20px 50px;
         }
         /* Ornements de coin */
         .corner-ornament-tl {
@@ -204,7 +204,7 @@
     </style>
 </head>
 <body>
-    <div class="certificate-border">
+    <div class="certificate-border"></div>
         <div class="certificate-inner-border">
             <!-- Ornements de coins -->
             <div class="corner-ornament-tl"></div>
@@ -264,6 +264,5 @@
                 Certificat de réussite {{ $ecole->nom }} généré le {{ date('d/m/Y H:i:s') }} | Code d'authenticité : {{ md5($eleve->matricule . $anneeScolaire->id) }}
             </div>
         </div>
-    </div>
 </body>
 </html>

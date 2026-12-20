@@ -12,13 +12,6 @@
 
 @section('content')
 <div class="py-6 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto space-y-6">
-    @if(session('success'))
-        <div class="p-4 text-sm text-green-800 bg-green-50 border border-green-200 rounded-lg">{{ session('success') }}</div>
-    @endif
-    @if($errors->any())
-        <div class="p-4 text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg">Rien n'a été enregistré. Corrigez les champs signalés ci-dessous.</div>
-    @endif
-
     <form method="POST" action="{{ route('admin.etablissement.update') }}" enctype="multipart/form-data" class="bg-white rounded-xl border border-gray-200 shadow-sm">
         @csrf
         @method('PUT')
