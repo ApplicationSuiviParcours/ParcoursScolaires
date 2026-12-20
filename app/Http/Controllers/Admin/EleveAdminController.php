@@ -105,22 +105,8 @@ class EleveAdminController extends Controller
      */
     public function create()
     {
-        // Récupérer l'année en cours
-        $anneeActuelle = date('Y');
-
-        // Récupérer le dernier élève créé dans l'année pour générer le numéro
-        $dernierEleve = Eleve::whereYear('created_at', $anneeActuelle)->latest()->first();
-
-        if ($dernierEleve && $dernierEleve->matricule) {
-            // Extraire le numéro du dernier matricule (format: 2025D0123)
-            $dernierNumero = intval(substr($dernierEleve->matricule, -4));
-            $nouveauNumero = str_pad($dernierNumero + 1, 4, '0', STR_PAD_LEFT);
-        } else {
-            $nouveauNumero = '0001';
-        }
-
-        // La lettre sera définie plus tard dans le store, mais on prépare le numéro
-        $matricule_genere = $anneeActuelle . '[Lettre]' . $nouveauNumero;
+        // Le vrai matricule est attribué à l'enregistrement
+        $matricule_genere = 'Attribué automatiquement';
 
         // Récupérer les classes disponibles
         $classes = Classe::query()->with('anneeScolaire')->get();
@@ -179,38 +165,7 @@ class EleveAdminController extends Controller
             $data['date_inscription'] = now();
             $data['statut'] = true;
 
-            // ✅ Génération correcte du matricule
-            $anneeActuelle = date('Y');
-            $premiereLettreNom = (strtoupper(substr(\Illuminate\Support\Str::ascii(trim($request->nom)), 0, 1)) ?: 'X');
-
-            // Vérifier que la première lettre est valide (A-Z)
-            if (!preg_match('/[A-Z]/', $premiereLettreNom)) {
-                $premiereLettreNom = 'X'; // Lettre par défaut
-            }
-
-            // Générer le numéro séquentiel
-            $dernierEleve = Eleve::whereYear('created_at', $anneeActuelle)
-                ->where('matricule', 'like', $anneeActuelle . '%')
-                ->orderBy('matricule', 'desc')
-                ->first();
-
-            if ($dernierEleve && $dernierEleve->matricule) {
-                $dernierNumero = intval(substr($dernierEleve->matricule, -4));
-                $nouveauNumero = str_pad($dernierNumero + 1, 4, '0', STR_PAD_LEFT);
-            } else {
-                $nouveauNumero = '0001';
-            }
-
-            // Générer le matricule au format: ANNÉE + LETTRE + NUMÉRO
-            $data['matricule'] = $anneeActuelle . $premiereLettreNom . $nouveauNumero;
-
-            // Vérifier l'unicité du matricule
-            $tentatives = 0;
-            while (Eleve::where('matricule', $data['matricule'])->exists() && $tentatives < 100) {
-                $nouveauNumero = str_pad(intval($nouveauNumero) + 1, 4, '0', STR_PAD_LEFT);
-                $data['matricule'] = $anneeActuelle . $premiereLettreNom . $nouveauNumero;
-                $tentatives++;
-            }
+            $data['matricule'] = Eleve::genererMatricule($request->nom);
 
             // Gestion de l'upload de photo
             if ($request->hasFile('photo')) {

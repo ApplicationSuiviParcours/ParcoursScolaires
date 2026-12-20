@@ -2,7 +2,8 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+
+use App\Models\Concerns\AppartientAEtablissement;use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -52,7 +53,7 @@ use Illuminate\Validation\ValidationException;
  */
 class Inscription extends Model
 {
-    use HasFactory;
+    use AppartientAEtablissement, HasFactory;
 
     /** Valeurs de statut considérées comme actives */
     public const STATUTS_ACTIFS = ['inscrit', 'active', '1'];

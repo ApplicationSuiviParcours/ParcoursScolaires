@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Models\User;
 use App\Http\Controllers\Controller;
 use App\Services\ConnexionService;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
@@ -64,6 +65,10 @@ class LoginController extends Controller
 
         if (!$user->is_active) {
             return $this->echec($request, 'Votre compte a été désactivé. Veuillez contacter l\'administration.');
+        }
+
+        if ($user->etablissementDesactive()) {
+            return $this->echec($request, User::MESSAGE_ETABLISSEMENT_DESACTIVE);
         }
 
         $this->clearLoginAttempts($request);

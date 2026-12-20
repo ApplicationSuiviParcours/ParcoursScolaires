@@ -214,7 +214,7 @@ class ClasseController extends Controller
             'serie' => 'nullable|string|max:10',
             'capacite' => 'required|integer|min:1|max:100',
             'active' => 'boolean',
-            'annee_scolaire_id' => 'required|exists:annees_scolaires,id'
+            'annee_scolaire_id' => 'required|exists:annee_scolaires,id'
         ]);
 
         try {

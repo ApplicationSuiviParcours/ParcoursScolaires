@@ -2,7 +2,8 @@
 
 namespace App\Models;
 
-use App\Support\Avatar;
+
+use App\Models\Concerns\AppartientAEtablissement;use App\Support\Avatar;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -78,7 +79,7 @@ use Illuminate\Support\Facades\Storage;
  */
 class User extends Authenticatable
 {
-    use HasApiTokens, HasFactory, Notifiable;
+    use AppartientAEtablissement, HasApiTokens, HasFactory, Notifiable;
     use HasRoles; // Utilisation du trait Spatie pour les rôles
 
 
@@ -138,6 +139,21 @@ class User extends Authenticatable
     ];
 
 
+
+    public const MESSAGE_ETABLISSEMENT_DESACTIVE = "L'accès de votre établissement est suspendu. Contactez la direction.";
+
+    /**
+     * Gère la plateforme : aucun établissement, donc aucune donnée filtrée.
+     */
+    public function estSuperAdmin(): bool
+    {
+        return $this->etablissement_id === null && $this->hasRole('super_admin');
+    }
+
+    public function etablissementDesactive(): bool
+    {
+        return $this->etablissement_id !== null && !$this->etablissement?->actif;
+    }
 
     /**
      * Récupère le libellé du rôle de l'utilisateur

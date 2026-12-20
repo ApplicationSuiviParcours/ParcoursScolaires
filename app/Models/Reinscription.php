@@ -2,7 +2,8 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+
+use App\Models\Concerns\AppartientAEtablissement;use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use App\Models\Eleve;
@@ -45,7 +46,7 @@ use App\Models\AnneeScolaire;
  */
 class Reinscription extends Model
 {
-    use HasFactory;
+    use AppartientAEtablissement, HasFactory;
 
     protected $fillable = [
         'eleve_id',

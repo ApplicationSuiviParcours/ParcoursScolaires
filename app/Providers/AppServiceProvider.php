@@ -6,6 +6,9 @@ namespace App\Providers;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\View;
+use App\Support\EtablissementCourant;
+use App\Validation\PresenceParEtablissement;
+use App\Validation\Validateur;
 use App\Models\User;
 use App\Models\AnneeScolaire;
 use Illuminate\Support\Facades\Log;
@@ -14,11 +17,16 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        $this->app->scoped(EtablissementCourant::class);
     }
 
     public function boot(): void
     {
+        $this->app->resolving('validator', function ($validator, $app) {
+            $validator->setPresenceVerifier(new PresenceParEtablissement($app['db']));
+            $validator->resolver(fn (...$arguments) => new Validateur(...$arguments));
+        });
+
         // Désactiver l'enveloppement 'data' pour les ressources API
         JsonResource::withoutWrapping();
 

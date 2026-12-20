@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Models\User;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\LoginRequest;
 use App\Http\Resources\UserResource;
@@ -45,6 +46,10 @@ class AuthController extends Controller
             throw ValidationException::withMessages([
                 'credential' => ['Votre compte est désactivé. Contactez l\'administration.'],
             ]);
+        }
+
+        if ($user->etablissementDesactive()) {
+            throw ValidationException::withMessages(['credential' => [User::MESSAGE_ETABLISSEMENT_DESACTIVE]]);
         }
 
         RateLimiter::clear($cle);

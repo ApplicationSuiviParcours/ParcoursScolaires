@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
-use App\Support\Avatar;
+
+use App\Models\Concerns\AppartientAEtablissement;use App\Support\Avatar;
+use App\Support\Matricule;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -69,7 +71,7 @@ use Illuminate\Support\Str;
  */
 class ParentEleve extends Model
 {
-    use HasFactory;
+    use AppartientAEtablissement, HasFactory;
 
     protected $table = 'parent_eleves';
 
@@ -246,35 +248,7 @@ class ParentEleve extends Model
      */
     public static function genererMatricule($nom)
     {
-        $annee = date('Y');
-        $premiereLettre = (strtoupper(substr(\Illuminate\Support\Str::ascii(trim($nom)), 0, 1)) ?: 'X');
-
-        if (!preg_match('/[A-Z]/', $premiereLettre)) {
-            $premiereLettre = 'X';
-        }
-
-        $dernier = self::whereYear('created_at', $annee)
-                       ->where('matricule', 'like', 'PAR' . $annee . '%')
-                       ->orderBy('matricule', 'desc')
-                       ->first();
-
-        if ($dernier && $dernier->matricule) {
-            $dernierNumero = intval(substr($dernier->matricule, -4));
-            $nouveauNumero = str_pad($dernierNumero + 1, 4, '0', STR_PAD_LEFT);
-        } else {
-            $nouveauNumero = '0001';
-        }
-
-        $matricule = 'PAR' . $annee . $premiereLettre . $nouveauNumero;
-
-        $tentatives = 0;
-        while (self::where('matricule', $matricule)->exists() && $tentatives < 100) {
-            $nouveauNumero = str_pad(intval($nouveauNumero) + 1, 4, '0', STR_PAD_LEFT);
-            $matricule = 'PAR' . $annee . $premiereLettre . $nouveauNumero;
-            $tentatives++;
-        }
-
-        return $matricule;
+        return Matricule::generer('parent_eleves', 'PAR', $nom);
     }
 
     /**
@@ -289,7 +263,7 @@ class ParentEleve extends Model
                 $parent->matricule = self::genererMatricule($parent->nom);
             }
             if ($parent->email) {
-                $existing = self::where('email', $parent->email)->exists();
+                $existing = self::withoutGlobalScope('etablissement')->where('email', $parent->email)->exists();
                 if ($existing) {
                     throw new \Exception('Un parent avec cet email existe déjà.');
                 }

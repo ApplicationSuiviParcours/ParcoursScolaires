@@ -2,7 +2,8 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+
+use App\Models\Concerns\AppartientAEtablissement;use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use App\Models\Classe;
@@ -55,7 +56,7 @@ use App\Models\EmploiDuTemps;
  */
 class AnneeScolaire extends Model
 {
-    use HasFactory;
+    use AppartientAEtablissement, HasFactory;
 
     protected $fillable = [
         'nom',

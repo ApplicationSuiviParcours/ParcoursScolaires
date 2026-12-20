@@ -83,7 +83,7 @@ class InscriptionController extends Controller
 
         $rules = [
             'classe_id' => 'required|exists:classes,id',
-            'annee_scolaire_id' => 'required|exists:annees_scolaires,id',
+            'annee_scolaire_id' => 'required|exists:annee_scolaires,id',
             'date_inscription' => 'required|date',
             'statut' => 'sometimes|boolean',
             'observation' => 'nullable|string|max:500',
@@ -278,7 +278,7 @@ class InscriptionController extends Controller
         $validated = $request->validate([
             'eleve_id' => 'required|exists:eleves,id',
             'classe_id' => 'required|exists:classes,id',
-            'annee_scolaire_id' => 'required|exists:annees_scolaires,id',
+            'annee_scolaire_id' => 'required|exists:annee_scolaires,id',
             'date_inscription' => 'required|date',
             'statut' => 'sometimes|boolean',
             'observation' => 'nullable|string|max:500',

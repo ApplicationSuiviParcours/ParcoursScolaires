@@ -37,7 +37,7 @@ class AbsenceSeeder extends Seeder
             $nbAbsences = mt_rand(1, 8);
 
             for ($i = 0; $i < $nbAbsences && $created < $maxAbsences; $i++) {
-                $daysDiff = $dateFin->diffInDays($dateDebut);
+                $daysDiff = (int) $dateDebut->diffInDays($dateFin);
                 $dateAbsence = $dateDebut->copy()->addDays(mt_rand(0, $daysDiff));
                 $matiere = $matieres[array_rand($matieres->toArray())];
 

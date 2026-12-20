@@ -2,7 +2,8 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Builder;
+
+use App\Models\Concerns\AppartientAEtablissement;use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -64,7 +65,7 @@ use Illuminate\Support\Facades\Auth;
  */
 class Bulletin extends Model
 {
-    use HasFactory;
+    use AppartientAEtablissement, HasFactory;
 
     protected $fillable = [
         'eleve_id',

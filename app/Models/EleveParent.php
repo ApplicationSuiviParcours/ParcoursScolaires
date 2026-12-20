@@ -2,7 +2,8 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+
+use App\Models\Concerns\AppartientAEtablissement;use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\Pivot; // ← IMPORTANT: Utiliser Pivot au lieu de Model
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use App\Models\Eleve;
@@ -40,7 +41,7 @@ use App\Models\ParentEleve;
  */
 class EleveParent extends Pivot // ← CORRECTION: extends Pivot au lieu de Model
 {
-    use HasFactory;
+    use AppartientAEtablissement, HasFactory;
 
     /**
      * Le nom de la table associée au modèle.

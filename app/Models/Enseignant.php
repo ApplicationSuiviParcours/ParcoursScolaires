@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
-use App\Support\Avatar;
+
+use App\Models\Concerns\AppartientAEtablissement;use App\Support\Avatar;
+use App\Support\Matricule;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -71,7 +73,7 @@ use App\Models\Matiere;
  */
 class Enseignant extends Model
 {
-    use HasFactory;
+    use AppartientAEtablissement, HasFactory;
 
     protected $fillable = [
         'user_id',
@@ -209,21 +211,7 @@ class Enseignant extends Model
      */
     public static function genererMatricule($nom)
     {
-        $annee = date('Y');
-        $premiereLettre = strtoupper(substr(\Illuminate\Support\Str::ascii(trim($nom)), 0, 1)) ?: 'X';
-        
-        $dernier = self::whereYear('created_at', $annee)
-                       ->orderBy('id', 'desc')
-                       ->first();
-        
-        if ($dernier && $dernier->matricule) {
-            $dernierNumero = intval(substr($dernier->matricule, -4));
-            $nouveauNumero = str_pad($dernierNumero + 1, 4, '0', STR_PAD_LEFT);
-        } else {
-            $nouveauNumero = '0001';
-        }
-        
-        return 'ENS' . $annee . $premiereLettre . $nouveauNumero;
+        return Matricule::generer('enseignants', 'ENS', $nom);
     }
 
     /**

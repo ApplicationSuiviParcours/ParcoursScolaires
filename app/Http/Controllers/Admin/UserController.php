@@ -262,7 +262,7 @@ class UserController extends Controller
             }
 
             // Générer un matricule enseignant
-            $matricule = 'ENS-' . str_pad($user->id, 4, '0', STR_PAD_LEFT);
+            $matricule = Enseignant::genererMatricule($nom);
             
             $enseignant = Enseignant::create([
                 'user_id' => $user->id,
