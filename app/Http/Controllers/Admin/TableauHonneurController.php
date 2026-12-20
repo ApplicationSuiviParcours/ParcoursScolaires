@@ -17,7 +17,7 @@ class TableauHonneurController extends Controller
 
         $classeId = $request->get('classe_id');
         $anneeScolaireId = $request->get('annee_scolaire_id');
-        $periode = $request->get('periode', 'Trimestre 1');
+        $periode = $request->get('periode', \App\Models\Etablissement::courant()->periodes()[0]);
         $top = $request->get('top'); // null means all
 
         $tableau = collect();
@@ -54,7 +54,7 @@ class TableauHonneurController extends Controller
     {
         $classeId = $request->get('classe_id');
         $anneeScolaireId = $request->get('annee_scolaire_id');
-        $periode = $request->get('periode', 'Trimestre 1');
+        $periode = $request->get('periode', \App\Models\Etablissement::courant()->periodes()[0]);
         $top = $request->get('top');
 
         $classe = null;

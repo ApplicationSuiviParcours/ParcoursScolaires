@@ -251,7 +251,7 @@ class Bulletin extends Model
      */
     public function getEstAdmisAttribute(): bool
     {
-        return $this->moyenne_generale >= 10;
+        return $this->moyenne_generale >= Etablissement::courant()->seuil_sur20;
     }
 
     /**

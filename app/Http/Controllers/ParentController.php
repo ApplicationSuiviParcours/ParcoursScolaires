@@ -238,7 +238,7 @@ class ParentController extends Controller
         $notes = $this->getNotesFiltrees($request, $eleve, $inscription);
         $stats = $this->calculerStatsNotes($eleve, $inscription);
         $matieres = $this->getMatieresClasse($inscription->classe_id);
-        $periodes = ['Trimestre 1', 'Trimestre 2', 'Trimestre 3'];
+        $periodes = \App\Models\Etablissement::courant()->periodes();
 
         return view('parent.notes-enfant', compact(
             'notes',
@@ -352,15 +352,7 @@ class ParentController extends Controller
 
     private function getTrimestreActuel(): string
     {
-        $mois = now()->month;
-
-        if ($mois >= 9 && $mois <= 12) {
-            return 'Trimestre 1';
-        } elseif ($mois >= 1 && $mois <= 3) {
-            return 'Trimestre 2';
-        } else {
-            return 'Trimestre 3';
-        }
+        return \App\Models\Etablissement::courant()->periodeActuelle();
     }
 
     /**
@@ -466,7 +458,7 @@ class ParentController extends Controller
         $bulletins = $this->getBulletinsFiltres($request, $eleve);
         $stats = $this->calculerStatsBulletins($eleve->id);
         $anneesScolaires = AnneeScolaire::query()->orderBy('nom', 'desc')->get();
-        $periodes = ['Trimestre 1', 'Trimestre 2', 'Trimestre 3'];
+        $periodes = \App\Models\Etablissement::courant()->periodes();
 
         return view('parent.bulletin-enfant', compact(
             'bulletins',

@@ -91,7 +91,7 @@ class BulletinController extends Controller
         // Données pour les filtres
         $anneeScolaires = AnneeScolaire::orderBy('nom', 'desc')->get();
         $classes = Classe::orderBy('nom')->get();
-        $periodes = ['Trimestre 1', 'Trimestre 2', 'Trimestre 3'];
+        $periodes = \App\Models\Etablissement::courant()->periodes();
 
         return view('admin.bulletins.index', compact(
             'bulletins', 
@@ -123,7 +123,7 @@ class BulletinController extends Controller
         $request->validate([
             'classe_id' => 'required|exists:classes,id',
             'annee_scolaire_id' => 'required|exists:annee_scolaires,id',
-            'periode' => 'required|string|in:Trimestre 1,Trimestre 2,Trimestre 3',
+            'periode' => ['required', 'string', \Illuminate\Validation\Rule::in(\App\Models\Etablissement::courant()->periodes())],
             'date_bulletin' => 'required|date',
         ]);
 
@@ -385,7 +385,7 @@ class BulletinController extends Controller
     {
         $bulletin->load(['eleve', 'classe', 'anneeScolaire', 'notesBulletin']);
         
-        $periodes = ['Trimestre 1', 'Trimestre 2', 'Trimestre 3'];
+        $periodes = \App\Models\Etablissement::courant()->periodes();
         
         return view('admin.bulletins.edit', compact('bulletin', 'periodes'));
     }

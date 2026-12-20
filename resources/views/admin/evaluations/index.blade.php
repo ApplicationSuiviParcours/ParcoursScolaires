@@ -90,7 +90,7 @@
                 <div class="flex items-center justify-between">
                     <div>
                         <p class="text-xs sm:text-sm text-gray-600 font-medium">Période active</p>
-                        <p class="text-xl sm:text-2xl font-bold text-gray-800">{{ $currentPeriode ?? 'Trimestre 2' }}</p>
+                        <p class="text-xl sm:text-2xl font-bold text-gray-800">{{ \App\Models\Etablissement::courant()->periodeActuelle() }}</p>
                     </div>
                     <div class="p-2 sm:p-3 bg-blue-100 rounded-lg">
                         <svg class="w-6 h-6 sm:w-8 sm:h-8 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -240,9 +240,9 @@
                             <select class="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300"
                                     id="periode" name="periode">
                                 <option value="">Toutes les périodes</option>
-                                <option value="Trimestre 1" {{ ($periode ?? '') == 'Trimestre 1' ? 'selected' : '' }}>Trimestre 1</option>
-                                <option value="Trimestre 2" {{ ($periode ?? '') == 'Trimestre 2' ? 'selected' : '' }}>Trimestre 2</option>
-                                <option value="Trimestre 3" {{ ($periode ?? '') == 'Trimestre 3' ? 'selected' : '' }}>Trimestre 3</option>
+                                @foreach(\App\Models\Etablissement::courant()->periodes() as $p)
+                                    <option value="{{ $p }}" @selected((($periode ?? '')) == $p)>{{ $p }}</option>
+                                @endforeach
                             </select>
                         </div>
 

@@ -148,14 +148,12 @@ class AdminDashboardController extends Controller
         $data = [];
         
         // Ordre des trimestres
-        $trimesterOrder = ['Trimestre 1', 'Trimestre 2', 'Trimestre 3'];
+        $trimesterOrder = \App\Models\Etablissement::courant()->periodes();
         
         foreach ($trimesterOrder as $trimester) {
             $bulletin = $bulletins->firstWhere('periode', $trimester);
-            if ($bulletin || in_array($trimester, ['Trimestre 1', 'Trimestre 2', 'Trimestre 3'])) {
-                $labels[] = $trimester;
-                $data[] = $bulletin ? round($bulletin->avg_grade, 2) : 0;
-            }
+            $labels[] = $trimester;
+            $data[] = $bulletin ? round($bulletin->avg_grade, 2) : 0;
         }
         
         return [

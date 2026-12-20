@@ -336,14 +336,14 @@
         }
 
         // Moyennes des paliers précédents (depuis les autres bulletins de l'élève)
-        $paliers = ['Trimestre 1', 'Trimestre 2', 'Trimestre 3'];
+        $paliers = $ecole->periodes();
         $moyennesPaliers = [];
         foreach ($paliers as $idx => $palier) {
             $b = \App\Models\Bulletin::where('eleve_id', $eleve->id)
                 ->where('annee_scolaire_id', $bulletin->annee_scolaire_id)
                 ->where('periode', $palier)
                 ->first();
-            $moyennesPaliers[$idx + 1] = $b ? number_format($b->moyenne_generale, 2) : '--';
+            $moyennesPaliers[$idx + 1] = $b ? $ecole->note($b->moyenne_generale) : '--';
         }
 
         // Totaux généraux (toutes matières confondues, tous domaines)
@@ -363,7 +363,7 @@
             <tr>
                 <th rowspan="2" style="width:34%; text-align:left; padding-left:5px;">MATIÈRES</th>
                 <th colspan="3" class="classe-header">NOTES DE LA CLASSE</th>
-                <th rowspan="2" style="width:12%;">NOTES DE L'ÉLÈVE</th>
+                <th rowspan="2" style="width:12%;">NOTES DE L'ÉLÈVE<br>/{{ $ecole->note_max }}</th>
                 <th colspan="4" class="maitrise-header">NIVEAU DE MAITRISE</th>
             </tr>
             <tr>
@@ -396,11 +396,11 @@
                         $totalCoeffsDomaine += $coeffMatiere;
                         $sommeNotesDomaine  += $noteEleve;
 
-                        // Niveau de maîtrise selon la note
-                        $niveauA = $noteEleve >= 9 ? '☑' : '☐';
-                        $niveauB = ($noteEleve >= 6 && $noteEleve < 9) ? '☑' : '☐';
-                        $niveauC = ($noteEleve >= 3 && $noteEleve < 6) ? '☑' : '☐';
-                        $niveauD = $noteEleve < 3 ? '☑' : '☐';
+                        // Niveau de maîtrise : 90 %, 60 % et 30 % de la note maximale (les moyennes sont sur 20)
+                        $niveauA = $noteEleve >= 18 ? '☑' : '☐';
+                        $niveauB = ($noteEleve >= 12 && $noteEleve < 18) ? '☑' : '☐';
+                        $niveauC = ($noteEleve >= 6 && $noteEleve < 12) ? '☑' : '☐';
+                        $niveauD = $noteEleve < 6 ? '☑' : '☐';
                     @endphp
                     <tr>
                         <td class="matiere-name">
@@ -413,17 +413,17 @@
                                         $formattedNotes = [];
                                         foreach ($data['notes'] as $n) {
                                             $val = is_object($n) ? ($n->note ?? $n->valeur ?? 0) : ($n['valeur'] ?? $n['note'] ?? 0);
-                                            $formattedNotes[] = number_format($val, 2);
+                                            $formattedNotes[] = $ecole->note($val);
                                         }
                                     @endphp
                                     {{ implode(' ; ', $formattedNotes) }}
                                 </div>
                             @endif
                         </td>
-                        <td>{{ number_format($sc['max'], 2) }}</td>
-                        <td>{{ number_format($sc['moy'], 2) }}</td>
-                        <td>{{ number_format($sc['min'], 2) }}</td>
-                        <td class="note-eleve-cell">{{ number_format($noteEleve, 2) }}</td>
+                        <td>{{ $ecole->note($sc['max']) }}</td>
+                        <td>{{ $ecole->note($sc['moy']) }}</td>
+                        <td>{{ $ecole->note($sc['min']) }}</td>
+                        <td class="note-eleve-cell">{{ $ecole->note($noteEleve) }}</td>
                         <td class="checkbox-cell">{{ $niveauA }}</td>
                         <td class="checkbox-cell">{{ $niveauB }}</td>
                         <td class="checkbox-cell">{{ $niveauC }}</td>
@@ -441,7 +441,7 @@
                         TOTAL {{ $libelle }}<br>MOYENNE {{ $libelle }}
                     </td>
                     <td style="font-weight:bold;">
-                        {{ number_format($sommeNotesDomaine, 2) }}<br>{{ number_format($moyenneDomaine, 2) }}
+                        {{ $ecole->note($sommeNotesDomaine) }}<br>{{ $ecole->note($moyenneDomaine) }}
                     </td>
                     <td colspan="4" style="font-size:7.5px;">Maîtrise maximale</td>
                 </tr>
@@ -451,13 +451,13 @@
             <tr class="total-row">
                 <td class="sous-total-label">TOTAL GÉNÉRAL</td>
                 <td colspan="3"></td>
-                <td style="font-weight:bold;">{{ number_format($totalNotes, 2) }}</td>
+                <td style="font-weight:bold;">{{ $ecole->note($totalNotes) }}</td>
                 <td colspan="4" style="font-size:7.5px; text-align:left; padding-left:4px;">Maîtrise maximale</td>
             </tr>
             <tr class="total-row">
                 <td class="sous-total-label">MOYENNE GÉNÉRALE</td>
                 <td colspan="3"></td>
-                <td style="font-weight:bold; font-size:10px;">{{ number_format($moyenneGenerale ?? $moyenneCalc, 2) }}</td>
+                <td style="font-weight:bold; font-size:10px;">{{ $ecole->note($moyenneGenerale ?? $moyenneCalc) }}</td>
                 <td colspan="4"></td>
             </tr>
         </tbody>
@@ -469,11 +469,11 @@
             <div class="footer-col" style="width: 35%;">
                 <div>
                     <span class="label">TOTAL GÉNÉRAL</span>
-                    <span style="float:right; font-weight:bold;">{{ number_format($totalNotes, 2) }}</span>
+                    <span style="float:right; font-weight:bold;">{{ $ecole->note($totalNotes) }}</span>
                 </div>
                 <div style="margin-top:3px;">
-                    <span class="label">MOY. GÉNÉRALE DE L'ÉLÈVE</span>
-                    <span style="float:right; font-weight:bold;">{{ number_format($moyenneGenerale ?? $moyenneCalc, 2) }}</span>
+                    <span class="label">MOY. GÉNÉRALE (/{{ $ecole->note_max }})</span>
+                    <span style="float:right; font-weight:bold;">{{ $ecole->note($moyenneGenerale ?? $moyenneCalc) }}</span>
                 </div>
                 <div style="margin-top:3px;">
                     <span class="label">RANG</span>
@@ -488,26 +488,26 @@
                                 ->get();
                             $moyAnnuelle = $allBulletinsEleve->avg('moyenne_generale');
                         @endphp
-                        {{ $moyAnnuelle ? number_format($moyAnnuelle, 2) : '--' }}
+                        {{ $moyAnnuelle ? $ecole->note($moyAnnuelle) : '--' }}
                     </span>
                 </div>
                 <div style="margin-top:3px;">
                     <span class="label">FORTE MOY.</span>
-                    <span style="float:right;">{{ number_format($tousLesBulletins->max('moyenne_generale') ?? 0, 2) }}</span>
+                    <span style="float:right;">{{ $ecole->note($tousLesBulletins->max('moyenne_generale') ?? 0) }}</span>
                 </div>
                 <div style="margin-top:3px;">
                     <span class="label">FAIBLE MOY.</span>
-                    <span style="float:right;">{{ number_format($tousLesBulletins->min('moyenne_generale') ?? 0, 2) }}</span>
+                    <span style="float:right;">{{ $ecole->note($tousLesBulletins->min('moyenne_generale') ?? 0) }}</span>
                 </div>
                 <div style="margin-top:3px;">
                     <span class="label">MOY. DE CLASSE</span>
-                    <span style="float:right;">{{ number_format($bulletin->moyenne_classe ?? $tousLesBulletins->avg('moyenne_generale') ?? 0, 2) }}</span>
+                    <span style="float:right;">{{ $ecole->note($bulletin->moyenne_classe ?? $tousLesBulletins->avg('moyenne_generale') ?? 0) }}</span>
                 </div>
             </div>
 
             <div class="footer-col" style="width: 30%;">
                 <div class="label" style="margin-bottom:4px;">MOY. DES PALIERS</div>
-                @foreach(['1er Palier', '2e Palier', '3e Palier', '4e Palier', '5e Palier'] as $idx => $palierLabel)
+                @foreach($paliers as $idx => $palierLabel)
                     @php $numPalier = $idx + 1; @endphp
                     <div style="margin-top:2px;">
                         <span>MOY. {{ $palierLabel }}</span>

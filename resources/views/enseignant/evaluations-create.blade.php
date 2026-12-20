@@ -63,9 +63,9 @@
                             <label class="block text-sm font-medium text-gray-700 mb-1">Période *</label>
                             <select name="periode" required class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500">
                                 <option value="">-- Choisir une période --</option>
-                                <option value="Trimestre 1" {{ old('periode') == 'Trimestre 1' ? 'selected' : '' }}>Trimestre 1</option>
-                                <option value="Trimestre 2" {{ old('periode') == 'Trimestre 2' ? 'selected' : '' }}>Trimestre 2</option>
-                                <option value="Trimestre 3" {{ old('periode') == 'Trimestre 3' ? 'selected' : '' }}>Trimestre 3</option>
+                                @foreach(\App\Models\Etablissement::courant()->periodes() as $p)
+                                    <option value="{{ $p }}" @selected((old('periode')) == $p)>{{ $p }}</option>
+                                @endforeach
                             </select>
                         </div>
                         <div>
@@ -90,7 +90,7 @@
                         </div>
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-1">Barème *</label>
-                            <input type="number" name="bareme" value="{{ old('bareme', 20) }}" step="0.5" min="0" max="40" required
+                            <input type="number" name="bareme" value="{{ old('bareme', \App\Models\Etablissement::courant()->note_max) }}" step="0.5" min="1" max="100" required
                                 class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500">
                         </div>
                         <div class="sm:col-span-2">

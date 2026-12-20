@@ -86,7 +86,7 @@
                         <div>
                             <label class="block text-sm font-semibold text-gray-700 mb-2">Période <span class="text-red-500">*</span></label>
                             <select name="periode" required class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-blue-900 focus:bg-white transition-colors">
-                                @foreach(['Trimestre 1', 'Trimestre 2', 'Trimestre 3'] as $trim)
+                                @foreach(\App\Models\Etablissement::courant()->periodes() as $trim)
                                     <option value="{{ $trim }}" {{ old('periode', $evaluation->periode) == $trim ? 'selected' : '' }}>{{ $trim }}</option>
                                 @endforeach
                             </select>
@@ -114,7 +114,7 @@
                         <!-- Barème -->
                         <div>
                             <label class="block text-sm font-semibold text-gray-700 mb-2">Barème <span class="text-red-500">*</span></label>
-                            <input type="number" name="bareme" step="0.5" min="0" max="40" required 
+                            <input type="number" name="bareme" step="0.5" min="1" max="100" required 
                                    value="{{ old('bareme', $evaluation->bareme) }}"
                                    class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-blue-900 focus:bg-white transition-colors">
                             @error('bareme') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror

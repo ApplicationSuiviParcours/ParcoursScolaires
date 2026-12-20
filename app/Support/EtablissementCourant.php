@@ -18,6 +18,9 @@ class EtablissementCourant
 
     private bool $lectureDuCompte = false;
 
+    /** @var array<int, Etablissement> */
+    private array $etablissements = [];
+
     /**
      * Établissement à filtrer, ou null s'il n'y a pas de filtre :
      * visiteur non connecté (page de connexion), ligne de commande, super administrateur.
@@ -52,6 +55,19 @@ class EtablissementCourant
         } finally {
             $this->lectureDuCompte = false;
         }
+    }
+
+    /** Réglages de l'école en cours, relus une seule fois par requête. */
+    public function etablissement(): Etablissement
+    {
+        $id = $this->pourCreation() ?? 0;
+
+        return $this->etablissements[$id] ??= ($id ? Etablissement::find($id) : null) ?? new Etablissement();
+    }
+
+    public function oublier(): void
+    {
+        $this->etablissements = [];
     }
 
     /**

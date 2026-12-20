@@ -114,10 +114,10 @@ class EvaluationController extends Controller
             'classe_id' => 'required|exists:classes,id',
             'matiere_id' => 'required|exists:matieres,id',
             'type' => 'required|in:' . implode(',', array_keys(Evaluation::getTypesForEnseignant())),
-            'periode' => 'required|string',
+            'periode' => ['required', 'string', \Illuminate\Validation\Rule::in(\App\Models\Etablissement::courant()->periodes())],
             'date_evaluation' => 'required|date',
             'coefficient' => 'required|numeric|min:0.5|max:10',
-            'bareme' => 'required|numeric|min:0|max:40',
+            'bareme' => 'required|numeric|min:1|max:100',
             'description' => 'nullable|string',
             'annee_scolaire_id' => 'required|exists:annee_scolaires,id',
         ]);
@@ -208,10 +208,10 @@ class EvaluationController extends Controller
             'classe_id' => 'required|exists:classes,id',
             'matiere_id' => 'required|exists:matieres,id',
             'type' => 'required|in:' . implode(',', array_keys(Evaluation::getTypesForEnseignant())),
-            'periode' => 'required|string',
+            'periode' => ['required', 'string', \Illuminate\Validation\Rule::in(\App\Models\Etablissement::courant()->periodes())],
             'date_evaluation' => 'required|date',
             'coefficient' => 'required|numeric|min:0.5|max:10',
-            'bareme' => 'required|numeric|min:0|max:40',
+            'bareme' => 'required|numeric|min:1|max:100',
             'description' => 'nullable|string',
         ]);
 

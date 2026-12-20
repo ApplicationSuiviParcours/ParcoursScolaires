@@ -236,7 +236,7 @@
                 a suivi avec assiduité les enseignements prescrits pour la classe de :<br>
                 <span class="highlight" style="font-size: 17px; color: #ca8a04;">{{ $inscription->classe->nom }}</span><br>
                 au cours de l'année scolaire <span class="highlight">{{ $anneeScolaire->nom }}</span>.<br>
-                Ayant obtenu une Moyenne Générale Annuelle de <span class="highlight" style="font-size: 16px;">{{ number_format($moyenneAnnee, 2) }}/20</span>,<br>
+                Ayant obtenu une Moyenne Générale Annuelle de <span class="highlight" style="font-size: 16px;">{{ $ecole->noteAvecMax($moyenneAnnee) }}</span>,<br>
                 l'élève est déclaré(e) officiellement :
                 <div class="decision-badge">Admis(e) en classe supérieure</div>
                 avec la mention <span class="highlight" style="font-style: italic;">{{ $mention }}</span>.

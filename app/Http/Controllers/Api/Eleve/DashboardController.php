@@ -125,9 +125,9 @@ class DashboardController extends Controller
                 $bulletinsAnnee = $eleve->bulletins
                     ->where('annee_scolaire_id', $item['annee_scolaire']->id);
 
-                $bT1 = $bulletinsAnnee->firstWhere('periode', 'Trimestre 1');
-                $bT2 = $bulletinsAnnee->firstWhere('periode', 'Trimestre 2');
-                $bT3 = $bulletinsAnnee->firstWhere('periode', 'Trimestre 3');
+                $bT1 = $bulletinsAnnee->first(fn ($b) => str_ends_with($b->periode, ' 1'));
+                $bT2 = $bulletinsAnnee->first(fn ($b) => str_ends_with($b->periode, ' 2'));
+                $bT3 = $bulletinsAnnee->first(fn ($b) => str_ends_with($b->periode, ' 3'));
 
                 $moyenneAnnuelle = $bulletinsAnnee->isNotEmpty()
                     ? round($bulletinsAnnee->avg('moyenne_generale'), 2)
@@ -185,7 +185,7 @@ class DashboardController extends Controller
         $bulletinsAnnee = $eleve->bulletins->where('annee_scolaire_id', $anneeScolaire->id);
         $moyenneAnnee = $bulletinsAnnee->isNotEmpty() ? round($bulletinsAnnee->avg('moyenne_generale'), 2) : null;
 
-        if ($moyenneAnnee === null || $moyenneAnnee < 10) {
+        if ($moyenneAnnee === null || $moyenneAnnee < \App\Models\Etablissement::courant()->seuil_sur20) {
             return response()->json(['error' => 'Le certificat n\'est pas disponible (moyenne insuffisante).'], 400);
         }
 

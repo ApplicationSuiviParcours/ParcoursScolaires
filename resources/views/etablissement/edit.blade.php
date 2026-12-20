@@ -55,6 +55,58 @@
         </div>
     </form>
 
+    @php
+        $champ = 'w-full px-4 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-900 bg-white disabled:bg-gray-100';
+        $fige = !$etablissement->periodesModifiables();
+    @endphp
+    <form method="POST" action="{{ route('admin.etablissement.reglages') }}" class="bg-white rounded-xl border border-gray-200 shadow-sm" id="reglages">
+        @csrf
+        @method('PUT')
+        <div class="p-5 sm:p-6 grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <h2 class="sm:col-span-2 text-base font-bold text-gray-900">Réglages</h2>
+            <div>
+                <label for="systeme_periodes" class="block mb-1 text-sm font-semibold text-gray-700">Découpage de l'année</label>
+                @if($fige)<input type="hidden" name="systeme_periodes" value="{{ $etablissement->systeme_periodes }}">@endif
+                <select id="systeme_periodes" @if(!$fige) name="systeme_periodes" @endif @disabled($fige) class="{{ $champ }}">
+                    <option value="trimestre" @selected(old('systeme_periodes', $etablissement->systeme_periodes) === 'trimestre')>3 trimestres</option>
+                    <option value="semestre" @selected(old('systeme_periodes', $etablissement->systeme_periodes) === 'semestre')>2 semestres</option>
+                </select>
+                @if($fige)<p class="mt-1 text-xs text-gray-600">Modifiable à la prochaine année scolaire : des évaluations existent déjà.</p>@endif
+                @error('systeme_periodes', 'reglages')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+            </div>
+            <div>
+                <label for="note_max" class="block mb-1 text-sm font-semibold text-gray-700">Note maximale</label>
+                <select id="note_max" name="note_max" class="{{ $champ }}">
+                    @foreach(\App\Models\Etablissement::NOTES_MAX as $n)
+                        <option value="{{ $n }}" @selected((int) old('note_max', $etablissement->note_max) === $n)>{{ $n }}</option>
+                    @endforeach
+                </select>
+                <p class="mt-1 text-xs text-gray-600">Utilisée sur les bulletins, certificats et relevés, et proposée pour les nouvelles évaluations. Les écrans de suivi et l'application mobile restent sur 20.</p>
+                @error('note_max', 'reglages')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+            </div>
+            <div>
+                <label for="seuil_passage" class="block mb-1 text-sm font-semibold text-gray-700">Moyenne de passage</label>
+                <input id="seuil_passage" name="seuil_passage" type="number" step="0.01" min="0.01" required value="{{ old('seuil_passage', $etablissement->seuil_passage) }}" class="{{ $champ }}">
+                <p class="mt-1 text-xs text-gray-600">Sur la note maximale choisie. Elle décide du certificat de réussite et du taux de réussite.</p>
+                @error('seuil_passage', 'reglages')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+            </div>
+            <div>
+                <label for="monnaie" class="block mb-1 text-sm font-semibold text-gray-700">Monnaie</label>
+                <input id="monnaie" name="monnaie" required maxlength="10" value="{{ old('monnaie', $etablissement->monnaie) }}" class="{{ $champ }}">
+                @error('monnaie', 'reglages')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+            </div>
+            <div>
+                <label for="prefixe_matricule" class="block mb-1 text-sm font-semibold text-gray-700">Préfixe des matricules</label>
+                <input id="prefixe_matricule" name="prefixe_matricule" required maxlength="10" value="{{ old('prefixe_matricule', $etablissement->prefixe_matricule) }}" class="{{ $champ }} uppercase font-mono">
+                <p class="mt-1 text-xs text-gray-600">Un changement ne concerne que les prochains matricules.</p>
+                @error('prefixe_matricule', 'reglages')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+            </div>
+        </div>
+        <div class="px-5 sm:px-6 py-4 border-t border-gray-200 flex justify-end">
+            <button class="px-5 py-2.5 text-sm font-semibold bg-blue-900 text-white rounded-lg hover:bg-blue-800">Enregistrer les réglages</button>
+        </div>
+    </form>
+
     <section class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 sm:p-6">
         <h2 class="text-base font-bold text-gray-900">Aperçu sur un document</h2>
         <p class="mt-1 text-sm text-gray-600">D'après les informations enregistrées.</p>

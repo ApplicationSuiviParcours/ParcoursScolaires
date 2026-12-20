@@ -11,6 +11,21 @@
         </a>
     </div>
 
+    <dl class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        @foreach([
+            'Élèves inscrits' => $totaux['inscrits'],
+            'Enseignants' => $totaux['enseignants'],
+            'Classes' => $totaux['classes'],
+            'Taux de réussite' => $totaux['reussite'] === null ? '—' : $totaux['reussite'] . ' %',
+        ] as $libelle => $valeur)
+            <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-4">
+                <dt class="text-sm text-gray-600">{{ $libelle }}</dt>
+                <dd class="mt-1 text-2xl font-bold text-gray-900 tabular-nums">{{ $valeur }}</dd>
+            </div>
+        @endforeach
+    </dl>
+    <p class="text-xs text-gray-600 dark:text-gray-300">Année scolaire active de chaque école. Taux de réussite : part des élèves dont la moyenne des bulletins atteint la moyenne de passage de leur école.</p>
+
     <form method="GET" class="flex gap-2 max-w-xl">
         <label for="q" class="sr-only">Rechercher</label>
         <input id="q" name="q" value="{{ $recherche }}" placeholder="Nom, sigle, ville ou préfixe" class="flex-1 min-w-0 px-4 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-900 bg-white">
@@ -23,9 +38,11 @@
                 <tr>
                     <th class="px-4 py-3">Établissement</th>
                     <th class="px-4 py-3">Préfixe</th>
-                    <th class="px-4 py-3 text-right">Élèves</th>
+                    <th class="px-4 py-3">Année active</th>
+                    <th class="px-4 py-3 text-right">Inscrits</th>
                     <th class="px-4 py-3 text-right">Enseignants</th>
                     <th class="px-4 py-3 text-right">Classes</th>
+                    <th class="px-4 py-3 text-right">Réussite</th>
                     <th class="px-4 py-3">État</th>
                     <th class="px-4 py-3"><span class="sr-only">Actions</span></th>
                 </tr>
@@ -38,14 +55,16 @@
                             <p class="text-xs text-gray-600">{{ collect([$etablissement->sigle, $etablissement->type_libelle, $etablissement->ville])->filter()->implode(' · ') }}</p>
                         </td>
                         <td class="px-4 py-3 font-mono">{{ $etablissement->prefixe_matricule }}</td>
-                        <td class="px-4 py-3 text-right tabular-nums">{{ $etablissement->eleves_count }}</td>
+                        <td class="px-4 py-3 whitespace-nowrap">{{ $bilan[$etablissement->id]['annee'] ?? '—' }}</td>
+                        <td class="px-4 py-3 text-right tabular-nums">{{ $bilan[$etablissement->id]['inscrits'] }}</td>
                         <td class="px-4 py-3 text-right tabular-nums">{{ $etablissement->enseignants_count }}</td>
                         <td class="px-4 py-3 text-right tabular-nums">{{ $etablissement->classes_count }}</td>
+                        <td class="px-4 py-3 text-right tabular-nums">{{ $bilan[$etablissement->id]['reussite'] === null ? '—' : $bilan[$etablissement->id]['reussite'] . ' %' }}</td>
                         <td class="px-4 py-3">@include('plateforme.etat', ['actif' => $etablissement->actif])</td>
                         <td class="px-4 py-3 text-right"><a href="{{ route('plateforme.etablissements.edit', $etablissement) }}" class="text-blue-900 font-medium hover:underline">Modifier</a></td>
                     </tr>
                 @empty
-                    <tr><td colspan="7" class="px-4 py-10 text-center text-gray-600">Aucun établissement ne correspond à cette recherche.</td></tr>
+                    <tr><td colspan="9" class="px-4 py-10 text-center text-gray-600">Aucun établissement ne correspond à cette recherche.</td></tr>
                 @endforelse
             </tbody>
         </table>

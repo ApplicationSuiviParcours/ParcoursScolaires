@@ -146,9 +146,9 @@
                         <label for="periode" class="form-label">Période</label>
                         <select class="form-select @error('periode') is-invalid @enderror" id="periode" name="periode">
                             <option value="">Sélectionner une période</option>
-                            <option value="Trimestre 1" {{ old('periode', $evaluation->periode) == 'Trimestre 1' ? 'selected' : '' }}>Trimestre 1</option>
-                            <option value="Trimestre 2" {{ old('periode', $evaluation->periode) == 'Trimestre 2' ? 'selected' : '' }}>Trimestre 2</option>
-                            <option value="Trimestre 3" {{ old('periode', $evaluation->periode) == 'Trimestre 3' ? 'selected' : '' }}>Trimestre 3</option>
+                            @foreach(\App\Models\Etablissement::courant()->periodes() as $p)
+                                <option value="{{ $p }}" @selected((old('periode', $evaluation->periode)) == $p)>{{ $p }}</option>
+                            @endforeach
                         </select>
                         @error('periode')
                             <div class="invalid-feedback">{{ $message }}</div>

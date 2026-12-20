@@ -110,7 +110,7 @@ class NoteController extends Controller
     {
         $classeId = $request->get('classe_id');
         $anneeScolaireId = $request->get('annee_scolaire_id');
-        $periode = $request->get('periode', 'Trimestre 1');
+        $periode = $request->get('periode', \App\Models\Etablissement::courant()->periodes()[0]);
         $typeEvaluation = $request->get('type_evaluation');
         
         $anneeScolaires = AnneeScolaire::query()->orderBy('nom', 'desc')->get();
@@ -173,7 +173,7 @@ class NoteController extends Controller
                     'min' => round($notesMatiere->min('note_sur_20') ?? 0, 2),
                     'max' => round($notesMatiere->max('note_sur_20') ?? 0, 2),
                     'count' => $notesMatiere->count(),
-                    'reussites' => $notesMatiere->where('note_sur_20', '>=', 10)->count(),
+                    'reussites' => $notesMatiere->where('note_sur_20', '>=', \App\Models\Etablissement::courant()->seuil_sur20)->count(),
                 ];
             }
         }
@@ -204,7 +204,7 @@ class NoteController extends Controller
         $matiereId = $request->get('matiere_id');
         
         $anneeScolaires = AnneeScolaire::query()->orderBy('nom', 'desc')->get();
-        $periodes = ['Trimestre 1', 'Trimestre 2', 'Trimestre 3'];
+        $periodes = \App\Models\Etablissement::courant()->periodes();
         $matieres = Matiere::query()->orderBy('nom')->get();
         
         $query = Note::query()->where('notes.eleve_id', $eleve->id)
@@ -232,7 +232,7 @@ class NoteController extends Controller
 
         // Statistiques de l'élève
         $toutes = $notes->flatten(1);
-        $reussites = $toutes->where('note_sur_20', '>=', 10)->count();
+        $reussites = $toutes->where('note_sur_20', '>=', \App\Models\Etablissement::courant()->seuil_sur20)->count();
         $stats = [
             'total_notes' => $toutes->count(),
             'moyenne_generale' => app(CalculBulletinService::class)->moyenneGenerale($toutes) ?? 0,

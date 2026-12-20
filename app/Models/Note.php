@@ -90,8 +90,9 @@ class Note extends Model
     public static function statistiquesSur20($query = null): array
     {
         $sql = self::SQL_SUR_20;
+        $seuil = Etablissement::courant()->seuil_sur20;
         $r = ($query ? clone $query : static::query())->reorder()->toBase()->selectRaw(
-            "COUNT(*) as total, AVG($sql) as moyenne, MIN($sql) as mini, MAX($sql) as maxi, SUM(CASE WHEN $sql >= 10 THEN 1 ELSE 0 END) as reussites"
+            "COUNT(*) as total, AVG($sql) as moyenne, MIN($sql) as mini, MAX($sql) as maxi, SUM(CASE WHEN $sql >= $seuil THEN 1 ELSE 0 END) as reussites"
         )->first();
 
         return [
@@ -153,7 +154,7 @@ class Note extends Model
      */
     public function getEstReussiteAttribute(): bool
     {
-        return $this->note_sur_20 >= 10;
+        return $this->note_sur_20 >= Etablissement::courant()->seuil_sur20;
     }
 
     /**
@@ -237,7 +238,7 @@ class Note extends Model
      */
     public function scopeReussites($query)
     {
-        return $query->whereRaw(self::SQL_SUR_20 . ' >= 10');
+        return $query->whereRaw(self::SQL_SUR_20 . ' >= ?', [Etablissement::courant()->seuil_sur20]);
     }
 
     /**
@@ -245,7 +246,7 @@ class Note extends Model
      */
     public function scopeEchecs($query)
     {
-        return $query->whereRaw(self::SQL_SUR_20 . ' < 10');
+        return $query->whereRaw(self::SQL_SUR_20 . ' < ?', [Etablissement::courant()->seuil_sur20]);
     }
 
     /**

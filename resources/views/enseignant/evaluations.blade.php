@@ -169,9 +169,9 @@
                         <div>
                             <label class="block mb-1 sm:mb-2 text-xs sm:text-sm font-medium text-gray-700">Période *</label>
                             <select name="periode" required class="w-full px-2 py-1.5 sm:px-3 sm:py-2 text-sm sm:text-base border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-blue-900">
-                                <option value="Trimestre 1">Trimestre 1</option>
-                                <option value="Trimestre 2">Trimestre 2</option>
-                                <option value="Trimestre 3">Trimestre 3</option>
+                                @foreach(\App\Models\Etablissement::courant()->periodes() as $p)
+                                    <option value="{{ $p }}">{{ $p }}</option>
+                                @endforeach
                             </select>
                         </div>
 

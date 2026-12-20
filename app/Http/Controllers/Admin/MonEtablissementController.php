@@ -9,6 +9,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -71,6 +72,32 @@ class MonEtablissementController extends Controller
 
         return redirect()->route('admin.etablissement.edit')
             ->with('success', 'Établissement mis à jour. Les prochains documents utiliseront ces informations.');
+    }
+
+    public function reglages(Request $request): RedirectResponse
+    {
+        $etablissement = $this->etablissement($request);
+        $request->merge(['prefixe_matricule' => strtoupper(trim((string) $request->input('prefixe_matricule')))]);
+
+        $donnees = $request->validateWithBag('reglages', [
+            'systeme_periodes' => ['required', Rule::in(array_keys(Etablissement::PERIODES))],
+            'note_max' => ['required', 'integer', Rule::in(Etablissement::NOTES_MAX)],
+            'seuil_passage' => ['required', 'numeric', 'gt:0', 'lt:note_max'],
+            'monnaie' => ['required', 'string', 'max:10'],
+        ] + Etablissement::reglePrefixe($etablissement), [
+            'seuil_passage.lt' => 'La moyenne de passage doit être inférieure à la note maximale.',
+            'seuil_passage.gt' => 'La moyenne de passage doit être supérieure à zéro.',
+        ] + Etablissement::messagesPrefixe());
+
+        if ($donnees['systeme_periodes'] !== $etablissement->systeme_periodes && !$etablissement->periodesModifiables()) {
+            throw ValidationException::withMessages([
+                'systeme_periodes' => 'Des évaluations ou des bulletins existent déjà cette année : le découpage ne peut changer qu\'à la prochaine année scolaire.',
+            ])->errorBag('reglages');
+        }
+
+        $etablissement->update($donnees);
+
+        return redirect()->route('admin.etablissement.edit')->with('success', 'Réglages enregistrés.');
     }
 
     private function etablissement(Request $request): Etablissement

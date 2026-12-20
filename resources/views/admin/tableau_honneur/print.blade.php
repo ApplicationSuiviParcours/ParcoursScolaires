@@ -133,7 +133,7 @@
                     @endif
                 </td>
                 <td style="text-align:center; font-weight:bold;">
-                    {{ number_format($b->moyenne_generale, 2) }}/20
+                    {{ $ecole->noteAvecMax($b->moyenne_generale) }}
                 </td>
                 <td style="text-align:center;">
                     <span style="font-weight: 500; font-size: 11px;">{{ $b->mention ?? '-' }}</span>

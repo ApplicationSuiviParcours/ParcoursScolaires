@@ -786,7 +786,7 @@ class EleveAdminController extends Controller
      */
     public function releveNotes(Eleve $eleve, Request $request)
     {
-        $periode = $request->get('periode', 'Trimestre 1');
+        $periode = $request->get('periode', \App\Models\Etablissement::courant()->periodes()[0]);
 
         $notes = $eleve->notes()
             ->with(['evaluation.matiere', 'evaluation.classe'])
@@ -965,7 +965,7 @@ class EleveAdminController extends Controller
     public function exportReleveNotesPdf(Eleve $eleve, Request $request)
     {
         try {
-            $periode = $request->get('periode', 'Trimestre 1');
+            $periode = $request->get('periode', \App\Models\Etablissement::courant()->periodes()[0]);
 
             $notes = $eleve->notes()
                 ->with(['evaluation.matiere', 'evaluation.classe'])
@@ -1024,7 +1024,7 @@ class EleveAdminController extends Controller
             $bulletinsAnnee = $eleve->bulletins->where('annee_scolaire_id', $anneeScolaire->id);
             $moyenneAnnee = $bulletinsAnnee->isNotEmpty() ? round($bulletinsAnnee->avg('moyenne_generale'), 2) : null;
 
-            if ($moyenneAnnee === null || $moyenneAnnee < 10) {
+            if ($moyenneAnnee === null || $moyenneAnnee < \App\Models\Etablissement::courant()->seuil_sur20) {
                 return redirect()->back()
                     ->with('error', 'Le certificat de réussite n\'est pas disponible car la moyenne annuelle est insuffisante ou non calculée.');
             }

@@ -122,7 +122,7 @@ class BulletinController extends Controller
                   ($moyenneGenerale >= 12 ? 'Assez bien' : 
                   ($moyenneGenerale >= 10 ? 'Passable' : 'Insuffisant')));
         
-        $estAdmis = $moyenneGenerale >= 10;
+        $estAdmis = $moyenneGenerale >= \App\Models\Etablissement::courant()->seuil_sur20;
 
         // Appréciations (si vous avez une table dédiée)
         $appreciations = collect([]);

@@ -237,7 +237,7 @@ class Evaluation extends Model
     {
         $notes = $this->notesSur20();
 
-        return $notes->isEmpty() ? 0 : $notes->filter(fn ($note) => $note >= 10)->count() * 100 / $notes->count();
+        return $notes->isEmpty() ? 0 : $notes->filter(fn ($note) => $note >= Etablissement::courant()->seuil_sur20)->count() * 100 / $notes->count();
     }
 
     /**

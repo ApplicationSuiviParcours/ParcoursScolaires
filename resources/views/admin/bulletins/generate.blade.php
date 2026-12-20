@@ -167,9 +167,9 @@
                                         class="w-full pl-12 pr-10 py-2.5 md:py-3 rounded-xl border-2 border-gray-200 focus:border-green-500 focus:ring-2 focus:ring-green-200 transition-all duration-300 @error('periode') border-red-500 @enderror appearance-none bg-white text-sm md:text-base"
                                         required>
                                     <option value="">Sélectionnez une période</option>
-                                    <option value="Trimestre 1" {{ old('periode') == 'Trimestre 1' ? 'selected' : '' }}>Trimestre 1</option>
-                                    <option value="Trimestre 2" {{ old('periode') == 'Trimestre 2' ? 'selected' : '' }}>Trimestre 2</option>
-                                    <option value="Trimestre 3" {{ old('periode') == 'Trimestre 3' ? 'selected' : '' }}>Trimestre 3</option>
+                                    @foreach(\App\Models\Etablissement::courant()->periodes() as $p)
+                                        <option value="{{ $p }}" @selected((old('periode')) == $p)>{{ $p }}</option>
+                                    @endforeach
                                 </select>
                                 <div class="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none">
                                     <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">

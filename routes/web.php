@@ -90,6 +90,7 @@ Route::middleware(['auth', 'role:administrateur'])->group(function () {
     // Identité de l'école reprise sur les documents
     Route::get('/admin/etablissement', [MonEtablissementController::class, 'edit'])->name('admin.etablissement.edit');
     Route::put('/admin/etablissement', [MonEtablissementController::class, 'update'])->name('admin.etablissement.update');
+    Route::put('/admin/etablissement/reglages', [MonEtablissementController::class, 'reglages'])->name('admin.etablissement.reglages');
 
     // ========== NOUVELLES ROUTES UTILISATEURS ==========
     Route::get('/admin/users', [UserController::class, 'index'])->name('admin.users.index');

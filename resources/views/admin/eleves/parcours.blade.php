@@ -17,6 +17,7 @@
 @endsection
 
 @section('content')
+@php $nomsPeriodes = \App\Models\Etablissement::courant()->periodes(); @endphp
 <div class="py-12">
     <div class="mx-auto max-w-7xl sm:px-6 lg:px-8">
         
@@ -231,7 +232,7 @@
                     </svg>
                     Progression académique
                 </h4>
-                <p class="text-indigo-300 text-xs mb-4">Moyennes par trimestre sur toutes les années scolaires</p>
+                <p class="text-indigo-300 text-xs mb-4">Moyennes par période sur toutes les années scolaires</p>
 
                 @php
                     $chartLabels = [];
@@ -239,9 +240,9 @@
                     foreach($historique->reverse() as $hi) {
                         $bAnnee = $eleve->bulletins->where('annee_scolaire_id', $hi['annee_scolaire']->id);
                         $chartLabels[] = $hi['annee_scolaire']->nom;
-                        $bT1 = $bAnnee->firstWhere('periode', 'Trimestre 1');
-                        $bT2 = $bAnnee->firstWhere('periode', 'Trimestre 2');
-                        $bT3 = $bAnnee->firstWhere('periode', 'Trimestre 3');
+                        $bT1 = $bAnnee->first(fn ($b) => str_ends_with($b->periode, ' 1'));
+                        $bT2 = $bAnnee->first(fn ($b) => str_ends_with($b->periode, ' 2'));
+                        $bT3 = $bAnnee->first(fn ($b) => str_ends_with($b->periode, ' 3'));
                         $chartT1[] = $bT1 ? round($bT1->moyenne_generale, 2) : null;
                         $chartT2[] = $bT2 ? round($bT2->moyenne_generale, 2) : null;
                         $chartT3[] = $bT3 ? round($bT3->moyenne_generale, 2) : null;
@@ -252,9 +253,9 @@
                     <canvas id="adminEvolutionChart"></canvas>
                 </div>
                 <div class="flex flex-wrap gap-4 mt-3 text-xs font-semibold">
-                    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-indigo-400 inline-block"></span> Trimestre 1</span>
-                    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span> Trimestre 2</span>
-                    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-purple-400 inline-block"></span> Trimestre 3</span>
+                    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-indigo-400 inline-block"></span> {{ $nomsPeriodes[0] ?? 'Trimestre 3' }}</span>
+                    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span> {{ $nomsPeriodes[1] ?? 'Trimestre 3' }}</span>
+                    @if(isset($nomsPeriodes[2]) || array_filter($chartT3))<span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-purple-400 inline-block"></span> {{ $nomsPeriodes[2] ?? 'Trimestre 3' }}</span>@endif
                 </div>
             </div>
 
@@ -323,7 +324,7 @@ document.addEventListener('DOMContentLoaded', function () {
             labels: labels,
             datasets: [
                 {
-                    label: 'Trimestre 1',
+                    label: @json($nomsPeriodes[0] ?? 'Trimestre 3'),
                     data: dataT1,
                     borderColor: '#818cf8',
                     pointBackgroundColor: '#818cf8',
@@ -331,7 +332,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     tension: 0.4, spanGaps: true, fill: false,
                 },
                 {
-                    label: 'Trimestre 2',
+                    label: @json($nomsPeriodes[1] ?? 'Trimestre 3'),
                     data: dataT2,
                     borderColor: '#34d399',
                     pointBackgroundColor: '#34d399',
@@ -339,7 +340,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     tension: 0.4, spanGaps: true, fill: false,
                 },
                 {
-                    label: 'Trimestre 3',
+                    label: @json($nomsPeriodes[2] ?? 'Trimestre 3'),
                     data: dataT3,
                     borderColor: '#c084fc',
                     pointBackgroundColor: '#c084fc',

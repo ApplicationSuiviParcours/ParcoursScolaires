@@ -24,9 +24,9 @@
                     <form method="GET" action="{{ route('admin.eleves.releve-notes', $eleve) }}" class="flex items-center gap-4">
                         <label for="periode" class="text-sm font-medium text-gray-700">Sélectionner la période :</label>
                         <select name="periode" id="periode" onchange="this.form.submit()" class="rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50">
-                            <option value="Trimestre 1" {{ $periode == 'Trimestre 1' ? 'selected' : '' }}>Trimestre 1</option>
-                            <option value="Trimestre 2" {{ $periode == 'Trimestre 2' ? 'selected' : '' }}>Trimestre 2</option>
-                            <option value="Trimestre 3" {{ $periode == 'Trimestre 3' ? 'selected' : '' }}>Trimestre 3</option>
+                            @foreach(\App\Models\Etablissement::courant()->periodes() as $p)
+                                <option value="{{ $p }}" @selected(($periode) == $p)>{{ $p }}</option>
+                            @endforeach
                         </select>
                     </form>
                 </div>

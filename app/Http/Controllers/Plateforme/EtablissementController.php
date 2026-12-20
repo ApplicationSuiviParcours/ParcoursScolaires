@@ -4,15 +4,15 @@ namespace App\Http\Controllers\Plateforme;
 
 use App\Http\Controllers\Controller;
 use App\Models\Etablissement;
+use App\Services\TableauPlateforme;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class EtablissementController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request, TableauPlateforme $tableau): View
     {
         $recherche = trim((string) $request->query('q'));
 
@@ -29,6 +29,8 @@ class EtablissementController extends Controller
 
         return view('plateforme.index', [
             'etablissements' => $etablissements,
+            'bilan' => $tableau->pour($etablissements->getCollection()),
+            'totaux' => $tableau->totaux(),
             'recherche' => $recherche,
             'total' => Etablissement::count(),
             'actifs' => Etablissement::where('actif', true)->count(),
@@ -101,12 +103,9 @@ class EtablissementController extends Controller
     {
         $request->merge(['prefixe_matricule' => strtoupper(trim((string) $request->input('prefixe_matricule')))]);
 
-        return $request->validate(Etablissement::reglesIdentite() + [
-            'prefixe_matricule' => ['required', 'regex:/^[A-Z0-9]{2,10}$/', Rule::unique('etablissements', 'prefixe_matricule')->ignore($etablissement?->id)],
-        ], Etablissement::messagesIdentite() + [
-            'prefixe_matricule.required' => 'Le préfixe des matricules est obligatoire.',
-            'prefixe_matricule.regex' => 'Le préfixe doit contenir de 2 à 10 lettres ou chiffres, sans accent ni espace.',
-            'prefixe_matricule.unique' => 'Ce préfixe est déjà utilisé par un autre établissement.',
-        ]);
+        return $request->validate(
+            Etablissement::reglesIdentite() + Etablissement::reglePrefixe($etablissement),
+            Etablissement::messagesIdentite() + Etablissement::messagesPrefixe()
+        );
     }
 }

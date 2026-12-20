@@ -170,9 +170,9 @@
                 <div class="group">
                     <label class="block text-xs md:text-sm font-semibold text-gray-700 mb-1 md:mb-2">Période</label>
                     <select name="periode" class="w-full rounded-xl border-2 border-gray-200 focus:border-green-500 focus:ring-2 focus:ring-green-200 px-3 md:px-4 py-2 md:py-3 text-sm">
-                        <option value="Trimestre 1" {{ $periode == 'Trimestre 1' ? 'selected' : '' }}>Trimestre 1</option>
-                        <option value="Trimestre 2" {{ $periode == 'Trimestre 2' ? 'selected' : '' }}>Trimestre 2</option>
-                        <option value="Trimestre 3" {{ $periode == 'Trimestre 3' ? 'selected' : '' }}>Trimestre 3</option>
+                        @foreach(\App\Models\Etablissement::courant()->periodes() as $p)
+                            <option value="{{ $p }}" @selected(($periode) == $p)>{{ $p }}</option>
+                        @endforeach
                     </select>
                 </div>
 

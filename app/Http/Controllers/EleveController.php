@@ -273,7 +273,7 @@ class EleveController extends Controller
         ];
 
         $matieres = Matiere::query()->orderBy('nom')->get();
-        $periodes = ['Trimestre 1', 'Trimestre 2', 'Trimestre 3'];
+        $periodes = \App\Models\Etablissement::courant()->periodes();
         $anneesScolaires = AnneeScolaire::query()->orderBy('nom', 'desc')->get();
 
         return view('eleve.notes', compact('notes', 'eleve', 'stats', 'matieres', 'periodes', 'anneesScolaires'));
@@ -399,7 +399,7 @@ class EleveController extends Controller
         }
 
         $anneesScolaires = AnneeScolaire::query()->orderBy('nom', 'desc')->get();
-        $periodes = ['Trimestre 1', 'Trimestre 2', 'Trimestre 3'];
+        $periodes = \App\Models\Etablissement::courant()->periodes();
 
         return view('eleve.bulletin', compact('bulletins', 'eleve', 'anneesScolaires', 'periodes'));
     }
@@ -637,7 +637,7 @@ class EleveController extends Controller
                 ->with('error', 'Aucun profil élève associé à ce compte.');
         }
 
-        $periode = $request->get('periode', 'Trimestre 1');
+        $periode = $request->get('periode', \App\Models\Etablissement::courant()->periodes()[0]);
 
         $notes = Note::query()->where('eleve_id', $eleve->id)
             ->with(['evaluation.matiere', 'evaluation.classe'])
@@ -674,7 +674,7 @@ class EleveController extends Controller
         }
 
         $moyenneGenerale = app(CalculBulletinService::class)->moyenneGenerale($notes);
-        $periodes = ['Trimestre 1', 'Trimestre 2', 'Trimestre 3'];
+        $periodes = \App\Models\Etablissement::courant()->periodes();
 
         return view('eleve.releve-notes', compact('eleve', 'notesParMatiere', 'moyennes', 'moyenneGenerale', 'periode', 'periodes'));
     }
@@ -966,7 +966,7 @@ class EleveController extends Controller
                 ->with('error', 'Aucun profil élève associé à ce compte.');
         }
 
-        $periode = $request->get('periode', 'Trimestre 1');
+        $periode = $request->get('periode', \App\Models\Etablissement::courant()->periodes()[0]);
 
         $notes = Note::query()->where('eleve_id', $eleve->id)
             ->with(['evaluation.matiere', 'evaluation.classe'])
@@ -1076,7 +1076,7 @@ class EleveController extends Controller
         $bulletinsAnnee = $eleve->bulletins->where('annee_scolaire_id', $anneeScolaire->id);
         $moyenneAnnee = $bulletinsAnnee->isNotEmpty() ? round($bulletinsAnnee->avg('moyenne_generale'), 2) : null;
 
-        if ($moyenneAnnee === null || $moyenneAnnee < 10) {
+        if ($moyenneAnnee === null || $moyenneAnnee < \App\Models\Etablissement::courant()->seuil_sur20) {
             return redirect()->back()
                 ->with('error', 'Le certificat de réussite n\'est pas disponible car la moyenne annuelle est insuffisante ou non calculée.');
         }

@@ -6,6 +6,7 @@ use App\Exports\NotesEvaluationExport;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use App\Models\EnseignantMatiereClasse;
 use App\Models\Evaluation;
 use App\Models\Classe;
 use App\Models\Matiere;
@@ -78,12 +79,15 @@ class EvaluationAdminController extends Controller
             'description' => 'nullable|string',
             'date_evaluation' => 'required|date',
             'coefficient' => 'required|numeric|min:1|max:10',
-            'bareme' => 'required|numeric|min:0|max:100',
-            'periode' => 'nullable|string|max:50',
+            'bareme' => 'required|numeric|min:1|max:100',
+            'periode' => ['required', 'string', \Illuminate\Validation\Rule::in(\App\Models\Etablissement::courant()->periodes())],
         ]);
 
-        // Ajout de l'ID de l'enseignant connecté
-        $validated['enseignant_id'] = Auth::id();
+        // L'enseignant de cette matière dans cette classe, pour qu'il retrouve l'évaluation chez lui
+        $validated['enseignant_id'] = EnseignantMatiereClasse::query()
+            ->where('classe_id', $validated['classe_id'])
+            ->where('matiere_id', $validated['matiere_id'])
+            ->value('enseignant_id');
 
         Evaluation::create($validated);
 
@@ -150,8 +154,8 @@ class EvaluationAdminController extends Controller
             'description' => 'nullable|string',
             'date_evaluation' => 'required|date',
             'coefficient' => 'required|numeric|min:1|max:10',
-            'bareme' => 'required|numeric|min:0|max:100',
-            'periode' => 'nullable|string|max:50',
+            'bareme' => 'required|numeric|min:1|max:100',
+            'periode' => ['required', 'string', \Illuminate\Validation\Rule::in(\App\Models\Etablissement::courant()->periodes())],
         ]);
 
         $evaluation->update($validated);

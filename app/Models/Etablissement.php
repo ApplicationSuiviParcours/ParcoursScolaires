@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\EtablissementCourant;
 use App\Support\ImageDocument;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -38,15 +39,25 @@ class Etablissement extends Model
     protected $fillable = [
         'nom', 'sigle', 'type', 'devise', 'adresse', 'boite_postale', 'ville', 'pays', 'tutelle',
         'telephone', 'email', 'site_web', 'numero_autorisation', 'responsable_nom', 'responsable_titre',
-        'prefixe_matricule', 'actif',
+        'prefixe_matricule', 'actif', 'systeme_periodes', 'note_max', 'seuil_passage', 'monnaie',
     ];
 
     /** Chemins de fichiers privés : jamais exposés par l'API. */
     protected $hidden = self::IMAGES;
 
-    protected $casts = ['actif' => 'boolean'];
+    protected $casts = ['actif' => 'boolean', 'note_max' => 'integer', 'seuil_passage' => 'float'];
 
-    protected $attributes = ['type' => 'complexe', 'actif' => true];
+    protected $attributes = [
+        'type' => 'complexe', 'actif' => true,
+        'systeme_periodes' => 'trimestre', 'note_max' => 20, 'seuil_passage' => 10, 'monnaie' => 'FCFA',
+    ];
+
+    public const PERIODES = [
+        'trimestre' => ['Trimestre 1', 'Trimestre 2', 'Trimestre 3'],
+        'semestre' => ['Semestre 1', 'Semestre 2'],
+    ];
+
+    public const NOTES_MAX = [10, 20, 100];
 
     public function users(): HasMany
     {
@@ -111,6 +122,66 @@ class Etablissement extends Model
         return ($id ? static::find($id) : null) ?? new static(['nom' => config('app.name')]);
     }
 
+    /** École de la requête en cours, ou réglages par défaut s'il n'y en a pas (super administrateur, visiteur). */
+    public static function courant(): self
+    {
+        return app(EtablissementCourant::class)->etablissement();
+    }
+
+    /** @return list<string> */
+    public function periodes(): array
+    {
+        return self::PERIODES[$this->systeme_periodes] ?? self::PERIODES['trimestre'];
+    }
+
+    /** Période en cours d'après le calendrier scolaire (rentrée en septembre ou octobre). */
+    public function periodeActuelle(): string
+    {
+        $mois = now()->month;
+
+        if ($this->systeme_periodes === 'semestre') {
+            return $mois >= 9 || $mois <= 1 ? 'Semestre 1' : 'Semestre 2';
+        }
+
+        return match (true) {
+            $mois >= 9 => 'Trimestre 1',
+            $mois <= 3 => 'Trimestre 2',
+            default => 'Trimestre 3',
+        };
+    }
+
+    /**
+     * Les moyennes sont calculées et stockées sur 20 ; elles sont affichées
+     * sur la note maximale de l'école.
+     */
+    public function note(float|int|string|null $sur20): string
+    {
+        return number_format((float) $sur20 * $this->note_max / 20, 2);
+    }
+
+    public function noteAvecMax(float|int|string|null $sur20): string
+    {
+        return "{$this->note($sur20)}/{$this->note_max}";
+    }
+
+    /** Moyenne de passage ramenée sur 20, pour la comparer aux moyennes stockées. */
+    public function getSeuilSur20Attribute(): float
+    {
+        return $this->note_max > 0 ? $this->seuil_passage * 20 / $this->note_max : 10.0;
+    }
+
+    /**
+     * Le découpage de l'année ne change pas en cours de route : les évaluations
+     * déjà saisies n'apparaîtraient plus dans aucune période.
+     */
+    public function periodesModifiables(): bool
+    {
+        $annees = $this->anneesScolaires()->where('active', true)->pluck('id');
+
+        return !Evaluation::withoutGlobalScopes()->whereIn('annee_scolaire_id', $annees)->exists()
+            && !Bulletin::withoutGlobalScopes()->whereIn('annee_scolaire_id', $annees)->exists();
+    }
+
     /** Règles de l'identité, communes au super administrateur et à l'administrateur de l'école. */
     public static function reglesIdentite(): array
     {
@@ -130,6 +201,20 @@ class Etablissement extends Model
             'numero_autorisation' => ['nullable', 'string', 'max:100'],
             'responsable_nom' => ['nullable', 'string', 'max:255'],
             'responsable_titre' => ['nullable', 'string', 'max:100'],
+        ];
+    }
+
+    public static function reglePrefixe(?self $etablissement = null): array
+    {
+        return ['prefixe_matricule' => ['required', 'regex:/^[A-Z0-9]{2,10}$/', Rule::unique('etablissements', 'prefixe_matricule')->ignore($etablissement?->id)]];
+    }
+
+    public static function messagesPrefixe(): array
+    {
+        return [
+            'prefixe_matricule.required' => 'Le préfixe des matricules est obligatoire.',
+            'prefixe_matricule.regex' => 'Le préfixe doit contenir de 2 à 10 lettres ou chiffres, sans accent ni espace.',
+            'prefixe_matricule.unique' => 'Ce préfixe est déjà utilisé par un autre établissement.',
         ];
     }
 
@@ -165,6 +250,8 @@ class Etablissement extends Model
 
     protected static function booted(): void
     {
+        static::saved(fn () => app(EtablissementCourant::class)->oublier());
+
         static::deleted(fn (Etablissement $etablissement) => Storage::disk(ImageDocument::DISQUE)->deleteDirectory("etablissements/{$etablissement->id}"));
 
         static::deleting(function (Etablissement $etablissement) {

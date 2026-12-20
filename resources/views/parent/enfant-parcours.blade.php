@@ -7,6 +7,7 @@
 @endsection
 
 @section('content')
+@php $nomsPeriodes = \App\Models\Etablissement::courant()->periodes(); @endphp
 <div class="py-12">
     <div class="mx-auto max-w-7xl sm:px-6 lg:px-8">
 
@@ -80,9 +81,9 @@
             foreach ($historique->reverse() as $item) {
                 $bAnnee = $eleve->bulletins->where('annee_scolaire_id', $item['annee_scolaire']->id);
                 $anneeLabels[] = $item['annee_scolaire']->nom;
-                $bT1 = $bAnnee->firstWhere('periode', 'Trimestre 1');
-                $bT2 = $bAnnee->firstWhere('periode', 'Trimestre 2');
-                $bT3 = $bAnnee->firstWhere('periode', 'Trimestre 3');
+                $bT1 = $bAnnee->first(fn ($b) => str_ends_with($b->periode, ' 1'));
+                $bT2 = $bAnnee->first(fn ($b) => str_ends_with($b->periode, ' 2'));
+                $bT3 = $bAnnee->first(fn ($b) => str_ends_with($b->periode, ' 3'));
                 $moyennesT1[] = $bT1 ? round($bT1->moyenne_generale, 2) : null;
                 $moyennesT2[] = $bT2 ? round($bT2->moyenne_generale, 2) : null;
                 $moyennesT3[] = $bT3 ? round($bT3->moyenne_generale, 2) : null;
@@ -99,7 +100,7 @@
                 </div>
                 <div>
                     <h3 class="text-lg font-bold text-gray-800">Évolution des moyennes de {{ $eleve->prenom }}</h3>
-                    <p class="text-xs text-gray-500">Progression par trimestre sur toutes les années scolaires</p>
+                    <p class="text-xs text-gray-500">Progression par période sur toutes les années scolaires</p>
                 </div>
             </div>
             <div class="p-6">
@@ -107,9 +108,9 @@
                     <canvas id="evolutionChart"></canvas>
                 </div>
                 <div class="flex flex-wrap gap-5 mt-4 justify-center text-xs font-semibold text-gray-600">
-                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-teal-500 inline-block"></span> Trimestre 1</span>
-                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span> Trimestre 2</span>
-                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-cyan-500 inline-block"></span> Trimestre 3</span>
+                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-teal-500 inline-block"></span> {{ $nomsPeriodes[0] ?? 'Trimestre 3' }}</span>
+                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span> {{ $nomsPeriodes[1] ?? 'Trimestre 3' }}</span>
+                    @if(isset($nomsPeriodes[2]) || array_filter($moyennesT3))<span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-cyan-500 inline-block"></span> {{ $nomsPeriodes[2] ?? 'Trimestre 3' }}</span>@endif
                     <span class="flex items-center gap-1.5"><span class="w-8 border-t-2 border-dashed border-gray-400 inline-block"></span> Seuil d'admission (10/20)</span>
                 </div>
             </div>
@@ -142,9 +143,9 @@
                             @foreach($historique as $index => $item)
                                 @php
                                     $bulletinsAnnee = $eleve->bulletins->where('annee_scolaire_id', $item['annee_scolaire']->id);
-                                    $bulletinT1     = $bulletinsAnnee->firstWhere('periode', 'Trimestre 1');
-                                    $bulletinT2     = $bulletinsAnnee->firstWhere('periode', 'Trimestre 2');
-                                    $bulletinT3     = $bulletinsAnnee->firstWhere('periode', 'Trimestre 3');
+                                    $bulletinT1     = $bulletinsAnnee->first(fn ($b) => str_ends_with($b->periode, ' 1'));
+                                    $bulletinT2     = $bulletinsAnnee->first(fn ($b) => str_ends_with($b->periode, ' 2'));
+                                    $bulletinT3     = $bulletinsAnnee->first(fn ($b) => str_ends_with($b->periode, ' 3'));
                                     $moyenneAnnee   = $bulletinsAnnee->isNotEmpty() ? round($bulletinsAnnee->avg('moyenne_generale'), 2) : null;
                                     $meilleurRang   = $bulletinsAnnee->whereNotNull('rang')->min('rang');
                                     $estRedoublant  = $item['est_redoublant'] ?? false;
@@ -197,10 +198,11 @@
                                             {{-- Grille Trimestre 1 / Trimestre 2 / Trimestre 3 --}}
                                             <div class="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3">
                                                 @foreach([
-                                                    ['libelle' => 'Trimestre 1', 'b' => $bulletinT1, 'ring' => 'teal'],
-                                                    ['libelle' => 'Trimestre 2', 'b' => $bulletinT2, 'ring' => 'emerald'],
-                                                    ['libelle' => 'Trimestre 3', 'b' => $bulletinT3, 'ring' => 'cyan'],
+                                                    ['libelle' => $bulletinT1?->periode ?? $nomsPeriodes[0] ?? null, 'b' => $bulletinT1, 'ring' => 'teal'],
+                                                    ['libelle' => $bulletinT2?->periode ?? $nomsPeriodes[1] ?? null, 'b' => $bulletinT2, 'ring' => 'emerald'],
+                                                    ['libelle' => $bulletinT3?->periode ?? $nomsPeriodes[2] ?? null, 'b' => $bulletinT3, 'ring' => 'cyan'],
                                                 ] as $trim)
+                                                    @continue(!$trim['libelle'])
                                                     @php $b = $trim['b']; $r = $trim['ring']; @endphp
                                                     <div class="p-3 bg-{{ $r }}-50 border border-{{ $r }}-100 rounded-xl text-center">
                                                         <p class="text-[9px] font-black uppercase tracking-widest text-{{ $r }}-500 mb-1">{{ $trim['libelle'] }}</p>
@@ -337,7 +339,7 @@ document.addEventListener('DOMContentLoaded', function () {
             labels: labels,
             datasets: [
                 {
-                    label: 'Trimestre 1',
+                    label: @json($nomsPeriodes[0] ?? 'Trimestre 3'),
                     data: dataT1,
                     borderColor: '#14b8a6',
                     pointBackgroundColor: '#14b8a6',
@@ -345,7 +347,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     tension: 0.4, spanGaps: true, fill: false,
                 },
                 {
-                    label: 'Trimestre 2',
+                    label: @json($nomsPeriodes[1] ?? 'Trimestre 3'),
                     data: dataT2,
                     borderColor: '#10b981',
                     pointBackgroundColor: '#10b981',
@@ -353,7 +355,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     tension: 0.4, spanGaps: true, fill: false,
                 },
                 {
-                    label: 'Trimestre 3',
+                    label: @json($nomsPeriodes[2] ?? 'Trimestre 3'),
                     data: dataT3,
                     borderColor: '#06b6d4',
                     pointBackgroundColor: '#06b6d4',

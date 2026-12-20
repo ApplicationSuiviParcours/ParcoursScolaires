@@ -236,7 +236,7 @@
                             </label>
                             <div class="relative">
                                 <input type="number" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 @error('bareme') border-red-500 ring-2 ring-red-200 @enderror" 
-                                       id="bareme" name="bareme" value="{{ old('bareme', 20) }}" 
+                                       id="bareme" name="bareme" value="{{ old('bareme', \App\Models\Etablissement::courant()->note_max) }}" 
                                        min="0" max="100" step="0.5" required>
                                 <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
                                     <span class="text-gray-500">/20</span>
@@ -261,9 +261,9 @@
                         <select class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 @error('periode') border-red-500 ring-2 ring-red-200 @enderror" 
                                 id="periode" name="periode">
                             <option value="">Sélectionner une période (optionnel)</option>
-                            <option value="Trimestre 1" {{ old('periode') == 'Trimestre 1' ? 'selected' : '' }}>Trimestre 1</option>
-                            <option value="Trimestre 2" {{ old('periode') == 'Trimestre 2' ? 'selected' : '' }}>Trimestre 2</option>
-                            <option value="Trimestre 3" {{ old('periode') == 'Trimestre 3' ? 'selected' : '' }}>Trimestre 3</option>
+                            @foreach(\App\Models\Etablissement::courant()->periodes() as $p)
+                                <option value="{{ $p }}" @selected((old('periode')) == $p)>{{ $p }}</option>
+                            @endforeach
                         </select>
                         @error('periode')
                             <p class="text-sm text-red-600">{{ $message }}</p>

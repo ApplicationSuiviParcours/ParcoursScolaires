@@ -216,7 +216,7 @@ class EnseignantController extends Controller
                 ->with('error', 'Aucun profil enseignant associé à votre compte.');
         }
 
-        $periodes = ['Trimestre 1', 'Trimestre 2', 'Trimestre 3'];
+        $periodes = \App\Models\Etablissement::courant()->periodes();
         $periode = in_array($request->get('periode'), $periodes, true) ? $request->get('periode') : null;
 
         $evaluations = Evaluation::query()->where('enseignant_id', $enseignant->id)
@@ -250,7 +250,7 @@ class EnseignantController extends Controller
             'moyenne' => $notes->isEmpty() ? null : round($calcul->moyenneMatiere($notes), 2),
             'min' => $valeurs->min(),
             'max' => $valeurs->max(),
-            'reussite' => $notes->isEmpty() ? null : round($valeurs->filter(fn ($v) => $v >= 10)->count() * 100 / $notes->count()),
+            'reussite' => $notes->isEmpty() ? null : round($valeurs->filter(fn ($v) => $v >= \App\Models\Etablissement::courant()->seuil_sur20)->count() * 100 / $notes->count()),
         ];
     }
 }

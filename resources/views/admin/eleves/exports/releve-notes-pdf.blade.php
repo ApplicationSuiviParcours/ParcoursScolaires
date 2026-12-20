@@ -38,14 +38,14 @@
                     <tr>
                         <td>{{ $note->evaluation->matiere->nom ?? 'N/A' }}</td>
                         <td>{{ $note->evaluation->nom ?? 'N/A' }}</td>
-                        <td class="nombre">{{ number_format($note->note_sur_20, 2) }}/20</td>
+                        <td class="nombre">{{ $ecole->noteAvecMax($note->note_sur_20) }}</td>
                         <td class="nombre">{{ $note->evaluation->coefficient ?? 1 }}</td>
                         <td>{{ $note->observation ?? '-' }}</td>
                     </tr>
                 @endforeach
                 <tr>
                     <td colspan="2"><strong>Moyenne générale</strong></td>
-                    <td class="nombre"><strong>{{ number_format($stats['moyenne'] ?? 0, 2) }}/20</strong></td>
+                    <td class="nombre"><strong>{{ $ecole->noteAvecMax($stats['moyenne'] ?? 0) }}</strong></td>
                     <td colspan="2">{{ $stats['total_notes'] ?? 0 }} note(s)</td>
                 </tr>
             </tbody>

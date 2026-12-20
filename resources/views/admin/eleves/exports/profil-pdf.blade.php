@@ -341,7 +341,7 @@
                         @foreach($eleve->notes as $note)
                             <tr>
                                 <td>{{ $note->evaluation->nom ?? 'Non définie' }}</td>
-                                <td><strong>{{ number_format($note->note_sur_20, 2) }}/20</strong></td>
+                                <td><strong>{{ $ecole->noteAvecMax($note->note_sur_20) }}</strong></td>
                                 <td>{{ $note->observation ?? '-' }}</td>
                                 <td>{{ $note->created_at->format('d/m/Y') }}</td>
                             </tr>
@@ -370,7 +370,7 @@
                             <tr>
                                 <td>{{ $bulletin->periode }}</td>
                                 <td>{{ $bulletin->classe->nom ?? 'Non définie' }}</td>
-                                <td><strong>{{ number_format($bulletin->moyenne_generale, 2) }}/20</strong></td>
+                                <td><strong>{{ $ecole->noteAvecMax($bulletin->moyenne_generale) }}</strong></td>
                                 <td>{{ $bulletin->rang }} / {{ $bulletin->effectif_classe }}</td>
                                 <td>{{ $bulletin->date_bulletin->format('d/m/Y') }}</td>
                             </tr>
