@@ -13,7 +13,7 @@ class Cloisonnement
     /** Tables qui portent la colonne etablissement_id. */
     public const DIRECTES = [
         'users', 'annee_scolaires', 'classes', 'matieres', 'eleves', 'enseignants', 'parent_eleves',
-        'types_frais', 'grilles_tarifaires', 'paiements', 'cours', 'abonnements',
+        'types_frais', 'grilles_tarifaires', 'paiements', 'cours', 'abonnements', 'journal_actions',
     ];
 
     /** Tables rattachées par une autre : table => [colonne, table directe]. */

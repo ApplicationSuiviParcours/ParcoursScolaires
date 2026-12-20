@@ -568,7 +568,7 @@
                                             <input type="checkbox"
                                                    name="eleve_ids[]"
                                                    value="{{ $eleve->id }}"
-                                                   {{ in_array($eleve->id, old('eleve_ids', $parent->eleves->pluck('id')->toArray())) ? 'checked' : '' }}
+                                                   {{ in_array($eleve->id, old('eleve_ids', $elevesIds)) ? 'checked' : '' }}
                                                    class="eleve-checkbox w-4 h-4 text-amber-600 bg-gray-100 border-gray-300 rounded focus:ring-amber-500 focus:ring-2 flex-shrink-0"
                                                    id="eleve_{{ $eleve->id }}">
                                             <label for="eleve_{{ $eleve->id }}" class="cursor-pointer min-w-0">
@@ -576,12 +576,15 @@
                                                 @if($eleve->classe)
                                                     <span class="ml-1 text-xs text-gray-500">({{ $eleve->classe->nom }})</span>
                                                 @endif
+                                                @if($eleve->matricule)
+                                                    <span class="ml-1 text-xs text-gray-400">#{{ $eleve->matricule }}</span>
+                                                @endif
                                             </label>
                                         </div>
                                         {{-- Select lien parental --}}
-                                        <select name="liens_parentaux[{{ $loop->index }}]"
+                                        <select name="liens_parentaux[{{ $eleve->id }}]"
                                                 class="lien-select w-full sm:w-auto sm:ml-auto px-3 py-1.5 rounded-lg border-2 border-gray-200 text-xs sm:text-sm focus:border-amber-500 focus:ring-2 focus:ring-amber-200 flex-shrink-0"
-                                                {{ !in_array($eleve->id, old('eleve_ids', $parent->eleves->pluck('id')->toArray())) ? 'disabled' : '' }}>
+                                                {{ !in_array($eleve->id, old('eleve_ids', $elevesIds)) ? 'disabled' : '' }}>
                                             <option value="pere"   {{ isset($liensExistants[$eleve->id]) && $liensExistants[$eleve->id]=='pere'   ? 'selected':'' }}>Père</option>
                                             <option value="mere"   {{ isset($liensExistants[$eleve->id]) && $liensExistants[$eleve->id]=='mere'   ? 'selected':'' }}>Mère</option>
                                             <option value="tuteur" {{ isset($liensExistants[$eleve->id]) && $liensExistants[$eleve->id]=='tuteur' ? 'selected':'' }}>Tuteur</option>
@@ -719,11 +722,11 @@
     // ── Gestion liens parentaux ─────────────────────────────────────
     document.querySelectorAll('.eleve-checkbox').forEach(cb => {
         cb.addEventListener('change', function () {
-            const row    = this.closest('.flex, [class*="flex-col"]');
+            const row    = this.closest('.bg-white');
             const select = row?.querySelector('.lien-select');
             if (select) {
                 select.disabled = !this.checked;
-                if (!this.checked) select.value = '';
+                if (!this.checked) select.value = 'pere';
             }
         });
     });

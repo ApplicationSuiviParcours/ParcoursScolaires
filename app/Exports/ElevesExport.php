@@ -19,6 +19,8 @@ class ElevesExport extends ExportTexte implements FromCollection, WithHeadings, 
 {
     protected $request;
 
+    private int $numero = 0;
+
     public function __construct(Request $request)
     {
         $this->request = $request;
@@ -26,7 +28,7 @@ class ElevesExport extends ExportTexte implements FromCollection, WithHeadings, 
 
     public function collection(): Collection
     {
-        $query = Eleve::query();
+        $query = Eleve::query()->with('inscriptionActive');
 
         // Appliquer les filtres
         if ($this->request->filled('search')) {
@@ -63,11 +65,8 @@ class ElevesExport extends ExportTexte implements FromCollection, WithHeadings, 
 
     public function map($eleve): array
     {
-        static $rowNumber = 0;
-        $rowNumber++;
-
         return [
-            $rowNumber,
+            ++$this->numero,
             $eleve->matricule,
             $eleve->nom,
             $eleve->prenom,

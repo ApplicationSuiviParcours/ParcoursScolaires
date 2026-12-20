@@ -139,7 +139,7 @@ class ParentEleve extends Model
      */
     public function getEnfantsCountAttribute(): int
     {
-        return $this->eleves()->count();
+        return $this->relationLoaded('eleves') ? $this->eleves->count() : $this->eleves()->count();
     }
 
     /**

@@ -308,26 +308,19 @@
         $tousLesBulletins = \App\Models\Bulletin::where('classe_id', $bulletin->classe_id)
             ->where('annee_scolaire_id', $bulletin->annee_scolaire_id)
             ->where('periode', $bulletin->periode)
-            ->with(['eleve'])
             ->get();
+        $notesClasse = \App\Models\Note::query()
+            ->whereIn('eleve_id', $tousLesBulletins->pluck('eleve_id'))
+            ->whereHas('evaluation', fn ($q) => $q->where('annee_scolaire_id', $bulletin->annee_scolaire_id)
+                ->where('classe_id', $bulletin->classe_id)
+                ->where('periode', $bulletin->periode))
+            ->with('evaluation')
+            ->get()
+            ->groupBy(['evaluation.matiere_id', 'eleve_id']);
 
         foreach ($notesParMatiere as $matiereId => $data) {
-            $notes_classe = [];
-            foreach ($tousLesBulletins as $b) {
-                $notesEleve = \App\Models\Note::where('eleve_id', $b->eleve_id)
-                    ->whereHas('evaluation', function($q) use ($bulletin, $matiereId) {
-                        $q->where('annee_scolaire_id', $bulletin->annee_scolaire_id)
-                          ->where('classe_id', $bulletin->classe_id)
-                          ->where('periode', $bulletin->periode)
-                          ->where('matiere_id', $matiereId);
-                    })
-                    ->with('evaluation')
-                    ->get();
-
-                if ($notesEleve->isNotEmpty()) {
-                    $notes_classe[] = round(app(\App\Services\CalculBulletinService::class)->moyenneMatiere($notesEleve), 2);
-                }
-            }
+            $notes_classe = $notesClasse->get($matiereId, collect())
+                ->map(fn ($notes) => round(app(\App\Services\CalculBulletinService::class)->moyenneMatiere($notes), 2))->values()->all();
             $statsClasse[$matiereId] = [
                 'max' => !empty($notes_classe) ? max($notes_classe) : 0,
                 'moy' => !empty($notes_classe) ? round(array_sum($notes_classe) / count($notes_classe), 2) : 0,

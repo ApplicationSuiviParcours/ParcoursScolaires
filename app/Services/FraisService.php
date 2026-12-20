@@ -198,7 +198,7 @@ class FraisService
             throw ValidationException::withMessages(['frais' => 'Un versement a déjà été reçu pour ce frais : il ne peut plus être retiré.']);
         }
 
-        FraisEleve::query()->whereKey($groupe->pluck('id'))->delete();
+        $groupe->each->delete();
     }
 
     public function reduire(FraisEleve $frais, int $reduction, ?string $motif, string $par): void

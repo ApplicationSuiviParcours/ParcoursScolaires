@@ -32,6 +32,15 @@ class AppServiceProvider extends ServiceProvider
 
         // Partage des données avec toutes les vues
         View::composer('*', function ($view) {
+            $memoire = 'vues.communes.' . (auth()->id() ?? 'visiteur');
+            $communes = request()->attributes->get($memoire);
+
+            if ($communes !== null) {
+                $view->with($communes);
+
+                return;
+            }
+
             // Valeurs par défaut
             $userRole = 'Visiteur';
             $notificationCount = 0;
@@ -62,7 +71,7 @@ class AppServiceProvider extends ServiceProvider
             }
 
             // Variables disponibles dans TOUTES les vues
-            $view->with([
+            $communes = [
                 'userRole' => $userRole,
                 'notificationCount' => $notificationCount,
                 'recentNotifications' => $notifications,
@@ -70,7 +79,10 @@ class AppServiceProvider extends ServiceProvider
                 'isAuthenticated' => auth()->check(),
                 'currentUser' => auth()->user(),
                 'anneeScolaireActive' => $anneeScolaireActive, // Partagé globalement !
-            ]);
+            ];
+
+            request()->attributes->set($memoire, $communes);
+            $view->with($communes);
         });
     }
 

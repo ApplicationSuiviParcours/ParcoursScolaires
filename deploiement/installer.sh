@@ -6,6 +6,7 @@
 #   bash deploiement/installer.sh repeter   /chemin/du/site base_vide    essaie la mise à jour sur une copie de la base
 #   bash deploiement/installer.sh installer /chemin/du/site              sauvegarde puis installe
 #   bash deploiement/installer.sh revenir   /chemin/du/site              remet l'ancienne version et l'ancienne base
+#   bash deploiement/installer.sh restaurer /chemin/du/site [jour]       remet la base et les fichiers d'une sauvegarde quotidienne (2026-12-31)
 #
 # PHP=/chemin/vers/php bash …   pour choisir un autre PHP que celui par défaut.
 set -Eeuo pipefail
@@ -19,9 +20,9 @@ SAUVEGARDES=${SAUVEGARDES:-$HOME/sauvegardes-gestparc}
 
 dire() { printf '\n== %s\n' "$*"; }
 stop() { printf '\nARRÊT : %s\n' "$*" >&2; exit 1; }
-aide() { sed -n '2,10p' "$NOUVEAU/deploiement/installer.sh" | sed 's/^# \{0,1\}//'; exit 1; }
+aide() { sed -n '2,11p' "$NOUVEAU/deploiement/installer.sh" | sed 's/^# \{0,1\}//'; exit 1; }
 
-case $ACTION in verifier | doublons | repeter | installer | revenir) ;; *) aide ;; esac
+case $ACTION in verifier | doublons | repeter | installer | revenir | restaurer) ;; *) aide ;; esac
 [[ $SITE == /* ]] || stop "donnez le chemin complet du site, par exemple /home/moi/gestparc"
 SITE=$(cd "$SITE" 2>/dev/null && pwd -P) || stop "dossier introuvable : $2"
 [[ -f $SITE/artisan && -f $SITE/public/index.php && -f $SITE/.env ]] || stop "$SITE n'est pas le dossier de GEST'PARC (il doit contenir artisan, .env et public/index.php)"
@@ -193,10 +194,52 @@ revenir() {
     dire "Ancienne version et ancienne base rétablies. Les données saisies entre-temps sont dans $echec"
 }
 
+restaurer() {
+    local jour=$1 dossier source base reponse marque partie
+    dossier=${QUOTIDIENNES:-$("$PHP" -r '$e = json_decode((string) @file_get_contents($argv[1]), true); echo isset($e["dossier"]) ? dirname($e["dossier"]) : "";' "$SITE/storage/app/etat-sauvegarde.json")}
+    dossier=${dossier:-$SAUVEGARDES/quotidiennes}
+    [[ -d $dossier ]] || stop "dossier des sauvegardes introuvable : $dossier (indiquez-le : QUOTIDIENNES=/chemin bash …)"
+    if [[ -z $jour ]]; then
+        dire "Sauvegardes disponibles dans $dossier"
+        (cd "$dossier" && ls -d ????-??-?? 2>/dev/null) || echo "aucune"
+        return
+    fi
+    source=$dossier/$jour
+    [[ $jour =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ && -f $source/base.sql.gz ]] || stop "pas de sauvegarde pour le jour $jour dans $dossier"
+    gzip -t "$source/base.sql.gz" || stop "la sauvegarde du $jour est abîmée : rien n'a été changé"
+    echo "Tout ce qui a été saisi depuis le $jour (notes, paiements, absences…) disparaîtra du site."
+    read -r -p "Tapez RESTAURER pour continuer : " reponse
+    [[ $reponse == RESTAURER ]] || stop "rien n'a été fait"
+    marque=avant-restauration-$(date +%F-%H%M%S)
+    mkdir -p "$SAUVEGARDES"; chmod 700 "$SAUVEGARDES"
+    fermer "$SITE"
+    sauver_base "$SAUVEGARDES/base-$marque.sql" || { ouvrir "$SITE"; stop "la base actuelle n'a pas pu être sauvegardée : rien n'a été changé"; }
+    base=$SAUVEGARDES/.restauration.sql
+    (umask 077; gzip -dc "$source/base.sql.gz" >"$base")
+    if ! restaurer_base "$base"; then
+        rm -f "$base"
+        restaurer_base "$SAUVEGARDES/base-$marque.sql" || stop "LA BASE N'A PAS PU ÊTRE REMISE. Le site reste fermé. Sauvegarde : $SAUVEGARDES/base-$marque.sql"
+        ouvrir "$SITE"; stop "la sauvegarde du $jour n'a pas pu être chargée : la base actuelle a été remise"
+    fi
+    rm -f "$base"
+    for partie in public private; do
+        [[ -d $source/fichiers/$partie ]] || continue
+        cp -r --preserve=timestamps "$source/fichiers/$partie" "$SITE/storage/app/$partie.nouveau"
+        chmod -R u+rwX,go+rX "$SITE/storage/app/$partie.nouveau"
+        [[ $(id -u) != 0 ]] || chown -R --reference="$SITE/storage/app" "$SITE/storage/app/$partie.nouveau"
+        [[ ! -e $SITE/storage/app/$partie ]] || mv "$SITE/storage/app/$partie" "$SITE/storage/app/$partie.$marque"
+        mv "$SITE/storage/app/$partie.nouveau" "$SITE/storage/app/$partie"
+    done
+    ouvrir "$SITE"
+    dire "Sauvegarde du $jour remise en place"
+    echo "L'état d'avant est gardé : $SAUVEGARDES/base-$marque.sql et $SITE/storage/app/*.$marque"
+}
+
 case $ACTION in
     verifier) if verifier; then dire "Tout est prêt."; else stop "corrigez les points BLOQUANT ci-dessus"; fi ;;
     doublons) preparer_env; shift 2; gardes=(); for n in "$@"; do gardes+=("--garder=$n"); done; artisan inscriptions:doublons "${gardes[@]}" ;;
     repeter) repeter "${3:-}" ;;
     installer) [[ $NOUVEAU != "$SITE" ]] || stop "lancez ce script depuis le dossier de la nouvelle version, pas depuis le site"; installer ;;
     revenir) revenir ;;
+    restaurer) restaurer "${3:-}" ;;
 esac

@@ -27,7 +27,7 @@ class EleveParentsExport extends ExportTexte implements FromCollection, WithHead
     */
     public function collection(): Collection
     {
-        $query = EleveParent::query()->with(['eleve.inscriptions.classe', 'parentEleve']);
+        $query = EleveParent::query()->with(['eleve.inscriptionActive', 'parentEleve']);
         
         // Appliquer les filtres si nécessaire
         if (!empty($this->filters)) {
@@ -117,7 +117,7 @@ class EleveParentsExport extends ExportTexte implements FromCollection, WithHead
             1 => ['font' => ['bold' => true, 'size' => 12]],
             
             // Style pour toutes les cellules
-            'A1:N1000' => [
+            'A1:N' . $sheet->getHighestRow() => [
                 'borders' => [
                     'allBorders' => [
                         'borderStyle' => \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN,

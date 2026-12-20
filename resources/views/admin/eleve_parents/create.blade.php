@@ -135,7 +135,7 @@
                                         <option value="" disabled selected>Sélectionnez...</option>
                                         @foreach($eleves as $eleve)
                                             <option value="{{ $eleve->id }}" {{ old('eleve_id') == $eleve->id ? 'selected' : '' }}>
-                                                {{ $eleve->prenom }} {{ $eleve->nom }} ({{ $eleve->classe->nom ?? 'N/A' }})
+                                                {{ $eleve->prenom }} {{ $eleve->nom }} ({{ $eleve->matricule }}, {{ $eleve->classe_actuelle->nom ?? 'sans classe' }})
                                             </option>
                                         @endforeach
                                     </select>
@@ -368,8 +368,8 @@ document.addEventListener('DOMContentLoaded', function() {
     const radioButtons = document.querySelectorAll('input[name="lien_parental"]');
 
     // Data from PHP
-    const eleves = @json($eleves->keyBy('id'));
-    const parents = @json($parents->keyBy('id'));
+    const eleves = {{ Js::from($eleves->mapWithKeys(fn ($e) => [$e->id => ['nom' => $e->nom, 'prenom' => $e->prenom, 'classe' => ['nom' => $e->classe_actuelle?->nom]]])) }};
+    const parents = {{ Js::from($parents->mapWithKeys(fn ($p) => [$p->id => $p->only(['nom', 'prenom', 'email', 'telephone'])])) }};
 
     // Update Previews
     function updateElevePreview() {

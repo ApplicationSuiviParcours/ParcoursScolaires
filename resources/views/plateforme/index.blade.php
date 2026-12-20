@@ -26,6 +26,15 @@
     </dl>
     <p class="text-xs text-gray-600 dark:text-gray-300">Année scolaire active de chaque école. Taux de réussite : part des élèves dont la moyenne des bulletins atteint la moyenne de passage de leur école.</p>
 
+    <p role="status" class="px-4 py-3 text-sm rounded-lg border {{ $sauvegarde['a_jour'] ? 'bg-green-50 border-green-200 text-green-900' : 'bg-red-50 border-red-200 text-red-900' }}">
+        @if($sauvegarde['a_jour'])
+            Dernière sauvegarde automatique : {{ $sauvegarde['date']->format('d/m/Y à H:i') }}.
+        @else
+            <strong>{{ $sauvegarde['date'] ? 'Dernière sauvegarde réussie : ' . $sauvegarde['date']->format('d/m/Y à H:i') . '.' : 'Aucune sauvegarde automatique pour le moment.' }}</strong>
+            {{ $sauvegarde['erreur'] ?: 'Vérifiez que la tâche planifiée est installée sur le serveur.' }}
+        @endif
+    </p>
+
     <form method="GET" class="flex gap-2 max-w-xl">
         <label for="q" class="sr-only">Rechercher</label>
         <input id="q" name="q" value="{{ $recherche }}" placeholder="Nom, sigle, ville ou préfixe" class="flex-1 min-w-0 px-4 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-900 bg-white">

@@ -164,7 +164,7 @@ class UserController extends Controller
             // Récupérer les noms des rôles pour faciliter les vérifications
             $roleNames = Role::query()->whereIn('id', $roleIds)->pluck('name')->toArray();
             
-            Log::info('Rôles synchronisés', $roleNames);
+            app(\App\Services\Journal::class)->roles($user, [], $roleNames);
 
             // ✅ CRÉATION AUTOMATIQUE DES PROFILS SELON LES RÔLES
             $this->createProfilesForUser($user, $roleNames, $request);
@@ -428,6 +428,8 @@ class UserController extends Controller
         // Récupérer les nouveaux rôles
         $newRoles = Role::query()->whereIn('id', $request->roles)->pluck('name')->toArray();
         
+        app(\App\Services\Journal::class)->roles($user, $oldRoles, $newRoles);
+
         // Vérifier si des profils doivent être créés pour les nouveaux rôles
         $this->syncProfilesForUser($user, $oldRoles, $newRoles, $request);
 

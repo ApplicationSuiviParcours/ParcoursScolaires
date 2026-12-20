@@ -148,6 +148,11 @@ class Eleve extends Model
      */
     public function getClasseActuelleAttribute()
     {
+        // Dans une liste, l'appelant charge « inscriptionActive » pour tous les élèves en une fois.
+        if ($this->relationLoaded('inscriptionActive')) {
+            return $this->inscriptionActive?->classe;
+        }
+
         /** @var \Illuminate\Database\Eloquent\Builder $query */
         $query = $this->inscriptions();
         $inscriptionActive = $query
@@ -242,6 +247,10 @@ class Eleve extends Model
      */
     public function getEstInscritAttribute(): bool
     {
+        if ($this->relationLoaded('inscriptionActive')) {
+            return $this->inscriptionActive !== null;
+        }
+
         /** @var \Illuminate\Database\Eloquent\Builder $query */
         $query = $this->inscriptions();
         return $query

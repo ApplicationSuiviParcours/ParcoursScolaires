@@ -30,6 +30,8 @@ class EventServiceProvider extends ServiceProvider
     public function boot(): void
     {
         parent::boot();
+
+        $this->app->make(\App\Services\Journal::class)->ecouter($this->app['events']);
     }
 
     /**

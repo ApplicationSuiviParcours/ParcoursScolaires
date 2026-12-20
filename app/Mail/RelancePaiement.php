@@ -5,12 +5,13 @@ namespace App\Mail;
 use App\Models\Eleve;
 use App\Models\Etablissement;
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Support\Collection;
 
-class RelancePaiement extends Mailable
+class RelancePaiement extends Mailable implements ShouldQueue
 {
     use Queueable;
 
@@ -23,6 +24,9 @@ class RelancePaiement extends Mailable
 
     public function __construct(Etablissement $ecole, Eleve $eleve, Collection $frais)
     {
+        // Toujours en différé : relancer 500 parents ne doit pas bloquer la page du comptable.
+        $this->onConnection(app()->runningUnitTests() ? 'sync' : 'database');
+
         // Valeurs simples : l'envoi différé n'a pas besoin de relire la base.
         $this->ecole = $ecole->nom;
         $this->contact = implode(' - ', array_filter([$ecole->telephone, $ecole->email]));

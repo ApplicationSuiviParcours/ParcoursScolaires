@@ -14,6 +14,9 @@ class Kernel extends ConsoleKernel
     {
         $schedule->command('cours:notifier')->everyFiveMinutes()->withoutOverlapping();
         $schedule->command('abonnements:rappeler')->dailyAt('07:30')->withoutOverlapping();
+        $schedule->command('sauvegarde:creer')->dailyAt('02:00')->withoutOverlapping();
+        // Vide la file des e-mails de relance, puis s'arrête : pas de programme à laisser tourner sur le serveur.
+        $schedule->command('queue:work database --stop-when-empty --max-time=240 --tries=3 --backoff=300')->everyMinute()->withoutOverlapping(10)->runInBackground();
         $schedule->command('paiements:relancer')->dailyAt('08:00')->withoutOverlapping();
     }
 

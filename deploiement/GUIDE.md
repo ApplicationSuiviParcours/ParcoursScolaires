@@ -102,13 +102,19 @@ php artisan bulletins:recalculer               # montre seulement
 php artisan bulletins:recalculer --appliquer   # corrige
 ```
 
-5. Ajoutez la tâche planifiée (cPanel : « Tâches Cron »), toutes les minutes. Elle envoie les rappels et publie les cours programmés. Utilisez le même PHP 8.4 qu'à l'étape 1 :
+5. Ajoutez la tâche planifiée (cPanel : « Tâches Cron »), toutes les minutes. Elle fait la **sauvegarde de chaque nuit**, envoie les e-mails de relance et les rappels, et publie les cours programmés. Sans elle, rien de tout cela ne se fait. Utilisez le même PHP 8.4 qu'à l'étape 1 :
 
 ```
 * * * * * cd /home/moi/gestparc && php artisan schedule:run >/dev/null 2>&1
 ```
 
-6. Publiez la nouvelle application mobile.
+6. Faites tout de suite une première sauvegarde, pour vérifier qu'elle marche :
+
+```bash
+php artisan sauvegarde:creer
+```
+
+7. Publiez la nouvelle application mobile.
 
 **À vérifier :** la connexion d'un administrateur, d'un enseignant, d'un parent et d'un élève ; une photo d'élève ; un bulletin ; un PDF de cours.
 
@@ -119,6 +125,21 @@ bash /home/moi/gestparc/deploiement/installer.sh revenir /home/moi/gestparc
 ```
 
 L'ancienne version et l'ancienne base reviennent. **Tout ce qui a été saisi depuis l'installation disparaît du site**, mais reste dans une sauvegarde. Ne l'utilisez donc que dans les premières heures.
+
+## Sauvegardes de chaque nuit
+
+À 2 h, la base et les fichiers (cours, logos, photos) sont copiés dans `sauvegardes-gestparc/quotidiennes/`, dans le dossier personnel du compte. Elles sont gardées 30 jours. Le super administrateur voit la date de la dernière sauvegarde sur la page « Établissements » ; le message devient rouge si elle manque ou si elle échoue.
+
+**Ces copies sont sur le même serveur que le site.** Une panne du disque emporterait tout. Téléchargez la plus récente au moins une fois par semaine sur un autre ordinateur ou un disque externe, et gardez-la en lieu sûr : elle contient les données des élèves.
+
+Pour revenir à une sauvegarde :
+
+```bash
+bash deploiement/installer.sh restaurer /home/moi/gestparc               # liste les jours disponibles
+bash deploiement/installer.sh restaurer /home/moi/gestparc 2026-12-31    # remet ce jour-là
+```
+
+L'état d'avant la restauration est gardé lui aussi. Réglages possibles dans `.env` : `SAUVEGARDES_DOSSIER` (un autre disque, par exemple), `SAUVEGARDES_JOURS`.
 
 ## En cas de problème
 

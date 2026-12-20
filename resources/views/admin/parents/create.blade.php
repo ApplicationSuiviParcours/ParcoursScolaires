@@ -508,7 +508,7 @@
                                                 </label>
                                             </div>
                                             {{-- Select lien parental --}}
-                                            <select name="liens_parentaux[{{ $loop->index }}]"
+                                            <select name="liens_parentaux[{{ $eleve->id }}]"
                                                     class="lien-select w-full sm:w-auto sm:ml-auto px-3 py-1.5 rounded-lg border-2 border-gray-200 text-xs sm:text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 flex-shrink-0"
                                                     {{ !in_array($eleve->id, old('eleve_ids', [])) ? 'disabled' : '' }}>
                                                 <option value="pere">Père</option>
@@ -608,7 +608,7 @@
     // ── Gestion liens parentaux --────────────────────────────────────
     document.querySelectorAll('.eleve-checkbox').forEach(cb => {
         cb.addEventListener('change', function () {
-            const select = this.closest('.flex, [class*="flex"]')?.querySelector('.lien-select');
+            const select = this.closest('.bg-white')?.querySelector('.lien-select');
             if (select) {
                 select.disabled = !this.checked;
                 if (!this.checked) select.value = 'pere';

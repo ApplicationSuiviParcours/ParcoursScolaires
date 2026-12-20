@@ -64,7 +64,7 @@ class ParentAdminController extends Controller
                      ->orderBy('name')
                      ->get();
         
-        $eleves = Eleve::query()->orderBy('nom')
+        $eleves = Eleve::query()->with('classe')->orderBy('nom')
                        ->orderBy('prenom')
                        ->get();
         
@@ -159,8 +159,8 @@ class ParentAdminController extends Controller
 
         // Création des relations avec les élèves
         if ($request->has('eleve_ids')) {
-            foreach ($request->eleve_ids as $index => $eleveId) {
-                $lien = $request->liens_parentaux[$index] ?? 'parent';
+            foreach (array_unique($request->eleve_ids) as $eleveId) {
+                $lien = $request->liens_parentaux[$eleveId] ?? 'parent';
 
                 EleveParent::create([
                     'parent_eleve_id' => $parent->id,
@@ -216,7 +216,7 @@ class ParentAdminController extends Controller
                      ->orderBy('name')
                      ->get();
         
-        $eleves = Eleve::query()->orderBy('nom')
+        $eleves = Eleve::query()->with('classe')->orderBy('nom')
                        ->orderBy('prenom')
                        ->get();
         
@@ -268,24 +268,14 @@ class ParentAdminController extends Controller
 
         $parent->update($data);
 
-        // Mise à jour des relations avec les élèves
-        if ($request->has('eleve_ids')) {
-            // Supprimer les anciennes relations
-            EleveParent::where('parent_eleve_id', $parent->id)->delete();
-            
-            // Créer les nouvelles relations
-            foreach ($request->eleve_ids as $index => $eleveId) {
-                $lien = $request->liens_parentaux[$index] ?? 'parent';
-                
-                EleveParent::create([
-                    'parent_eleve_id' => $parent->id,
-                    'eleve_id' => $eleveId,
-                    'lien_parental' => $lien,
-                ]);
-            }
-        } else {
-            // Si aucun élève sélectionné, supprimer toutes les relations
-            EleveParent::where('parent_eleve_id', $parent->id)->delete();
+        // Seuls les liens qui changent sont touchés : le journal garde une trace exacte.
+        $choisis = array_unique($request->input('eleve_ids', []));
+        EleveParent::where('parent_eleve_id', $parent->id)->whereNotIn('eleve_id', $choisis)->get()->each->delete();
+
+        foreach ($choisis as $eleveId) {
+            $relation = EleveParent::firstOrNew(['parent_eleve_id' => $parent->id, 'eleve_id' => $eleveId]);
+            $relation->lien_parental = $request->input("liens_parentaux.$eleveId") ?? $relation->lien_parental ?? 'parent';
+            $relation->save();
         }
 
         return redirect()
@@ -304,7 +294,7 @@ class ParentAdminController extends Controller
             }
             
             // Supprimer d'abord les relations dans la table pivot
-            EleveParent::where('parent_eleve_id', $parent->id)->delete();
+            EleveParent::where('parent_eleve_id', $parent->id)->get()->each->delete();
             
             $parent->delete();
             

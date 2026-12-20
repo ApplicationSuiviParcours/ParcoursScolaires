@@ -31,6 +31,7 @@ class CompteController extends Controller
         [$user, $motDePasse] = $courant->pour($etablissement, fn () => DB::transaction(function () use ($donnees) {
             $user = User::create($donnees + ['password' => User::genererMotDePasseProvisoire(), 'is_active' => true, 'email_verified_at' => now()]);
             $user->assignRole($donnees['role']);
+            app(\App\Services\Journal::class)->roles($user, [], [$donnees['role']]);
 
             return [$user, $user->attribuerMotDePasseProvisoire()];
         }));

@@ -60,6 +60,7 @@ class UserController extends Controller
 
         $user = User::create($data);
         $user->assignRole($data['role']);
+        app(\App\Services\Journal::class)->roles($user, [], [$data['role']]);
 
         return response()->json([
             'message' => 'Utilisateur créé',
@@ -107,7 +108,9 @@ class UserController extends Controller
         $targetUser->update($data);
 
         if (isset($data['role'])) {
+            $avant = $targetUser->roles()->pluck('name')->all();
             $targetUser->syncRoles($data['role']);
+            app(\App\Services\Journal::class)->roles($targetUser, $avant, [$data['role']]);
         }
 
         return response()->json([

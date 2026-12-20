@@ -230,7 +230,7 @@
                                     <div class="text-[8px] sm:text-[9px] md:text-xs lg:text-sm text-gray-600 truncate max-w-[100px] sm:max-w-[120px] md:max-w-[150px]">{{ $relation->parentEleve->email ?? '-' }}</div>
                                 </td>
                                 <td class="px-2 sm:px-3 md:px-4 lg:px-6 py-2 sm:py-2.5 md:py-3 lg:py-4 whitespace-nowrap hidden md:table-cell">
-                                    <div class="text-[8px] sm:text-[9px] md:text-xs lg:text-sm text-gray-600">{{ $relation->created_at->format('d/m/Y') }}</div>
+                                    <div class="text-[8px] sm:text-[9px] md:text-xs lg:text-sm text-gray-600">{{ $relation->created_at?->format('d/m/Y') }}</div>
                                 </td>
                                 <td class="px-2 sm:px-3 md:px-4 lg:px-6 py-2 sm:py-2.5 md:py-3 lg:py-4 whitespace-nowrap text-right">
                                     <div class="flex items-center justify-end gap-1 md:gap-2 whitespace-nowrap">

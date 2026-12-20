@@ -156,7 +156,7 @@
             @foreach($relations as $relation)
                 <tr>
                     <td>{{ $relation->eleve->prenom }} {{ $relation->eleve->nom }}</td>
-                    <td>{{ $relation->eleve->classe->nom ?? 'N/A' }}</td>
+                    <td>{{ $relation->classe_eleve->nom ?? 'N/A' }}</td>
                     <td>{{ $relation->parentEleve->prenom }} {{ $relation->parentEleve->nom }}</td>
                     <td>
                         <span
@@ -170,7 +170,7 @@
                             Tél: {{ $relation->parentEleve->telephone }}
                         @endif
                     </td>
-                    <td>{{ $relation->created_at->format('d/m/Y') }}</td>
+                    <td>{{ $relation->created_at?->format('d/m/Y') }}</td>
                 </tr>
             @endforeach
         </tbody>

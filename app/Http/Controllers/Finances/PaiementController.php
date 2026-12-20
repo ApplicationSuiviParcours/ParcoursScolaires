@@ -8,6 +8,7 @@ use App\Models\Paiement;
 use App\Services\BilanFinancier;
 use App\Services\EncaissementService;
 use App\Support\RecuPdf;
+use App\Support\PdfListe;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -84,6 +85,8 @@ class PaiementController extends FinancesController
         $nom = "paiements-{$filtres['du']}-{$filtres['au']}";
 
         if ($format === 'pdf') {
+            PdfListe::verifier($paiements->count(), 'Réduisez la période, ou utilisez Excel.');
+
             return Pdf::loadView('finances.exports.journal', compact('paiements', 'filtres'))->setPaper('a4', 'landscape')->download("$nom.pdf");
         }
 

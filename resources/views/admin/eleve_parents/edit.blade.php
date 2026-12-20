@@ -79,7 +79,7 @@
                     <div class="ml-4">
                         <p class="text-sm font-medium text-gray-500 uppercase tracking-wider">Élève</p>
                         <p class="text-lg font-bold text-gray-800">{{ $eleveParent->eleve->prenom }} {{ $eleveParent->eleve->nom }}</p>
-                        <p class="text-xs text-gray-400 mt-1">{{ $eleveParent->eleve->classe->nom ?? 'N/A' }}</p>
+                        <p class="text-xs text-gray-400 mt-1">{{ $eleveParent->eleve->classe_actuelle->nom ?? 'N/A' }}</p>
                     </div>
                 </div>
             </div>
@@ -165,7 +165,7 @@
                                         @foreach($eleves as $eleve)
                                             <option value="{{ $eleve->id }}" 
                                                 {{ old('eleve_id', $eleveParent->eleve_id) == $eleve->id ? 'selected' : '' }}>
-                                                {{ $eleve->prenom }} {{ $eleve->nom }} ({{ $eleve->classe->nom ?? 'N/A' }})
+                                                {{ $eleve->prenom }} {{ $eleve->nom }} ({{ $eleve->matricule }}, {{ $eleve->classe_actuelle->nom ?? 'sans classe' }})
                                             </option>
                                         @endforeach
                                     </select>
@@ -457,8 +457,8 @@ document.addEventListener('DOMContentLoaded', function() {
     const radioButtons = document.querySelectorAll('input[name="lien_parental"]');
 
     // Données des élèves (vous pouvez les passer depuis PHP si nécessaire)
-    const eleves = @json($eleves->keyBy('id'));
-    const parents = @json($parents->keyBy('id'));
+    const eleves = {{ Js::from($eleves->mapWithKeys(fn ($e) => [$e->id => ['nom' => $e->nom, 'prenom' => $e->prenom, 'classe' => ['nom' => $e->classe_actuelle?->nom]]])) }};
+    const parents = {{ Js::from($parents->mapWithKeys(fn ($p) => [$p->id => $p->only(['nom', 'prenom', 'email', 'telephone'])])) }};
 
     // Afficher les infos de l'élève sélectionné
     if (eleveSelect) {

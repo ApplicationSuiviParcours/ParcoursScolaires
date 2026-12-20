@@ -11,6 +11,7 @@ use Illuminate\Http\Response;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\EleveParentsExport;
+use App\Support\PdfListe;
 
 class EleveParentController extends Controller
 {
@@ -56,12 +57,8 @@ class EleveParentController extends Controller
      */
     public function create()
     {
-        // Remplacer Eleve::query()->with('classe') par Eleve::query()->with('inscriptions.classe')
-        $eleves = Eleve::query()->with(['inscriptions' => function($query) {
-            $query->whereIn('statut', ['inscrit', 'active', '1', 1, true])->with('classe');
-        }])->get();
-        
-        $parents = ParentEleve::all();
+        $eleves = Eleve::query()->with('inscriptionActive')->orderBy('nom')->orderBy('prenom')->get();
+        $parents = ParentEleve::query()->orderBy('nom')->orderBy('prenom')->get();
         $eleveParent = new EleveParent();
         
         return view('admin.eleve_parents.create', compact('eleves', 'parents', 'eleveParent'));
@@ -101,7 +98,7 @@ class EleveParentController extends Controller
     public function show(EleveParent $eleveParent)
     {
         // Remplacer 'eleve.classe' par le chargement approprié
-        $eleveParent->load(['eleve.inscriptions.classe', 'parentEleve']);
+        $eleveParent->load(['eleve.inscriptionActive', 'parentEleve']);
         return view('admin.eleve_parents.show', compact('eleveParent'));
     }
 
@@ -110,12 +107,8 @@ class EleveParentController extends Controller
      */
     public function edit(EleveParent $eleveParent)
     {
-        // Remplacer Eleve::query()->with('classe') par Eleve::query()->with('inscriptions.classe')
-        $eleves = Eleve::query()->with(['inscriptions' => function($query) {
-            $query->whereIn('statut', ['inscrit', 'active', '1', 1, true])->with('classe');
-        }])->get();
-        
-        $parents = ParentEleve::all();
+        $eleves = Eleve::query()->with('inscriptionActive')->orderBy('nom')->orderBy('prenom')->get();
+        $parents = ParentEleve::query()->orderBy('nom')->orderBy('prenom')->get();
         
         return view('admin.eleve_parents.edit', compact('eleveParent', 'eleves', 'parents'));
     }
@@ -213,7 +206,7 @@ class EleveParentController extends Controller
      */
     public function deleteByEleve(Eleve $eleve)
     {
-        $count = EleveParent::query()->where('eleve_id', $eleve->id)->delete();
+        $count = EleveParent::query()->where('eleve_id', $eleve->id)->get()->each->delete()->count();
         
         return redirect()->route('admin.eleve-parents.index')
             ->with('success', "{$count} relation(s) supprimée(s) pour l'élève {$eleve->nom_complet}.");
@@ -224,7 +217,7 @@ class EleveParentController extends Controller
      */
     public function deleteByParent(ParentEleve $parent)
     {
-        $count = EleveParent::query()->where('parent_eleve_id', $parent->id)->delete();
+        $count = EleveParent::query()->where('parent_eleve_id', $parent->id)->get()->each->delete()->count();
         
         return redirect()->route('admin.eleve-parents.index')
             ->with('success', "{$count} relation(s) supprimée(s) pour le parent {$parent->nom_complet}.");
@@ -237,7 +230,9 @@ class EleveParentController extends Controller
      */
     public function exportPdf()
     {
-        $relations = EleveParent::query()->with(['eleve.inscriptions.classe', 'parentEleve'])
+        PdfListe::verifier(EleveParent::query()->count(), 'Utilisez l\'export Excel.');
+
+        $relations = EleveParent::query()->with(['eleve.inscriptionActive', 'parentEleve'])
             ->orderBy('created_at', 'desc')
             ->get()
             ->map(function($relation) {
@@ -265,7 +260,7 @@ class EleveParentController extends Controller
      */
     public function generatePdf(EleveParent $eleveParent)
     {
-        $eleveParent->load(['eleve.inscriptions.classe', 'parentEleve']);
+        $eleveParent->load(['eleve.inscriptionActive', 'parentEleve']);
         $eleveParent->classe_eleve = $eleveParent->eleve->classe_actuelle;
         
         $pdf = Pdf::loadView('admin.eleve_parents.exports.single-pdf', compact('eleveParent'));
@@ -296,7 +291,7 @@ class EleveParentController extends Controller
      */
     public function exportByParentPdf(ParentEleve $parent)
     {
-        $relations = EleveParent::query()->with(['eleve.inscriptions.classe'])
+        $relations = EleveParent::query()->with(['eleve.inscriptionActive'])
             ->where('parent_eleve_id', $parent->id)
             ->get()
             ->map(function($relation) {
@@ -314,7 +309,9 @@ class EleveParentController extends Controller
      */
     public function previewPdf()
     {
-        $relations = EleveParent::query()->with(['eleve.inscriptions.classe', 'parentEleve'])
+        PdfListe::verifier(EleveParent::query()->count(), 'Utilisez l\'export Excel.');
+
+        $relations = EleveParent::query()->with(['eleve.inscriptionActive', 'parentEleve'])
             ->orderBy('created_at', 'desc')
             ->get()
             ->map(function($relation) {

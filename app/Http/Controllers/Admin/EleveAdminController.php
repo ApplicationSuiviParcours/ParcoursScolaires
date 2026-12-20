@@ -23,6 +23,8 @@ use App\Mail\CompteUtilisateurCree;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\ElevesExport;
+use App\Support\PdfListe;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Facades\Log;
 
 class EleveAdminController extends Controller
@@ -479,7 +481,8 @@ class EleveAdminController extends Controller
      */
     public function export(Request $request)
     {
-        $query = Eleve::query()->with(['inscriptions.classe', 'parents', 'user']);
+        $query = Eleve::query()->with(['inscriptionActive', 'user', 'notes.evaluation.matiere'])
+            ->withCount(['parents', 'inscriptions', 'absences', 'absences as absences_justifiees_count' => fn ($q) => $q->where('justifiee', true)]);
 
         // Appliquer les filtres
         if ($request->filled('search')) {
@@ -507,14 +510,14 @@ class EleveAdminController extends Controller
             });
         }
 
-        $eleves = $query->orderBy('nom')->orderBy('prenom')->get();
+        $query->orderBy('nom')->orderBy('prenom')->orderBy('id');
+        $calcul = app(CalculBulletinService::class);
 
         // Génération du CSV
         $filename = 'eleves_' . date('Y-m-d_His') . '.csv';
-        $handle = fopen('php://output', 'w');
 
-        header('Content-Type: text/csv');
-        header('Content-Disposition: attachment; filename="' . $filename . '"');
+        return response()->streamDownload(function () use ($query, $calcul) {
+        $handle = fopen('php://output', 'w');
 
         // En-têtes CSV
         fputcsv($handle, [
@@ -544,12 +547,12 @@ class EleveAdminController extends Controller
             'Dernière mise à jour'
         ]);
 
-        foreach ($eleves as $eleve) {
-            $inscriptionActive = $eleve->inscriptions()->whereIn('statut', ['inscrit', 'active', '1', 1, true])->with('classe.anneeScolaire')->first();
-            $classeActuelle = $inscriptionActive?->classe->nom ?? 'Non inscrit';
-            $anneeScolaire = $inscriptionActive?->classe?->anneeScolaire?->nom ?? 'N/A';
+        // Par paquets : les notes de toute l'école ne tiennent pas en mémoire.
+        foreach ($query->lazy(200) as $eleve) {
+            $classeActuelle = $eleve->inscriptionActive?->classe?->nom ?? 'Non inscrit';
+            $anneeScolaire = $eleve->inscriptionActive?->anneeScolaire?->nom ?? 'N/A';
             $age = $eleve->date_naissance->age . ' ans';
-            $moyenne = app(CalculBulletinService::class)->moyenneActuelle($eleve->id);
+            $moyenne = $calcul->moyenneGenerale($calcul->anneeActive($eleve->notes));
             $moyenneFormatted = $moyenne ? number_format($moyenne, 2) . '/20' : 'N/A';
 
             fputcsv($handle, [
@@ -569,19 +572,19 @@ class EleveAdminController extends Controller
                 $eleve->date_inscription ? $eleve->date_inscription->format('d/m/Y') : 'N/A',
                 $eleve->statut ? 'Actif' : 'Inactif',
                 $eleve->user ? 'Oui' : 'Non',
-                $eleve->parents()->count(),
-                $eleve->inscriptions()->count(),
+                $eleve->parents_count,
+                $eleve->inscriptions_count,
                 $moyenneFormatted,
-                $eleve->absences()->count(),
-                $eleve->absences()->where('justifiee', true)->count(),
-                $eleve->absences()->where('justifiee', false)->count(),
+                $eleve->absences_count,
+                $eleve->absences_justifiees_count,
+                $eleve->absences_count - $eleve->absences_justifiees_count,
                 $eleve->created_at ? $eleve->created_at->format('d/m/Y H:i') : 'N/A',
                 $eleve->updated_at ? $eleve->updated_at->format('d/m/Y H:i') : 'N/A'
             ]);
         }
 
         fclose($handle);
-        exit;
+        }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
     /**
@@ -841,7 +844,7 @@ class EleveAdminController extends Controller
     public function exportPdf(Request $request)
     {
         try {
-            $query = Eleve::query()->with(['inscriptions.classe', 'parents', 'user']);
+            $query = Eleve::query()->with(['classe', 'user']);
 
             // Appliquer les filtres
             if ($request->filled('search')) {
@@ -869,6 +872,8 @@ class EleveAdminController extends Controller
                 });
             }
 
+            PdfListe::verifier((clone $query)->count(), 'Choisissez une classe, ou utilisez l\'export Excel.');
+
             $eleves = $query->orderBy('nom')->orderBy('prenom')->get();
 
             // Statistiques
@@ -888,6 +893,8 @@ class EleveAdminController extends Controller
 
             return $pdf->download($filename);
 
+        } catch (HttpResponseException $e) {
+            throw $e;
         } catch (\Exception $e) {
             Log::error('Erreur export PDF : ' . $e->getMessage());
             return redirect()->back()->with('error', 'Erreur lors de l\'export PDF : ' . $e->getMessage());

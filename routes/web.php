@@ -71,6 +71,7 @@ Route::middleware(['auth', 'super.admin'])->prefix('plateforme')->name('platefor
     Route::resource('etablissements', PlateformeEtablissementController::class);
     Route::patch('etablissements/{etablissement}/basculer', [PlateformeEtablissementController::class, 'basculer'])->name('etablissements.basculer');
     Route::post('etablissements/{etablissement}/comptes', [CompteController::class, 'store'])->name('comptes.store');
+    Route::get('journal', \App\Http\Controllers\JournalController::class)->name('journal');
     Route::get('formules', [\App\Http\Controllers\Plateforme\AbonnementController::class, 'formules'])->name('formules');
     Route::post('formules', [\App\Http\Controllers\Plateforme\AbonnementController::class, 'enregistrerFormule'])->name('formules.store');
     Route::put('formules/{formule}', [\App\Http\Controllers\Plateforme\AbonnementController::class, 'enregistrerFormule'])->name('formules.update');
@@ -127,6 +128,7 @@ Route::middleware(['auth', 'role:administrateur'])->group(function () {
 Route::middleware(['auth', 'role:administrateur'])->group(function () {
     // Identité de l'école reprise sur les documents
     Route::get('/admin/etablissement', [MonEtablissementController::class, 'edit'])->name('admin.etablissement.edit');
+    Route::get('/admin/journal', \App\Http\Controllers\JournalController::class)->name('admin.journal');
     Route::put('/admin/etablissement', [MonEtablissementController::class, 'update'])->name('admin.etablissement.update');
     Route::get('/admin/cours', [\App\Http\Controllers\CoursController::class, 'admin'])->name('admin.cours.index');
     Route::put('/admin/cours/reglages', [\App\Http\Controllers\CoursController::class, 'reglages'])->name('admin.cours.reglages');

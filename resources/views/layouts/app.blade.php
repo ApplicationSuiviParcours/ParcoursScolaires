@@ -303,6 +303,10 @@
                             <div class="flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 rounded-lg bg-white/10"><svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" /></svg></div>
                             <span class="flex-1 text-xs sm:text-sm font-medium">Formules</span>
                         </a>
+                        <a href="{{ route('plateforme.journal') }}" class="nav-link flex items-center space-x-2 sm:space-x-3 px-3 sm:px-4 py-2 sm:py-3 text-white rounded-lg sm:rounded-xl group {{ request()->routeIs('plateforme.journal') ? 'bg-white/20 active' : '' }}">
+                            <div class="flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 rounded-lg bg-white/10"><svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg></div>
+                            <span class="flex-1 text-xs sm:text-sm font-medium">Journal des actions</span>
+                        </a>
                     @elseif($user?->isComptable() && !$user->isAdmin())
                         <a href="{{ route('finances.tableau') }}" class="nav-link flex items-center space-x-2 sm:space-x-3 px-3 sm:px-4 py-2 sm:py-3 text-white rounded-lg sm:rounded-xl group {{ request()->routeIs('finances.*') ? 'bg-white/20 shadow-lg active' : 'hover:bg-white/10' }}">
                             <div class="flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 rounded-lg bg-white/10"><svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg></div>
@@ -531,7 +535,7 @@
                         <!-- Administration Système -->
                         <div class="pt-4 mt-4 border-t border-white/20">
                             <p class="px-4 mb-4 text-[10px] font-bold tracking-widest uppercase text-purple-200/60">PARAMÈTRES AVANCÉS</p>
-                            <div x-data="{ open: {{ request()->routeIs('admin.etablissement.*') || request()->routeIs('admin.users.*') || request()->routeIs('admin.messages.*') ? 'true' : 'false' }} }">
+                            <div x-data="{ open: {{ request()->routeIs('admin.etablissement.*') || request()->routeIs('admin.journal') || request()->routeIs('admin.users.*') || request()->routeIs('admin.messages.*') ? 'true' : 'false' }} }">
                                 <button @click="open = !open" class="w-full flex items-center justify-between px-3 sm:px-4 py-2 sm:py-3 text-white rounded-lg sm:rounded-xl hover:bg-white/10 transition-colors {{ request()->routeIs('admin.users.*') || request()->routeIs('admin.messages.*') ? 'bg-white/10' : '' }}">
                                     <div class="flex items-center space-x-2 sm:space-x-3">
                                         <div class="flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 rounded-lg bg-white/10">
@@ -544,6 +548,7 @@
                                 <div x-show="open" x-transition class="pl-12 pr-4 py-2 space-y-1">
                                     <a href="{{ route('admin.etablissement.edit') }}" class="block py-1.5 text-xs sm:text-sm {{ request()->routeIs('admin.etablissement.*') ? 'text-white font-bold' : 'text-purple-200 hover:text-white' }}">Mon établissement</a>
                                     <a href="{{ route('admin.users.index') }}" class="block py-1.5 text-xs sm:text-sm {{ request()->routeIs('admin.users.*') ? 'text-white font-bold' : 'text-purple-200 hover:text-white' }}">Comptes Utilisateurs</a>
+                                    <a href="{{ route('admin.journal') }}" class="block py-1.5 text-xs sm:text-sm {{ request()->routeIs('admin.journal') ? 'text-white font-bold' : 'text-purple-200 hover:text-white' }}">Journal des actions</a>
                                     <a href="{{ route('admin.messages.index') }}" class="block py-1.5 text-xs sm:text-sm {{ request()->routeIs('admin.messages.*') ? 'text-white font-bold' : 'text-purple-200 hover:text-white' }}">Messages & Notifs</a>
                                 </div>
                             </div>

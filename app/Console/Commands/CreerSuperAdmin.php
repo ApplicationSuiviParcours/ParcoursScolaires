@@ -41,6 +41,7 @@ class CreerSuperAdmin extends Command
             // S'il n'existe qu'une école, un nouveau compte lui est rattaché d'office : pas celui-ci.
             $user->forceFill(['etablissement_id' => null])->save();
             $user->assignRole('super_admin');
+            app(\App\Services\Journal::class)->roles($user, [], ['super_admin']);
 
             return $user->attribuerMotDePasseProvisoire();
         });

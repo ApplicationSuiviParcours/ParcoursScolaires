@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Etablissement;
 use App\Models\Formule;
 use App\Services\AbonnementService;
+use App\Services\SauvegardeService;
 use App\Services\TableauPlateforme;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -35,6 +36,7 @@ class EtablissementController extends Controller
             'bilan' => $tableau->pour($etablissements->getCollection()),
             'totaux' => $tableau->totaux(),
             'recherche' => $recherche,
+            'sauvegarde' => app(SauvegardeService::class)->etat(),
             'total' => Etablissement::count(),
             'actifs' => Etablissement::where('actif', true)->count(),
         ]);
