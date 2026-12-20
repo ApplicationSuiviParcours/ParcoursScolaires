@@ -12,7 +12,7 @@ use Carbon\Carbon;
 class InscriptionSeeder extends Seeder
 {
     /**
-     * Exactly 10 inscriptions
+     * Inscrit les élèves qui n'ont pas encore d'inscription active
      */
     public function run(): void
     {
@@ -25,10 +25,15 @@ class InscriptionSeeder extends Seeder
             return;
         }
 
-        $this->command->info('🔄 Creating exactly 10 inscriptions...');
+        $this->command->info('🔄 Creating missing inscriptions...');
 
         $created = 0;
         foreach ($eleves as $index => $eleve) {
+            // EleveSeeder a déjà inscrit cet élève cette année
+            if (Inscription::actives()->where('eleve_id', $eleve->id)->where('annee_scolaire_id', $annee->id)->exists()) {
+                continue;
+            }
+
             $classe = $classes[$index % $classes->count()];
             
             Inscription::create([
@@ -44,6 +49,6 @@ class InscriptionSeeder extends Seeder
             $this->command->line("✅ {$eleve->prenom} {$eleve->nom} → {$classe->nom_complet}");
         }
 
-        $this->command->info("✅ Exactly {$created} inscriptions created!");
+        $this->command->info("✅ {$created} inscriptions created!");
     }
 }

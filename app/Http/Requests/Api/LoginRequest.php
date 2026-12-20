@@ -21,7 +21,7 @@ class LoginRequest extends FormRequest
     {
         return [
             'credential' => ['required', 'string'],
-            'password' => ['sometimes', 'nullable', 'string'],
+            'password' => ['required', 'string'],
             'role' => ['sometimes', 'string', 'in:eleve,enseignant,parent,administrateur,user'],
             'remember' => ['boolean'],
         ];

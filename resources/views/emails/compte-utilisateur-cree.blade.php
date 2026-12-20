@@ -87,7 +87,7 @@
 
         {{-- Credentials : toujours afficher email + mot de passe --}}
         <div class="credentials-box">
-            <h3>🔐 Vos identifiants de connexion</h3>
+            <h3>🔐 Connectez-vous avec votre matricule</h3>
             <div class="cred-item">
                 <span class="cred-label">Email</span>
                 <span class="cred-value">{{ $email }}</span>
@@ -129,8 +129,8 @@
         <div class="warning-box">
             <span class="warning-icon">⚠️</span>
             <div class="warning-text">
-                <strong>Important :</strong> Pour la sécurité de votre compte, nous vous recommandons vivement de
-                <strong>changer votre mot de passe</strong> dès votre première connexion depuis les paramètres de votre profil.
+                <strong>Important :</strong> Pour la sécurité de votre compte, ce mot de passe est provisoire :
+                il vous sera demandé de <strong>le changer</strong> à votre première connexion.
                 Ne partagez jamais ce mot de passe avec qui que ce soit.
             </div>
         </div>

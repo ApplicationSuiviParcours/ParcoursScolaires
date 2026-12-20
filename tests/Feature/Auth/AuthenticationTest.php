@@ -5,6 +5,7 @@ namespace Tests\Feature\Auth;
 use App\Models\User;
 use App\Providers\RouteServiceProvider;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class AuthenticationTest extends TestCase
@@ -20,10 +21,13 @@ class AuthenticationTest extends TestCase
 
     public function test_users_can_authenticate_using_the_login_screen(): void
     {
-        $user = User::factory()->create();
+        Role::firstOrCreate(['name' => 'administrateur', 'guard_name' => 'web']);
+        $user = User::factory()->create(['is_active' => true]);
+        $user->assignRole('administrateur');
 
         $response = $this->post('/login', [
-            'email' => $user->email,
+            'role' => 'administrateur',
+            'credential' => $user->email,
             'password' => 'password',
         ]);
 
@@ -36,7 +40,8 @@ class AuthenticationTest extends TestCase
         $user = User::factory()->create();
 
         $this->post('/login', [
-            'email' => $user->email,
+            'role' => 'administrateur',
+            'credential' => $user->email,
             'password' => 'wrong-password',
         ]);
 

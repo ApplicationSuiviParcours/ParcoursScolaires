@@ -9,7 +9,7 @@ use App\Models\Eleve;
 use App\Models\Note;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Facades\DB;
+use App\Services\CalculBulletinService;
 use Illuminate\Support\Facades\Auth;
 
 class BulletinController extends Controller
@@ -58,70 +58,17 @@ class BulletinController extends Controller
         $bulletin = Bulletin::query()->with(['classe', 'anneeScolaire'])->findOrFail($bulletin_id);
         if ($bulletin->eleve->user_id != $user->id) abort(403);
 
-        // 1. Récupération des notes (essayer pivot d'abord, puis direct)
-        $notes = DB::table('bulletin_note')
-            ->join('notes', 'bulletin_note.note_id', '=', 'notes.id')
-            ->join('evaluations', 'notes.evaluation_id', '=', 'evaluations.id')
-            ->join('matieres', 'evaluations.matiere_id', '=', 'matieres.id')
-            ->where('bulletin_note.bulletin_id', $bulletin->id)
-            ->select('notes.note', 'matieres.nom as matiere_nom', 'bulletin_note.coefficient', 'bulletin_note.appreciation', 'evaluations.nom as evaluation_nom')
-            ->get();
-
-        if ($notes->isEmpty()) {
-            // Backup : Récupération directe si la table pivot est vide
-            $notesDirectes = Note::query()->where('eleve_id', $bulletin->eleve_id)
-                ->whereHas('evaluation', function($q) use ($bulletin) {
-                    $q->where('annee_scolaire_id', $bulletin->annee_scolaire_id)
-                      ->where('periode', $bulletin->periode);
-                })
-                ->with(['evaluation.matiere'])
-                ->get();
-
-            $notes = $notesDirectes->map(function($n) {
-                return (object)[
-                    'note' => $n->note,
-                    'matiere_nom' => $n->evaluation->matiere->nom ?? 'Inconnu',
-                    'coefficient' => $n->evaluation->coefficient ?? 1,
-                    'appreciation' => $n->appreciation ?? '',
-                    'evaluation_nom' => $n->evaluation->nom ?? 'Évaluation',
-                ];
-            });
-        }
-
-        // 2. Regrouper les notes par matière pour une cohérence scolaire
-        $notesByMatiere = $notes->groupBy('matiere_nom');
-        $finalNotes = [];
-        
-        $totalPointsGlobal = 0;
-        $totalCoeffsMatiere = 0;
-
-        foreach ($notesByMatiere as $matiereNom => $matiereNotes) {
-            $totalPointsEval = 0;
-            $totalCoeffsEval = 0;
-            
-            foreach ($matiereNotes as $n) {
-                $coeffEval = (float)($n->coefficient ?? 1);
-                $totalPointsEval += (float)$n->note * $coeffEval;
-                $totalCoeffsEval += $coeffEval;
-            }
-            
-            $moyenneMatiere = $totalCoeffsEval > 0 ? $totalPointsEval / $totalCoeffsEval : 0;
-            // Note: Si on ne peut pas récupérer le coeff matière ici, on utilise 1 par défaut
-            // ou on améliore la requête SQL initiale.
-            $coeffMatiere = 1; 
-
-            $finalNotes[] = [
-                'note' => round($moyenneMatiere, 2),
-                'matiere_nom' => $matiereNom,
-                'nom' => $matiereNom,
-                'coefficient' => $coeffMatiere,
-                'appreciation' => $this->getAppreciation($moyenneMatiere),
-                'total_evaluations' => $matiereNotes->count(),
-            ];
-
-            $totalPointsGlobal += ($moyenneMatiere * $coeffMatiere);
-            $totalCoeffsMatiere += $coeffMatiere;
-        }
+        $finalNotes = collect(app(CalculBulletinService::class)->pourBulletin($bulletin)['matieres'])
+            ->map(fn ($m) => [
+                'note' => $m['moyenne'],
+                'matiere_nom' => $m['matiere_nom'],
+                'nom' => $m['matiere_nom'],
+                'coefficient' => $m['coefficient'],
+                'appreciation' => $this->getAppreciation($m['moyenne']),
+                'total_evaluations' => count($m['notes']),
+            ])
+            ->values()
+            ->all();
 
         // 3. Calcul de la moyenne de classe et effectif
         $moyenneClasse = $bulletin->moyenne_classe;

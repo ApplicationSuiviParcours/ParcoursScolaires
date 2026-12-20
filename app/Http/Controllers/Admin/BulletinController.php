@@ -12,15 +12,28 @@ use App\Models\AnneeScolaire;
 use App\Models\Note;
 use App\Models\Matiere;
 use App\Models\Inscription;
+use App\Services\CalculBulletinService;
 use App\Services\NotificationService;
 
 class BulletinController extends Controller
 {
+    /** Appréciations automatiques, par moyenne minimale */
+    private const APPRECIATIONS = [
+        16 => "Excellent travail, félicitations !",
+        14 => "Très bien, continuez ainsi !",
+        12 => "Bien, peut mieux faire.",
+        10 => "Passable, des efforts sont nécessaires.",
+        0 => "Insuffisant, un travail plus soutenu est requis.",
+    ];
+
     protected NotificationService $notificationService;
 
-    public function __construct(NotificationService $notificationService)
+    protected CalculBulletinService $calcul;
+
+    public function __construct(NotificationService $notificationService, CalculBulletinService $calcul)
     {
         $this->notificationService = $notificationService;
+        $this->calcul = $calcul;
     }
     /**
      * Affiche la liste des bulletins avec filtres
@@ -125,7 +138,9 @@ class BulletinController extends Controller
                 ->where('annee_scolaire_id', $request->annee_scolaire_id)
                 ->whereIn('statut', ['inscrit', 'active', '1', 1, true])
                 ->with('eleve')
-                ->get();
+                ->get()
+                // Un élève inscrit deux fois dans la classe ne compte qu'une fois dans l'effectif
+                ->unique('eleve_id');
 
             if ($inscriptions->isEmpty()) {
                 return back()
@@ -135,106 +150,45 @@ class BulletinController extends Controller
 
             $bulletinsCreated = 0;
             $bulletinsUpdated = 0;
-            $bulletinsData = [];
+            $effectifClasse = $inscriptions->count();
 
-            // Calculer d'abord les moyennes pour tous les élèves
             foreach ($inscriptions as $inscription) {
-                $eleve = $inscription->eleve;
-                
-                // Récupérer toutes les notes de l'élève pour la période
-                $notes = Note::where('eleve_id', $eleve->id)
-                    ->whereHas('evaluation', function($q) use ($request) {
-                        $q->where('periode', $request->periode)
-                          ->where('classe_id', $request->classe_id);
-                    })
-                    ->with(['evaluation.matiere'])
-                    ->get();
+                $resultat = $this->calcul->pourEleve(
+                    $inscription->eleve_id,
+                    $classe->id,
+                    $anneeScolaire->id,
+                    $request->periode
+                );
+                $moyenneGenerale = $resultat['moyenne'] ?? 0;
 
-                // Calculer la moyenne pondérée
-                $totalPoints = 0;
-                $totalCoefficients = 0;
-                $notesParMatiere = [];
+                $bulletin = Bulletin::firstOrNew([
+                    'eleve_id' => $inscription->eleve_id,
+                    'classe_id' => $classe->id,
+                    'annee_scolaire_id' => $anneeScolaire->id,
+                    'periode' => $request->periode,
+                ]);
 
-                foreach ($notes as $note) {
-                    if ($note->evaluation && $note->evaluation->matiere) {
-                        $matiereId = $note->evaluation->matiere->id;
-                        $coefficient = $note->evaluation->coefficient ?? 1;
-                        
-                        if (!isset($notesParMatiere[$matiereId])) {
-                            $notesParMatiere[$matiereId] = [
-                                'total' => 0,
-                                'coefficient' => $coefficient,
-                                'count' => 0
-                            ];
-                        }
-                        
-                        $notesParMatiere[$matiereId]['total'] += $note->note;
-                        $notesParMatiere[$matiereId]['count']++;
-                        
-                        $totalPoints += $note->note * $coefficient;
-                        $totalCoefficients += $coefficient;
-                    }
+                $bulletin->exists ? $bulletinsUpdated++ : $bulletinsCreated++;
+
+                $bulletin->fill([
+                    'moyenne_generale' => $moyenneGenerale,
+                    'effectif_classe' => $effectifClasse,
+                    'date_bulletin' => $request->date_bulletin,
+                ]);
+
+                // Ne jamais écraser une appréciation rédigée à la main
+                if (!$bulletin->appreciation_generale
+                    || in_array($bulletin->appreciation_generale, self::APPRECIATIONS, true)) {
+                    $bulletin->appreciation_generale = $this->getAppreciation($moyenneGenerale);
                 }
 
-                $moyenneGenerale = $totalCoefficients > 0 ? round($totalPoints / $totalCoefficients, 2) : 0;
-
-                // Vérifier si le bulletin existe déjà
-                $bulletin = Bulletin::where('eleve_id', $eleve->id)
-                    ->where('classe_id', $request->classe_id)
-                    ->where('annee_scolaire_id', $request->annee_scolaire_id)
-                    ->where('periode', $request->periode)
-                    ->first();
-
-                $effectifClasse = $inscriptions->count();
-
-                if ($bulletin) {
-                    // Mise à jour du bulletin existant
-                    $bulletin->update([
-                        'moyenne_generale' => $moyenneGenerale,
-                        'effectif_classe' => $effectifClasse,
-                        'appreciation' => $this->getAppreciation($moyenneGenerale),
-                        'date_bulletin' => $request->date_bulletin,
-                    ]);
-                    $bulletinsUpdated++;
-                } else {
-                    // Création d'un nouveau bulletin
-                    $bulletinData = [
-                        'eleve_id' => $eleve->id,
-                        'classe_id' => $request->classe_id,
-                        'annee_scolaire_id' => $request->annee_scolaire_id,
-                        'periode' => $request->periode,
-                        'moyenne_generale' => $moyenneGenerale,
-                        'effectif_classe' => $effectifClasse,
-                        'appreciation' => $this->getAppreciation($moyenneGenerale),
-                        'date_bulletin' => $request->date_bulletin,
-                    ];
-                    
-                    $bulletinsData[] = $bulletinData;
-                }
-            }
-
-            // Créer les nouveaux bulletins
-            if (!empty($bulletinsData)) {
-                Bulletin::insert($bulletinsData);
-                $bulletinsCreated = count($bulletinsData);
+                $bulletin->save();
             }
 
             // Calculer les rangs après avoir créé tous les bulletins
             $this->calculerRangs($request->classe_id, $request->annee_scolaire_id, $request->periode);
 
             DB::commit();
-
-            // ✅ Notifier les parents pour chaque bulletin créé/mis à jour
-            $bulletinsANotifier = Bulletin::where('classe_id', $request->classe_id)
-                ->where('annee_scolaire_id', $request->annee_scolaire_id)
-                ->where('periode', $request->periode)
-                ->with('eleve')
-                ->get();
-
-            $notifsEnvoyees = 0;
-            foreach ($bulletinsANotifier as $bul) {
-                $notifsEnvoyees += $this->notificationService->notifierParentsDeBulletin($bul);
-            }
 
             $message = [];
             if ($bulletinsCreated > 0) {
@@ -243,13 +197,10 @@ class BulletinController extends Controller
             if ($bulletinsUpdated > 0) {
                 $message[] = "{$bulletinsUpdated} bulletin(s) mis à jour";
             }
-            if ($notifsEnvoyees > 0) {
-                $message[] = "{$notifsEnvoyees} parent(s) notifié(s)";
-            }
 
             return redirect()
                 ->route('admin.bulletins.index')
-                ->with('success', implode(' — ', $message) . ' avec succès.');
+                ->with('success', implode(' — ', $message) . ' avec succès. Vérifiez-les, puis publiez-les pour que les familles les voient.');
 
         } catch (\Exception $e) {
             DB::rollBack();
@@ -258,6 +209,57 @@ class BulletinController extends Controller
                 ->withInput()
                 ->with('error', 'Une erreur est survenue lors de la génération des bulletins : ' . $e->getMessage());
         }
+    }
+
+    /**
+     * Publie ou dépublie tous les bulletins d'une classe pour une période.
+     */
+    public function publicationClasse(Request $request)
+    {
+        $donnees = $request->validate([
+            'classe_id' => 'required|exists:classes,id',
+            'annee_scolaire_id' => 'required|exists:annee_scolaires,id',
+            'periode' => 'required|string',
+            'action' => 'required|in:publier,depublier',
+        ]);
+
+        $bulletins = Bulletin::where('classe_id', $donnees['classe_id'])
+            ->where('annee_scolaire_id', $donnees['annee_scolaire_id'])
+            ->where('periode', $donnees['periode'])
+            ->with('eleve')
+            ->get();
+
+        if ($bulletins->isEmpty()) {
+            return back()->with('error', 'Aucun bulletin pour cette classe et cette période. Générez-les d\'abord.');
+        }
+
+        return back()->with('success', $this->changerPublication($bulletins, $donnees['action'] === 'publier'));
+    }
+
+    /**
+     * Publie ou dépublie un seul bulletin.
+     */
+    public function publication(Bulletin $bulletin)
+    {
+        return back()->with('success', $this->changerPublication(collect([$bulletin]), !$bulletin->isPublished()));
+    }
+
+    private function changerPublication($bulletins, bool $publier): string
+    {
+        $aModifier = $bulletins->filter(fn (Bulletin $b) => $b->isPublished() !== $publier);
+        $notifies = 0;
+
+        foreach ($aModifier as $bulletin) {
+            $bulletin->update(['status' => $publier ? 'publie' : 'brouillon']);
+
+            if ($publier) {
+                $notifies += $this->notificationService->notifierParentsDeBulletin($bulletin);
+            }
+        }
+
+        return $publier
+            ? "{$aModifier->count()} bulletin(s) publié(s), {$notifies} parent(s) notifié(s)."
+            : "{$aModifier->count()} bulletin(s) repassé(s) en brouillon.";
     }
 
     /**
@@ -360,61 +362,12 @@ class BulletinController extends Controller
             'anneeScolaire'
         ]);
 
-        // Récupérer les notes de l'élève pour la période du bulletin directement depuis les évaluations
-        // On cherche les notes de l'élève pour la même année scolaire, classe et période que le bulletin
-        $notes = Note::where('eleve_id', $bulletin->eleve_id)
-            ->whereHas('evaluation', function($q) use ($bulletin) {
-                $q->where('annee_scolaire_id', $bulletin->annee_scolaire_id)
-                  ->where('classe_id', $bulletin->classe_id)
-                  ->where('periode', $bulletin->periode);
-            })
-            ->with(['evaluation.matiere', 'evaluation.classe'])
-            ->get();
-        
-        // Organiser les notes par matière
-        $notesParMatiere = [];
-        
-        // Grouper par matière en utilisant l'ID de la matière depuis l'évaluation
-        $groupedNotes = $notes->groupBy(function($note) {
-            return $note->evaluation?->matiere?->id ?? 'inconnu';
-        });
-        
-        foreach ($groupedNotes as $matiereId => $matiereNotes) {
-            if ($matiereId === 'inconnu' || $matiereId === null) {
-                continue;
-            }
-            
-            $firstNote = $matiereNotes->first();
-            $matiere = $firstNote?->evaluation?->matiere;
-            
-            if (!$matiere) {
-                continue;
-            }
-            
-            $totalPoints = 0;
-            $totalCoeffs = 0;
-            
-            foreach ($matiereNotes as $note) {
-                $coeff = $note->evaluation?->coefficient ?? 1;
-                $totalPoints += $note->note * $coeff;
-                $totalCoeffs += $coeff;
-            }
-            
-            $notesParMatiere[$matiereId] = [
-                'matiere' => $matiere,
-                'matiere_nom' => $matiere->nom,
-                'matiere_code' => $matiere->code ?? '',
-                'notes' => $matiereNotes,
-                'coefficient' => $totalCoeffs,
-                'coefficient_total' => $totalCoeffs,
-                'moyenne' => $totalCoeffs > 0 ? round($totalPoints / $totalCoeffs, 2) : 0,
-                'moyenne_ponderee' => $totalCoeffs > 0 ? round($totalPoints / $totalCoeffs, 2) : 0,
-            ];
-        }
+        $resultat = $this->calcul->pourBulletin($bulletin);
+        $notesParMatiere = $resultat['matieres'];
         
         // Statistiques
         $stats = [
-            'total_notes' => $notes->count(),
+            'total_notes' => $resultat['nombre_notes'],
             'moyenne' => $bulletin->moyenne_generale,
             'rang' => $bulletin->rang,
             'effectif' => $bulletin->effectif_classe,
@@ -446,7 +399,7 @@ class BulletinController extends Controller
             'periode' => 'required|string',
             'moyenne_generale' => 'required|numeric|min:0|max:20',
             'rang' => 'nullable|integer|min:1',
-            'appreciation' => 'nullable|string|max:500',
+            'appreciation_generale' => 'nullable|string|max:500',
             'date_bulletin' => 'required|date',
         ]);
 
@@ -455,7 +408,7 @@ class BulletinController extends Controller
                 'periode' => $request->periode,
                 'moyenne_generale' => $request->moyenne_generale,
                 'rang' => $request->rang,
-                'appreciation' => $request->appreciation,
+                'appreciation_generale' => $request->appreciation_generale,
                 'date_bulletin' => $request->date_bulletin,
             ]);
 
@@ -496,11 +449,9 @@ class BulletinController extends Controller
      */
     private function getAppreciation($moyenne)
     {
-        if ($moyenne >= 16) return "Excellent travail, félicitations !";
-        if ($moyenne >= 14) return "Très bien, continuez ainsi !";
-        if ($moyenne >= 12) return "Bien, peut mieux faire.";
-        if ($moyenne >= 10) return "Passable, des efforts sont nécessaires.";
-        return "Insuffisant, un travail plus soutenu est requis.";
+        foreach (self::APPRECIATIONS as $seuil => $texte) {
+            if ($moyenne >= $seuil) return $texte;
+        }
     }
 
     /**
@@ -544,78 +495,11 @@ class BulletinController extends Controller
         // Charger les relations de base
         $bulletin->load(['eleve', 'classe', 'anneeScolaire']);
 
-        // Récupérer les notes dynamiquement (comme dans la méthode show)
-        $notes = Note::where('eleve_id', $bulletin->eleve_id)
-            ->whereHas('evaluation', function($q) use ($bulletin) {
-                $q->where('annee_scolaire_id', $bulletin->annee_scolaire_id)
-                  ->where('classe_id', $bulletin->classe_id)
-                  ->where('periode', $bulletin->periode);
-            })
-            ->with(['evaluation.matiere'])
-            ->get();
-
-        // Organiser les notes par matière
-        $notesParMatiere = [];
-        $totalPoints = 0;
-        $totalCoeffs = 0;
-        
-        foreach ($notes as $note) {
-            if ($note->evaluation && $note->evaluation->matiere) {
-                $matiereId = $note->evaluation->matiere->id;
-                $matiereNom = $note->evaluation->matiere->nom;
-                $coefficient = $note->evaluation->coefficient ?? 1;
-                
-                if (!isset($notesParMatiere[$matiereId])) {
-                    $notesParMatiere[$matiereId] = [
-                        'matiere_id' => $matiereId,
-                        'matiere_nom' => $matiereNom,
-                        'matiere_code' => $note->evaluation->matiere->code,
-                        'notes' => [],
-                        'total' => 0,
-                        'count' => 0,
-                        'coefficient' => $coefficient,
-                        'total_pondere' => 0,
-                        'coefficient_total' => 0
-                    ];
-                }
-                
-                $notesParMatiere[$matiereId]['notes'][] = [
-                    'id' => $note->id,
-                    'note' => $note->note,
-                    'valeur' => $note->note,
-                    'type' => $note->evaluation->type ?? 'devoir',
-                    'evaluation' => $note->evaluation->nom,
-                    'date' => ($note->evaluation->date_evaluation) 
-                        ? $note->evaluation->date_evaluation->format('d/m/Y') 
-                        : 'N/A',
-                ];
-                
-                $notesParMatiere[$matiereId]['total'] += $note->note;
-                $notesParMatiere[$matiereId]['total_pondere'] += $note->note * $coefficient;
-                $notesParMatiere[$matiereId]['count']++;
-                $notesParMatiere[$matiereId]['coefficient_total'] += $coefficient;
-                
-                $totalPoints += $note->note * $coefficient;
-                $totalCoeffs += $coefficient;
-            }
-        }
-
-        // Calculer les moyennes par matière
-        foreach ($notesParMatiere as &$data) {
-            if ($data['coefficient_total'] > 0) {
-                $data['moyenne'] = round($data['total_pondere'] / $data['coefficient_total'], 2);
-            } else {
-                $data['moyenne'] = 0;
-            }
-        }
-
-        // Trier par nom de matière
-        uasort($notesParMatiere, function($a, $b) {
-            return strcmp($a['matiere_nom'], $b['matiere_nom']);
-        });
-
-        // Utiliser la moyenne du bulletin s'il y a une erreur de calcul ou pas de notes
-        $moyenneGenerale = $totalCoeffs > 0 ? round($totalPoints / $totalCoeffs, 2) : $bulletin->moyenne_generale;
+        $resultat = $this->calcul->pourBulletin($bulletin);
+        $notesParMatiere = $resultat['matieres'];
+        $totalPoints = $resultat['total_points'];
+        $totalCoeffs = $resultat['total_coefficients'];
+        $moyenneGenerale = $bulletin->moyenne_generale ?? $resultat['moyenne'] ?? 0;
 
         return view('admin.bulletins.print', compact(
             'bulletin', 

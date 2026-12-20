@@ -35,12 +35,7 @@ class LoginRequest extends FormRequest
             'credential' => ['required', 'string'],
         ];
 
-        // Require password only for admin
-        if ($this->role === 'administrateur') {
-            $rules['password'] = ['required', 'string'];
-        } else {
-            $rules['password'] = ['nullable', 'string'];
-        }
+        $rules['password'] = ['required', 'string'];
 
         return $rules;
     }
@@ -80,25 +75,13 @@ class LoginRequest extends FormRequest
             ]);
         }
 
-        // PASSWORDLESS for non-admin roles (eleve, enseignant, parent, user)
-        if (!$isAdmin) {
-            // Auto-login for matricule users
-            Auth::login($user);
-        } else {
-            // Admin: require password + progressive delay
-            if (!Auth::attempt(['email' => $user->email, 'password' => $password])) {
-                RateLimiter::hit($this->throttleKey(), $lockoutDuration);
+        // Mot de passe obligatoire pour tous les profils
+        if (!Auth::attempt(['email' => $user->email, 'password' => $password])) {
+            RateLimiter::hit($this->throttleKey(), $lockoutDuration);
 
-                // Progressive delay: add 2s per failed attempt to slow down brute-force
-                $attempts = RateLimiter::attempts($this->throttleKey());
-                if ($attempts > 1) {
-                    usleep(min($attempts * 2000000, 10000000)); // Max 10s delay
-                }
-
-                throw ValidationException::withMessages([
-                    'credential' => 'Identifiants incorrects.',
-                ]);
-            }
+            throw ValidationException::withMessages([
+                'credential' => 'Identifiants incorrects.',
+            ]);
         }
 
         RateLimiter::clear($this->throttleKey());

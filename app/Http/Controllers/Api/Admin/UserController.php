@@ -68,6 +68,14 @@ class UserController extends Controller
     }
 
     /**
+     * Show one user.
+     */
+    public function show($id): UserResource
+    {
+        return new UserResource(User::with('roles')->findOrFail($id));
+    }
+
+    /**
      * Update user.
      */
     public function update(Request $request, $id)
@@ -93,6 +101,7 @@ class UserController extends Controller
         $data = $validator->validated();
         if (isset($data['password'])) {
             $data['password'] = Hash::make($data['password']);
+            $data['must_change_password'] = true;
         }
 
         $targetUser->update($data);

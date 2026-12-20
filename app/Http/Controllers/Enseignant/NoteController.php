@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Enseignant;
 
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\NotesEvaluationExport;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -146,7 +148,7 @@ class NoteController extends Controller
         $request->validate([
             'evaluation_id' => 'required|exists:evaluations,id',
             'eleve_id' => 'required|exists:eleves,id',
-            'note' => 'required|numeric|min:0|max:20',
+            'note' => 'required|numeric|min:0|max:' . Evaluation::baremePour($request->evaluation_id),
             'observation' => 'nullable|string|max:255'
         ]);
 
@@ -248,7 +250,7 @@ class NoteController extends Controller
         }
 
         $request->validate([
-            'note' => 'required|numeric|min:0|max:20',
+            'note' => 'required|numeric|min:0|max:' . Evaluation::baremePour($note->evaluation_id),
             'observation' => 'nullable|string|max:255'
         ]);
 
@@ -417,24 +419,16 @@ class NoteController extends Controller
     }
 
     /**
-     * Export des notes en PDF/Excel
-     * Route: GET /enseignant/notes/export/{evaluation}
+     * Exporte en Excel les notes d'une évaluation
      */
     public function export($evaluationId)
     {
         $evaluation = Evaluation::query()->where('id', $evaluationId)
             ->where('enseignant_id', $this->enseignant->id)
-            ->with(['classe', 'matiere'])
             ->firstOrFail();
 
-        $notes = Note::query()->where('evaluation_id', $evaluationId)
-            ->with('eleve')
-            ->orderBy('note', 'desc')
-            ->get();
+        $export = new NotesEvaluationExport($evaluation);
 
-        // Logique d'export à implémenter selon vos besoins
-        // (PDF, Excel, etc.)
-
-        return view('enseignant.notes-export', compact('evaluation', 'notes'));
+        return Excel::download($export, $export->nomFichier());
     }
 }

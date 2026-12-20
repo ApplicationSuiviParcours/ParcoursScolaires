@@ -50,6 +50,12 @@
                 </p>
             </div>
             <div class="flex flex-col sm:flex-row justify-center md:justify-end space-y-3 sm:space-y-0 sm:space-x-3 animate-fade-in-right">
+                @if($classeId && $anneeScolaireId)
+                <a href="{{ route('admin.notes.export', ['classe_id' => $classeId, 'annee_scolaire_id' => $anneeScolaireId, 'periode' => $periode]) }}"
+                   class="inline-flex items-center justify-center px-4 py-2.5 md:px-5 bg-green-600 hover:bg-green-700 text-white font-medium rounded-xl text-sm">
+                    Exporter (Excel)
+                </a>
+                @endif
                 <a href="{{ route('admin.notes.import') }}" 
                    class="group relative inline-flex items-center justify-center px-4 py-2.5 md:px-5 bg-blue-800 hover:bg-blue-900 text-white font-medium rounded-xl transition-all duration-300 transform hover:scale-105 hover:shadow-xl overflow-hidden text-sm">
                     <span class="absolute inset-0 bg-white opacity-0 group-hover:opacity-20 transition-opacity duration-300"></span>

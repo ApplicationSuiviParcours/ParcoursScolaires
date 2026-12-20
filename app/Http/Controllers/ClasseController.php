@@ -210,8 +210,8 @@ class ClasseController extends Controller
     public function emplois(Classe $classe)
     {
         $emplois = $classe->emploisDuTemps()
-            ->with(['matiere', 'professeur', 'salle'])
-            ->orderBy('jour_semaine')
+            ->with(['matiere', 'enseignant'])
+            ->orderBy('jour')
             ->orderBy('heure_debut')
             ->get();
 

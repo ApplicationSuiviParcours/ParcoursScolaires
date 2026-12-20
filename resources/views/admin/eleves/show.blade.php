@@ -105,8 +105,6 @@
                             @if(!$eleve->user)
                                 <form action="{{ route('admin.eleves.create-user', $eleve) }}" method="POST" class="w-full sm:w-auto inline" id="create-user-form-{{ $eleve->id }}">
                                     @csrf
-                                    <input type="hidden" name="password" value="password123">
-                                    <input type="hidden" name="password_confirmation" value="password123">
                                     <button type="button" 
                                             class="w-full inline-flex items-center justify-center px-3 md:px-4 py-1.5 md:py-2 bg-green-500 text-white hover:bg-green-600 text-xs md:text-sm font-medium rounded-lg transition-colors create-user-btn"
                                             data-form-id="create-user-form-{{ $eleve->id }}">
@@ -792,7 +790,7 @@
                     
                     Swal.fire({
                         title: 'Créer un compte utilisateur',
-                        text: 'Un compte sera créé avec le mot de passe par défaut "password123". Voulez-vous continuer ?',
+                        text: 'Un compte sera créé avec un mot de passe provisoire, affiché une seule fois. Voulez-vous continuer ?',
                         icon: 'question',
                         showCancelButton: true,
                         confirmButtonColor: '#10b981',

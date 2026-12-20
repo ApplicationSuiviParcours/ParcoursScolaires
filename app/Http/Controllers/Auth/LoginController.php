@@ -1,17 +1,12 @@
 <?php
-// app/Http/Controllers/Auth/LoginController.php
 
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Services\ConnexionService;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
-use App\Models\Eleve;
-use App\Models\Enseignant;
-use App\Models\ParentEleve;
-use App\Models\User;
 
 class LoginController extends Controller
 {
@@ -22,89 +17,71 @@ class LoginController extends Controller
     public function __construct()
     {
         $this->middleware('guest')->except('logout');
+        $this->middleware('throttle:60,1')->only('login');
     }
 
-    public function login(Request $request)
+    /**
+     * Champ utilisé pour compter les tentatives de connexion.
+     */
+    public function username(): string
     {
-        $role = $request->input('role');
+        return 'credential';
+    }
 
-        if ($role === 'administrateur') {
-            $request->validate([
-                'credential' => 'required|email',
-                'password' => 'required|string',
-            ], [
-                'credential.required' => 'L\'adresse email est requise.',
-                'credential.email' => 'Veuillez entrer une adresse email valide.',
-                'password.required' => 'Le mot de passe est requis.'
-            ]);
+    public function login(Request $request, ConnexionService $connexion)
+    {
+        $estAdmin = $request->input('role') === 'administrateur';
 
-            if (Auth::attempt(['email' => $request->credential, 'password' => $request->password, 'is_active' => true], $request->boolean('remember'))) {
-                $request->session()->regenerate();
-                Auth::user()->update(['last_login_at' => now()]);
-                return redirect()->intended($this->redirectPath());
-            }
-
-            // Check if user exists but is inactive
-            $user = User::query()->where('email', $request->credential)->first();
-            if ($user && !$user->is_active && Hash::check($request->password, $user->password)) {
-                 return back()->withErrors([
-                    'credential' => 'Votre compte a été désactivé. Veuillez contacter l\'administration.',
-                ])->withInput($request->except('password'))->with('login_type', 'admin');
-            }
-
-            return back()->withErrors([
-                'credential' => 'Les identifiants fournis ne correspondent pas à nos enregistrements.',
-            ])->withInput($request->except('password'))->with('login_type', 'admin');
-        }
-
-        // Sinon, c'est une connexion par matricule (user)
         $request->validate([
-            'credential' => 'required|string',
+            'credential' => $estAdmin ? 'required|email' : 'required|string',
+            'password' => 'required|string',
         ], [
-            'credential.required' => 'Le matricule est requis.'
+            'credential.required' => $estAdmin ? 'L\'adresse email est requise.' : 'Le matricule est requis.',
+            'credential.email' => 'Veuillez entrer une adresse email valide.',
+            'password.required' => 'Le mot de passe est requis.',
         ]);
 
-        $matricule = $request->credential;
-        $user = null;
-
-        // Rechercher dans Eleve
-        $eleve = Eleve::query()->where('matricule', $matricule)->first();
-        if ($eleve) {
-            $user = $eleve->user;
+        // 5 tentatives par identifiant et par adresse IP, puis blocage d'une minute
+        if ($this->hasTooManyLoginAttempts($request)) {
+            $this->fireLockoutEvent($request);
+            $this->sendLockoutResponse($request);
         }
 
-        // Rechercher dans Enseignant si pas trouvé
+        $user = $connexion->verifier(
+            $request->input('role'),
+            trim($request->credential),
+            $request->password
+        );
+
+        // Même message dans tous les cas : ne pas révéler si un matricule existe.
         if (!$user) {
-            $enseignant = Enseignant::query()->where('matricule', $matricule)->first();
-            if ($enseignant) {
-                $user = $enseignant->user;
-            }
+            $this->incrementLoginAttempts($request);
+
+            return $this->echec($request, $estAdmin
+                ? 'Les identifiants fournis ne correspondent pas à nos enregistrements.'
+                : 'Matricule ou mot de passe incorrect.');
         }
 
-        // Rechercher dans Parent si pas trouvé
-        if (!$user) {
-            $parent = ParentEleve::query()->where('matricule', $matricule)->first();
-            if ($parent) {
-                $user = $parent->user;
-            }
+        if (!$user->is_active) {
+            return $this->echec($request, 'Votre compte a été désactivé. Veuillez contacter l\'administration.');
         }
 
-        if ($user) {
-            // Vérifier si l'utilisateur est actif
-            if (!$user->is_active) {
-                 return back()->withErrors([
-                    'credential' => 'Votre compte a été désactivé. Veuillez contacter l\'administration.',
-                ])->withInput();
-            }
+        $this->clearLoginAttempts($request);
+        Auth::login($user, $request->boolean('remember'));
+        $request->session()->regenerate();
+        $user->update(['last_login_at' => now()]);
 
-            Auth::login($user, $request->boolean('remember'));
-            $request->session()->regenerate();
-            $user->update(['last_login_at' => now()]);
-            return redirect()->intended($this->redirectPath());
-        }
+        return redirect()->intended($this->redirectPath());
+    }
 
-        return back()->withErrors([
-            'credential' => 'Matricule introuvable ou aucun compte associé.',
-        ])->withInput();
+    private function echec(Request $request, string $message)
+    {
+        $reponse = back()
+            ->withErrors(['credential' => $message])
+            ->withInput($request->except('password'));
+
+        return $request->input('role') === 'administrateur'
+            ? $reponse->with('login_type', 'admin')
+            : $reponse;
     }
 }

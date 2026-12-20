@@ -100,7 +100,11 @@
                                         class="w-full pl-12 pr-4 py-3 rounded-xl border-2 border-gray-200 focus:border-blue-900 focus:ring-2 focus:ring-purple-200 transition-all duration-300 @error('evaluation_id') border-red-500 @enderror appearance-none bg-white"
                                         required>
                                     <option value="">Sélectionnez une évaluation</option>
-                                    <!-- Options à remplir dynamiquement -->
+                                    @foreach($evaluations as $evaluation)
+                                        <option value="{{ $evaluation->id }}" @selected(old('evaluation_id') == $evaluation->id)>
+                                            {{ $evaluation->classe->nom ?? '?' }} · {{ $evaluation->matiere->nom ?? '?' }} · {{ $evaluation->nom }} ({{ $evaluation->date_formatted }}, sur {{ $evaluation->bareme ?: 20 }})
+                                        </option>
+                                    @endforeach
                                 </select>
                                 <div class="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none">
                                     <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -131,9 +135,9 @@
                                 <p class="text-gray-600 mb-2" id="file-name">Cliquez ou glissez-déposez un fichier</p>
                                 <p class="text-xs text-gray-500">Formats acceptés : CSV, XLSX, XLS (Max: 2 Mo)</p>
                             </div>
-                            @error('fichier')
+                            @foreach($errors->get('fichier') as $message)
                                 <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
-                            @enderror
+                            @endforeach
                         </div>
 
                         <!-- Options d'import -->
@@ -149,10 +153,6 @@
                                     <input type="checkbox" name="update_existing" value="1" class="rounded border-gray-300 text-yellow-600 shadow-sm focus:border-purple-300 focus:ring focus:ring-purple-200 focus:ring-opacity-50">
                                     <span class="ml-2 text-sm text-gray-600">Mettre à jour les notes existantes</span>
                                 </label>
-                                <label class="flex items-center">
-                                    <input type="checkbox" name="skip_first_row" value="1" checked class="rounded border-gray-300 text-yellow-600 shadow-sm focus:border-purple-300 focus:ring focus:ring-purple-200 focus:ring-opacity-50">
-                                    <span class="ml-2 text-sm text-gray-600">Ignorer la première ligne (en-têtes)</span>
-                                </label>
                             </div>
                         </div>
 
@@ -164,10 +164,10 @@
                                 </svg>
                                 Format attendu
                             </h4>
-                            <p class="text-sm text-blue-700 mb-2">Le fichier doit contenir les colonnes suivantes :</p>
+                            <p class="text-sm text-blue-700 mb-2">La première ligne contient les titres des colonnes :</p>
                             <ul class="text-sm text-blue-900 list-disc list-inside space-y-1">
                                 <li><span class="font-medium">matricule</span> ou <span class="font-medium">nom</span> + <span class="font-medium">prenom</span> - Identifiant de l'élève</li>
-                                <li><span class="font-medium">note</span> - La note (entre 0 et 20)</li>
+                                <li><span class="font-medium">note</span> - La note, entre 0 et le barème de l'évaluation (laisser vide pour un élève sans note)</li>
                                 <li><span class="font-medium">observation</span> (optionnel) - Observation sur la note</li>
                             </ul>
                             <div class="mt-4">
@@ -214,21 +214,16 @@ matricule,note,observation
                 </div>
             </div>
             <div class="p-6">
-                <p class="text-gray-600 mb-4">Téléchargez un modèle de fichier Excel pour faciliter l'import des notes.</p>
-                <div class="flex space-x-3">
-                    <a href="#" class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-xl transition-all duration-300 transform hover:scale-105 flex items-center">
-                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
-                        </svg>
-                        Modèle Excel (.xlsx)
-                    </a>
-                    <a href="#" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl transition-all duration-300 transform hover:scale-105 flex items">
-                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
-                        </svg>
-                        Modèle CSV (.csv)
-                    </a>
-                </div>
+                <p class="text-gray-600 mb-4">Choisissez une évaluation : le modèle contient déjà les élèves de la classe, il ne reste qu'à remplir les notes.</p>
+                <form action="{{ route('admin.notes.import.modele') }}" method="GET" class="flex flex-col sm:flex-row gap-3">
+                    <select name="evaluation_id" required aria-label="Évaluation du modèle" class="flex-1 px-4 py-2 rounded-xl border-2 border-gray-200 bg-white">
+                        <option value="">Sélectionnez une évaluation</option>
+                        @foreach($evaluations as $evaluation)
+                            <option value="{{ $evaluation->id }}">{{ $evaluation->classe->nom ?? '?' }} · {{ $evaluation->matiere->nom ?? '?' }} · {{ $evaluation->nom }} ({{ $evaluation->date_formatted }})</option>
+                        @endforeach
+                    </select>
+                    <button type="submit" class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-xl">Modèle Excel (.xlsx)</button>
+                </form>
             </div>
         </div>
     </div>

@@ -79,7 +79,7 @@ class ReinscriptionController extends Controller
         $validated = $request->validate([
             'eleve_id' => 'required|exists:eleves,id',
             'classe_id' => 'required|exists:classes,id',
-            'annee_scolaire_id' => 'required|exists:annees_scolaires,id',
+            'annee_scolaire_id' => 'required|exists:annee_scolaires,id',
             'date_reinscription' => 'required|date',
             'statut' => 'required|in:en_attente,confirmee,annulee',
             'observation' => 'nullable|string|max:1000',

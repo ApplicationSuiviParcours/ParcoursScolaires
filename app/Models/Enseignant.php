@@ -209,7 +209,7 @@ class Enseignant extends Model
     public static function genererMatricule($nom)
     {
         $annee = date('Y');
-        $premiereLettre = strtoupper(substr($nom, 0, 1));
+        $premiereLettre = strtoupper(substr(\Illuminate\Support\Str::ascii(trim($nom)), 0, 1)) ?: 'X';
         
         $dernier = self::whereYear('created_at', $annee)
                        ->orderBy('id', 'desc')

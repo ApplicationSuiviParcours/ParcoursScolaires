@@ -249,6 +249,37 @@
         </form>
     </div>
 
+    <!-- Publication par classe -->
+    <form method="POST" action="{{ route('admin.bulletins.publication-classe') }}" class="bg-white rounded-2xl shadow-xl p-4 md:p-6 mb-6">
+        @csrf
+        <h2 class="text-base md:text-lg font-semibold text-gray-800">Publier les bulletins d'une classe</h2>
+        <p class="text-sm text-gray-500 mb-4">Les parents et les élèves ne voient que les bulletins publiés. Les parents sont notifiés à la publication.</p>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+            <select name="annee_scolaire_id" required aria-label="Année scolaire" class="rounded-xl border-2 border-gray-200 px-4 py-2 text-sm">
+                <option value="">Année scolaire</option>
+                @foreach($anneeScolaires as $annee)
+                    <option value="{{ $annee->id }}" @selected(request('annee_scolaire_id') == $annee->id)>{{ $annee->nom }}</option>
+                @endforeach
+            </select>
+            <select name="classe_id" required aria-label="Classe" class="rounded-xl border-2 border-gray-200 px-4 py-2 text-sm">
+                <option value="">Classe</option>
+                @foreach($classes as $classe)
+                    <option value="{{ $classe->id }}" @selected(request('classe_id') == $classe->id)>{{ $classe->nom }}</option>
+                @endforeach
+            </select>
+            <select name="periode" required aria-label="Période" class="rounded-xl border-2 border-gray-200 px-4 py-2 text-sm">
+                <option value="">Période</option>
+                @foreach($periodes as $periode)
+                    <option value="{{ $periode }}" @selected(request('periode') == $periode)>{{ $periode }}</option>
+                @endforeach
+            </select>
+            <div class="flex gap-2">
+                <button type="submit" name="action" value="publier" class="flex-1 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-medium">Publier</button>
+                <button type="submit" name="action" value="depublier" class="flex-1 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl text-sm font-medium">Dépublier</button>
+            </div>
+        </div>
+    </form>
+
     <!-- Tableau des bulletins -->
     <div class="bg-white rounded-2xl md:rounded-3xl shadow-xl overflow-hidden">
         <div class="overflow-x-auto">
@@ -287,6 +318,9 @@
                             <td class="px-3 md:px-6 py-3 md:py-4 whitespace-nowrap">
                                 <span class="px-2 md:px-3 py-0.5 md:py-1 bg-blue-100 text-blue-700 text-xs font-medium rounded-full">
                                     {{ $bulletin->classe->nom }}
+                                </span>
+                                <span class="block w-fit mt-1 px-2 py-0.5 text-xs font-medium rounded-full {{ $bulletin->isPublished() ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-700' }}">
+                                    {{ $bulletin->isPublished() ? 'Publié' : 'Brouillon' }}
                                 </span>
                             </td>
                             <td class="hidden lg:table-cell px-6 py-4 whitespace-nowrap text-sm text-gray-600">

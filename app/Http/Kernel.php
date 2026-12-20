@@ -34,6 +34,7 @@ class Kernel extends HttpKernel
             \Illuminate\View\Middleware\ShareErrorsFromSession::class,
             \App\Http\Middleware\VerifyCsrfToken::class,
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
+            \App\Http\Middleware\ExigerMotDePasseDefinitif::class,
         ],
 
         'api' => [
@@ -61,6 +62,9 @@ class Kernel extends HttpKernel
         'throttle' => \Illuminate\Routing\Middleware\ThrottleRequests::class,
         'auth:sanctum' => \Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful::class,
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
+
+        'mot-de-passe.definitif' => \App\Http\Middleware\ExigerMotDePasseDefinitif::class,
+        'enfant.du.parent' => \App\Http\Middleware\VerifierEnfantDuParent::class,
 
         // Middlewares ajoutés pour Spatie (Gestion des rôles)
         'role' => \Spatie\Permission\Middleware\RoleMiddleware::class,

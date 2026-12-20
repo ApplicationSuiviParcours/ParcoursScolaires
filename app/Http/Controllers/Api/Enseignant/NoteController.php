@@ -49,7 +49,7 @@ class NoteController extends Controller
         $validator = Validator::make($request->all(), [
             'evaluation_id' => 'required|exists:evaluations,id',
             'eleve_id' => 'required|exists:eleves,id',
-            'note' => 'required|numeric|min:0|max:20',
+            'note' => 'required|numeric|min:0|max:' . Evaluation::baremePour($request->evaluation_id),
             'observation' => 'nullable|string',
         ]);
 
@@ -87,7 +87,7 @@ class NoteController extends Controller
             'evaluation_id' => 'required|exists:evaluations,id',
             'notes' => 'required|array',
             'notes.*.eleve_id' => 'required|exists:eleves,id',
-            'notes.*.note' => 'required|numeric|min:0|max:20',
+            'notes.*.note' => 'required|numeric|min:0|max:' . Evaluation::baremePour($request->evaluation_id),
             'notes.*.observation' => 'nullable|string',
         ]);
 

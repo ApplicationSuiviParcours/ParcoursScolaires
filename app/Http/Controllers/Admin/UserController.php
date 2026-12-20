@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\TableauExport;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Models\Eleve;
@@ -122,7 +124,7 @@ class UserController extends Controller
             ]);
 
             // Génération automatique d'un mot de passe sécurisé (jamais visible par l'admin)
-            $plainPassword = Str::password(length: 12, symbols: true, numbers: true, spaces: false);
+            $plainPassword = User::genererMotDePasseProvisoire();
 
             $data = [
                 'name' => $request->name,
@@ -141,14 +143,10 @@ class UserController extends Controller
                 }
             }
 
-            Log::info('Tentative de création utilisateur', $data);
-
             if ($request->hasFile('photo')) {
                 $path = $request->file('photo')->store('users/photos', 'public');
                 $data['photo'] = $path;
             }
-
-            Log::info('Données finales:', $data);
 
             // Créer l'utilisateur
             $user = User::create($data);
@@ -170,12 +168,11 @@ class UserController extends Controller
 
             // ✅ CRÉATION AUTOMATIQUE DES PROFILS SELON LES RÔLES
             $this->createProfilesForUser($user, $roleNames, $request);
+            $user->refresh()->signalerMotDePasseProvisoire($plainPassword);
 
             return redirect()
                 ->route('admin.users.index')
-                ->with('success', 'Utilisateur créé avec succès.')
-                ->with('generated_password', $plainPassword)
-                ->with('new_user_email', $request->email);
+                ->with('success', 'Utilisateur créé avec succès.');
 
         } catch (\Exception $e) {
             Log::error('Erreur création utilisateur: ' . $e->getMessage());
@@ -511,6 +508,21 @@ class UserController extends Controller
     }
 
     /**
+     * Télécharge la photo d'un utilisateur
+     */
+    public function downloadPhoto(User $user)
+    {
+        if (!$user->photo || !Storage::disk('public')->exists($user->photo)) {
+            return back()->with('error', 'Aucune photo à télécharger.');
+        }
+
+        return Storage::disk('public')->download(
+            $user->photo,
+            Str::slug($user->name) . '.' . pathinfo($user->photo, PATHINFO_EXTENSION)
+        );
+    }
+
+    /**
      * Supprime uniquement la photo d'un utilisateur
      */
     public function deletePhoto(User $user)
@@ -599,6 +611,16 @@ class UserController extends Controller
     /**
      * Renvoie l'email de vérification
      */
+    public function resetPassword(User $user)
+    {
+        $user->signalerMotDePasseProvisoire($user->attribuerMotDePasseProvisoire());
+
+        return back()->with('success', 'Mot de passe réinitialisé. L\'utilisateur devra le changer à sa prochaine connexion.');
+    }
+
+    /**
+     * Renvoie l'email de vérification
+     */
     public function resendVerification(User $user)
     {
         if ($user->email_verified_at) {
@@ -676,31 +698,26 @@ class UserController extends Controller
     }
 
     /**
-     * Exporte la liste des utilisateurs
+     * Exporte la liste des utilisateurs en Excel
      */
     public function export()
     {
-        $users = User::with('roles', 'eleve', 'enseignant', 'parentEleve')
+        $lignes = User::with(['roles', 'eleve', 'enseignant', 'parentEleve'])
             ->orderBy('name')
             ->get()
-            ->map(function ($user) {
-                $profileType = null;
-                if ($user->eleve) $profileType = 'Élève';
-                elseif ($user->enseignant) $profileType = 'Enseignant';
-                elseif ($user->parentEleve) $profileType = 'Parent';
-                
-                return [
-                    'ID' => $user->id,
-                    'Nom' => $user->name,
-                    'Email' => $user->email,
-                    'Rôles' => $user->roles->pluck('name')->implode(', '),
-                    'Type de profil' => $profileType ?? 'Aucun',
-                    'Statut' => $user->is_active ? 'Actif' : 'Inactif',
-                    'Email vérifié' => $user->email_verified_at ? 'Oui' : 'Non',
-                    'Date création' => date('d/m/Y', strtotime($user->created_at)),
-                ];
-            });
+            ->map(fn (User $user) => [
+                $user->name,
+                $user->email,
+                $user->roles->pluck('name')->implode(', '),
+                (string) $user->matriculeDeConnexion(),
+                $user->is_active ? 'Actif' : 'Inactif',
+                $user->created_at?->format('d/m/Y'),
+            ])
+            ->all();
 
-        return response()->json($users);
+        return Excel::download(
+            new TableauExport(['Nom', 'Email', 'Rôles', 'Matricule', 'Statut', 'Date de création'], $lignes),
+            'utilisateurs-' . now()->format('Y-m-d') . '.xlsx'
+        );
     }
 }

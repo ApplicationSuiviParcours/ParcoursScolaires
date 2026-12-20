@@ -6,29 +6,38 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\LoginRequest;
 use App\Http\Resources\UserResource;
 
-use App\Models\User;
+use App\Services\ConnexionService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
     /**
-     * Handle login request (email/password or matricule).
+     * Connexion par matricule (ou email pour un administrateur) et mot de passe.
      */
-    public function login(LoginRequest $request): JsonResponse
+    public function login(LoginRequest $request, ConnexionService $connexion): JsonResponse
     {
-        $credential = $request->input('credential');
-        $password = $request->input('password');
-        $role = $request->input('role', 'user');
-        $remember = $request->boolean('remember', false);
+        $identifiant = trim($request->input('credential'));
+        $cle = 'api-login|' . Str::lower($identifiant) . '|' . $request->ip();
 
-        // Logic from Web's LoginRequest
-        $user = $this->findUserByRoleAndCredential($role, $credential);
+        if (RateLimiter::tooManyAttempts($cle, 5)) {
+            throw ValidationException::withMessages([
+                'credential' => ['Trop de tentatives. Réessayez dans ' . RateLimiter::availableIn($cle) . ' secondes.'],
+            ]);
+        }
+
+        $user = $connexion->verifier($request->input('role'), $identifiant, $request->input('password'));
 
         if (!$user) {
+            RateLimiter::hit($cle, 60);
+
             throw ValidationException::withMessages([
-                'credential' => ['Identifiant incorrect ou compte introuvable.'],
+                'credential' => ['Identifiant ou mot de passe incorrect.'],
             ]);
         }
 
@@ -38,62 +47,49 @@ class AuthController extends Controller
             ]);
         }
 
-        // PASSWORDLESS for non-admin roles (matching web logic)
-        if ($role !== 'administrateur' && $user->hasAnyRole(['eleve', 'enseignant', 'parent'])) {
-            // Auto-login / Token creation
-            Auth::login($user);
-        } else {
-            // Admin or explicit password check
-            if (!Auth::attempt(['email' => $user->email, 'password' => $password], $remember)) {
-                throw ValidationException::withMessages([
-                    'credential' => ['Mot de passe incorrect.'],
-                ]);
-            }
-        }
-
-        /** @var \App\Models\User $user */
-        $user = Auth::user();
-        $token = $user->createToken('mobile-app')->plainTextToken;
+        RateLimiter::clear($cle);
         $user->update(['last_login_at' => now()]);
 
         return response()->json([
             'message' => 'Connexion réussie',
             'user' => new UserResource($user),
-            'token' => $token,
+            'token' => $user->createToken('mobile-app')->plainTextToken,
             'token_type' => 'Bearer',
         ]);
     }
 
     /**
-     * Find user based on role and credential (matricule/email)
-     * Replicated from Web LoginRequest
+     * Changer son mot de passe (obligatoire s'il est provisoire).
      */
-    private function findUserByRoleAndCredential($role, $credential)
+    public function changePassword(Request $request): JsonResponse
     {
-        if ($role === 'administrateur') {
-            return User::query()->where('email', $credential)
-                ->whereHas('roles', fn($q) => $q->where('name', 'administrateur'))
-                ->first();
+        $request->validate([
+            'current_password' => ['required', 'string'],
+            'password' => ['required', 'string', 'min:8', 'confirmed', 'different:current_password'],
+        ], [
+            'password.min' => 'Le nouveau mot de passe doit contenir au moins 8 caractères.',
+            'password.confirmed' => 'Les deux mots de passe ne correspondent pas.',
+            'password.different' => 'Le nouveau mot de passe doit être différent de l\'actuel.',
+        ]);
+
+        /** @var \App\Models\User $user */
+        $user = $request->user();
+
+        if (!Hash::check($request->current_password, $user->password)) {
+            throw ValidationException::withMessages([
+                'current_password' => ['Le mot de passe actuel est incorrect.'],
+            ]);
         }
 
-        // Non-admin lookups (Eleve, Enseignant, Parent)
-        $user = \App\Models\Eleve::query()->where('matricule', $credential)
-            ->whereHas('user.roles', fn($q) => $q->where('name', 'eleve'))
-            ->with('user')->first()?->user;
+        $user->update(['password' => $request->password, 'must_change_password' => false]);
 
-        if (!$user) {
-            $user = \App\Models\Enseignant::query()->where('matricule', $credential)
-                ->whereHas('user.roles', fn($q) => $q->where('name', 'enseignant'))
-                ->with('user')->first()?->user;
-        }
+        // Déconnecter les autres appareils
+        $user->tokens()->whereKeyNot($user->currentAccessToken()->getKey())->delete();
 
-        if (!$user) {
-            $user = \App\Models\ParentEleve::query()->where('matricule', $credential)
-                ->whereHas('user.roles', fn($q) => $q->where('name', 'parent'))
-                ->with('user')->first()?->user;
-        }
-
-        return $user;
+        return response()->json([
+            'message' => 'Mot de passe modifié',
+            'user' => new UserResource($user),
+        ]);
     }
 
     /**

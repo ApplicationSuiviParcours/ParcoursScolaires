@@ -48,7 +48,8 @@ use App\Http\Controllers\Enseignant\NoteController as EnseignantNoteController;
 
 // ✅ UNE SEULE FOIS - Routes d'authentification avec vérification d'email
 Route::view('/admin/login', 'auth.admin-login')->name('login.admin');
-Auth::routes(['verify' => true]);
+// Pas d'inscription publique : les comptes sont créés par l'administration
+Auth::routes(['verify' => true, 'register' => false]);
 
 Route::get('/', function () {
     return view('welcome');
@@ -75,6 +76,7 @@ Route::middleware(['auth', 'role:administrateur'])->group(function () {
     Route::get('/admin/users', [UserController::class, 'index'])->name('admin.users.index');
     Route::get('/admin/users/create', [UserController::class, 'create'])->name('admin.users.create');
     Route::post('/admin/users', [UserController::class, 'store'])->name('admin.users.store');
+    Route::get('/admin/users/export', [UserController::class, 'export'])->name('admin.users.export');
     Route::get('/admin/users/{user}', [UserController::class, 'show'])->name('admin.users.show');
     Route::get('/admin/users/{user}/edit', [UserController::class, 'edit'])->name('admin.users.edit');
     Route::put('/admin/users/{user}', [UserController::class, 'update'])->name('admin.users.update');
@@ -82,7 +84,7 @@ Route::middleware(['auth', 'role:administrateur'])->group(function () {
     Route::patch('/admin/users/{user}/toggle-status', [UserController::class, 'toggleStatus'])->name('admin.users.toggle-status');
     Route::patch('/admin/users/{user}/activate', [UserController::class, 'activate'])->name('admin.users.activate');
     Route::patch('/admin/users/{user}/deactivate', [UserController::class, 'deactivate'])->name('admin.users.deactivate');
-    Route::get('/admin/users/export', [UserController::class, 'export'])->name('admin.users.export');
+    Route::post('/admin/users/{user}/reset-password', [UserController::class, 'resetPassword'])->name('admin.users.reset-password');
     Route::delete('users/{user}/delete-photo', [UserController::class, 'deletePhoto'])->name('admin.users.delete-photo');
     Route::get('users/{user}/download-photo', [UserController::class, 'downloadPhoto'])->name('admin.users.download-photo');
     Route::post('users/{user}/resend-verification', [UserController::class, 'resendVerification'])->name('users.resend-verification');
@@ -163,6 +165,8 @@ Route::middleware(['auth', 'role:administrateur'])->group(function () {
     Route::get('/admin/bulletins', [BulletinController::class, 'index'])->name('admin.bulletins.index');
     Route::get('/admin/bulletins/generate', [BulletinController::class, 'generate'])->name('admin.bulletins.generate');
     Route::post('/admin/bulletins/generate', [BulletinController::class, 'generateStore'])->name('admin.bulletins.generateStore');
+    Route::post('/admin/bulletins/publication', [BulletinController::class, 'publicationClasse'])->name('admin.bulletins.publication-classe');
+    Route::patch('/admin/bulletins/{bulletin}/publication', [BulletinController::class, 'publication'])->name('admin.bulletins.publication');
     Route::get('/admin/bulletins/{bulletin}', [BulletinController::class, 'show'])->name('admin.bulletins.show');
     Route::get('/admin/bulletins/{bulletin}/debug', [BulletinController::class, 'showDebug'])->name('admin.bulletins.debug');
     Route::put('/admin/bulletins/{bulletin}', [BulletinController::class, 'update'])->name('admin.bulletins.update');
@@ -196,15 +200,14 @@ Route::middleware(['auth', 'role:administrateur'])->group(function () {
     Route::get('/admin/notes/eleve/{eleve}', [NoteController::class, 'byEleve'])->name('admin.notes.by-eleve');
     Route::get('/admin/notes/create', [NoteController::class, 'create'])->name('admin.notes.create');
     Route::post('/admin/notes', [NoteController::class, 'store'])->name('admin.notes.store');
+    Route::get('/admin/notes/import', [NoteController::class, 'import'])->name('admin.notes.import');
+    Route::post('/admin/notes/import', [NoteController::class, 'importStore'])->name('admin.notes.import.store');
+    Route::get('/admin/notes/import/modele', [NoteController::class, 'modeleImport'])->name('admin.notes.import.modele');
+    Route::get('/admin/notes/export', [NoteController::class, 'export'])->name('admin.notes.export');
     Route::get('/admin/notes/{note}', [NoteController::class, 'show'])->name('admin.notes.show');
     Route::get('/admin/notes/{note}/edit', [NoteController::class, 'edit'])->name('admin.notes.edit');
     Route::put('/admin/notes/{note}', [NoteController::class, 'update'])->name('admin.notes.update');
     Route::delete('/admin/notes/{note}', [NoteController::class, 'destroy'])->name('admin.notes.destroy');
-
-    // Routes pour l'import/export
-    Route::get('/admin/notes/import', [NoteController::class, 'import'])->name('admin.notes.import');
-    Route::post('/admin/notes/import', [NoteController::class, 'importStore'])->name('admin.notes.import.store');
-    Route::get('/admin/notes/export', [NoteController::class, 'export'])->name('admin.notes.export');
 
     // Absences routes
     Route::get('/admin/absences', [AbsenceController::class, 'index'])->name('admin.absences.index');
@@ -283,12 +286,12 @@ Route::middleware(['auth', 'role:administrateur'])->group(function () {
     Route::get('/admin/evaluations', [EvaluationAdminController::class, 'index'])->name('admin.evaluations.index');
     Route::get('/admin/evaluations/create', [EvaluationAdminController::class, 'create'])->name('admin.evaluations.create');
     Route::post('/admin/evaluations', [EvaluationAdminController::class, 'store'])->name('admin.evaluations.store');
+    Route::get('/admin/evaluations/upcoming', [EvaluationAdminController::class, 'upcoming'])->name('admin.evaluations.upcoming');
+    Route::get('/admin/evaluations/past', [EvaluationAdminController::class, 'past'])->name('admin.evaluations.past');
     Route::get('/admin/evaluations/{evaluation}', [EvaluationAdminController::class, 'show'])->name('admin.evaluations.show');
     Route::get('/admin/evaluations/{evaluation}/edit', [EvaluationAdminController::class, 'edit'])->name('admin.evaluations.edit');
     Route::put('/admin/evaluations/{evaluation}', [EvaluationAdminController::class, 'update'])->name('admin.evaluations.update');
     Route::delete('/admin/evaluations/{evaluation}', [EvaluationAdminController::class, 'destroy'])->name('admin.evaluations.destroy');
-    Route::get('/admin/evaluations/upcoming', [EvaluationAdminController::class, 'upcoming'])->name('admin.evaluations.upcoming');
-    Route::get('/admin/evaluations/past', [EvaluationAdminController::class, 'past'])->name('admin.evaluations.past');
     Route::get('/admin/evaluations/{evaluation}/duplicate', [EvaluationAdminController::class, 'duplicate'])->name('admin.evaluations.duplicate');
     Route::get('/admin/evaluations/{evaluation}/export', [EvaluationAdminController::class, 'export'])->name('admin.evaluations.export');
 
@@ -348,6 +351,8 @@ Route::middleware(['auth', 'role:administrateur'])->group(function () {
         Route::get('/', 'index')->name('index');
         Route::get('/create', 'create')->name('create');
         Route::post('/', 'store')->name('store');
+        Route::get('/statistiques', 'statistiques')->name('statistiques');
+        Route::get('/calendrier', 'calendrier')->name('calendrier');
         Route::get('/{id}', 'show')->name('show');
         Route::get('/{id}/edit', 'edit')->name('edit');
         Route::put('/{id}', 'update')->name('update');
@@ -355,8 +360,6 @@ Route::middleware(['auth', 'role:administrateur'])->group(function () {
         Route::put('/{id}/justify', 'justify')->name('justify');
         Route::post('/presence/{eleve}', 'marquerPresence')->name('presence');
         Route::get('/eleves/{classeId}', 'getElevesByClasse')->name('eleves');
-        Route::get('/statistiques', 'statistiques')->name('statistiques');
-        Route::get('/calendrier', 'calendrier')->name('calendrier');
     });
 
     // Profil et autres
@@ -383,7 +386,7 @@ Route::middleware(['auth', 'role:eleve'])->group(function () {
 // ============================================
 // ROUTES PARENT
 // ============================================
-Route::middleware(['auth', 'role:parent'])->group(function () {
+Route::middleware(['auth', 'role:parent', 'enfant.du.parent'])->group(function () {
     // Dashboard - remplacé par le nouveau contrôleur
     Route::get('/parent/dashboard', [App\Http\Controllers\Parent\DashboardController::class, 'index'])->name('parent.dashboard');
 
@@ -416,9 +419,11 @@ Route::middleware(['auth', 'role:parent'])->group(function () {
     Route::get('/parent/enfant/{eleve}/parcours/{annee_scolaire_id}/certificat', [App\Http\Controllers\Parent\EnfantsController::class, 'exportCertificatEnfantPdf'])->name('parent.enfant.certificat');
 });
 
-// Route pour la recherche
-Route::get('/search', [SearchController::class, 'index'])->name('search');
-Route::get('/search/live', [SearchController::class, 'live'])->name('search.live');
+// Recherche globale : réservée à l'administration (données de tous les élèves)
+Route::middleware(['auth', 'role:administrateur'])->group(function () {
+    Route::get('/search', [SearchController::class, 'index'])->name('search');
+    Route::get('/search/live', [SearchController::class, 'live'])->name('search.live');
+});
 
 // ============================================
 // ROUTES NOTIFICATIONS (tous rôles connectés)

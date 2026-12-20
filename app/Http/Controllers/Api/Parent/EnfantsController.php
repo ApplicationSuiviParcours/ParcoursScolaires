@@ -55,13 +55,11 @@ class EnfantsController extends Controller
             return $eleve;
         });
 
-        $enfants->additional([
+        return EleveResource::collection($enfants)->additional([
             'stats' => [
                 'total_enfants' => $enfants->total(),
-            ]
+            ],
         ]);
-
-        return EleveResource::collection($enfants);
     }
 
     /**
@@ -163,6 +161,7 @@ class EnfantsController extends Controller
 
         $inscription = \App\Models\Inscription::where('eleve_id', $eleve->id)
             ->where('annee_scolaire_id', $anneeScolaire->id)
+            ->orderByDesc('statut') // l'inscription active d'abord
             ->with('classe')
             ->first();
 
@@ -189,7 +188,7 @@ class EnfantsController extends Controller
         $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('eleve.exports.certificat-pdf', compact('eleve', 'anneeScolaire', 'inscription', 'moyenneAnnee', 'mention'));
         $pdf->setPaper('A4', 'landscape');
 
-        $filename = 'certificat_reussite_' . $eleve->matricule . '_' . str_replace('/', '-', $anneeScolaire->nom) . '.pdf';
+        $filename = str_replace(['/', '\\'], '-', 'certificat_reussite_' . $eleve->matricule . '_' . $anneeScolaire->nom) . '.pdf';
 
         return response($pdf->output(), 200, [
             'Content-Type' => 'application/pdf',

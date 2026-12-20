@@ -81,6 +81,16 @@ class Note extends Model
     ];
 
     /**
+     * Note ramenée sur 20 selon le barème de l'évaluation
+     */
+    public function getNoteSur20Attribute(): float
+    {
+        $bareme = (float) ($this->evaluation?->bareme ?: 20);
+
+        return round(min($this->note * 20 / $bareme, 20), 2);
+    }
+
+    /**
      * Relation avec l'élève
      */
     public function eleve(): BelongsTo

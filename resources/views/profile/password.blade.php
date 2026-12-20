@@ -11,6 +11,12 @@
             <p class="text-sm sm:text-base text-gray-600 mt-1">Modifiez votre mot de passe pour sécuriser votre compte</p>
         </div>
 
+        @if($user->must_change_password)
+            <div class="bg-amber-100 border-l-4 border-amber-500 text-amber-800 px-3 sm:px-4 py-2 sm:py-3 rounded mb-3 sm:mb-4 shadow-sm" role="alert">
+                <p class="text-sm sm:text-base">Votre mot de passe est provisoire. Choisissez le vôtre pour accéder à votre espace.</p>
+            </div>
+        @endif
+
         <!-- Messages de notification - Responsive -->
         @if(session('success'))
             <div class="bg-green-100 border-l-4 border-green-500 text-green-700 px-3 sm:px-4 py-2 sm:py-3 rounded mb-3 sm:mb-4 shadow-sm" role="alert">
@@ -73,7 +79,7 @@
                                 <span id="passwordStrengthText" class="text-[10px] sm:text-xs text-gray-600 font-medium">Faible</span>
                             </div>
                             <p class="text-[10px] sm:text-xs text-gray-500 mt-1 leading-relaxed">
-                                Le mot de passe doit contenir au moins 8 caractères, une majuscule, une minuscule et un chiffre.
+                                Au moins 8 caractères. Une majuscule, une minuscule et un chiffre le rendent plus sûr.
                             </p>
                         </div>
                     </div>

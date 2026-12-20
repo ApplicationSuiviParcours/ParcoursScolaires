@@ -15,20 +15,20 @@
             <div class="p-6 overflow-x-auto">
                 @if(isset($emplois) && $emplois->count() > 0)
                 @php
-                    $jours = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+                    $jours = [1 => 'Lundi', 2 => 'Mardi', 3 => 'Mercredi', 4 => 'Jeudi', 5 => 'Vendredi', 6 => 'Samedi'];
                     $emploisParJour = $emplois->groupBy('jour');
                 @endphp
                 <div class="space-y-6">
-                    @foreach($jours as $jour)
-                    @if(isset($emploisParJour[$jour]))
+                    @foreach($jours as $numero => $jour)
+                    @if(isset($emploisParJour[$numero]))
                     <div>
                         <h3 class="text-base font-bold text-blue-900 mb-3 pb-2 border-b border-indigo-100">{{ $jour }}</h3>
                         <div class="space-y-2">
-                            @foreach($emploisParJour[$jour]->sortBy('heure_debut') as $emploi)
+                            @foreach($emploisParJour[$numero]->sortBy('heure_debut') as $emploi)
                             <div class="flex items-center gap-4 p-4 bg-blue-50 rounded-xl hover:bg-blue-100 transition-colors">
                                 <div class="w-20 text-center">
-                                    <span class="text-sm font-bold text-indigo-800">{{ $emploi->heure_debut ?? '--:--' }}</span>
-                                    <p class="text-xs text-indigo-500">{{ $emploi->heure_fin ?? '--:--' }}</p>
+                                    <span class="text-sm font-bold text-indigo-800">{{ substr($emploi->heure_debut ?? '--:--', 0, 5) }}</span>
+                                    <p class="text-xs text-indigo-500">{{ substr($emploi->heure_fin ?? '--:--', 0, 5) }}</p>
                                 </div>
                                 <div class="flex-1">
                                     <p class="font-semibold text-gray-900">{{ $emploi->matiere->nom ?? 'N/A' }}</p>

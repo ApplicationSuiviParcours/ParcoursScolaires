@@ -90,6 +90,7 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'must_change_password',
         'is_active', // On garde is_active pour le statut du compte
         'photo', // Ajout du champ photo
         'role', // Garder la synchronisation avec la colonne en base de données
@@ -116,6 +117,7 @@ class User extends Authenticatable
     'email_verified_at' => 'datetime',
     'password' => 'hashed',
     'is_active' => 'boolean',
+    'must_change_password' => 'boolean',
     'last_login_at' => 'datetime', // Déjà présent normalement
 ];
 
@@ -182,6 +184,65 @@ class User extends Authenticatable
 
 
 
+
+    // MOTS DE PASSE PROVISOIRES
+
+    /**
+     * Génère un mot de passe facile à recopier (sans 0/O ni 1/l/I).
+     */
+    public static function genererMotDePasseProvisoire(int $longueur = 8): string
+    {
+        $alphabet = 'abcdefghjkmnpqrstuvwxyz23456789';
+        $motDePasse = '';
+
+        for ($i = 0; $i < $longueur; $i++) {
+            $motDePasse .= $alphabet[random_int(0, strlen($alphabet) - 1)];
+        }
+
+        return $motDePasse;
+    }
+
+    /**
+     * Remplace le mot de passe par un provisoire, déconnecte les appareils mobiles
+     * et retourne le mot de passe en clair (à transmettre, jamais à stocker).
+     */
+    public function attribuerMotDePasseProvisoire(): string
+    {
+        $motDePasse = self::genererMotDePasseProvisoire();
+
+        $this->forceFill([
+            'password' => $motDePasse, // haché par le cast
+            'must_change_password' => true,
+            'remember_token' => null,
+        ])->save();
+
+        $this->tokens()->delete();
+
+        return $motDePasse;
+    }
+
+    /**
+     * Affiche une seule fois le mot de passe provisoire à l'administrateur, sur la page suivante.
+     */
+    public function signalerMotDePasseProvisoire(string $motDePasse, ?string $identifiant = null): void
+    {
+        $liste = request()->attributes->get('mots_de_passe', []);
+        $liste[] = [
+            'nom' => $this->name,
+            'identifiant' => $identifiant ?? $this->matriculeDeConnexion() ?? $this->email,
+            'mot_de_passe' => $motDePasse,
+        ];
+
+        request()->attributes->set('mots_de_passe', $liste);
+        session()->flash('mots_de_passe', $liste);
+    }
+
+    public function matriculeDeConnexion(): ?string
+    {
+        return $this->eleve?->matricule
+            ?? $this->enseignant?->matricule
+            ?? $this->parentEleve?->matricule;
+    }
 
     // RELATIONS AJOUTÉES
 
@@ -483,11 +544,11 @@ class User extends Authenticatable
 
         foreach ($words as $word) {
             if (!empty($word)) {
-                $initials .= strtoupper(substr($word, 0, 1));
+                $initials .= mb_strtoupper(mb_substr($word, 0, 1));
             }
         }
 
-        return substr($initials, 0, 2); // Maximum 2 caractères
+        return mb_substr($initials, 0, 2); // Maximum 2 caractères
     }
 
     /**

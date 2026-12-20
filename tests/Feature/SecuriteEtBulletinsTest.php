@@ -1,0 +1,305 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\AnneeScolaire;
+use App\Models\Bulletin;
+use App\Models\Classe;
+use App\Models\Eleve;
+use App\Models\Inscription;
+use App\Models\Matiere;
+use App\Models\ParentEleve;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Spatie\Permission\Models\Role;
+use Tests\TestCase;
+
+class SecuriteEtBulletinsTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private User $admin;
+    private User $parent;
+    private User $autreParent;
+    private Eleve $eleve;
+    private AnneeScolaire $annee;
+    private Classe $classe;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        foreach (['administrateur', 'enseignant', 'eleve', 'parent'] as $role) {
+            Role::firstOrCreate(['name' => $role, 'guard_name' => 'web']);
+        }
+
+        $this->admin = $this->compte('administrateur');
+        $this->annee = AnneeScolaire::create(['nom' => '2026-2027', 'date_debut' => '2026-10-01', 'date_fin' => '2027-06-30', 'active' => true]);
+        $this->classe = Classe::create(['nom' => '6ème A', 'niveau' => '6ème', 'capacite' => 40, 'annee_scolaire_id' => $this->annee->id]);
+
+        $this->eleve = Eleve::create([
+            'user_id' => $this->compte('eleve')->id, 'matricule' => '2026A0001', 'nom' => 'Alpha', 'prenom' => 'Béa',
+            'date_naissance' => '2012-01-01', 'lieu_naissance' => 'x', 'genre' => 'f', 'adresse' => 'x',
+            'date_inscription' => '2026-10-01', 'statut' => true,
+        ]);
+        Inscription::create(['eleve_id' => $this->eleve->id, 'classe_id' => $this->classe->id, 'annee_scolaire_id' => $this->annee->id, 'date_inscription' => '2026-10-01', 'statut' => 'inscrit']);
+
+        $this->parent = $this->compteParent();
+        $this->eleve->parents()->attach(ParentEleve::where('user_id', $this->parent->id)->value('id'), ['lien_parental' => 'Parent']);
+        $this->autreParent = $this->compteParent();
+    }
+
+    private function compte(string $role): User
+    {
+        $user = User::factory()->create();
+        $user->forceFill(['is_active' => true])->save();
+        $user->assignRole($role);
+
+        return $user;
+    }
+
+    private function compteParent(): User
+    {
+        $user = $this->compte('parent');
+        ParentEleve::create(['user_id' => $user->id, 'nom' => 'Zed', 'prenom' => 'Zoé', 'genre' => 'f', 'telephone' => '1', 'adresse' => 'x', 'email' => $user->email, 'statut' => true]);
+
+        return $user;
+    }
+
+    private function noter(string $matiere, int $coefMatiere, float $note, float $bareme = 20, int $coefEvaluation = 1, ?int $coefClasse = null): void
+    {
+        $m = Matiere::firstOrCreate(['code' => $matiere], ['nom' => $matiere, 'coefficient' => $coefMatiere]);
+        if ($coefClasse) {
+            DB::table('classe_matieres')->insert(['classe_id' => $this->classe->id, 'matiere_id' => $m->id, 'coefficient' => $coefClasse]);
+        }
+        $evaluation = DB::table('evaluations')->insertGetId([
+            'classe_id' => $this->classe->id, 'matiere_id' => $m->id, 'annee_scolaire_id' => $this->annee->id, 'type' => 'devoir',
+            'nom' => 'Devoir', 'date_evaluation' => '2026-11-01', 'bareme' => $bareme, 'periode' => 'Trimestre 1', 'coefficient' => $coefEvaluation,
+        ]);
+        DB::table('notes')->insert(['eleve_id' => $this->eleve->id, 'evaluation_id' => $evaluation, 'note' => $note]);
+    }
+
+    private function generer(): Bulletin
+    {
+        $this->actingAs($this->admin)->post('/admin/bulletins/generate', [
+            'classe_id' => $this->classe->id, 'annee_scolaire_id' => $this->annee->id,
+            'periode' => 'Trimestre 1', 'date_bulletin' => '2026-12-18',
+        ])->assertSessionHasNoErrors()->assertSessionMissing('error');
+
+        return Bulletin::withoutGlobalScopes()->sole();
+    }
+
+    // ---------- Connexion ----------
+
+    public function test_le_matricule_seul_ne_suffit_plus(): void
+    {
+        $this->post('/login', ['credential' => '2026A0001', 'role' => 'user'])->assertSessionHasErrors('password');
+        $this->post('/login', ['credential' => '2026A0001', 'password' => 'faux'])->assertSessionHasErrors('credential');
+        $this->assertGuest();
+
+        $this->postJson('/api/login', ['credential' => '2026A0001'])->assertStatus(422);
+        $this->postJson('/api/login', ['credential' => '2026A0001', 'password' => 'faux'])->assertStatus(422);
+    }
+
+    public function test_connexion_avec_matricule_et_mot_de_passe(): void
+    {
+        $this->postJson('/api/login', ['credential' => '2026A0001', 'password' => 'password'])
+            ->assertOk()->assertJsonPath('user.must_change_password', false)->assertJsonStructure(['token']);
+
+        $this->post('/login', ['credential' => '2026A0001', 'password' => 'password'])->assertRedirect('/dashboard');
+        $this->assertAuthenticatedAs($this->eleve->user);
+    }
+
+    public function test_un_nom_accentue_ne_bloque_pas_la_connexion(): void
+    {
+        $this->eleve->user->update(['name' => 'Élodie Émile']);
+
+        $this->postJson('/api/login', ['credential' => '2026A0001', 'password' => 'password'])
+            ->assertOk()->assertJsonPath('user.initials', 'ÉÉ');
+    }
+
+    public function test_blocage_apres_cinq_echecs(): void
+    {
+        foreach (range(1, 5) as $i) {
+            $this->postJson('/api/login', ['credential' => '2026A0001', 'password' => 'faux']);
+            $this->post('/login', ['credential' => '2026A0001', 'password' => 'faux']);
+        }
+
+        $this->postJson('/api/login', ['credential' => '2026A0001', 'password' => 'password'])->assertStatus(422);
+        $this->post('/login', ['credential' => '2026A0001', 'password' => 'password']);
+        $this->assertGuest();
+    }
+
+    public function test_mot_de_passe_provisoire_a_changer_sur_le_web(): void
+    {
+        $user = $this->eleve->user;
+        $provisoire = $user->attribuerMotDePasseProvisoire();
+
+        $this->post('/login', ['credential' => '2026A0001', 'password' => $provisoire]);
+        $this->get('/eleve/dashboard')->assertRedirect('/profile/password');
+        $this->get('/profile/password')->assertOk()->assertSee('provisoire');
+
+        $this->put('/profile/password', ['current_password' => $provisoire, 'new_password' => 'MonSecret9', 'new_password_confirmation' => 'MonSecret9'])
+            ->assertSessionHasNoErrors();
+        $this->get('/eleve/dashboard')->assertOk();
+        $this->assertFalse($user->fresh()->must_change_password);
+    }
+
+    public function test_mot_de_passe_provisoire_a_changer_sur_l_api(): void
+    {
+        $provisoire = $this->eleve->user->attribuerMotDePasseProvisoire();
+        $token = $this->postJson('/api/login', ['credential' => '2026A0001', 'password' => $provisoire])
+            ->assertJsonPath('user.must_change_password', true)->json('token');
+
+        $this->withToken($token)->getJson('/api/eleve/dashboard')->assertStatus(403)->assertJsonPath('code', 'password_change_required');
+        $this->withToken($token)->postJson('/api/change-password', ['current_password' => $provisoire, 'password' => 'MonSecret9', 'password_confirmation' => 'MonSecret9'])
+            ->assertOk()->assertJsonPath('user.must_change_password', false);
+
+        $this->app['auth']->forgetGuards();
+        $this->withToken($token)->getJson('/api/eleve/dashboard')->assertOk();
+    }
+
+    public function test_l_admin_genere_un_mot_de_passe_affiche_une_fois(): void
+    {
+        $user = $this->eleve->user;
+        $this->actingAs($this->admin)->from("/admin/users/{$user->id}")->post("/admin/users/{$user->id}/reset-password");
+        $acces = session('mots_de_passe')[0];
+
+        $this->get("/admin/users/{$user->id}")->assertOk()->assertSee($acces['mot_de_passe'])->assertSee('2026A0001');
+        $this->get("/admin/users/{$user->id}")->assertDontSee($acces['mot_de_passe']);
+        $this->assertTrue($user->fresh()->must_change_password);
+    }
+
+    public function test_commande_de_distribution(): void
+    {
+        $this->eleve->user->attribuerMotDePasseProvisoire();
+        $avant = glob(storage_path('app/mots-de-passe-*.csv'));
+        $this->artisan('comptes:mots-de-passe-provisoires')->expectsConfirmation('Continuer ?', 'yes')->assertSuccessful();
+
+        $fichier = collect(glob(storage_path('app/mots-de-passe-*.csv')))->diff($avant)->sole();
+        $lignes = file($fichier, FILE_IGNORE_NEW_LINES);
+        unlink($fichier);
+
+        $this->assertCount(2, $lignes); // en-tête + le seul compte au mot de passe provisoire
+        $motDePasse = str_getcsv($lignes[1], ';', '"', '')[3];
+        $this->postJson('/api/login', ['credential' => '2026A0001', 'password' => $motDePasse])->assertOk();
+    }
+
+    // ---------- Accès ----------
+
+    public function test_pas_d_inscription_publique_ni_de_recherche_anonyme(): void
+    {
+        $this->get('/register')->assertNotFound();
+        $this->post('/register', ['role' => 'enseignant'])->assertNotFound();
+        $this->postJson('/api/register')->assertNotFound();
+        $this->get('/search/live?q=A')->assertRedirect('/login');
+        $this->actingAs($this->parent)->get('/search/live?q=A')->assertForbidden();
+        $this->actingAs($this->admin)->get('/search?q=Alpha')->assertOk();
+    }
+
+    public function test_un_parent_ne_voit_que_ses_enfants(): void
+    {
+        $id = $this->eleve->id;
+
+        foreach (['notes', 'absences', 'bulletins', 'emploi-du-temps'] as $page) {
+            $this->actingAs($this->parent)->get("/parent/enfant/$id/$page")->assertOk();
+            $this->actingAs($this->autreParent)->get("/parent/enfant/$id/$page")->assertForbidden();
+            $this->actingAs($this->parent, 'sanctum')->getJson("/api/parent/eleve/$id/$page")->assertOk();
+            $this->actingAs($this->autreParent, 'sanctum')->getJson("/api/parent/eleve/$id/$page")->assertForbidden();
+        }
+    }
+
+    public function test_un_parent_ne_justifie_que_les_absences_de_ses_enfants(): void
+    {
+        $this->noter('MATH', 1, 10);
+        $absence = DB::table('absences')->insertGetId([
+            'eleve_id' => $this->eleve->id, 'matiere_id' => Matiere::value('id'), 'annee_scolaire_id' => $this->annee->id,
+            'date_absence' => '2026-11-01', 'heure_debut' => '08:00', 'heure_fin' => '09:00', 'justifiee' => false,
+        ]);
+
+        $this->actingAs($this->autreParent)->post("/parent/absence/$absence/justifier", ['motif' => 'x'])->assertForbidden();
+        $this->assertEquals(0, DB::table('absences')->value('justifiee'));
+        $this->actingAs($this->parent)->post("/parent/absence/$absence/justifier", ['motif' => 'Malade']);
+        $this->assertEquals(1, DB::table('absences')->value('justifiee'));
+    }
+
+    // ---------- Bulletins ----------
+
+    public function test_moyenne_ponderee_par_le_coefficient_de_la_matiere(): void
+    {
+        $this->noter('MATH', 5, 18);
+        $this->noter('SPORT', 1, 8);
+
+        $this->assertEquals(16.33, $this->generer()->moyenne_generale); // (18×5 + 8×1) / 6
+    }
+
+    public function test_bareme_et_coefficient_de_la_classe(): void
+    {
+        $this->noter('MATH', 1, 30, bareme: 40, coefClasse: 4); // 15/20, coefficient 4 dans la classe
+        $this->noter('SPORT', 1, 10);
+
+        $this->assertEquals(14.0, $this->generer()->moyenne_generale); // (15×4 + 10) / 5
+    }
+
+    public function test_coefficient_des_evaluations_dans_une_matiere(): void
+    {
+        $this->noter('MATH', 3, 10, coefEvaluation: 1);
+        $this->noter('MATH', 3, 16, coefEvaluation: 2);
+
+        $this->assertEquals(14.0, $this->generer()->moyenne_generale); // (10 + 16×2) / 3
+    }
+
+    public function test_un_bulletin_reste_invisible_jusqu_a_sa_publication(): void
+    {
+        $this->noter('MATH', 5, 18);
+        $bulletin = $this->generer();
+        $id = $this->eleve->id;
+        $eleve = $this->eleve->user;
+
+        $this->assertSame('brouillon', $bulletin->status);
+        $this->assertSame(0, $this->parent->notifications()->count());
+        $this->actingAs($this->parent)->get("/parent/enfant/$id/bulletin/{$bulletin->id}")->assertNotFound();
+        $this->actingAs($this->parent, 'sanctum')->getJson("/api/parent/eleve/$id/bulletins")->assertJsonCount(0, 'data');
+        $this->actingAs($eleve, 'sanctum')->getJson("/api/eleve/bulletins/{$bulletin->id}")->assertNotFound();
+
+        $this->actingAs($this->admin, 'web')->post('/admin/bulletins/publication', [
+            'classe_id' => $this->classe->id, 'annee_scolaire_id' => $this->annee->id, 'periode' => 'Trimestre 1', 'action' => 'publier',
+        ])->assertSessionHas('success', '1 bulletin(s) publié(s), 1 parent(s) notifié(s).');
+
+        foreach (['', '/imprimer', '/telecharger'] as $suffixe) {
+            $this->actingAs($this->parent, 'web')->get("/parent/enfant/$id/bulletin/{$bulletin->id}$suffixe")->assertOk();
+        }
+        $this->actingAs($eleve, 'web')->get('/eleve/mon-bulletin')->assertOk()->assertSee('18.00/20');
+        $this->actingAs($this->parent, 'sanctum')->getJson("/api/parent/eleve/$id/bulletins/{$bulletin->id}")->assertOk()->assertJsonPath('notes.0.coefficient', 5);
+        $this->actingAs($eleve, 'sanctum')->getJson("/api/eleve/bulletins/{$bulletin->id}")->assertOk()->assertJsonPath('data.notes.0.coefficient', 5);
+    }
+
+    public function test_pages_admin_des_bulletins_et_appreciation_conservee(): void
+    {
+        $this->noter('MATH', 5, 18);
+        $bulletin = $this->generer();
+        $this->assertNotEmpty($bulletin->appreciation_generale);
+
+        foreach (['', "/{$bulletin->id}", "/{$bulletin->id}/edit", "/{$bulletin->id}/print"] as $page) {
+            $this->get("/admin/bulletins$page")->assertOk();
+        }
+
+        $this->put("/admin/bulletins/{$bulletin->id}", [
+            'periode' => 'Trimestre 1', 'moyenne_generale' => 18, 'date_bulletin' => '2026-12-18', 'appreciation_generale' => 'Élève sérieuse.',
+        ])->assertSessionHasNoErrors();
+        $this->assertSame('Élève sérieuse.', $this->generer()->appreciation_generale);
+
+        $this->patch("/admin/bulletins/{$bulletin->id}/publication");
+        $this->assertTrue($bulletin->fresh()->isPublished());
+    }
+
+    public function test_une_note_ne_depasse_pas_le_bareme(): void
+    {
+        $this->noter('MATH', 1, 5, bareme: 10);
+        $note = DB::table('notes')->value('id');
+
+        $this->actingAs($this->admin)->put("/admin/notes/$note", ['note' => 12])->assertSessionHasErrors('note');
+        $this->actingAs($this->admin)->put("/admin/notes/$note", ['note' => 9])->assertSessionHasNoErrors();
+    }
+}

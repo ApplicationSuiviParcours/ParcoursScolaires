@@ -108,6 +108,16 @@ class Evaluation extends Model
     }
 
     /**
+     * Note maximale autorisée pour une évaluation
+     */
+    public static function baremePour($evaluationId): float
+    {
+        $bareme = is_scalar($evaluationId) ? static::query()->whereKey($evaluationId)->value('bareme') : null;
+
+        return (float) ($bareme ?: 20);
+    }
+
+    /**
      * Relation avec l'enseignant qui a créé l'évaluation
      */
     public function enseignant(): BelongsTo

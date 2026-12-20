@@ -166,6 +166,7 @@ class EnfantsController extends Controller
         // Récupérer l'inscription de l'élève pour cette année scolaire
         $inscription = \App\Models\Inscription::where('eleve_id', $eleve->id)
             ->where('annee_scolaire_id', $anneeScolaire->id)
+            ->orderByDesc('statut') // l'inscription active d'abord
             ->with('classe')
             ->first();
 
@@ -196,7 +197,7 @@ class EnfantsController extends Controller
         $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('eleve.exports.certificat-pdf', compact('eleve', 'anneeScolaire', 'inscription', 'moyenneAnnee', 'mention'));
         $pdf->setPaper('A4', 'landscape');
 
-        $filename = 'certificat_reussite_' . $eleve->matricule . '_' . str_replace('/', '-', $anneeScolaire->nom) . '.pdf';
+        $filename = str_replace(['/', '\\'], '-', 'certificat_reussite_' . $eleve->matricule . '_' . $anneeScolaire->nom) . '.pdf';
 
         return $pdf->download($filename);
     }

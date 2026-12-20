@@ -220,7 +220,7 @@
                                     <div class="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center mr-2">
                                         <span class="text-blue-900 font-bold text-xs">{{ substr($absence->matiere->code ?? 'MT', 0, 3) }}</span>
                                     </div>
-                                    <span class="text-sm text-gray-900">{{ $absence->matiere->nom }}</span>
+                                    <span class="text-sm text-gray-900">{{ $absence->matiere->nom ?? 'Matière non précisée' }}</span>
                                 </div>
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap">
@@ -251,7 +251,7 @@
                                 @endif
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
-                                {{ $absence->anneeScolaire->nom }}
+                                {{ $absence->anneeScolaire->nom ?? '—' }}
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap">
                                 <div class="flex items-center space-x-2">

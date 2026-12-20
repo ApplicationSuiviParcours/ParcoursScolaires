@@ -2,6 +2,10 @@
 
 namespace App\Http\Controllers\Admin;
 
+use Maatwebsite\Excel\Facades\Excel;
+use Illuminate\Support\Str;
+use App\Services\ImportNotesService;
+use App\Exports\TableauExport;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -269,7 +273,7 @@ class NoteController extends Controller
         $request->validate([
             'eleve_id' => 'required|exists:eleves,id',
             'evaluation_id' => 'required|exists:evaluations,id',
-            'note' => 'required|numeric|min:0|max:20',
+            'note' => 'required|numeric|min:0|max:' . Evaluation::baremePour($request->evaluation_id),
             'observation' => 'nullable|string|max:500',
         ]);
 
@@ -329,7 +333,7 @@ class NoteController extends Controller
     public function update(Request $request, Note $note)
     {
         $request->validate([
-            'note' => 'required|numeric|min:0|max:20',
+            'note' => 'required|numeric|min:0|max:' . Evaluation::baremePour($note->evaluation_id),
             'observation' => 'nullable|string|max:500',
         ]);
 
@@ -374,43 +378,72 @@ class NoteController extends Controller
     }
 
     /**
-     * Import de notes (Excel/CSV)
+     * Formulaire d'import des notes d'une évaluation
      */
     public function import()
     {
-        $evaluations = Evaluation::query()->with(['matiere', 'classe'])
+        $evaluations = Evaluation::query()->with(['matiere', 'classe', 'anneeScolaire'])
             ->orderBy('date_evaluation', 'desc')
             ->get();
-        
+
         return view('admin.notes.import', compact('evaluations'));
     }
 
     /**
-     * Traite l'import de notes
+     * Importe les notes depuis un fichier Excel ou CSV
      */
-    public function importStore(Request $request)
+    public function importStore(Request $request, ImportNotesService $import)
     {
         $request->validate([
-            'fichier' => 'required|file|mimes:csv,xlsx,xls',
+            'fichier' => 'required|file|mimes:csv,txt,xlsx,xls|max:2048',
             'evaluation_id' => 'required|exists:evaluations,id',
         ]);
 
+        $evaluation = Evaluation::findOrFail($request->evaluation_id);
+
         try {
-            // Logique d'import à implémenter
-            // ...
-
-            return redirect()
-                ->route('admin.notes.by-classe')
-                ->with('success', 'Notes importées avec succès.');
-
-        } catch (\Exception $e) {
-            return back()
-                ->with('error', 'Erreur lors de l\'import : ' . $e->getMessage());
+            $bilan = $import->importer($evaluation, $request->file('fichier'), $request->boolean('update_existing'));
+        } catch (\PhpOffice\PhpSpreadsheet\Exception | \Maatwebsite\Excel\Exceptions\NoTypeDetectedException $e) {
+            return back()->withInput()->withErrors(['fichier' => 'Ce fichier est illisible. Utilisez un fichier Excel ou CSV.']);
         }
+
+        $message = "{$bilan['creees']} note(s) ajoutée(s), {$bilan['modifiees']} mise(s) à jour.";
+        if ($bilan['conservees']) {
+            $message .= " {$bilan['conservees']} note(s) déjà saisie(s) conservée(s).";
+        }
+        if ($bilan['sans_note']) {
+            $message .= " {$bilan['sans_note']} élève(s) sans note dans le fichier.";
+        }
+
+        return redirect()
+            ->route('admin.notes.by-classe', [
+                'classe_id' => $evaluation->classe_id,
+                'annee_scolaire_id' => $evaluation->annee_scolaire_id,
+                'periode' => $evaluation->periode,
+            ])
+            ->with('success', $message);
     }
 
     /**
-     * Export des notes
+     * Modèle Excel à remplir, avec les élèves de la classe de l'évaluation
+     */
+    public function modeleImport(Request $request, ImportNotesService $import)
+    {
+        $request->validate(['evaluation_id' => 'required|exists:evaluations,id']);
+
+        $evaluation = Evaluation::findOrFail($request->evaluation_id);
+        $lignes = $import->eleves($evaluation)
+            ->map(fn (Eleve $eleve) => [(string) $eleve->matricule, $eleve->nom, $eleve->prenom, null, null])
+            ->all();
+
+        return Excel::download(
+            new TableauExport(['matricule', 'nom', 'prenom', 'note', 'observation'], $lignes),
+            'modele-notes-' . $evaluation->id . '.xlsx'
+        );
+    }
+
+    /**
+     * Exporte en Excel les notes d'une classe pour une période
      */
     public function export(Request $request)
     {
@@ -420,18 +453,36 @@ class NoteController extends Controller
             'periode' => 'required|string',
         ]);
 
-        try {
-            // Logique d'export à implémenter (CSV, Excel)
-            // ...
+        $lignes = Note::query()
+            ->whereHas('evaluation', fn ($q) => $q
+                ->where('classe_id', $request->classe_id)
+                ->where('annee_scolaire_id', $request->annee_scolaire_id)
+                ->where('periode', $request->periode))
+            ->with(['eleve', 'evaluation.matiere'])
+            ->get()
+            ->sortBy(fn (Note $note) => [$note->eleve?->nom, $note->eleve?->prenom, $note->evaluation->matiere?->nom, $note->evaluation->date_evaluation])
+            ->map(fn (Note $note) => [
+                (string) $note->eleve?->matricule,
+                $note->eleve?->nom,
+                $note->eleve?->prenom,
+                $note->evaluation->matiere?->nom,
+                $note->evaluation->nom,
+                $note->evaluation->type,
+                $note->evaluation->date_evaluation?->format('d/m/Y'),
+                (float) ($note->evaluation->coefficient ?? 1),
+                $note->note,
+                (float) ($note->evaluation->bareme ?: 20),
+                $note->note_sur_20,
+                $note->observation,
+            ])
+            ->values()->all();
 
-            return redirect()
-                ->back()
-                ->with('success', 'Export en cours de développement.');
+        $classe = Classe::findOrFail($request->classe_id);
 
-        } catch (\Exception $e) {
-            return back()
-                ->with('error', 'Erreur lors de l\'export.');
-        }
+        return Excel::download(
+            new TableauExport(['Matricule', 'Nom', 'Prénom', 'Matière', 'Évaluation', 'Type', 'Date', 'Coefficient', 'Note', 'Barème', 'Note sur 20', 'Observation'], $lignes),
+            Str::slug("notes {$classe->nom} {$request->periode}") . '.xlsx'
+        );
     }
 
     /**

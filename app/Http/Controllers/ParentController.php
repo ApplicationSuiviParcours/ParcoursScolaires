@@ -161,7 +161,7 @@ class ParentController extends Controller
         $relations = EleveParent::query()->with(['eleve' => function($query) {
                 $query->with([
                     'inscriptions' => function($q) {
-                        $q->with(['anneeScolaire', 'classe'])->latest();
+                        $q->with(['anneeScolaire', 'classe'])->orderByDesc('statut')->latest();
                     }
                 ]);
             }])
@@ -287,6 +287,7 @@ class ParentController extends Controller
     {
         return Inscription::query()->where('eleve_id', $eleve->id)
             ->with(['classe', 'anneeScolaire'])
+            ->orderByDesc('statut') // l'inscription active d'abord
             ->latest()
             ->first();
     }

@@ -27,6 +27,7 @@ class UserResource extends JsonResource
             'profile' => $this->profile, // Nested eleve/parent/enseignant data
             'last_login_at' => $this->last_login_at,
             'is_active' => $this->is_active,
+            'must_change_password' => (bool) $this->must_change_password,
         ];
     }
 }

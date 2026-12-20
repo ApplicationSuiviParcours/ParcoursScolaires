@@ -119,7 +119,7 @@
                         <div>
                             <p class="text-xs md:text-sm text-amber-700">Modification en cours pour</p>
                             <p class="text-base md:text-lg font-bold text-gray-800">{{ $absence->eleve->nom }} {{ $absence->eleve->prenom }}</p>
-                            <p class="text-xs md:text-sm text-gray-600 truncate">{{ $absence->matiere->nom }} - {{ \Carbon\Carbon::parse($absence->date_absence)->format('d/m/Y') }}</p>
+                            <p class="text-xs md:text-sm text-gray-600 truncate">{{ $absence->matiere->nom ?? 'Matière non précisée' }} - {{ \Carbon\Carbon::parse($absence->date_absence)->format('d/m/Y') }}</p>
                         </div>
                     </div>
                 </div>

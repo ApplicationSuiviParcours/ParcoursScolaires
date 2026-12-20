@@ -173,7 +173,7 @@ class InscriptionController extends Controller
                             $parentEmail = strtolower($request->parent_prenom . '.' . $request->parent_nom . '_' . rand(100, 999) . '@parent.scolaireparcours.com');
                         }
 
-                        $motDePasseParent = Str::random(10);
+                        $motDePasseParent = User::genererMotDePasseProvisoire();
                         $userParent = User::create([
                             'name'      => $request->parent_prenom . ' ' . $request->parent_nom,
                             'email'     => $parentEmail,
@@ -185,6 +185,7 @@ class InscriptionController extends Controller
                         $userParent->assignRole('parent');
                         $parent->user_id = $userParent->id;
                         $parent->save();
+                        $userParent->signalerMotDePasseProvisoire($motDePasseParent, $parent->matricule);
 
                         // Envoi de l'email si email réel fourni
                         $aVraiEmailParent = $request->parent_email 
@@ -220,7 +221,7 @@ class InscriptionController extends Controller
                             $email = $eleve->matricule . '_' . rand(100, 999) . '@scolaireparcours.com';
                         }
 
-                        $motDePasse = Str::random(10);
+                        $motDePasse = User::genererMotDePasseProvisoire();
 
                         $user = User::create([
                             'name'      => $eleve->prenom . ' ' . $eleve->nom,
@@ -232,6 +233,7 @@ class InscriptionController extends Controller
 
                         $user->assignRole('eleve');
                         $eleve->update(['user_id' => $user->id]);
+                        $user->signalerMotDePasseProvisoire($motDePasse, $eleve->matricule);
 
                         // Envoi de l'email avec les identifiants
                         // On n'envoie que si l'élève a une vraie adresse email (pas une adresse fictive générée)
@@ -257,24 +259,9 @@ class InscriptionController extends Controller
                         }
                     }
 
-                    // ✅ VÉRIFICATION D'UNICITÉ : L'élève est-il déjà inscrit cette année ?
-                    $existingInscription = Inscription::query()->where('eleve_id', $eleveId)
-                        ->where('annee_scolaire_id', $request->annee_scolaire_id)
-                        ->first();
-
-                    if ($existingInscription) {
-                        $classeExistante = Classe::find($existingInscription->classe_id);
-                        $anneeExistante = AnneeScolaire::find($existingInscription->annee_scolaire_id);
-                        
-                        throw new \Exception('Cet élève est déjà inscrit pour l\'année scolaire ' . 
-                                            $anneeExistante->nom . 
-                                            ' dans la classe ' . 
-                                            $classeExistante->nom);
-                    }
-
                     // Vérifier la capacité de la classe
                     $classe = Classe::find($request->classe_id);
-                    $nbInscriptions = Inscription::query()->where('classe_id', $request->classe_id)
+                    $nbInscriptions = Inscription::query()->actives()->where('classe_id', $request->classe_id)
                         ->where('annee_scolaire_id', $request->annee_scolaire_id)
                         ->count();
 
@@ -378,6 +365,8 @@ class InscriptionController extends Controller
                 }
             });
         } catch (\Exception $e) {
+            session()->forget('mots_de_passe'); // comptes annulés avec la transaction
+
             return back()
                 ->withInput()
                 ->withErrors(['error' => $e->getMessage()]);
@@ -420,25 +409,9 @@ class InscriptionController extends Controller
             'observation' => 'nullable|string',
         ]);
 
-        // ✅ VÉRIFICATION D'UNICITÉ (en excluant l'inscription actuelle)
-        $existingInscription = Inscription::query()->where('eleve_id', $request->eleve_id)
-            ->where('annee_scolaire_id', $request->annee_scolaire_id)
-            ->where('id', '!=', $inscription->id)
-            ->first();
-
-        if ($existingInscription) {
-            $classeExistante = Classe::find($existingInscription->classe_id);
-            
-            return back()
-                ->withInput()
-                ->withErrors([
-                    'eleve_id' => 'Cet élève est déjà inscrit pour cette année scolaire dans la classe ' . $classeExistante->nom
-                ]);
-        }
-
         // Vérifier la capacité de la classe (en excluant cette inscription)
         $classe = Classe::find($request->classe_id);
-        $nbInscriptions = Inscription::query()->where('classe_id', $request->classe_id)
+        $nbInscriptions = Inscription::query()->actives()->where('classe_id', $request->classe_id)
             ->where('annee_scolaire_id', $request->annee_scolaire_id)
             ->where('id', '!=', $inscription->id)
             ->count();
@@ -481,7 +454,7 @@ class InscriptionController extends Controller
         }
 
         // ✅ Vérifier si l'élève est déjà inscrit cette année
-        $queryAnnee = Inscription::query()->where('eleve_id', $eleve_id)
+        $queryAnnee = Inscription::query()->actives()->where('eleve_id', $eleve_id)
             ->where('annee_scolaire_id', $annee_scolaire_id);
         
         if ($inscription_id) {
@@ -491,7 +464,7 @@ class InscriptionController extends Controller
         $dejaInscritCetteAnnee = $queryAnnee->exists();
         
         // Vérifier si l'élève est déjà inscrit dans cette classe spécifiquement
-        $queryClasse = Inscription::query()->where('eleve_id', $eleve_id)
+        $queryClasse = Inscription::query()->actives()->where('eleve_id', $eleve_id)
             ->where('classe_id', $classe_id)
             ->where('annee_scolaire_id', $annee_scolaire_id);
         
@@ -503,7 +476,7 @@ class InscriptionController extends Controller
 
         // Vérifier les places disponibles
         $classe = Classe::find($classe_id);
-        $queryPlaces = Inscription::query()->where('classe_id', $classe_id)
+        $queryPlaces = Inscription::query()->actives()->where('classe_id', $classe_id)
             ->where('annee_scolaire_id', $annee_scolaire_id);
         
         if ($inscription_id) {

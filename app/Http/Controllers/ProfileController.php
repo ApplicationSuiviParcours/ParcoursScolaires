@@ -66,14 +66,22 @@ class ProfileController extends Controller
     {
         $request->validate([
             'current_password' => ['required', 'current_password'],
-            'new_password' => ['required', 'string', 'min:8', 'confirmed'],
+            'new_password' => ['required', 'string', 'min:8', 'confirmed', 'different:current_password'],
+        ], [
+            'new_password.different' => 'Le nouveau mot de passe doit être différent de l\'actuel.',
         ]);
 
-        $request->user()->update([
-            'password' => Hash::make($request->new_password)
-        ]);
+        $user = $request->user();
+        $etaitProvisoire = $user->must_change_password;
 
-        return Redirect::route('profile.show')->with('success', 'Mot de passe modifié avec succès.');
+        $user->update([
+            'password' => Hash::make($request->new_password),
+            'must_change_password' => false,
+        ]);
+        $user->tokens()->delete();
+
+        return Redirect::route($etaitProvisoire ? 'dashboard' : 'profile.show')
+            ->with('success', 'Mot de passe modifié avec succès.');
     }
 
     /**

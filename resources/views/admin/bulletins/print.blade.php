@@ -383,16 +383,11 @@
                           ->where('periode', $bulletin->periode)
                           ->where('matiere_id', $matiereId);
                     })
+                    ->with('evaluation')
                     ->get();
 
                 if ($notesEleve->isNotEmpty()) {
-                    $totalP = 0; $totalC = 0;
-                    foreach ($notesEleve as $n) {
-                        $c = $n->evaluation?->coefficient ?? 1;
-                        $totalP += $n->note * $c;
-                        $totalC += $c;
-                    }
-                    if ($totalC > 0) $notes_classe[] = round($totalP / $totalC, 2);
+                    $notes_classe[] = round(app(\App\Services\CalculBulletinService::class)->moyenneMatiere($notesEleve), 2);
                 }
             }
             $statsClasse[$matiereId] = [

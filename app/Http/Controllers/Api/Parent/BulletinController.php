@@ -7,7 +7,7 @@ use App\Http\Resources\BulletinResource;
 use App\Models\Bulletin;
 use App\Models\AnneeScolaire;
 use App\Models\Eleve;
-use Illuminate\Support\Facades\DB;
+use App\Services\CalculBulletinService;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
@@ -24,7 +24,6 @@ class BulletinController extends Controller
         if (!$user || !$user->isParent()) abort(403);
 
         $eleve = Eleve::findOrFail($eleve_id);
-        // TODO: Check if parent has access to this eleve (via eleve_parents)
 
         $query = Bulletin::query()->where('eleve_id', $eleve_id)
             ->with(['classe', 'anneeScolaire']);
@@ -58,61 +57,20 @@ class BulletinController extends Controller
         $bulletin = Bulletin::query()->with(['classe', 'anneeScolaire'])->findOrFail($bulletin_id);
         if ($bulletin->eleve_id != $eleve_id) abort(404);
 
-        // 1. Récupérer les notes (essayer pivot d'abord, puis direct)
-        $notes = DB::table('bulletin_note')
-            ->join('notes', 'bulletin_note.note_id', '=', 'notes.id')
-            ->join('evaluations', 'notes.evaluation_id', '=', 'evaluations.id')
-            ->join('matieres', 'evaluations.matiere_id', '=', 'matieres.id')
-            ->where('bulletin_note.bulletin_id', $bulletin_id)
-            ->select('notes.note', 'evaluations.nom', 'evaluations.coefficient', 'matieres.nom as matiere_nom', 'bulletin_note.appreciation')
-            ->get();
-
-        if ($notes->isEmpty()) {
-            $notesDirectes = \App\Models\Note::query()->where('eleve_id', $bulletin->eleve_id)
-                ->whereHas('evaluation', function($q) use ($bulletin) {
-                    $q->where('annee_scolaire_id', $bulletin->annee_scolaire_id)
-                      ->where('periode', $bulletin->periode);
-                })
-                ->with(['evaluation.matiere'])
-                ->get();
-
-            $notes = $notesDirectes->map(function($n) {
-                return (object)[
-                    'note' => $n->note,
-                    'matiere_nom' => $n->evaluation->matiere->nom ?? 'Inconnu',
-                    'coefficient' => $n->evaluation->coefficient ?? 1,
-                    'appreciation' => $n->appreciation ?? '',
-                ];
-            });
-        }
-
-        // 2. Regrouper par matière
-        $notesByMatiere = $notes->groupBy('matiere_nom');
-        $finalNotes = [];
-        
-        foreach ($notesByMatiere as $matiereNom => $matiereNotes) {
-            $totalPointsEval = 0;
-            $totalCoeffsEval = 0;
-            
-            foreach ($matiereNotes as $n) {
-                $coeffEval = (float)($n->coefficient ?? 1);
-                $totalPointsEval += (float)$n->note * $coeffEval;
-                $totalCoeffsEval += $coeffEval;
-            }
-            
-            $moyenneMatiere = $totalCoeffsEval > 0 ? $totalPointsEval / $totalCoeffsEval : 0;
-
-            $finalNotes[] = [
-                'note' => round($moyenneMatiere, 2),
-                'matiere_nom' => $matiereNom,
-                'nom' => $matiereNom,
-                'coefficient' => 1, 
-                'appreciation' => $this->getAppreciation($moyenneMatiere),
-            ];
-        }
+        $finalNotes = collect(app(CalculBulletinService::class)->pourBulletin($bulletin)['matieres'])
+            ->map(fn ($m) => [
+                'note' => $m['moyenne'],
+                'matiere_nom' => $m['matiere_nom'],
+                'nom' => $m['matiere_nom'],
+                'coefficient' => $m['coefficient'],
+                'appreciation' => $this->getAppreciation($m['moyenne']),
+                'total_evaluations' => count($m['notes']),
+            ])
+            ->values()
+            ->all();
 
         $bulletin->setAttribute('notes_manuelles', $finalNotes);
-        $moyenneGenerale = $bulletin->moyenne_generale ?? round($notes->avg('note') ?? 0, 2);
+        $moyenneGenerale = $bulletin->moyenne_generale ?? 0;
         $bulletin->setAttribute('moyenne_generale', $moyenneGenerale);
 
         $moyenneClasse = $bulletin->moyenne_classe;

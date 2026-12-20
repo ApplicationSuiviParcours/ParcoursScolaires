@@ -33,7 +33,7 @@ class EleveAdminController extends Controller
     {
         $query = Eleve::query()->with([
             'inscriptions' => function($q) {
-                $q->with('classe.anneeScolaire')->latest();
+                $q->with('classe.anneeScolaire')->orderByDesc('statut')->latest();
             },
             'parents'
         ]);
@@ -253,7 +253,7 @@ class EleveAdminController extends Controller
             }
 
             // Générer un mot de passe aléatoire
-            $motDePasse = Str::random(10);
+            $motDePasse = User::genererMotDePasseProvisoire();
 
             // Créer le compte utilisateur AVEC L'EMAIL RÉEL
             $user = User::create([
@@ -267,6 +267,7 @@ class EleveAdminController extends Controller
             $user->assignRole('eleve');
             $eleve->user_id = $user->id;
             $eleve->save();
+            $user->signalerMotDePasseProvisoire($motDePasse, $eleve->matricule);
 
             // ✅ ENVOI DE L'EMAIL À L'ADRESSE RÉELLE DE L'ÉLÈVE
             $messageEmail = '';
@@ -312,7 +313,7 @@ class EleveAdminController extends Controller
     {
         $eleve->load([
             'inscriptions' => function($q) {
-                $q->with(['classe.anneeScolaire'])->latest();
+                $q->with(['classe.anneeScolaire'])->orderByDesc('statut')->latest();
             },
             'parents',
             'absences' => function($q) {
@@ -353,7 +354,7 @@ class EleveAdminController extends Controller
     {
         // Charger les inscriptions
         $eleve->load(['inscriptions' => function($q) {
-            $q->with('classe')->latest();
+            $q->with('classe')->orderByDesc('statut')->latest();
         }]);
 
         $classes = Classe::query()->with('anneeScolaire')->get();
@@ -436,6 +437,7 @@ class EleveAdminController extends Controller
             if ($request->filled('update_user') && $request->update_user && $eleve->user) {
                 if ($request->filled('password')) {
                     $eleve->user->password = Hash::make($request->password);
+                    $eleve->user->must_change_password = true;
                 }
                 if ($eleve->email && $eleve->email !== $eleve->user->email) {
                     // Check if email already exists for another user
@@ -648,9 +650,7 @@ class EleveAdminController extends Controller
                 ->with('error', 'Cet élève a déjà un compte utilisateur.');
         }
 
-        $request->validate([
-            'password' => 'required|string|min:6|confirmed',
-        ]);
+        $motDePasse = User::genererMotDePasseProvisoire();
 
         try {
             // Vérifier si l'élève a un email
@@ -676,7 +676,7 @@ class EleveAdminController extends Controller
             $user = User::create([
                 'name' => $eleve->prenom . ' ' . $eleve->nom,
                 'email' => $email,
-                'password' => Hash::make($request->password),
+                'password' => Hash::make($motDePasse),
                 'role' => 'eleve',
                 'is_active' => true,
             ]);
@@ -684,6 +684,7 @@ class EleveAdminController extends Controller
             $user->assignRole('eleve');
             $eleve->user_id = $user->id;
             $eleve->save();
+            $user->signalerMotDePasseProvisoire($motDePasse, $eleve->matricule);
 
             return redirect()->back()
                 ->with('success', 'Compte utilisateur créé avec succès. Email : ' . $email);
@@ -711,7 +712,9 @@ class EleveAdminController extends Controller
 
         try {
             $eleve->user->password = Hash::make($request->password);
+            $eleve->user->must_change_password = true;
             $eleve->user->save();
+            $eleve->user->tokens()->delete();
 
             // Envoyer un email avec le nouveau mot de passe
             if (!empty($eleve->email)) {
@@ -780,9 +783,8 @@ class EleveAdminController extends Controller
 
         try {
             // Générer un nouveau mot de passe
-            $nouveauMotDePasse = Str::random(10);
-            $eleve->user->password = Hash::make($nouveauMotDePasse);
-            $eleve->user->save();
+            $nouveauMotDePasse = $eleve->user->attribuerMotDePasseProvisoire();
+            $eleve->user->signalerMotDePasseProvisoire($nouveauMotDePasse, $eleve->matricule);
 
             // Envoyer l'email
             Mail::to($eleve->email)->send(new CompteUtilisateurCree(
@@ -849,7 +851,7 @@ class EleveAdminController extends Controller
     {
         $eleve->load([
             'inscriptions' => function($q) {
-                $q->with(['classe.anneeScolaire'])->latest();
+                $q->with(['classe.anneeScolaire'])->orderByDesc('statut')->latest();
             },
             'bulletins' => function($q) {
                 $q->with(['classe', 'anneeScolaire'])->latest();
@@ -957,7 +959,7 @@ class EleveAdminController extends Controller
         try {
             $eleve->load([
                 'inscriptions' => function($q) {
-                    $q->with(['classe.anneeScolaire'])->latest();
+                    $q->with(['classe.anneeScolaire'])->orderByDesc('statut')->latest();
                 },
                 'parents',
                 'absences' => function($q) {
@@ -1053,6 +1055,7 @@ class EleveAdminController extends Controller
             // Récupérer l'inscription de l'élève pour cette année scolaire
             $inscription = Inscription::where('eleve_id', $eleve->id)
                 ->where('annee_scolaire_id', $anneeScolaire->id)
+                ->orderByDesc('statut') // l'inscription active d'abord
                 ->with('classe')
                 ->first();
 
@@ -1083,7 +1086,7 @@ class EleveAdminController extends Controller
             $pdf = Pdf::loadView('eleve.exports.certificat-pdf', compact('eleve', 'anneeScolaire', 'inscription', 'moyenneAnnee', 'mention'));
             $pdf->setPaper('A4', 'landscape');
 
-            $filename = 'certificat_reussite_' . $eleve->matricule . '_' . str_replace('/', '-', $anneeScolaire->nom) . '.pdf';
+            $filename = str_replace(['/', '\\'], '-', 'certificat_reussite_' . $eleve->matricule . '_' . $anneeScolaire->nom) . '.pdf';
 
             return $pdf->download($filename);
 

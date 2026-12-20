@@ -280,7 +280,7 @@ class Eleve extends Model
 
             foreach ($matiereNotes as $note) {
                 $evalCoeff = $note->evaluation->coefficient ?? 1;
-                $sumNoteCoeff += ($note->note * $evalCoeff);
+                $sumNoteCoeff += ($note->note_sur_20 * $evalCoeff);
                 $sumEvalCoeff += $evalCoeff;
             }
 

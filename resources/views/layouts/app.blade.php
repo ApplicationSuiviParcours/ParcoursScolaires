@@ -388,6 +388,20 @@
                             </div>
                             <span class="flex-1 text-xs sm:text-sm font-medium">Gestion Absences</span>
                         </a>
+
+                        <a href="{{ route('enseignant.emploi-du-temps') }}" class="nav-link flex items-center space-x-2 sm:space-x-3 px-3 sm:px-4 py-2 sm:py-3 text-white rounded-lg sm:rounded-xl group {{ request()->routeIs('enseignant.emploi-du-temps') ? 'active bg-white/20' : 'hover:bg-white/10' }}">
+                            <div class="flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 rounded-lg {{ request()->routeIs('enseignant.emploi-du-temps') ? 'bg-white/30' : 'bg-white/10' }} group-hover:bg-white/20 transition-all">
+                                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                            </div>
+                            <span class="flex-1 text-xs sm:text-sm font-medium">Emploi du temps</span>
+                        </a>
+
+                        <a href="{{ route('enseignant.statistiques') }}" class="nav-link flex items-center space-x-2 sm:space-x-3 px-3 sm:px-4 py-2 sm:py-3 text-white rounded-lg sm:rounded-xl group {{ request()->routeIs('enseignant.statistiques') ? 'active bg-white/20' : 'hover:bg-white/10' }}">
+                            <div class="flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 rounded-lg {{ request()->routeIs('enseignant.statistiques') ? 'bg-white/30' : 'bg-white/10' }} group-hover:bg-white/20 transition-all">
+                                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6H5v6h4zm5 0V9h-4v10h4zm5 0V5h-4v14h4z" /></svg>
+                            </div>
+                            <span class="flex-1 text-xs sm:text-sm font-medium">Statistiques</span>
+                        </a>
                     @endif
 
                     <!-- PARENT MENU -->
@@ -586,6 +600,7 @@
                     <div class="flex items-center space-x-1 sm:space-x-2 md:space-x-3 lg:space-x-4">
 
                         <!-- Barre de recherche (Cachée sur très petit mobile) -->
+                        @if(auth()->user()?->isAdmin())
                         <form action="{{ route('search') }}" method="GET" class="relative hidden md:block">
                             <input type="text" name="q" value="{{ request('q') }}" placeholder="Rechercher..."
                                 class="w-32 sm:w-48 md:w-64 lg:w-80 pl-8 sm:pl-10 pr-12 py-1.5 sm:py-2 border border-gray-200 dark:border-gray-700 rounded-lg sm:rounded-xl text-xs sm:text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-blue-900 transition-all placeholder:text-gray-400 dark:placeholder:text-gray-500">
@@ -596,6 +611,7 @@
                                 OK
                             </button>
                         </form>
+                        @endif
 
                         <!-- Theme Toggle -->
                         <button id="theme-toggle" type="button" class="p-1.5 sm:p-2 text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-all focus:outline-none">
@@ -806,6 +822,7 @@
             <!-- Zone de contenu -->
             <div class="p-2 sm:p-3 md:p-4 lg:p-6 xl:p-8 overflow-x-hidden">
                 <!-- Messages Flash -->
+                @include('partials.mots-de-passe-provisoires')
                 @if (session('success'))
                     <div class="mb-4 p-4 rounded-lg bg-green-100 border-l-4 border-green-500 text-green-700 shadow-sm flex items-center justify-between" x-data="{ show: true }" x-show="show" x-transition.duration.500ms>
                         <div class="flex items-center">

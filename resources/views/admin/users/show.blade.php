@@ -501,6 +501,16 @@
                                 </button>
                             </form>
 
+                            <!-- Nouveau mot de passe provisoire -->
+                            <form action="{{ route('admin.users.reset-password', $user) }}" method="POST" class="inline">
+                                @csrf
+                                <button type="submit"
+                                        class="px-3 sm:px-4 md:px-5 py-1.5 sm:py-2 md:py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-lg sm:rounded-xl shadow-md text-xs sm:text-sm"
+                                        onclick="return confirm('Générer un nouveau mot de passe provisoire ? L\'ancien ne fonctionnera plus.')">
+                                    Nouveau mot de passe
+                                </button>
+                            </form>
+
                             <!-- Renvoyer l'email de vérification (si non vérifié) -->
                             @if(!$user->email_verified_at && auth()->user()->isAdmin())
                                 <form action="{{ route('verification.resend', $user) }}" method="POST" class="inline">

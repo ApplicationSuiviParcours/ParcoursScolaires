@@ -108,7 +108,7 @@ class AnneeScolaireController extends Controller
         // Charger les relations avec comptage
         $anneeScolaire->load([
             'inscriptions' => function ($query) {
-                $query->with(['eleve', 'classe'])->latest()->limit(10);
+                $query->with(['eleve', 'classe'])->orderByDesc('statut')->latest()->limit(10);
             },
             'evaluations' => function ($query) {
                 $query->with(['classe', 'matiere'])->latest()->limit(10);

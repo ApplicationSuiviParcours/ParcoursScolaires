@@ -206,25 +206,7 @@
                                         @if($bulletin->moyenne_classe)
                                             {{ number_format($bulletin->moyenne_classe, 2) }}
                                         @else
-                                            @php
-                                                // Utiliser notesDirectes au lieu de notesBulletin
-                                                $notesDirectes = $bulletin->notesDirectes ?? collect([]);
-                                                if($notesDirectes->count() > 0) {
-                                                    $totalNotes = 0;
-                                                    $compteur = 0;
-                                                    foreach($notesDirectes as $note) {
-                                                        $totalNotes += $note->note;
-                                                        $compteur++;
-                                                    }
-                                                    if($compteur > 0) {
-                                                        echo number_format($totalNotes / $compteur, 2);
-                                                    } else {
-                                                        echo '-';
-                                                    }
-                                                } else {
-                                                    echo '-';
-                                                }
-                                            @endphp
+                                            -
                                         @endif
                                         <span class="text-sm font-normal text-gray-500">/20</span>
                                     </p>
@@ -244,21 +226,7 @@
                                     @php
                                         $moyenneEleve = $bulletin->moyenne_generale ?? 0;
                                         $moyenneClasse = $bulletin->moyenne_classe ?? 0;
-                                        
-                                        // Utiliser notesDirectes au lieu de notesBulletin
-                                        $notesDirectes = $bulletin->notesDirectes ?? collect([]);
-                                        if($moyenneClasse == 0 && $notesDirectes->count() > 0) {
-                                            $totalNotes = 0;
-                                            $compteur = 0;
-                                            foreach($notesDirectes as $note) {
-                                                $totalNotes += $note->note;
-                                                $compteur++;
-                                            }
-                                            if($compteur > 0) {
-                                                $moyenneClasse = round($totalNotes / $compteur, 2);
-                                            }
-                                        }
-                                        
+
                                         $ecart = $moyenneEleve - $moyenneClasse;
                                         $ecartColor = $ecart >= 0 ? 'text-green-600' : 'text-red-600';
                                     @endphp
@@ -301,44 +269,13 @@
                     </h4>
 
                     @php
-                        // Utiliser notesDirectes au lieu de notesBulletin
-                        $notesDirectes = $bulletin->notesDirectes ?? collect([]);
+                        $detail = $bulletin->detail_calcul;
+                        $notesParMatiere = $detail['matieres'];
+                        $totalPoints = $detail['total_points'];
+                        $totalCoeffs = $detail['total_coefficients'];
                     @endphp
 
-                    @if($notesDirectes->count() > 0)
-                        @php
-                            // Regrouper les notes par matière
-                            $notesParMatiere = [];
-                            $totalPoints = 0;
-                            $totalCoeffs = 0;
-                            
-                            foreach($notesDirectes as $note) {
-                                if($note->evaluation && $note->evaluation->matiere) {
-                                    $matiereId = $note->evaluation->matiere->id;
-                                    $coefficient = $note->evaluation->coefficient ?? 1;
-                                    
-                                    if(!isset($notesParMatiere[$matiereId])) {
-                                        $notesParMatiere[$matiereId] = [
-                                            'nom' => $note->evaluation->matiere->nom,
-                                            'coefficient' => $coefficient,
-                                            'notes' => collect(),
-                                            'total' => 0,
-                                            'count' => 0,
-                                            'total_pondere' => 0
-                                        ];
-                                    }
-                                    
-                                    $notesParMatiere[$matiereId]['notes']->push($note);
-                                    $notesParMatiere[$matiereId]['total'] += $note->note;
-                                    $notesParMatiere[$matiereId]['total_pondere'] += $note->note * $coefficient;
-                                    $notesParMatiere[$matiereId]['count']++;
-                                    
-                                    $totalPoints += $note->note * $coefficient;
-                                    $totalCoeffs += $coefficient;
-                                }
-                            }
-                        @endphp
-
+                    @if(count($notesParMatiere) > 0)
                         <div class="overflow-hidden border border-gray-200 rounded-xl">
                             <table class="min-w-full divide-y divide-gray-200">
                                 <thead class="bg-blue-900">
@@ -353,7 +290,7 @@
                                 <tbody class="bg-white divide-y divide-gray-200">
                                     @foreach($notesParMatiere as $matiereId => $matiereData)
                                         @php
-                                            $moyenneMatiere = $matiereData['count'] > 0 ? round($matiereData['total'] / $matiereData['count'], 2) : 0;
+                                            $moyenneMatiere = $matiereData['moyenne'];
                                             $noteClass = $moyenneMatiere >= 16 ? 'bg-green-100 text-green-800' : 
                                                         ($moyenneMatiere >= 14 ? 'bg-blue-100 text-blue-800' : 
                                                         ($moyenneMatiere >= 10 ? 'bg-yellow-100 text-yellow-800' : 
@@ -363,9 +300,9 @@
                                             <td class="px-6 py-4 whitespace-nowrap">
                                                 <div class="flex items-center">
                                                     <div class="flex items-center justify-center w-8 h-8 mr-3 rounded-lg shadow-md bg-blue-900">
-                                                        <span class="text-xs font-bold text-white">{{ substr($matiereData['nom'], 0, 2) }}</span>
+                                                        <span class="text-xs font-bold text-white">{{ substr($matiereData['matiere_nom'], 0, 2) }}</span>
                                                     </div>
-                                                    <span class="font-medium text-gray-900">{{ $matiereData['nom'] }}</span>
+                                                    <span class="font-medium text-gray-900">{{ $matiereData['matiere_nom'] }}</span>
                                                 </div>
                                             </td>
                                             <td class="px-6 py-4 whitespace-nowrap">
@@ -377,13 +314,13 @@
                                                 <div class="flex flex-wrap gap-2">
                                                     @foreach($matiereData['notes'] as $note)
                                                         @php
-                                                            $couleurNote = $note->note >= 16 ? 'green' : 
-                                                                          ($note->note >= 14 ? 'blue' : 
-                                                                          ($note->note >= 10 ? 'yellow' : 'red'));
+                                                            $couleurNote = $note['valeur'] >= 16 ? 'green' : 
+                                                                          ($note['valeur'] >= 14 ? 'blue' : 
+                                                                          ($note['valeur'] >= 10 ? 'yellow' : 'red'));
                                                         @endphp
                                                         <span class="inline-flex items-center px-2 py-1 text-xs font-semibold bg-{{ $couleurNote }}-100 text-{{ $couleurNote }}-800 rounded-md" 
-                                                              title="{{ $note->evaluation->type }} du {{ $note->evaluation->date_evaluation?->format('d/m/Y') }}">
-                                                            {{ number_format($note->note, 1) }}
+                                                              title="{{ $note['type'] }} du {{ $note['date']?->format('d/m/Y') }}">
+                                                            {{ number_format($note['valeur'], 1) }}
                                                         </span>
                                                     @endforeach
                                                 </div>
@@ -395,7 +332,7 @@
                                             </td>
                                             <td class="max-w-xs px-6 py-4 text-sm text-gray-600">
                                                 @php
-                                                    $appreciation = $matiereData['notes']->first()->pivot->appreciation ?? $matiereData['notes']->first()->observation ?? null;
+                                                    $appreciation = $matiereData['notes'][0]['appreciation'] ?? null;
                                                     if (!$appreciation) {
                                                         if ($moyenneMatiere >= 18) $appreciation = 'Excellent';
                                                         elseif ($moyenneMatiere >= 16) $appreciation = 'Très bien';

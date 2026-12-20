@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\CalculBulletinService;
+use App\Models\EmploiDuTemps;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Enseignant;
@@ -178,5 +180,77 @@ class EnseignantController extends Controller
         }
 
         return view('enseignant.profil', compact('enseignant'));
+    }
+
+    /**
+     * Affiche l'emploi du temps de l'enseignant pour l'année en cours
+     */
+    public function emploiDuTemps()
+    {
+        $enseignant = $this->getEnseignantConnecte();
+
+        if (!$enseignant) {
+            return redirect('/')
+                ->with('error', 'Aucun profil enseignant associé à votre compte.');
+        }
+
+        $emplois = EmploiDuTemps::query()->where('enseignant_id', $enseignant->id)
+            ->whereHas('anneeScolaire', fn ($q) => $q->where('active', true))
+            ->with(['classe', 'matiere'])
+            ->orderBy('jour')
+            ->orderBy('heure_debut')
+            ->get();
+
+        return view('enseignant.emploi-du-temps', compact('emplois', 'enseignant'));
+    }
+
+    /**
+     * Statistiques des notes de l'enseignant, par classe et matière, pour l'année en cours
+     */
+    public function statistiques(Request $request, CalculBulletinService $calcul)
+    {
+        $enseignant = $this->getEnseignantConnecte();
+
+        if (!$enseignant) {
+            return redirect('/')
+                ->with('error', 'Aucun profil enseignant associé à votre compte.');
+        }
+
+        $periodes = ['Trimestre 1', 'Trimestre 2', 'Trimestre 3'];
+        $periode = in_array($request->get('periode'), $periodes, true) ? $request->get('periode') : null;
+
+        $evaluations = Evaluation::query()->where('enseignant_id', $enseignant->id)
+            ->whereHas('anneeScolaire', fn ($q) => $q->where('active', true))
+            ->when($periode, fn ($q) => $q->where('periode', $periode))
+            ->with(['classe', 'matiere', 'notes.evaluation'])
+            ->get();
+
+        $lignes = $evaluations
+            ->groupBy(fn (Evaluation $e) => $e->classe_id . '-' . $e->matiere_id)
+            ->map(fn ($groupe) => [
+                'classe' => $groupe->first()->classe?->nom ?? 'N/A',
+                'matiere' => $groupe->first()->matiere?->nom ?? 'N/A',
+                'evaluations' => $groupe->count(),
+            ] + $this->resumeNotes($groupe->flatMap->notes, $calcul))
+            ->sortBy(fn ($ligne) => [$ligne['classe'], $ligne['matiere']])
+            ->values();
+
+        $total = ['evaluations' => $evaluations->count()] + $this->resumeNotes($evaluations->flatMap->notes, $calcul);
+
+        return view('enseignant.statistiques', compact('enseignant', 'lignes', 'total', 'periodes', 'periode'));
+    }
+
+    /** Résumé sur 20 d'un ensemble de notes */
+    private function resumeNotes($notes, CalculBulletinService $calcul): array
+    {
+        $valeurs = $notes->map(fn (Note $note) => $note->note_sur_20);
+
+        return [
+            'notes' => $notes->count(),
+            'moyenne' => $notes->isEmpty() ? null : round($calcul->moyenneMatiere($notes), 2),
+            'min' => $valeurs->min(),
+            'max' => $valeurs->max(),
+            'reussite' => $notes->isEmpty() ? null : round($valeurs->filter(fn ($v) => $v >= 10)->count() * 100 / $notes->count()),
+        ];
     }
 }

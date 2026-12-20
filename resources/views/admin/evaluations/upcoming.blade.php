@@ -29,7 +29,7 @@
                 <div class="space-y-4">
                     @foreach($evaluations as $evaluation)
                     @php
-                        $jours = \Carbon\Carbon::parse($evaluation->date_evaluation)->diffInDays(now());
+                        $jours = (int) today()->diffInDays($evaluation->date_evaluation);
                         $label = $jours == 0 ? "Aujourd'hui" : ($jours == 1 ? "Demain" : "Dans {$jours} jours");
                         $color = $jours <= 3 ? 'red' : ($jours <= 7 ? 'yellow' : 'green');
                     @endphp

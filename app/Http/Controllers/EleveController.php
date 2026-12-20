@@ -420,19 +420,9 @@ class EleveController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        // Pour chaque bulletin, récupérer les notes directement depuis les évaluations
+        // Détail des moyennes par matière de chaque bulletin
         foreach ($bulletins as $bulletin) {
-            $notes = Note::query()->where('eleve_id', $bulletin->eleve_id)
-                ->whereHas('evaluation', function($q) use ($bulletin) {
-                    $q->where('annee_scolaire_id', $bulletin->annee_scolaire_id)
-                      ->where('classe_id', $bulletin->classe_id)
-                      ->where('periode', $bulletin->periode);
-                })
-                ->with(['evaluation.matiere', 'evaluation.classe'])
-                ->get();
-            
-            // Stocker les notes dans une propriété temporaire pour la vue
-            $bulletin->setAttribute('notesDirectes', $notes);
+            $bulletin->setAttribute('detail_calcul', app(\App\Services\CalculBulletinService::class)->pourBulletin($bulletin));
         }
 
         $anneesScolaires = AnneeScolaire::query()->orderBy('nom', 'desc')->get();
@@ -599,7 +589,7 @@ class EleveController extends Controller
         // MODIFICATION: Ne pas charger 'classe' directement
         $eleve->load([
             'inscriptions' => function($q) {
-                $q->with(['classe.anneeScolaire'])->latest();
+                $q->with(['classe.anneeScolaire'])->orderByDesc('statut')->latest();
             },
             'parents',
             'notes' => function($q) {
@@ -958,7 +948,7 @@ class EleveController extends Controller
         // MODIFICATION: Charger les relations sans 'classe' directe
         $eleve->load([
             'inscriptions' => function($q) {
-                $q->with(['classe.anneeScolaire'])->latest();
+                $q->with(['classe.anneeScolaire'])->orderByDesc('statut')->latest();
             },
             'parents',
             'notes' => function($q) {
@@ -1100,6 +1090,7 @@ class EleveController extends Controller
         // Récupérer l'inscription de l'élève pour cette année scolaire
         $inscription = \App\Models\Inscription::where('eleve_id', $eleve->id)
             ->where('annee_scolaire_id', $anneeScolaire->id)
+            ->orderByDesc('statut') // l'inscription active d'abord
             ->with('classe')
             ->first();
 
@@ -1130,7 +1121,7 @@ class EleveController extends Controller
         $pdf = Pdf::loadView('eleve.exports.certificat-pdf', compact('eleve', 'anneeScolaire', 'inscription', 'moyenneAnnee', 'mention'));
         $pdf->setPaper('A4', 'landscape');
 
-        $filename = 'certificat_reussite_' . $eleve->matricule . '_' . str_replace('/', '-', $anneeScolaire->nom) . '.pdf';
+        $filename = str_replace(['/', '\\'], '-', 'certificat_reussite_' . $eleve->matricule . '_' . $anneeScolaire->nom) . '.pdf';
 
         return $pdf->download($filename);
     }

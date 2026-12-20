@@ -118,7 +118,7 @@ class ParentAdminController extends Controller
             $email = strtolower($request->prenom . '.' . $request->nom . '_' . rand(100, 999) . '@parent.scolaireparcours.com');
         }
 
-        $motDePasse = Str::random(10);
+        $motDePasse = User::genererMotDePasseProvisoire();
 
         $user = User::create([
             'name'      => $request->prenom . ' ' . $request->nom,
@@ -131,6 +131,7 @@ class ParentAdminController extends Controller
         $user->assignRole('parent');
         $parent->user_id = $user->id;
         $parent->save();
+        $user->signalerMotDePasseProvisoire($motDePasse, $parent->matricule);
 
         // Envoi de l'email avec les identifiants
         // On n'envoie que si le parent a une vraie adresse email (pas une adresse fictive générée)
@@ -194,7 +195,7 @@ class ParentAdminController extends Controller
         // On charge les élèves avec leurs inscriptions pour pouvoir utiliser classe_actuelle
         $relations = EleveParent::query()->with(['eleve' => function($query) {
                 $query->with(['inscriptions' => function($q) {
-                    $q->with('classe')->latest();
+                    $q->with('classe')->orderByDesc('statut')->latest();
                 }]);
             }])
             ->where('parent_eleve_id', $parent->id)

@@ -12,11 +12,11 @@ use App\Http\Controllers\Api\AuthController;
 
 // Public routes
 Route::post('/login', [AuthController::class, 'login']);
-Route::post('/register', [AuthController::class, 'register']); // TODO: implement if needed
 
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware(['auth:sanctum', 'mot-de-passe.definitif'])->group(function () {
     Route::get('/user', [AuthController::class, 'user']);
     Route::post('/logout', [AuthController::class, 'logout']);
+    Route::post('/change-password', [AuthController::class, 'changePassword']);
 
     // Notifications
     Route::get('/notifications', [\App\Http\Controllers\Api\NotificationController::class, 'index']);
@@ -29,7 +29,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // -------------------------------------------------------
     // Parent APIs
     // -------------------------------------------------------
-    Route::prefix('parent')->middleware('role:parent')->group(function () {
+    Route::prefix('parent')->middleware(['role:parent', 'enfant.du.parent'])->group(function () {
         Route::get('/dashboard', [\App\Http\Controllers\Api\Parent\DashboardController::class, 'index']);
         Route::get('/enfants', [\App\Http\Controllers\Api\Parent\EnfantsController::class, 'index']);
 

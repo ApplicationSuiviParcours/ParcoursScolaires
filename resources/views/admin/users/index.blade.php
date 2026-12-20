@@ -27,41 +27,6 @@
                 </div>
             @endif
 
-            {{-- Affichage du mot de passe généré (UNE SEULE FOIS) --}}
-            @if(session('generated_password'))
-                <div id="password-alert" class="mb-4 bg-amber-50 border-2 border-amber-400 rounded-xl shadow-lg p-4 animate-fade-in-down" role="alert">
-                    <div class="flex items-start gap-3">
-                        <div class="flex-shrink-0 mt-0.5">
-                            <svg class="w-6 h-6 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
-                            </svg>
-                        </div>
-                        <div class="flex-1">
-                            <p class="font-bold text-amber-800 text-sm">⚠️ Mot de passe généré automatiquement — À transmettre à l'utilisateur !</p>
-                            <p class="text-xs text-amber-700 mt-1">Compte : <strong>{{ session('new_user_email') }}</strong></p>
-                            <div class="flex items-center gap-3 mt-2">
-                                <div class="flex-1 bg-white border-2 border-amber-300 rounded-lg px-4 py-2 font-mono text-base font-bold text-gray-800 tracking-widest select-all" id="generated-pwd">
-                                    {{ session('generated_password') }}
-                                </div>
-                                <button onclick="copyPassword()" id="copy-btn"
-                                    class="px-3 py-2 bg-amber-500 hover:bg-amber-600 text-white text-xs font-medium rounded-lg transition-all duration-200 flex items-center gap-1.5 whitespace-nowrap">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
-                                    </svg>
-                                    Copier
-                                </button>
-                            </div>
-                            <p class="text-xs text-amber-600 mt-2">🔒 Ce mot de passe ne sera plus affiché. Notez-le ou transmettez-le maintenant.</p>
-                        </div>
-                        <button onclick="document.getElementById('password-alert').remove()" class="text-amber-400 hover:text-amber-600 flex-shrink-0">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-                            </svg>
-                        </button>
-                    </div>
-                </div>
-            @endif
-
             @if(session('error'))
                 <div class="mb-4 bg-red-100 border-l-4 border-red-500 text-red-700 px-3 sm:px-4 py-2 sm:py-3 rounded-lg shadow-md animate-fade-in-down" role="alert">
                     <div class="flex items-center">
@@ -107,6 +72,10 @@
                         Gérez tous les utilisateurs du système
                     </p>
                 </div>
+                <a href="{{ route('admin.users.export') }}"
+                    class="inline-flex items-center justify-center sm:ml-auto px-4 sm:px-5 py-2 sm:py-2.5 md:py-3 bg-green-600 hover:bg-green-700 text-white text-xs sm:text-sm font-medium rounded-xl shadow-lg">
+                    Exporter (Excel)
+                </a>
                 <a href="{{ route('admin.users.create') }}"
                     class="group inline-flex items-center justify-center px-4 sm:px-5 md:px-6 py-2 sm:py-2.5 md:py-3 bg-blue-900 hover:from-emerald-600 hover:to-green-700 text-white text-xs sm:text-sm font-medium rounded-xl shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-300">
                     <svg class="w-4 h-4 sm:w-5 sm:h-5 mr-1.5 sm:mr-2 group-hover:rotate-90 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">

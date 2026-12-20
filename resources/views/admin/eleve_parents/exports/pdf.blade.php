@@ -124,15 +124,15 @@
     <div class="stats">
         <div class="stat-box">
             <h3>Total relations</h3>
-            <div class="number">{{ $stats['total'] }}</div>
+            <div class="number">{{ $stats['total_relations'] }}</div>
         </div>
         <div class="stat-box">
             <h3>Élèves concernés</h3>
-            <div class="number">{{ $stats['eleves'] }}</div>
+            <div class="number">{{ $stats['eleves_avec_parents'] }}</div>
         </div>
         <div class="stat-box">
             <h3>Parents actifs</h3>
-            <div class="number">{{ $stats['parents'] }}</div>
+            <div class="number">{{ $stats['parents_avec_eleves'] }}</div>
         </div>
     </div>
 

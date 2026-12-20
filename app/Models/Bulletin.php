@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -11,6 +12,7 @@ use App\Models\Eleve;
 use App\Models\Classe;
 use App\Models\AnneeScolaire;
 use App\Models\Note;
+use Illuminate\Support\Facades\Auth;
 
 /**
  * @property int $id
@@ -77,6 +79,21 @@ class Bulletin extends Model
         'date_bulletin',
         'status',
     ];
+
+    /**
+     * Seuls les administrateurs voient les bulletins non publiés.
+     * Le filtre est global pour qu'aucun écran parent ou élève ne puisse l'oublier.
+     */
+    protected static function booted(): void
+    {
+        static::addGlobalScope('visibilite', function (Builder $query) {
+            $user = Auth::user();
+
+            if ($user instanceof User && !$user->isAdmin()) {
+                $query->where($query->qualifyColumn('status'), 'publie');
+            }
+        });
+    }
 
     /**
      * Vérifie si le bulletin est validé

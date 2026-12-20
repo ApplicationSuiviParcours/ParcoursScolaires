@@ -171,7 +171,7 @@
                                             class="text-blue-900 font-bold text-sm md:text-base">{{ substr($absence->matiere->code ?? 'MT', 0, 3) }}</span>
                                     </div>
                                     <div>
-                                        <p class="text-base md:text-lg font-bold text-gray-800">{{ $absence->matiere->nom }}
+                                        <p class="text-base md:text-lg font-bold text-gray-800">{{ $absence->matiere->nom ?? 'Matière non précisée' }}
                                         </p>
                                         <p class="text-xs md:text-sm text-gray-600">Code:
                                             {{ $absence->matiere->code ?? 'N/A' }}</p>
@@ -206,7 +206,7 @@
                                         <p><span class="font-medium">Horaire:</span> Journée complète</p>
                                     @endif
                                     <p class="hidden sm:block"><span class="font-medium">Année scolaire:</span>
-                                        {{ $absence->anneeScolaire->nom }}</p>
+                                        {{ $absence->anneeScolaire->nom ?? '—' }}</p>
                                 </div>
                             </div>
 

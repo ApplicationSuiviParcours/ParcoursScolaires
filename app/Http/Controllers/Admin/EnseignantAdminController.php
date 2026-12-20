@@ -102,7 +102,7 @@ class EnseignantAdminController extends Controller
                     $email = strtolower($request->prenom . '.' . $request->nom . '_' . rand(100, 999) . '@enseignant.scolaireparcours.com');
                 }
 
-                $motDePasse = Str::random(10);
+                $motDePasse = User::genererMotDePasseProvisoire();
 
                 $user = User::create([
                     'name'      => $request->prenom . ' ' . $request->nom,
@@ -114,6 +114,7 @@ class EnseignantAdminController extends Controller
 
                 $user->assignRole('enseignant');
                 $validated['user_id'] = $user->id;
+                $user->signalerMotDePasseProvisoire($motDePasse, $validated['matricule']);
 
                 // Envoi de l'email avec les identifiants
                 // On n'envoie que si l'enseignant a une vraie adresse email (pas une adresse fictive générée)

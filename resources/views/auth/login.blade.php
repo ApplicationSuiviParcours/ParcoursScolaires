@@ -12,7 +12,7 @@
             </div>
         </div>
         <h2 class="text-2xl font-extrabold text-gray-900">Connexion </h2>
-        <p class="mt-1 text-sm text-gray-500">Saisissez seulement votre numéro matricule</p>
+        <p class="mt-1 text-sm text-gray-500">Saisissez votre matricule et votre mot de passe</p>
     </div>
 
     <form method="POST" action="{{ route('login') }}" class="space-y-4">
@@ -42,7 +42,25 @@
                 >
             </div>
             <x-input-error :messages="$errors->get('credential')" class="mt-1" />
-            <p class="mt-1 text-xs text-gray-500 italic">Pas de mot de passe requis pour les matricules</p>
+        </div>
+
+        <div>
+            <label for="password" class="block mb-1 text-sm font-semibold text-gray-700">
+                Mot de passe :
+            </label>
+            <input
+                id="password"
+                type="password"
+                name="password"
+                required
+                autocomplete="current-password"
+                class="px-4 w-full py-3 border-2 border-gray-200 rounded-xl text-gray-800 focus:border-green-500 focus:ring-4 focus:ring-green-100 transition-all outline-none bg-gray-50 hover:bg-white text-base"
+            >
+            <x-input-error :messages="$errors->get('password')" class="mt-1" />
+            <p class="mt-1 text-xs text-gray-500">
+                Première connexion ? Demandez votre mot de passe provisoire à l'établissement.
+                <a href="{{ route('password.request') }}" class="font-medium text-blue-900 hover:underline">Mot de passe oublié ?</a>
+            </p>
         </div>
 
         <!-- Se souvenir de moi -->

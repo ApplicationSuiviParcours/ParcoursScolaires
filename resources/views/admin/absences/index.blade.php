@@ -296,7 +296,7 @@
                                     <div class="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center mr-2 flex-shrink-0">
                                         <span class="text-blue-900 font-bold text-[10px] md:text-xs">{{ substr($absence->matiere->code ?? 'MT', 0, 3) }}</span>
                                     </div>
-                                    <span class="text-sm font-medium text-gray-900 truncate">{{ $absence->matiere->nom }}</span>
+                                    <span class="text-sm font-medium text-gray-900 truncate">{{ $absence->matiere->nom ?? 'Matière non précisée' }}</span>
                                 </div>
                             </td>
                             <td class="px-3 md:px-6 py-3 md:py-4 whitespace-nowrap">

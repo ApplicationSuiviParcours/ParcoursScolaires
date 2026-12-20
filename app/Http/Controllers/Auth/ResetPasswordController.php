@@ -26,4 +26,14 @@ class ResetPasswordController extends Controller
      * @var string
      */
     protected $redirectTo = '/dashboard';
+
+    /**
+     * Le mot de passe est choisi par l'utilisateur : il n'est plus provisoire.
+     */
+    protected function setUserPassword($user, $password)
+    {
+        $user->password = $password; // haché par le cast
+        $user->must_change_password = false;
+        $user->tokens()->delete();
+    }
 }

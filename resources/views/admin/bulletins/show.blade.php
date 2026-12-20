@@ -52,6 +52,12 @@
                 </p>
             </div>
             <div class="flex flex-col sm:flex-row justify-center md:justify-end space-y-3 sm:space-y-0 sm:space-x-3 animate-fade-in-right">
+                <form action="{{ route('admin.bulletins.publication', $bulletin) }}" method="POST">
+                    @csrf @method('PATCH')
+                    <button type="submit" class="w-full inline-flex items-center justify-center px-4 py-2.5 md:px-5 {{ $bulletin->isPublished() ? 'bg-gray-500 hover:bg-gray-600' : 'bg-emerald-600 hover:bg-emerald-700' }} text-white font-medium rounded-xl transition-all duration-300 text-sm">
+                        {{ $bulletin->isPublished() ? 'Dépublier' : 'Publier' }}
+                    </button>
+                </form>
                 <a href="{{ route('admin.bulletins.edit', $bulletin) }}"
                    class="group relative inline-flex items-center justify-center px-4 py-2.5 md:px-5 bg-yellow-500 hover:bg-yellow-600 text-white font-medium rounded-xl transition-all duration-300 transform hover:scale-105 hover:shadow-xl overflow-hidden text-sm">
                     <span class="absolute inset-0 bg-white opacity-0 group-hover:opacity-20 transition-opacity duration-300"></span>
@@ -264,7 +270,7 @@
                                                     $noteValue = is_object($note) ? ($note->note ?? $note->valeur ?? 0) :
                                                                 (is_array($note) ? ($note['note'] ?? $note['valeur'] ?? 0) : 0);
                                                     $evaluation = is_object($note) ? ($note->evaluation ?? null) : (is_array($note) ? ($note['evaluation'] ?? null) : null);
-                                                    $evalType = $evaluation ? ($evaluation->type ?? 'Eval') : 'Eval';
+                                                    $evalType = is_array($note) ? ($note['type'] ?? 'Eval') : ($evaluation->type ?? 'Eval');
                                                 @endphp
                                                 <div class="flex items-center justify-between bg-gray-50 rounded-lg px-2 py-1.5 md:px-3 md:py-2">
                                                     <div class="flex items-center gap-1 md:gap-2">

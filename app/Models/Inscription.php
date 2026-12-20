@@ -4,7 +4,9 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Validation\ValidationException;
 
 /**
  * @property int $id
@@ -52,6 +54,9 @@ class Inscription extends Model
 {
     use HasFactory;
 
+    /** Valeurs de statut considérées comme actives */
+    public const STATUTS_ACTIFS = ['inscrit', 'active', '1'];
+
     protected $fillable = [
         'eleve_id',
         'classe_id',
@@ -66,6 +71,40 @@ class Inscription extends Model
     protected $casts = [
         'date_inscription' => 'datetime',
     ];
+
+    public function scopeActives(Builder $query): Builder
+    {
+        return $query->whereIn('statut', self::STATUTS_ACTIFS);
+    }
+
+    public function estActive(): bool
+    {
+        return in_array((string) ($this->statut ?? 'inscrit'), self::STATUTS_ACTIFS, true);
+    }
+
+    /**
+     * Refuse une deuxième inscription active pour le même élève la même année.
+     */
+    private function refuserDoublon(): void
+    {
+        if (!$this->estActive()) {
+            return;
+        }
+
+        $existante = static::query()->actives()
+            ->where('eleve_id', $this->eleve_id)
+            ->where('annee_scolaire_id', $this->annee_scolaire_id)
+            ->when($this->exists, fn ($q) => $q->whereKeyNot($this->getKey()))
+            ->with('classe')
+            ->first();
+
+        if ($existante) {
+            throw ValidationException::withMessages([
+                'eleve_id' => 'Cet élève a déjà une inscription active cette année, dans la classe '
+                    . ($existante->classe?->nom ?? '?') . '. Désactivez-la avant de l\'inscrire ailleurs.',
+            ]);
+        }
+    }
 
     public function eleve(): BelongsTo
     {
@@ -90,11 +129,10 @@ class Inscription extends Model
     {
         parent::boot();
 
+        static::saving(fn (Inscription $inscription) => $inscription->refuserDoublon());
+
         static::saved(function ($inscription) {
-            // Liste des statuts considérés comme "actifs"
-            $statutsActifs = ['inscrit', 'active', '1'];
-            
-            if ($inscription->eleve && in_array($inscription->statut, $statutsActifs, false)) {
+            if ($inscription->eleve && $inscription->estActive()) {
                 $inscription->eleve->update(['classe_id' => $inscription->classe_id]);
             }
         });

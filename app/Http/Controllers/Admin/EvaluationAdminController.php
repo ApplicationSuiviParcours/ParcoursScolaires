@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Exports\NotesEvaluationExport;
+use Maatwebsite\Excel\Facades\Excel;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Evaluation;
@@ -232,14 +234,8 @@ class EvaluationAdminController extends Controller
      */
     public function export(Evaluation $evaluation)
     {
-        // Vérification que l'enseignant connecté est bien le propriétaire
-        if ($evaluation->enseignant_id !== Auth::id()) {
-            return redirect()->route('admin.evaluations.index')
-                ->with('error', 'Vous n\'êtes pas autorisé à exporter cette évaluation.');
-        }
+        $export = new NotesEvaluationExport($evaluation);
 
-        $evaluation->load(['notes.eleve', 'classe', 'matiere']);
-        
-        return redirect()->back()->with('info', 'Fonctionnalité d\'export en cours de développement.');
+        return Excel::download($export, $export->nomFichier());
     }
 }
