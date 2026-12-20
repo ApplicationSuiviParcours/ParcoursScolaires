@@ -386,6 +386,24 @@ class PaiementTest extends TestCase
         $this->assertModelExists($reinscrire());
     }
 
+    public function test_le_comptable_et_le_super_administrateur_se_connectent_par_le_formulaire(): void
+    {
+        auth()->logout();
+        Role::firstOrCreate(['name' => 'super_admin', 'guard_name' => 'web']);
+        $super = User::factory()->create(['is_active' => true]);
+        $super->assignRole('super_admin');
+        $entrer = fn (User $u, string $role) => $this->post('/login', ['role' => $role, 'credential' => $u->email, 'password' => 'password']);
+
+        foreach ([$this->comptable, $this->admin, $super] as $user) {
+            $entrer($user, 'administrateur')->assertSessionHasNoErrors();
+            $this->assertAuthenticatedAs($user);
+            $this->post('/logout');
+        }
+
+        $entrer($this->compte('parent'), 'administrateur')->assertSessionHasErrors('credential');
+        $this->assertGuest();
+    }
+
     public function test_montants_en_lettres(): void
     {
         foreach ([0 => 'zéro', 21 => 'vingt et un', 71 => 'soixante et onze', 80 => 'quatre-vingts', 81 => 'quatre-vingt-un', 91 => 'quatre-vingt-onze', 100 => 'cent', 200 => 'deux cents', 201 => 'deux cent un',

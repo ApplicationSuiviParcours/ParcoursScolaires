@@ -20,8 +20,8 @@
         </div>
     @endif
 
-    <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
-        <section class="xl:col-span-2 bg-white rounded-xl border border-gray-200 shadow-sm">
+    <div class="grid grid-cols-1 2xl:grid-cols-3 gap-6">
+        <section class="2xl:col-span-2 bg-white rounded-xl border border-gray-200 shadow-sm">
             <h2 class="px-5 py-4 text-base font-bold text-gray-900 border-b border-gray-200">Recouvrement par classe</h2>
             <div class="overflow-x-auto">
                 <table class="w-full text-sm text-left text-gray-800">

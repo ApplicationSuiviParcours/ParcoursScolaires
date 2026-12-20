@@ -19,8 +19,8 @@
         'Réductions' => $situation['reduction'] ? $ecole->montant($situation['reduction']) : null, 'Avance' => $situation['avance'] > 0 ? $ecole->montant($situation['avance']) : null,
     ])])
 
-    <div class="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
-        <div class="xl:col-span-2 space-y-6">
+    <div class="grid grid-cols-1 2xl:grid-cols-3 gap-6 items-start">
+        <div class="2xl:col-span-2 space-y-6">
             <section class="bg-white rounded-xl border border-gray-200 shadow-sm" x-data="{ reduire: null }">
                 <h2 class="px-5 py-4 text-base font-bold text-gray-900 border-b border-gray-200">Frais</h2>
                 @error('frais')<p class="px-5 pt-3 text-sm text-red-600">{{ $message }}</p>@enderror
@@ -92,7 +92,7 @@
             </section>
         </div>
 
-        <div class="space-y-6">
+        <div class="order-first 2xl:order-none grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-1 gap-6 items-start">
             <form method="POST" action="{{ route('finances.paiements.store', ['eleve' => $eleve, 'annee' => $annee->id]) }}" class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 space-y-4" x-data="{ mode: @js(old('mode', 'especes')), envoi: false }" @submit="envoi = true">
                 @csrf
                 <input type="hidden" name="cle_saisie" value="{{ $cle }}">

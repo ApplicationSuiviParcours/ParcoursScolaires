@@ -341,6 +341,8 @@ class NoteController extends Controller
                 'data' => $eleves,
                 'bareme' => $evaluation->bareme ?? 20
             ]);
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+            throw $e;
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
