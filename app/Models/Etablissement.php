@@ -19,7 +19,15 @@ class Etablissement extends Model
 {
     use HasFactory;
 
-    public const TYPES = ['primaire', 'college', 'lycee', 'complexe'];
+    public const TYPES = [
+        'primaire' => 'École primaire',
+        'college' => 'Collège',
+        'lycee' => 'Lycée',
+        'complexe' => 'Complexe scolaire',
+    ];
+
+    /** Comptes créés par le super administrateur pour faire fonctionner une école. */
+    public const ROLES_GESTION = ['administrateur', 'comptable'];
 
     protected $fillable = [
         'nom', 'sigle', 'type', 'adresse', 'ville', 'telephone', 'email', 'site_web',
@@ -38,6 +46,53 @@ class Etablissement extends Model
     public function eleves(): HasMany
     {
         return $this->hasMany(Eleve::class);
+    }
+
+    public function enseignants(): HasMany
+    {
+        return $this->hasMany(Enseignant::class);
+    }
+
+    public function parents(): HasMany
+    {
+        return $this->hasMany(ParentEleve::class);
+    }
+
+    public function classes(): HasMany
+    {
+        return $this->hasMany(Classe::class);
+    }
+
+    public function matieres(): HasMany
+    {
+        return $this->hasMany(Matiere::class);
+    }
+
+    public function anneesScolaires(): HasMany
+    {
+        return $this->hasMany(AnneeScolaire::class);
+    }
+
+    public function gestionnaires(): HasMany
+    {
+        return $this->users()->whereHas('roles', fn ($q) => $q->whereIn('name', self::ROLES_GESTION));
+    }
+
+    /** Une école ne disparaît que si elle n'a encore servi à rien. */
+    public function supprimable(): bool
+    {
+        foreach (['eleves', 'enseignants', 'parents', 'classes'] as $relation) {
+            if ($this->$relation()->exists()) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    public function getTypeLibelleAttribute(): string
+    {
+        return self::TYPES[$this->type] ?? ucfirst((string) $this->type);
     }
 
     public function setPrefixeMatriculeAttribute(string $valeur): void

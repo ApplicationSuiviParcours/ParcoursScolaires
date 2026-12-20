@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@section('title', 'Tableau de bord')
+
 @section('content')
     @php
         // Les données sont maintenant injectées depuis le contrôleur
@@ -28,13 +30,15 @@
 
                         <!-- Quick stats -->
                         <div class="flex flex-wrap justify-center md:justify-start gap-2 mt-3 md:mt-4">
-                            <div class="bg-white/10 backdrop-blur-sm rounded-lg px-2 py-1 md:px-3 md:py-1.5 flex items-center">
-                                <span class="w-1.5 h-1.5 bg-green-400 rounded-full mr-1"></span>
-                                <span class="text-white/90 text-[10px] md:text-xs">Taux de réussite: 92%</span>
-                            </div>
+                            @if(($notes['total'] ?? 0) > 0)
+                                <div class="bg-white/10 backdrop-blur-sm rounded-lg px-2 py-1 md:px-3 md:py-1.5 flex items-center">
+                                    <span class="w-1.5 h-1.5 bg-green-400 rounded-full mr-1"></span>
+                                    <span class="text-white/90 text-[10px] md:text-xs">Notes au-dessus de la moyenne : {{ round($notes['reussites'] * 100 / $notes['total']) }} %</span>
+                                </div>
+                            @endif
                             <div class="bg-white/10 backdrop-blur-sm rounded-lg px-2 py-1 md:px-3 md:py-1.5 flex items-center">
                                 <span class="w-1.5 h-1.5 bg-yellow-400 rounded-full mr-1"></span>
-                                <span class="text-white/90 text-[10px] md:text-xs">Présence: 87%</span>
+                                <span class="text-white/90 text-[10px] md:text-xs">{{ $totalAbsences ?? 0 }} absence(s)</span>
                             </div>
                             <div class="bg-white/10 backdrop-blur-sm rounded-lg px-2 py-1 md:px-3 md:py-1.5 flex items-center">
                                 <span class="w-1.5 h-1.5 bg-blue-400 rounded-full mr-1"></span>

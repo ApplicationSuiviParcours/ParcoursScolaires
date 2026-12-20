@@ -196,16 +196,6 @@
                         @endif
                     </div>
 
-                    <!-- Progression -->
-                    <div class="mt-4 sm:mt-5 md:mt-6 pt-3 sm:pt-4 md:pt-5 lg:pt-6 border-t border-gray-200">
-                        <div class="flex items-center justify-between mb-1 sm:mb-2">
-                            <span class="text-[9px] sm:text-[10px] md:text-xs text-gray-600">Progression scolaire</span>
-                            <span class="text-[9px] sm:text-[10px] md:text-xs font-medium text-blue-900">75%</span>
-                        </div>
-                        <div class="h-1.5 bg-gray-200 rounded-full overflow-hidden">
-                            <div class="h-full bg-blue-900 rounded-full animate-progress" style="width: 75%"></div>
-                        </div>
-                    </div>
                 </div>
             </div>
         </div>
@@ -273,20 +263,6 @@
                         </div>
                     </div>
 
-                    <!-- Taux de réussite -->
-                    <div class="mt-4 sm:mt-5 md:mt-6 pt-3 sm:pt-4 md:pt-5 lg:pt-6 border-t border-gray-200">
-                        <div class="flex items-center justify-between mb-1 sm:mb-2">
-                            <span class="text-[9px] sm:text-[10px] md:text-xs text-gray-600">Taux de réussite</span>
-                            <span class="text-[9px] sm:text-[10px] md:text-xs font-medium text-green-600">92%</span>
-                        </div>
-                        <div class="mt-1 sm:mt-2 flex space-x-0.5 sm:space-x-1">
-                            @for($i = 0; $i < 5; $i++)
-                                <div class="h-1.5 flex-1 bg-green-200 rounded-full overflow-hidden">
-                                    <div class="h-full bg-green-500 rounded-full" style="width: {{ $i < 4 ? 100 : 60 }}%"></div>
-                                </div>
-                            @endfor
-                        </div>
-                    </div>
                 </div>
             </div>
         </div>

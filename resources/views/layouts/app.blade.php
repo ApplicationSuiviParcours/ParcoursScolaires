@@ -220,6 +220,8 @@
                                     elseif ($user->isEleve()) echo 'Élève';
                                     elseif ($user->isEnseignant()) echo 'Enseignant';
                                     elseif ($user->isParent()) echo 'Parent';
+                                    elseif ($user->estSuperAdmin()) echo 'Plateforme';
+                                    elseif ($user->isComptable()) echo 'Comptable';
                                     else echo 'Utilisateur';
                                 } else {
                                     echo 'Public';
@@ -246,6 +248,8 @@
                         $infoRole = $nbEnfants > 0 ? $nbEnfants . ' enfant(s)' : 'Parent';
                     } elseif ($user->isAdmin()) {
                         $infoRole = 'Administrateur';
+                    } elseif ($user->estSuperAdmin() || $user->isComptable()) {
+                        $infoRole = $user->getRoleLibelle();
                     }
                 }
             @endphp
@@ -283,6 +287,24 @@
             <nav class="relative z-10 flex-1 p-2 sm:p-3 md:p-4 space-y-0.5 overflow-y-auto custom-scrollbar">
                 <div class="mb-4 sm:mb-6">
                     <p class="px-4 mb-4 text-[10px] font-bold tracking-widest uppercase text-purple-200/60">MENU PRINCIPAL</p>
+
+                    {{-- ================= PLATEFORME ET COMPTABLE ================= --}}
+
+                    @if($user?->estSuperAdmin())
+                        <a href="{{ route('plateforme.etablissements.index') }}" class="nav-link flex items-center space-x-2 sm:space-x-3 px-3 sm:px-4 py-2 sm:py-3 text-white rounded-lg sm:rounded-xl group {{ request()->routeIs('plateforme.etablissements.index', 'plateforme.etablissements.show', 'plateforme.etablissements.edit') ? 'bg-white/20 active' : '' }}">
+                            <div class="flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 rounded-lg bg-white/10"><svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg></div>
+                            <span class="flex-1 text-xs sm:text-sm font-medium">Établissements</span>
+                        </a>
+                        <a href="{{ route('plateforme.etablissements.create') }}" class="nav-link flex items-center space-x-2 sm:space-x-3 px-3 sm:px-4 py-2 sm:py-3 text-white rounded-lg sm:rounded-xl group {{ request()->routeIs('plateforme.etablissements.create') ? 'bg-white/20 active' : '' }}">
+                            <div class="flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 rounded-lg bg-white/10"><svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg></div>
+                            <span class="flex-1 text-xs sm:text-sm font-medium">Nouvel établissement</span>
+                        </a>
+                    @elseif($user?->isComptable() && !$user->isAdmin())
+                        <a href="{{ route('dashboard') }}" class="nav-link flex items-center space-x-2 sm:space-x-3 px-3 sm:px-4 py-2 sm:py-3 text-white rounded-lg sm:rounded-xl group {{ request()->routeIs('dashboard') ? 'bg-white/20 active' : '' }}">
+                            <div class="flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 rounded-lg bg-white/10"><svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg></div>
+                            <span class="flex-1 text-xs sm:text-sm font-medium">Tableau de bord</span>
+                        </a>
+                    @endif
 
                     {{-- ================= ELEVE MENU ================= --}}
 
@@ -566,9 +588,9 @@
                                     $estBandeau = str_contains($enTete, '<h1');
                                     $aDesBoutons = ! $estBandeau && preg_match('/<(a|button|form)\b/', $enTete);
                                 @endphp
-                                @if($estBandeau || $aDesBoutons) @yield('title') @else {!! $enTete !!} @endif
+                                @if($estBandeau || $aDesBoutons || trim($enTete) === '') @yield('title') @else {!! $enTete !!} @endif
                             </div>
-                            <p class="text-[10px] sm:text-xs text-gray-500 dark:text-gray-400 mt-0.5 truncate">Année scolaire {{ $anneeScolaireActive ? $anneeScolaireActive->nom : 'Non définie' }}</p>
+                            <p class="text-[10px] sm:text-xs text-gray-500 dark:text-gray-400 mt-0.5 truncate">{{ auth()->user()?->estSuperAdmin() ? 'Gestion de la plateforme' : 'Année scolaire ' . ($anneeScolaireActive?->nom ?? 'non définie') }}</p>
                         </div>
                     </div>
 

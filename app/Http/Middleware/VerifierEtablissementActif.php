@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
+ * Un compte désactivé perd l'accès aussitôt, même s'il est déjà connecté.
  * Un établissement désactivé ferme l'accès à ses utilisateurs, sans toucher à ses données.
  */
 class VerifierEtablissementActif
@@ -17,7 +18,9 @@ class VerifierEtablissementActif
     {
         $user = $request->user();
 
-        if (!$user instanceof User || !$user->etablissementDesactive()) {
+        $motif = $user instanceof User ? $user->motifBlocage() : null;
+
+        if ($motif === null) {
             return $next($request);
         }
 
@@ -27,8 +30,8 @@ class VerifierEtablissementActif
             }
 
             return response()->json([
-                'message' => User::MESSAGE_ETABLISSEMENT_DESACTIVE,
-                'code' => 'etablissement_desactive',
+                'message' => $motif,
+                'code' => $motif === User::MESSAGE_ETABLISSEMENT_DESACTIVE ? 'etablissement_desactive' : 'compte_desactive',
             ], 403);
         }
 
@@ -37,7 +40,7 @@ class VerifierEtablissementActif
         $request->session()->regenerateToken();
 
         return $request->expectsJson()
-            ? response()->json(['message' => User::MESSAGE_ETABLISSEMENT_DESACTIVE], 403)
-            : redirect()->route('login')->withErrors(['credential' => User::MESSAGE_ETABLISSEMENT_DESACTIVE]);
+            ? response()->json(['message' => $motif], 403)
+            : redirect()->route('login')->withErrors(['credential' => $motif]);
     }
 }

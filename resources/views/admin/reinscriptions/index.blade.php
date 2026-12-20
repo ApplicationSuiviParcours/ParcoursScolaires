@@ -89,8 +89,6 @@
                             <h3
                                 class="text-xl sm:text-2xl md:text-3xl font-bold text-gray-800 group-hover:text-white transition-colors duration-300">
                                 {{ $reinscriptions->total() }}</h3>
-                            <span
-                                class="text-[10px] sm:text-xs font-medium text-green-500 group-hover:text-white/70 transition-colors duration-300">+12%</span>
                         </div>
                         <div class="mt-2 sm:mt-3 md:mt-4 h-1.5 bg-gray-200 rounded-full overflow-hidden">
                             <div class="h-full bg-blue-900 rounded-full animate-progress"

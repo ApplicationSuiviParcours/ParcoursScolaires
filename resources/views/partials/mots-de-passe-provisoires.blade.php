@@ -1,4 +1,4 @@
-@if(session('mots_de_passe') && auth()->user()?->isAdmin())
+@if(session('mots_de_passe') && (auth()->user()?->isAdmin() || auth()->user()?->estSuperAdmin()))
     <div class="mb-4 bg-amber-50 border-2 border-amber-400 rounded-xl shadow p-4" role="alert">
         <p class="font-bold text-amber-800 text-sm">Mot de passe provisoire à transmettre</p>
         <p class="text-xs text-amber-700 mt-1">Il ne sera plus affiché. L'utilisateur devra le changer à sa première connexion.</p>

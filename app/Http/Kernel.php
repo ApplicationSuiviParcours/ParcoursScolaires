@@ -66,6 +66,7 @@ class Kernel extends HttpKernel
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
 
         'mot-de-passe.definitif' => \App\Http\Middleware\ExigerMotDePasseDefinitif::class,
+        'super.admin' => \App\Http\Middleware\ReserveAuSuperAdmin::class,
         'enfant.du.parent' => \App\Http\Middleware\VerifierEnfantDuParent::class,
 
         // Middlewares ajoutés pour Spatie (Gestion des rôles)

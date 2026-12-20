@@ -10,6 +10,9 @@ use Illuminate\Support\Facades\Hash;
 
 class ConnexionService
 {
+    /** Ces profils n'ont pas de matricule : ils passent par l'espace réservé, avec leur e-mail. */
+    private const ROLES_PAR_EMAIL = ['administrateur', 'super_admin', 'comptable'];
+
     /**
      * Retourne l'utilisateur si l'identifiant ET le mot de passe sont corrects, sinon null.
      * Identifiant : email pour un administrateur, matricule pour les autres profils.
@@ -18,7 +21,7 @@ class ConnexionService
     {
         $user = $role === 'administrateur'
             ? User::query()->where('email', $identifiant)
-                ->whereHas('roles', fn ($q) => $q->where('name', 'administrateur'))
+                ->whereHas('roles', fn ($q) => $q->whereIn('name', self::ROLES_PAR_EMAIL))
                 ->first()
             : $this->parMatricule($identifiant);
 

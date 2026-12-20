@@ -200,12 +200,6 @@
                     <div>
                         <p class="text-sm font-medium text-gray-500 mb-1">Total enseignants</p>
                         <p class="text-3xl font-bold text-gray-900">{{ $enseignants->total() }}</p>
-                        <p class="text-xs text-green-600 mt-2 flex items-center">
-                            <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
-                            </svg>
-                            +12% ce mois
-                        </p>
                     </div>
                     <div class="w-12 h-12 bg-blue-900 rounded-xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300">
                         <svg class="w-6 h-6 text-yellow-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">

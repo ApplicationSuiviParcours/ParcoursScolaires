@@ -13,7 +13,7 @@ class RoleSeeder extends Seeder
      */
     public function run(): void
     {
-        $roles = ['administrateur', 'parent', 'eleve', 'enseignant'];
+        $roles = ['administrateur', 'parent', 'eleve', 'enseignant', 'super_admin', 'comptable'];
 
         foreach ($roles as $role) {
             Role::firstOrCreate(['name' => $role]);

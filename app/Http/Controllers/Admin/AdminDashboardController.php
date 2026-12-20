@@ -7,6 +7,7 @@ use App\Models\Eleve;
 use App\Models\Enseignant;
 use App\Models\Classe;
 use App\Models\Matiere;
+use App\Models\Note;
 use App\Models\Inscription;
 use App\Models\Bulletin;
 use App\Models\Absence;
@@ -71,7 +72,12 @@ class AdminDashboardController extends Controller
             ->limit(5)
             ->get();
 
+        $notes = Note::statistiquesSur20(Note::query()->whereHas('evaluation', fn ($q) => $q->where('annee_scolaire_id', $activeYear->id)));
+        $totalAbsences = Absence::where('annee_scolaire_id', $activeYear->id)->count();
+
         return view('admin.dashboard-stats', compact(
+            'notes',
+            'totalAbsences',
             'stats',
             'inscriptionsByMonth',
             'studentsByClass',

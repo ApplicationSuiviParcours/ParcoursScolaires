@@ -70,7 +70,7 @@ class UserController extends Controller
         ];
 
         // Liste des rôles pour le filtre
-        $roles = Role::all();
+        $roles = Role::query()->where('name', '!=', 'super_admin')->get();
 
         return view('admin.users.index', compact(
             'users',
@@ -94,7 +94,7 @@ class UserController extends Controller
      */
     public function create()
     {
-        $roles = Role::all();
+        $roles = Role::query()->where('name', '!=', 'super_admin')->get();
         return view('admin.users.create', compact('roles'));
     }
 
@@ -108,7 +108,7 @@ class UserController extends Controller
                 'name' => ['required', 'string', 'max:255'],
                 'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
                 'roles' => ['required', 'array', 'min:1'],
-                'roles.*' => ['exists:roles,id'],
+                'roles.*' => ['exists:roles,id,name,!super_admin'],
                 'is_active' => ['sometimes', 'boolean'],
                 'email_verified' => ['sometimes', 'boolean'],
                 'photo' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif', 'max:2048'],
@@ -344,7 +344,7 @@ class UserController extends Controller
      */
     public function edit(User $user)
     {
-        $roles = Role::all();
+        $roles = Role::query()->where('name', '!=', 'super_admin')->get();
         $userRoles = $user->roles->pluck('id')->toArray();
 
         // ✅ Nécessaire pour la vue
@@ -376,7 +376,7 @@ class UserController extends Controller
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email,' . $user->id],
             // 'password' validation removed as admins can no longer modify passwords
             'roles' => ['required', 'array', 'min:1'],
-            'roles.*' => ['exists:roles,id'],
+            'roles.*' => ['exists:roles,id,name,!super_admin'],
             'is_active' => ['sometimes', 'boolean'],
             'email_verified' => ['sometimes', 'boolean'],
             'photo' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif', 'max:2048'],

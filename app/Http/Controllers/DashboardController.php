@@ -17,6 +17,14 @@ class DashboardController extends Controller
             return redirect('/login');
         }
 
+        if ($user->estSuperAdmin()) {
+            return redirect()->route('plateforme.etablissements.index');
+        }
+
+        if ($user->isComptable() && !$user->isAdmin()) {
+            return view('comptable.dashboard', ['etablissement' => $user->etablissement]);
+        }
+
         // Log pour le débogage
         $roles = $user->roles->pluck('name')->implode(', ');
         $dbRole = $user->role;

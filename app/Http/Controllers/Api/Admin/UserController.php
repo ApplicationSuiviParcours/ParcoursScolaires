@@ -46,7 +46,7 @@ class UserController extends Controller
         $validator = Validator::make($request->all(), [
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email',
-            'role' => 'required|exists:roles,name',
+            'role' => ['required', 'exists:roles,name', 'not_in:super_admin'],
             'password' => 'required|string|min:8|confirmed',
             'is_active' => 'boolean',
         ]);
@@ -89,7 +89,7 @@ class UserController extends Controller
         $validator = Validator::make($request->all(), [
             'name' => 'string|max:255',
             'email' => 'email|unique:users,email,' . $id,
-            'role' => 'exists:roles,name',
+            'role' => ['exists:roles,name', 'not_in:super_admin'],
             'is_active' => 'boolean',
             'password' => 'nullable|string|min:8|confirmed',
         ]);

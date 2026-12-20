@@ -140,6 +140,8 @@ class User extends Authenticatable
 
 
 
+    public const MESSAGE_COMPTE_DESACTIVE = "Votre compte a été désactivé. Contactez l'administration.";
+
     public const MESSAGE_ETABLISSEMENT_DESACTIVE = "L'accès de votre établissement est suspendu. Contactez la direction.";
 
     /**
@@ -148,6 +150,21 @@ class User extends Authenticatable
     public function estSuperAdmin(): bool
     {
         return $this->etablissement_id === null && $this->hasRole('super_admin');
+    }
+
+    public function isComptable(): bool
+    {
+        return $this->hasRole('comptable');
+    }
+
+    /** Message à afficher si ce compte ne peut plus utiliser l'application, sinon null. */
+    public function motifBlocage(): ?string
+    {
+        return match (true) {
+            $this->is_active === false => self::MESSAGE_COMPTE_DESACTIVE,
+            $this->etablissementDesactive() => self::MESSAGE_ETABLISSEMENT_DESACTIVE,
+            default => null,
+        };
     }
 
     public function etablissementDesactive(): bool
@@ -175,6 +192,8 @@ class User extends Authenticatable
             'enseignant' => 'Enseignant',
             'eleve' => 'Élève',
             'parent' => 'Parent',
+            'super_admin' => 'Super administrateur',
+            'comptable' => 'Comptable',
             default => ucfirst($role->name)
         };
     }
@@ -499,6 +518,21 @@ class User extends Authenticatable
     }
 
     /**
+     * Avant boot() : HasRoles y retire les rôles à la suppression, la vérification arriverait trop tard.
+     */
+    protected static function booting()
+    {
+        static::deleting(function ($user) {
+            // Chaque école garde au moins un administrateur, et la plateforme au moins un super administrateur
+            foreach (['administrateur', 'super_admin'] as $role) {
+                if ($user->hasRole($role) && static::role($role)->where('etablissement_id', $user->etablissement_id)->count() <= 1) {
+                    throw new \Exception('Impossible de supprimer le dernier administrateur.');
+                }
+            }
+        });
+    }
+
+    /**
      * Boot du modèle
      */
     protected static function boot()
@@ -507,11 +541,6 @@ class User extends Authenticatable
 
         // Événement avant la suppression
         static::deleting(function ($user) {
-            // Empêcher la suppression du dernier administrateur
-            if ($user->isAdmin() && static::whereHas('roles', fn($q) => $q->where('name', 'administrateur'))->count() === 1) {
-                throw new \Exception('Impossible de supprimer le dernier administrateur.');
-            }
-
             // Supprimer la photo du stockage quand l'utilisateur est supprimé
             if ($user->photo) {
                 Storage::disk('public')->delete($user->photo);

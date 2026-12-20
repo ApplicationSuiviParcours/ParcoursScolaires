@@ -45,7 +45,6 @@
                     <div class="min-w-0">
                         <p class="text-[8px] sm:text-[9px] md:text-xs lg:text-sm font-medium text-gray-500 uppercase">Total relations</p>
                         <p class="text-base sm:text-lg md:text-xl lg:text-3xl font-bold text-gray-800 mt-0.5 sm:mt-1">{{ $relations->total() }}</p>
-                        <p class="text-[7px] sm:text-[8px] md:text-[9px] lg:text-xs text-gray-400 mt-0.5 hidden sm:block">+2.5% ce mois</p>
                     </div>
                     <div class="p-1.5 sm:p-2 md:p-3 lg:p-4 bg-blue-900 rounded-lg md:rounded-xl lg:rounded-2xl shadow-inner flex-shrink-0 ml-2">
                         <i class="fas fa-users text-sm sm:text-base md:text-lg lg:text-2xl text-white"></i>

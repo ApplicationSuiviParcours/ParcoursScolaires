@@ -7,6 +7,8 @@ use App\Http\Controllers\EleveController;
 use App\Http\Controllers\EnseignantController;
 use App\Http\Controllers\ParentController;
 use App\Http\Controllers\ClasseController;
+use App\Http\Controllers\Plateforme\CompteController;
+use App\Http\Controllers\Plateforme\EtablissementController as PlateformeEtablissementController;
 use App\Http\Controllers\MatiereController;
 use App\Http\Controllers\InscriptionController;
 use App\Http\Controllers\SearchController;
@@ -60,6 +62,17 @@ Route::get('/', function () {
 Route::get('/dashboard', [DashboardController::class, 'index'])
     ->middleware(['auth'])
     ->name('dashboard');
+
+// Gestion des établissements par le super administrateur
+Route::middleware(['auth', 'super.admin'])->prefix('plateforme')->name('plateforme.')->group(function () {
+    Route::resource('etablissements', PlateformeEtablissementController::class);
+    Route::patch('etablissements/{etablissement}/basculer', [PlateformeEtablissementController::class, 'basculer'])->name('etablissements.basculer');
+    Route::post('etablissements/{etablissement}/comptes', [CompteController::class, 'store'])->name('comptes.store');
+    Route::scopeBindings()->group(function () {
+        Route::post('etablissements/{etablissement}/comptes/{user}/mot-de-passe', [CompteController::class, 'reinitialiser'])->name('comptes.mot-de-passe');
+        Route::patch('etablissements/{etablissement}/comptes/{user}/basculer', [CompteController::class, 'basculer'])->name('comptes.basculer');
+    });
+});
 
 // Routes pour les tableaux de bord avec statistiques
 Route::middleware(['auth', 'role:administrateur'])->group(function () {

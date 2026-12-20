@@ -48,6 +48,10 @@ class AuthController extends Controller
             ]);
         }
 
+        if (!$user->hasAnyRole(['administrateur', 'enseignant', 'eleve', 'parent'])) {
+            throw ValidationException::withMessages(['credential' => ['Ce compte s\'utilise sur le site web, pas dans l\'application mobile.']]);
+        }
+
         if ($user->etablissementDesactive()) {
             throw ValidationException::withMessages(['credential' => [User::MESSAGE_ETABLISSEMENT_DESACTIVE]]);
         }

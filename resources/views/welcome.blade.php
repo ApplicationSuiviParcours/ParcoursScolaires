@@ -292,12 +292,6 @@
 
                 <div class="relative hidden animate-float md:block">
                     <img src="{{ asset('Image_app/'.rawurlencode('Capture d’écran 2026-03-02 094550.png')) }}" alt="Dashboard Administrateur" class="w-full border shadow-2xl border-custom rounded-2xl">
-                    <div class="absolute p-4 border shadow-xl -bottom-6 -left-6 rounded-xl glass-effect border-custom animate-pulse-slow">
-                        <div class="flex items-center space-x-3">
-                            <div class="flex items-center justify-center w-10 h-10 bg-green-500 rounded-full bg-opacity-20"><svg class="w-5 h-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div>
-                            <div><p class="text-sm text-secondary">Taux de réussite</p><p class="text-xl font-bold text-primary">92%</p></div>
-                        </div>
-                    </div>
                 </div>
             </div>
         </div>
