@@ -10,7 +10,7 @@ git -C "$RACINE" archive HEAD | tar -x -C "$T/$NOM"
 cd "$T/$NOM"
 composer install --no-interaction --no-progress --quiet --no-scripts
 cp -a "$RACINE/node_modules/." node_modules 2>/dev/null || npm ci --silent
-npx vite build >/dev/null
+npx vite build >"$T/vite.log" 2>&1 || { cat "$T/vite.log"; exit 1; }
 composer install --no-interaction --no-progress --quiet --no-dev --optimize-autoloader --no-scripts
 # Rien de tout cela ne sert au site : outils de développement, notes internes, vidéos de présentation.
 rm -rf node_modules tests docs public/Videos public/screenshot*.png stubs package*.json vite.config.js postcss.config.js tailwind.config.js phpunit.xml \

@@ -43,7 +43,7 @@ class InscriptionsEnDouble extends Command
 
         $this->warn($doublons->count() . ' élève(s) inscrit(s) plusieurs fois la même année. Pour chacun, gardez la bonne classe :');
         $this->table(['Inscription', 'Élève', 'Année', 'Classe', 'Date', 'Notes dans cette classe'], $lignes);
-        $this->line('Exemple : php artisan inscriptions:doublons --garder=' . $lignes->first()[0]);
+        $this->line('Relancez la même commande en ajoutant le numéro des inscriptions à garder.');
 
         return self::FAILURE;
     }

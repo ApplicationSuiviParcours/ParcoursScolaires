@@ -1,0 +1,127 @@
+# Mettre GEST'PARC à jour sur le serveur
+
+Ce guide s'adresse à la personne qui a accès au serveur de gestparc.itmaster-africa.com.
+Prévoyez une heure, un soir ou un week-end. Le site n'est fermé que quelques minutes, à l'étape 5.
+
+## Avant de commencer
+
+**À savoir avant de choisir la date**
+
+- Après la mise à jour, tout le monde se connecte avec un **mot de passe**. Aujourd'hui, un matricule suffit. Personne ne pourra entrer avant d'avoir reçu son mot de passe provisoire.
+- L'application mobile déjà installée sur les téléphones n'a pas de mot de passe : elle **ne pourra plus se connecter**. La nouvelle version doit être prête à distribuer le même jour.
+- Le site doit passer de PHP 8.3 à **PHP 8.4** (étape 1).
+
+**Ce qu'il vous faut**
+
+- un accès au serveur en ligne de commande (SSH, ou « Terminal » dans cPanel ou Plesk) ;
+- le fichier `gestparc-….tar.gz` et son fichier `.sha256` ;
+- une deuxième base de données **vide**, accessible au même utilisateur que la base du site, pour la répétition.
+
+Dans les exemples, le site est dans `/home/moi/gestparc`. Remplacez par votre dossier : celui qui contient `artisan` et `.env`.
+
+## 1. Passer en PHP 8.4
+
+Dans le panneau de l'hébergeur (cPanel : « MultiPHP Manager » ; Plesk : « Paramètres PHP »), choisissez PHP 8.4 pour le site. Ouvrez ensuite le site pour vérifier qu'il s'affiche toujours. Si ce n'est pas le cas, remettez PHP 8.3 et refaites ce changement juste avant l'étape 5.
+
+Réglez aussi `upload_max_filesize` à `20M` et `post_max_size` à `24M`, pour les cours en PDF.
+
+Vérifiez la ligne de commande avec `php -v`. Si elle montre une version plus ancienne, cherchez PHP 8.4 à l'un de ces endroits :
+
+| Serveur | Chemin |
+|---|---|
+| cPanel | `/opt/cpanel/ea-php84/root/usr/bin/php` |
+| Plesk | `/opt/plesk/php/8.4/bin/php` |
+| AlmaLinux avec le dépôt Remi | `/opt/remi/php84/root/usr/bin/php` |
+
+Ajoutez alors ce chemin devant chaque commande d'installation : `PHP=/opt/cpanel/ea-php84/root/usr/bin/php bash …`
+
+## 2. Envoyer la nouvelle version
+
+Déposez les deux fichiers **à côté** du dossier du site (ici `/home/moi`), jamais dedans, puis :
+
+```bash
+cd /home/moi
+sha256sum -c gestparc-*.tar.gz.sha256
+tar -xzf gestparc-*.tar.gz
+cd gestparc-20*/
+```
+
+La première commande doit répondre « OK » ou « Réussi ». Le site en ligne n'est pas touché.
+
+## 3. Contrôler
+
+```bash
+bash deploiement/installer.sh verifier /home/moi/gestparc
+```
+
+Cette commande ne modifie rien. Corrigez chaque ligne `BLOQUANT`, puis relancez-la.
+
+- **Réglages :** ils sont dans le fichier `.env` du site. Il faut `APP_ENV=production`, `APP_DEBUG=false` et `APP_URL=https://gestparc.itmaster-africa.com`.
+- **Élèves inscrits deux fois :** affichez-les, choisissez la bonne classe de chacun avec l'école, puis donnez les numéros d'inscription à garder. Les autres sont désactivées, pas effacées.
+
+```bash
+bash deploiement/installer.sh doublons /home/moi/gestparc
+bash deploiement/installer.sh doublons /home/moi/gestparc 1 11 21
+```
+
+## 4. Répéter sur une copie
+
+```bash
+bash deploiement/installer.sh repeter /home/moi/gestparc nom_de_la_base_vide
+```
+
+La mise à jour est essayée sur une copie des vraies données. Le site n'est pas touché. La commande montre aussi les moyennes de bulletins qui ne correspondent pas aux notes saisies.
+
+Ne continuez que si elle finit par « Répétition réussie ».
+
+## 5. Installer
+
+```bash
+bash deploiement/installer.sh installer /home/moi/gestparc
+```
+
+Le script ferme le site, sauvegarde la base dans `~/sauvegardes-gestparc`, reprend les photos et les réglages, met la base à jour, installe la nouvelle version et rouvre le site. **En cas d'échec, il remet tout seul l'ancienne version et l'ancienne base.**
+
+L'ancien site est gardé dans un dossier `gestparc.ancien-…`. Supprimez-le après quelques semaines sans problème.
+
+## 6. Juste après
+
+```bash
+cd /home/moi/gestparc
+php artisan plateforme:super-admin
+php artisan comptes:mots-de-passe-provisoires
+```
+
+1. La première commande crée le compte qui gère les écoles et les abonnements.
+2. La seconde crée la liste des mots de passe provisoires dans `storage/app/`. Distribuez-la, puis **supprimez ce fichier**. Chacun choisit son propre mot de passe à la première connexion.
+3. Connectez-vous en administrateur et complétez la fiche de l'école : nom, ville, pays, logo, préfixe des matricules.
+4. Décidez avec l'école s'il faut corriger les anciens bulletins. Certains sont déjà publiés, leur moyenne et leur rang peuvent changer :
+
+```bash
+php artisan bulletins:recalculer               # montre seulement
+php artisan bulletins:recalculer --appliquer   # corrige
+```
+
+5. Ajoutez la tâche planifiée (cPanel : « Tâches Cron »), toutes les minutes. Elle envoie les rappels et publie les cours programmés. Utilisez le même PHP 8.4 qu'à l'étape 1 :
+
+```
+* * * * * cd /home/moi/gestparc && php artisan schedule:run >/dev/null 2>&1
+```
+
+6. Publiez la nouvelle application mobile.
+
+**À vérifier :** la connexion d'un administrateur, d'un enseignant, d'un parent et d'un élève ; une photo d'élève ; un bulletin ; un PDF de cours.
+
+## Revenir en arrière
+
+```bash
+bash /home/moi/gestparc/deploiement/installer.sh revenir /home/moi/gestparc
+```
+
+L'ancienne version et l'ancienne base reviennent. **Tout ce qui a été saisi depuis l'installation disparaît du site**, mais reste dans une sauvegarde. Ne l'utilisez donc que dans les premières heures.
+
+## En cas de problème
+
+- **Page blanche ou erreur 500 :** lisez la fin de `storage/logs/laravel.log`. La cause la plus courante est un site resté en PHP 8.3.
+- **L'ancienne version s'affiche encore :** redémarrez PHP depuis le panneau de l'hébergeur.
+- **« Photo introuvable » :** vérifiez que `public/storage` existe ; sinon, lancez `php artisan storage:link`.
