@@ -96,6 +96,7 @@ Route::middleware(['auth:sanctum', 'mot-de-passe.definitif'])->group(function ()
             Route::get('/', [\App\Http\Controllers\Api\Enseignant\AbsenceController::class, 'index']);
             Route::post('/', [\App\Http\Controllers\Api\Enseignant\AbsenceController::class, 'store']);
             Route::post('/bulk', [\App\Http\Controllers\Api\Enseignant\AbsenceController::class, 'bulkStore']);
+            Route::delete('/{id}', [\App\Http\Controllers\Api\Enseignant\AbsenceController::class, 'destroy']);
         });
 
         Route::prefix('classes')->group(function () {

@@ -392,6 +392,12 @@ class NoteController extends Controller
             'observations' => 'nullable|array'
         ]);
 
+        $inscrits = Inscription::query()->actives()->where('classe_id', $evaluation->classe_id)->pluck('eleve_id')->all();
+
+        if (array_diff(array_keys(array_filter($request->notes, fn ($n) => $n !== null && $n !== '')), $inscrits)) {
+            return back()->with('error', "Un des élèves n'est pas inscrit dans la classe de cette évaluation.");
+        }
+
         DB::beginTransaction();
 
         try {

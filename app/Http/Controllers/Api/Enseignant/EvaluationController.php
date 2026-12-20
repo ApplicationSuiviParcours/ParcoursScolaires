@@ -2,134 +2,100 @@
 
 namespace App\Http\Controllers\Api\Enseignant;
 
-use App\Http\Controllers\Controller;
 use App\Http\Resources\EvaluationResource;
-use App\Models\Evaluation;
 use App\Models\EnseignantMatiereClasse;
-use Illuminate\Http\Request;
+use App\Models\Etablissement;
+use App\Models\Evaluation;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
-class EvaluationController extends Controller
+class EvaluationController extends EspaceEnseignantController
 {
-    public function index(Request $request): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
+    public function index(Request $request): AnonymousResourceCollection
     {
-        /** @var \App\Models\User $user */
-        $user = Auth::user();
-        if (!$user || !$user->isEnseignant()) abort(403);
-
-        $enseignant = $user->enseignant;
-        $matiereId = $request->get('matiere_id');
-        $classeId = $request->get('classe_id');
-
-        $query = Evaluation::query()->where('enseignant_id', $enseignant->id)
-            ->with(['matiere', 'classe']);
-
-        if ($matiereId) $query->where('matiere_id', $matiereId);
-        if ($classeId) $query->where('classe_id', $classeId);
-
-        $evaluations = $query->orderBy('date_evaluation', 'desc')->paginate(20);
+        $evaluations = Evaluation::query()->where('enseignant_id', $this->enseignant()->id)->where('annee_scolaire_id', $this->annee()->id)
+            ->when($request->integer('matiere_id'), fn ($q, $id) => $q->where('matiere_id', $id))
+            ->when($request->integer('classe_id'), fn ($q, $id) => $q->where('classe_id', $id))
+            ->with(['matiere', 'classe'])->withCount('notes')
+            ->orderByDesc('date_evaluation')->orderByDesc('id')->paginate(20);
 
         return EvaluationResource::collection($evaluations);
     }
 
     public function store(Request $request): JsonResponse
     {
-        /** @var \App\Models\User $user */
-        $user = Auth::user();
-        if (!$user || !$user->isEnseignant()) abort(403);
+        $donnees = $request->validate(['matiere_classe_id' => ['required', 'integer', 'exists:enseignant_matiere_classe,id']] + $this->regles());
+        $affectation = EnseignantMatiereClasse::findOrFail($donnees['matiere_classe_id']);
+        abort_unless($affectation->enseignant_id === $this->enseignant()->id, 403, 'Cette classe ne vous est pas confiée.');
+        unset($donnees['matiere_classe_id']);
 
-        $validator = Validator::make($request->all(), [
-            'matiere_classe_id' => 'required|exists:enseignant_matiere_classe,id',
-            'nom' => 'required|string|max:255',
-            'date_evaluation' => 'required|date',
-            'periode' => 'required|string',
-            'coefficient' => 'required|numeric|min:1|max:5',
-            'description' => 'nullable|string',
+        $evaluation = Evaluation::create($donnees + $affectation->only('enseignant_id', 'matiere_id', 'classe_id', 'annee_scolaire_id') + ['type' => 'devoir', 'bareme' => 20]);
+
+        return response()->json(['message' => 'Évaluation créée.', 'evaluation' => new EvaluationResource($evaluation->load(['matiere', 'classe']))], 201);
+    }
+
+    /** L'évaluation et toute la classe, avec la note de chacun quand elle existe. */
+    public function show(int $id): EvaluationResource
+    {
+        $evaluation = $this->mienne($id)->load(['matiere', 'classe', 'notes']);
+        $notes = $evaluation->notes->keyBy('eleve_id');
+
+        return (new EvaluationResource($evaluation))->additional([
+            'eleves' => $this->inscrits($evaluation->classe_id)->map(fn ($e) => $this->fiche($e) + [
+                'note' => $notes->has($e->id) ? (float) $notes[$e->id]->note : null,
+                'observation' => $notes->get($e->id)?->observation,
+            ]),
         ]);
+    }
 
-        if ($validator->fails()) {
-            return response()->json(['errors' => $validator->errors()], 422);
+    public function update(Request $request, int $id): JsonResponse
+    {
+        $evaluation = $this->mienne($id);
+        $donnees = $request->validate($this->regles(true));
+        $plusHaute = (float) $evaluation->notes()->max('note');
+
+        if (isset($donnees['bareme']) && $plusHaute > $donnees['bareme']) {
+            throw ValidationException::withMessages(['bareme' => "Une note de $plusHaute est déjà saisie : le barème ne peut pas être plus bas."]);
         }
 
-        $mc = EnseignantMatiereClasse::findOrFail($request->matiere_classe_id);
-        if ($mc->enseignant_id != $user->enseignant->id) abort(403);
+        $evaluation->update($donnees);
 
-        $evaluation = Evaluation::create([
-            'nom' => $request->nom,
-            'date_evaluation' => $request->date_evaluation,
-            'periode' => $request->periode,
-            'coefficient' => $request->coefficient,
-            'description' => $request->description,
-            'enseignant_id' => $mc->enseignant_id,
-            'matiere_id' => $mc->matiere_id,
-            'classe_id' => $mc->classe_id,
-            'annee_scolaire_id' => $mc->annee_scolaire_id,
-            'type' => $request->get('type', 'devoir'),
-        ]);
-
-        return response()->json([
-            'message' => 'Évaluation créée avec succès',
-            'evaluation' => new EvaluationResource($evaluation->load(['matiere', 'classe'])),
-        ], 201);
+        return response()->json(['message' => 'Évaluation modifiée.', 'evaluation' => new EvaluationResource($evaluation->load(['matiere', 'classe'])->loadCount('notes'))]);
     }
 
-    public function show($id): EvaluationResource
+    public function destroy(int $id): JsonResponse
     {
-        /** @var \App\Models\User $user */
-        $user = Auth::user();
-        if (!$user || !$user->isEnseignant()) abort(403);
-
-        $evaluation = Evaluation::query()->with(['enseignant', 'notes.eleve'])
-            ->findOrFail($id);
-
-        if ($evaluation->enseignant_id != $user->enseignant->id) abort(403);
-
-        return new EvaluationResource($evaluation);
-    }
-
-    public function update(Request $request, $id): JsonResponse
-    {
-        /** @var \App\Models\User $user */
-        $user = Auth::user();
-        if (!$user || !$user->isEnseignant()) abort(403);
-
-        $evaluation = Evaluation::findOrFail($id);
-        if ($evaluation->enseignant->user_id != $user->id) abort(403);
-
-        $validator = Validator::make($request->all(), [
-            'nom' => 'string|max:255',
-            'date_evaluation' => 'date',
-            'periode' => 'string',
-            'coefficient' => 'numeric|min:1|max:5',
-            'description' => 'nullable|string',
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json(['errors' => $validator->errors()], 422);
-        }
-
-        $evaluation->update($validator->validated());
-
-        return response()->json([
-            'message' => 'Évaluation mise à jour',
-            'evaluation' => new EvaluationResource($evaluation->load(['matiere', 'classe'])),
-        ]);
-    }
-
-    public function destroy($id): JsonResponse
-    {
-        /** @var \App\Models\User $user */
-        $user = Auth::user();
-        if (!$user || !$user->isEnseignant()) abort(403);
-
-        $evaluation = Evaluation::findOrFail($id);
-        if ($evaluation->enseignant->user_id != $user->id) abort(403);
-
+        $evaluation = $this->mienne($id);
+        abort_if($evaluation->hasNotes(), 409, 'Des notes sont déjà saisies : cette évaluation ne peut plus être supprimée.');
         $evaluation->delete();
 
-        return response()->json(['message' => 'Évaluation supprimée']);
+        return response()->json(['message' => 'Évaluation supprimée.']);
+    }
+
+    private function mienne(int $id): Evaluation
+    {
+        $evaluation = Evaluation::findOrFail($id);
+        abort_unless($evaluation->enseignant_id === $this->enseignant()->id, 403, 'Cette évaluation ne vous appartient pas.');
+
+        return $evaluation;
+    }
+
+    /** Mêmes règles que sur le site. */
+    private function regles(bool $modification = false): array
+    {
+        $presence = $modification ? 'sometimes' : 'required';
+
+        return [
+            'nom' => [$presence, 'required', 'string', 'max:255'],
+            'type' => ['sometimes', 'required', Rule::in(array_keys(Evaluation::getTypesForEnseignant()))],
+            'periode' => [$presence, 'required', 'string', Rule::in(Etablissement::courant()->periodes())],
+            'date_evaluation' => [$presence, 'required', 'date'],
+            'coefficient' => [$presence, 'required', 'numeric', 'min:0.5', 'max:10'],
+            'bareme' => ['sometimes', 'required', 'numeric', 'min:1', 'max:100'],
+            'description' => ['nullable', 'string', 'max:2000'],
+        ];
     }
 }

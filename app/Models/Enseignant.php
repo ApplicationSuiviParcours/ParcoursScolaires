@@ -242,4 +242,18 @@ class Enseignant extends Model
     {
         $this->attributes['genre'] = strtolower(substr(trim($value), 0, 1));
     }
+
+    /** Cette classe lui est-elle confiée (et, si on la précise, dans cette matière) ? */
+    public function enseigneEn(int $classeId, ?int $matiereId = null): bool
+    {
+        return $this->enseignantMatiereClasses()->where('classe_id', $classeId)
+            ->when($matiereId, fn ($q) => $q->where('matiere_id', $matiereId))->exists();
+    }
+
+    /** L'élève est-il inscrit dans une classe qui lui est confiée (et, si on la précise, dans cette matière) ? */
+    public function enseigneA(int $eleveId, ?int $matiereId = null): bool
+    {
+        return Inscription::query()->actives()->where('eleve_id', $eleveId)->whereIn('classe_id', $this->enseignantMatiereClasses()
+            ->when($matiereId, fn ($q) => $q->where('matiere_id', $matiereId))->select('classe_id'))->exists();
+    }
 }

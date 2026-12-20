@@ -7,6 +7,8 @@ namespace App\Models;
 use App\Models\Concerns\AppartientAEtablissement;use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 use App\Models\Eleve;
 use App\Models\Matiere;
 use App\Models\AnneeScolaire;
@@ -98,5 +100,19 @@ class Absence extends Model
     public function anneeScolaire(): BelongsTo
     {
         return $this->belongsTo(AnneeScolaire::class);
+    }
+
+    /** Absences relevées dans ces matières, chez les élèves des classes correspondantes. */
+    public function scopeDesAffectations(Builder $query, Collection $affectations): Builder
+    {
+        return $query->where(function ($q) use ($affectations) {
+            $q->whereRaw('1 = 0');
+
+            foreach ($affectations->groupBy('classe_id') as $classeId => $lignes) {
+                $q->orWhere(fn ($q) => $q->whereIn('matiere_id', $lignes->pluck('matiere_id')->unique())
+                    ->where('annee_scolaire_id', $lignes[0]->annee_scolaire_id)
+                    ->whereIn('eleve_id', Inscription::query()->actives()->where('classe_id', $classeId)->select('eleve_id')));
+            }
+        });
     }
 }

@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use App\Models\Enseignant;
 use App\Models\Absence;
+use App\Models\AnneeScolaire;
 use App\Models\Eleve;
 use App\Models\Matiere;
 use App\Models\Classe;
@@ -146,17 +147,14 @@ class AbsenceController extends Controller
             'heure_fin.after' => 'L\'heure de fin doit être après l\'heure de début.'
         ]);
 
-        // Vérifier si l'élève est dans une classe de l'enseignant
-        $classeIds = EnseignantMatiereClasse::query()->where('enseignant_id', $this->enseignant->id)
-            ->pluck('classe_id');
+        if (!$this->enseignant->enseigneA((int) $request->eleve_id, (int) $request->matiere_id)) {
+            return back()->withErrors(['eleve_id' => "Vous n'enseignez pas cette matière à cet élève."])->withInput();
+        }
 
-        $eleveDansClasse = Inscription::query()->where('eleve_id', $request->eleve_id)
-            ->whereIn('classe_id', $classeIds)
-            ->whereIn('statut', ['inscrit', 'active', '1'])
-            ->exists();
+        $annee = AnneeScolaire::query()->where('active', true)->first();
 
-        if (!$eleveDansClasse) {
-            return back()->withErrors(['eleve_id' => "Cet élève n'est pas dans une classe que vous enseignez."])->withInput();
+        if (!$annee) {
+            return back()->withErrors(['error' => "Aucune année scolaire n'est active dans votre établissement."])->withInput();
         }
 
         // Vérifier si une absence existe déjà pour cette période
@@ -187,7 +185,7 @@ class AbsenceController extends Controller
                 'heure_fin'         => $request->heure_fin,
                 'motif'             => $request->motif,
                 'justifiee'         => $request->has('justifie'),
-                'annee_scolaire_id' => 1,
+                'annee_scolaire_id' => $annee->id,
             ]);
 
             // ✅ Notifier les parents de l'élève
@@ -263,7 +261,7 @@ class AbsenceController extends Controller
      */
     public function update(Request $request, $id)
     {
-        $absence = Absence::findOrFail($id);
+        $absence = $this->absenceAccessible($id);
 
         $request->validate([
             'eleve_id' => 'required|exists:eleves,id',
@@ -274,6 +272,10 @@ class AbsenceController extends Controller
             'motif' => 'nullable|string|max:255',
             'justifie' => 'sometimes|boolean'
         ]);
+
+        if (!$this->enseignant->enseigneA((int) $request->eleve_id, (int) $request->matiere_id)) {
+            return back()->withErrors(['eleve_id' => "Vous n'enseignez pas cette matière à cet élève."])->withInput();
+        }
 
         $absence->update([
             'eleve_id' => $request->eleve_id,
@@ -344,9 +346,9 @@ class AbsenceController extends Controller
             'motif' => 'required|string|max:255'
         ]);
 
+        $absence = $this->absenceAccessible($id);
+
         try {
-            $absence = Absence::findOrFail($id);
-            
             $absence->update([
                 'justifiee' => true, // ← CORRIGÉ: 'justifiee' au lieu de 'justifie'
                 'motif' => $request->motif
@@ -381,6 +383,7 @@ class AbsenceController extends Controller
             'date_absence' => 'required|date',
             'heure_debut' => 'required',
         ]);
+        abort_unless($this->enseignant->enseigneA((int) $eleveId), 403, "Cet élève n'est pas dans une classe que vous enseignez.");
 
         $absence = Absence::query()->where('eleve_id', $eleveId)
             ->where('date_absence', $request->date_absence)
@@ -400,6 +403,8 @@ class AbsenceController extends Controller
      */
     public function getElevesByClasse($classeId)
     {
+        abort_unless($this->enseignant->enseigneEn((int) $classeId), 403, "Cette classe ne vous est pas confiée.");
+
         try {
             $eleves = Eleve::query()->whereHas('inscriptions', function($q) use ($classeId) {
                 $q->where('classe_id', $classeId)
@@ -416,6 +421,15 @@ class AbsenceController extends Controller
                 'message' => 'Erreur lors du chargement des élèves.'
             ], 500);
         }
+    }
+
+    /** L'absence, à condition que l'élève soit dans une classe de l'enseignant. */
+    private function absenceAccessible($id): Absence
+    {
+        $absence = Absence::findOrFail($id);
+        abort_unless($this->enseignant->enseigneA($absence->eleve_id), 403, "Vous n'avez pas accès à cette absence.");
+
+        return $absence;
     }
 
     /**

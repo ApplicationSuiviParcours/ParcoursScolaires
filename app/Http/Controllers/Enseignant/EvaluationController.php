@@ -203,7 +203,7 @@ class EvaluationController extends Controller
     {
         $evaluation = Evaluation::query()->where('enseignant_id', $this->enseignant->id)->findOrFail($id);
 
-        $request->validate([
+        $donnees = $request->validate([
             'nom' => 'required|string|max:255',
             'classe_id' => 'required|exists:classes,id',
             'matiere_id' => 'required|exists:matieres,id',
@@ -215,7 +215,17 @@ class EvaluationController extends Controller
             'description' => 'nullable|string',
         ]);
 
-        $evaluation->update($request->all());
+        if (!$this->enseignant->enseigneEn((int) $donnees['classe_id'], (int) $donnees['matiere_id'])) {
+            return back()->withErrors(['error' => "Vous n'êtes pas autorisé à placer une évaluation dans cette classe et cette matière."])->withInput();
+        }
+
+        $plusHaute = (float) $evaluation->notes()->max('note');
+
+        if ($plusHaute > (float) $donnees['bareme']) {
+            return back()->withErrors(['bareme' => "Une note de $plusHaute est déjà saisie : le barème ne peut pas être plus bas."])->withInput();
+        }
+
+        $evaluation->update($donnees);
 
         return redirect()->route('enseignant.evaluations.index')
             ->with('success', 'Évaluation mise à jour avec succès.');

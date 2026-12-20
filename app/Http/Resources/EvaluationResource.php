@@ -19,6 +19,8 @@ class EvaluationResource extends JsonResource
         return [
             'id'              => $this->id,
             'nom'             => $this->nom,
+            'type'            => $this->type,
+            'bareme'          => (float) ($this->bareme ?: 20),
             'date_evaluation' => $this->date_evaluation,
             'periode'         => $this->periode,
             'coefficient'     => $this->coefficient,
@@ -31,7 +33,7 @@ class EvaluationResource extends JsonResource
                     'nom_complet' => $this->enseignant->nom_complet,
                 ];
             }),
-            'notes_count'     => $notesCollection->count(),
+            'notes_count'     => $notesLoaded ? $notesCollection->count() : (int) $this->notes_count,
             'notes_avg'       => round($notesLoaded ? ($this->notesSur20()->avg() ?? 0) : 0, 2),
             'notes'           => $this->when($notesLoaded, fn() => NoteResource::collection($notesCollection)),
             'created_at'      => $this->created_at,

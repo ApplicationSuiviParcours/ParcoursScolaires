@@ -2,70 +2,46 @@
 
 namespace App\Http\Controllers\Api\Enseignant;
 
-use App\Http\Controllers\Controller;
-use App\Models\Evaluation;
-use App\Models\Note;
 use App\Models\Absence;
-use App\Models\EnseignantMatiereClasse;
-use Illuminate\Http\Request;
+use App\Models\Etablissement;
+use App\Models\Evaluation;
+use App\Models\Inscription;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Facades\Auth;
 
-class DashboardController extends Controller
+class DashboardController extends EspaceEnseignantController
 {
-    /**
-     * Get enseignant dashboard: classes taught, stats, recent data.
-     */
-    public function index(Request $request): JsonResponse
+    /** Classes confiées cette année, chiffres et listes utiles aux formulaires. */
+    public function index(): JsonResponse
     {
-        /** @var \App\Models\User $user */
-        $user = Auth::user();
-        if (!$user || !$user->isEnseignant()) abort(403);
-
-        $enseignant = $user->enseignant;
-        if (!$enseignant) abort(404, 'Profil enseignant non trouvé.');
-
-        // Classes enseignées (uniques)
-        $matiereClasses = EnseignantMatiereClasse::query()->where('enseignant_id', $enseignant->id)
-            ->with(['classe', 'matiere'])
-            ->get();
-
-        // Compter les élèves uniques dans toutes les classes
-        $classesUniques = $matiereClasses->pluck('classe')->filter()->unique('id');
-        $totalEleves = $classesUniques->sum(fn($c) => $c->eleves()->count());
-
-        // Formater la liste des affectations Matière-Classe
-        $assignments = $matiereClasses->map(function ($item) {
-            $classe = $item->classe;
-            $matiere = $item->matiere;
-            if (!$classe || !$matiere) return null;
-
-            return [
-                'matiere_classe_id' => $item->id,
-                'classe_id'         => $classe->id,
-                'classe_nom'        => $classe->nom,
-                'classe_nom_complet' => $classe->nom_complet,
-                'matiere_id'        => $matiere->id,
-                'matiere_nom'       => $matiere->nom,
-                'nb_eleves'         => $classe->eleves()->count(),
-            ];
-        })->filter()->values();
-
-        $stats = [
-            'total_classes'      => $classesUniques->count(),
-            'total_eleves'       => $totalEleves,
-            'total_evaluations'  => Evaluation::query()->where('enseignant_id', $enseignant->id)->count(),
-            'total_absences'     => Absence::query()->whereIn('matiere_id', $matiereClasses->pluck('matiere_id'))->count(),
-        ];
+        $enseignant = $this->enseignant();
+        $annee = $this->annee();
+        $affectations = $this->affectations();
+        $effectifs = Inscription::query()->actives()->whereIn('classe_id', $affectations->pluck('classe_id'))
+            ->selectRaw('classe_id, count(distinct eleve_id) as total')->groupBy('classe_id')->pluck('total', 'classe_id');
+        $evaluations = Evaluation::query()->where('enseignant_id', $enseignant->id)->where('annee_scolaire_id', $annee->id);
 
         return response()->json([
-            'enseignant' => [
-                'id'     => $enseignant->id,
-                'nom'    => $enseignant->nom,
-                'prenom' => $enseignant->prenom,
+            'enseignant' => $enseignant->only('id', 'nom', 'prenom'),
+            'annee' => $annee->only('id', 'nom'),
+            'periodes' => Etablissement::courant()->periodes(),
+            'types' => Evaluation::getTypesForEnseignant(),
+            'assignments' => $affectations->map(fn ($a) => [
+                'matiere_classe_id' => $a->id,
+                'classe_id' => $a->classe->id,
+                'classe_nom' => $a->classe->nom,
+                'classe_nom_complet' => $a->classe->nom_complet,
+                'matiere_id' => $a->matiere->id,
+                'matiere_nom' => $a->matiere->nom,
+                'nb_eleves' => (int) ($effectifs[$a->classe_id] ?? 0),
+            ])->values(),
+            'stats' => [
+                'total_classes' => $affectations->unique('classe_id')->count(),
+                'total_eleves' => (int) $effectifs->sum(),
+                'total_evaluations' => (clone $evaluations)->count(),
+                'evaluations_sans_note' => (clone $evaluations)->whereDate('date_evaluation', '<=', today())->doesntHave('notes')->count(),
+                'absences_du_jour' => Absence::query()->desAffectations($affectations)->whereDate('date_absence', today())->count(),
+                'total_absences' => Absence::query()->desAffectations($affectations)->count(),
             ],
-            'assignments' => $assignments,
-            'stats'   => $stats,
         ]);
     }
 }
