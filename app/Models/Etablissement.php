@@ -40,14 +40,14 @@ class Etablissement extends Model
         'nom', 'sigle', 'type', 'devise', 'adresse', 'boite_postale', 'ville', 'pays', 'tutelle',
         'telephone', 'email', 'site_web', 'numero_autorisation', 'responsable_nom', 'responsable_titre',
         'prefixe_matricule', 'actif', 'systeme_periodes', 'note_max', 'seuil_passage', 'monnaie',
-        'relance_jours', 'bloquer_bulletin', 'bloquer_reinscription',
+        'relance_jours', 'bloquer_bulletin', 'bloquer_reinscription', 'cours_notifier_parents',
     ];
 
     /** Chemins de fichiers privés : jamais exposés par l'API. */
     protected $hidden = self::IMAGES;
 
     protected $casts = ['actif' => 'boolean', 'note_max' => 'integer', 'seuil_passage' => 'float', 'relance_jours' => 'integer',
-        'bloquer_bulletin' => 'boolean', 'bloquer_reinscription' => 'boolean'];
+        'bloquer_bulletin' => 'boolean', 'bloquer_reinscription' => 'boolean', 'cours_notifier_parents' => 'boolean'];
 
     protected $attributes = [
         'type' => 'complexe', 'actif' => true,

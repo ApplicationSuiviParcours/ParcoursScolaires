@@ -235,9 +235,9 @@
                         </div>
 
                         @php
-                            $inscriptionActive = $eleve->inscriptions()->where('statut', true)->first();
+                            $inscriptionActive = $eleve->inscriptions()->actives()->orderByDesc('annee_scolaire_id')->first();
                             $classeActive = $inscriptionActive ? $inscriptionActive->classe : null;
-                            $autresInscriptions = $eleve->inscriptions()->where('statut', false)->with('classe', 'anneeScolaire')->get();
+                            $autresInscriptions = $eleve->inscriptions()->when($inscriptionActive, fn ($q, $i) => $q->whereKeyNot($i->id))->with('classe', 'anneeScolaire')->get();
                         @endphp
 
                         <!-- Classe actuelle -->

@@ -12,6 +12,7 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule): void
     {
+        $schedule->command('cours:notifier')->everyFiveMinutes()->withoutOverlapping();
         $schedule->command('paiements:relancer')->dailyAt('08:00')->withoutOverlapping();
     }
 

@@ -77,6 +77,9 @@ Route::middleware(['auth', 'super.admin'])->prefix('plateforme')->name('platefor
     });
 });
 
+// Fichier PDF d'un cours : le contrôleur vérifie qui a le droit de le lire
+Route::middleware('auth')->get('/cours/{cours}/fichier', [\App\Http\Controllers\CoursController::class, 'fichier'])->whereNumber('cours')->name('cours.fichier');
+
 // Frais, paiements et reçus : administrateur et comptable de l'école
 Route::middleware(['auth', 'role:administrateur|comptable'])->prefix('finances')->name('finances.')->group(function () {
     Route::get('/', [Finances\TableauController::class, 'index'])->name('tableau');
@@ -120,6 +123,9 @@ Route::middleware(['auth', 'role:administrateur'])->group(function () {
     // Identité de l'école reprise sur les documents
     Route::get('/admin/etablissement', [MonEtablissementController::class, 'edit'])->name('admin.etablissement.edit');
     Route::put('/admin/etablissement', [MonEtablissementController::class, 'update'])->name('admin.etablissement.update');
+    Route::get('/admin/cours', [\App\Http\Controllers\CoursController::class, 'admin'])->name('admin.cours.index');
+    Route::put('/admin/cours/reglages', [\App\Http\Controllers\CoursController::class, 'reglages'])->name('admin.cours.reglages');
+    Route::patch('/admin/cours/{cours}/masquer', [\App\Http\Controllers\CoursController::class, 'masquer'])->name('admin.cours.masquer');
     Route::put('/admin/etablissement/reglages', [MonEtablissementController::class, 'reglages'])->name('admin.etablissement.reglages');
 
     // ========== NOUVELLES ROUTES UTILISATEURS ==========
@@ -366,6 +372,11 @@ Route::middleware(['auth', 'role:administrateur'])->group(function () {
     // Classes
     Route::get('/classes', [EnseignantController::class, 'mesClasses'])->name('classes');
 
+    // Supports de cours
+    Route::put('/cours/chapitres', [\App\Http\Controllers\Enseignant\CoursController::class, 'chapitres'])->name('cours.chapitres');
+    Route::post('/cours/{cours}/dupliquer', [\App\Http\Controllers\Enseignant\CoursController::class, 'dupliquer'])->name('cours.dupliquer');
+    Route::resource('cours', \App\Http\Controllers\Enseignant\CoursController::class)->parameters(['cours' => 'cours']);
+
     // GESTION DES ÉVALUATIONS
     Route::resource('evaluations', EnseignantEvaluationController::class)->names([
         'index' => 'evaluations.index',
@@ -423,6 +434,7 @@ Route::middleware(['auth', 'role:administrateur'])->group(function () {
 // ============================================
 Route::middleware(['auth', 'role:eleve'])->group(function () {
     Route::get('/eleve/dashboard', [EleveController::class, 'dashboard'])->name('eleve.dashboard');
+    Route::get('/eleve/cours', [\App\Http\Controllers\CoursController::class, 'eleve'])->name('eleve.cours');
     Route::get('/eleve/paiements', [SituationFinanciereController::class, 'eleve'])->name('eleve.paiements');
     Route::get('/eleve/paiements/{paiement}/recu', [SituationFinanciereController::class, 'recuEleve'])->whereNumber('paiement')->name('eleve.recu');
     Route::get('/eleve/mes-notes', [EleveController::class, 'mesNotes'])->name('eleve.notes');
@@ -447,6 +459,7 @@ Route::middleware(['auth', 'role:parent', 'enfant.du.parent'])->group(function (
     Route::get('parent/mes-enfants', [App\Http\Controllers\Parent\EnfantsController::class, 'mesEnfants'])->name('parent.enfants');
 
     // Notes d'un enfant - remplacé par le nouveau contrôleur
+    Route::get('/parent/enfant/{eleve}/cours', [\App\Http\Controllers\CoursController::class, 'enfant'])->name('parent.enfant.cours');
     Route::get('/parent/enfant/{eleve}/paiements', [SituationFinanciereController::class, 'enfant'])->name('parent.enfant.paiements');
     Route::get('/parent/enfant/{eleve}/paiements/{paiement}/recu', [SituationFinanciereController::class, 'recuEnfant'])->whereNumber('paiement')->name('parent.enfant.recu');
     Route::get('/parent/enfant/{eleve}/notes', [App\Http\Controllers\Parent\NoteController::class, 'index'])->name('parent.enfant.notes');

@@ -545,7 +545,7 @@
                     class="stat-card bg-blue-900 rounded-lg sm:rounded-xl md:rounded-2xl shadow-lg animate-in delay-800">
                     <div class="p-2 sm:p-3 md:p-4 lg:p-5 xl:p-6">
                         @php
-                            $anneeActive = \App\Models\AnneeScolaire::where('statut', true)->first();
+                            $anneeActive = \App\Models\AnneeScolaire::where('active', true)->first();
                         @endphp
                         <div class="flex items-start justify-between mb-2 md:mb-3">
                             <div class="flex-1 min-w-0">

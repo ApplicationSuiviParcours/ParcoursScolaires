@@ -36,6 +36,13 @@ return [
             'throw' => false,
         ],
 
+        // Supports de cours : jamais accessibles par une adresse directe
+        'cours' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/cours'),
+            'throw' => false,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

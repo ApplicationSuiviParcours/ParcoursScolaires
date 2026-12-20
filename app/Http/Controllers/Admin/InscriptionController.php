@@ -60,7 +60,7 @@ class InscriptionController extends Controller
         $classes = Classe::orderBy('nom')->get();
         $eleves = Eleve::orderBy('nom')->orderBy('prenom')->get();
         $parents = ParentEleve::orderBy('nom')->orderBy('prenom')->get();
-        $anneeScolaireActive = AnneeScolaire::where('statut', true)->first();
+        $anneeScolaireActive = AnneeScolaire::where('active', true)->first();
         $anneesScolaires = AnneeScolaire::orderBy('nom', 'desc')->get();
         
         return view('admin.inscriptions.create', compact(

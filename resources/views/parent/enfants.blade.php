@@ -219,7 +219,7 @@
                         @php
                             // Récupérer l'inscription active (statut true)
                             $inscriptionActive = $enfant->inscriptions()
-                                ->where('statut', true)
+                                ->actives()->orderByDesc('annee_scolaire_id')
                                 ->with('classe')
                                 ->first();
 
@@ -426,6 +426,13 @@
                                             class="absolute px-1.5 md:px-2 py-0.5 md:py-1 text-[10px] md:text-xs text-white transition-opacity transform -translate-x-1/2 bg-gray-900 rounded opacity-0 pointer-events-none -top-6 md:-top-8 left-1/2 group-hover/btn:opacity-100 whitespace-nowrap">
                                             Voir l'emploi du temps
                                         </span>
+                                    </a>
+
+                                    <a href="{{ route('parent.enfant.cours', $enfant->id) }}"
+                                        class="relative flex flex-col items-center p-2 md:p-3 text-green-800 transition-all duration-300 group/btn bg-green-50 rounded-lg md:rounded-xl hover:bg-green-100 hover:scale-110"
+                                        title="Voir les cours">
+                                        <svg class="w-4 h-4 md:w-5 md:h-5 mb-0.5 md:mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                                        <span class="text-[8px] md:text-[10px] font-medium">Cours</span>
                                     </a>
 
                                     <a href="{{ route('parent.enfant.paiements', $enfant->id) }}"

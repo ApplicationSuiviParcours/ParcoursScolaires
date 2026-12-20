@@ -315,6 +315,10 @@
                             </div>
                             <span class="flex-1 text-xs sm:text-sm font-medium">Tableau de bord</span>
                         </a>
+                        <a href="{{ route('eleve.cours') }}" class="nav-link flex items-center space-x-2 sm:space-x-3 px-3 sm:px-4 py-2 sm:py-3 text-white rounded-lg sm:rounded-xl group {{ request()->routeIs('eleve.cours') ? 'bg-white/20 shadow-lg active' : 'hover:bg-white/10' }}">
+                            <div class="flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 rounded-lg bg-white/10"><svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg></div>
+                            <span class="flex-1 text-xs sm:text-sm font-medium">Mes cours</span>
+                        </a>
                         <a href="{{ route('eleve.paiements') }}" class="nav-link flex items-center space-x-2 sm:space-x-3 px-3 sm:px-4 py-2 sm:py-3 text-white rounded-lg sm:rounded-xl group {{ request()->routeIs('eleve.paiements') ? 'bg-white/20 shadow-lg active' : 'hover:bg-white/10' }}">
                             <div class="flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 rounded-lg bg-white/10"><svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg></div>
                             <span class="flex-1 text-xs sm:text-sm font-medium">Mes paiements</span>
@@ -377,6 +381,10 @@
                                 <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
                             </div>
                             <span class="flex-1 text-xs sm:text-sm font-medium">Saisir Notes</span>
+                        </a>
+                        <a href="{{ route('enseignant.cours.index') }}" class="nav-link flex items-center space-x-2 sm:space-x-3 px-3 sm:px-4 py-2 sm:py-3 text-white rounded-lg sm:rounded-xl group {{ request()->routeIs('enseignant.cours.*') ? 'bg-white/20 shadow-lg active' : 'hover:bg-white/10' }}">
+                            <div class="flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 rounded-lg bg-white/10"><svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg></div>
+                            <span class="flex-1 text-xs sm:text-sm font-medium">Mes cours</span>
                         </a>
                         <a href="{{ route('enseignant.absences.index') }}" class="nav-link flex items-center space-x-2 sm:space-x-3 px-3 sm:px-4 py-2 sm:py-3 text-white rounded-lg sm:rounded-xl group {{ request()->routeIs('enseignant.absences*') ? 'active bg-white/20' : 'hover:bg-white/10' }}">
                             <div class="flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 rounded-lg {{ request()->routeIs('enseignant.absences*') ? 'bg-white/30' : 'bg-white/10' }} group-hover:bg-white/20 transition-all">
@@ -497,6 +505,7 @@
                                 <a href="{{ route('admin.evaluations.index') }}" class="block py-1.5 text-xs sm:text-sm {{ request()->routeIs('admin.evaluations.*') ? 'text-white font-bold' : 'text-purple-200 hover:text-white' }}">Évaluations</a>
                                 <a href="{{ route('admin.notes.index') }}" class="block py-1.5 text-xs sm:text-sm {{ request()->routeIs('admin.notes.*') ? 'text-white font-bold' : 'text-purple-200 hover:text-white' }}">Notes</a>
                                 <a href="{{ route('admin.bulletins.index') }}" class="block py-1.5 text-xs sm:text-sm {{ request()->routeIs('admin.bulletins.*') ? 'text-white font-bold' : 'text-purple-200 hover:text-white' }}">Bulletins</a>
+                                <a href="{{ route('admin.cours.index') }}" class="block py-1.5 text-xs sm:text-sm {{ request()->routeIs('admin.cours.*') ? 'text-white font-bold' : 'text-purple-200 hover:text-white' }}">Cours</a>
                                 <a href="{{ route('admin.absences.index') }}" class="block py-1.5 text-xs sm:text-sm {{ request()->routeIs('admin.absences.*') ? 'text-white font-bold' : 'text-purple-200 hover:text-white' }}">Absences</a>
 
                                 <!-- Tableau d'honneur -->

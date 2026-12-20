@@ -13,14 +13,17 @@ class Cloisonnement
     /** Tables qui portent la colonne etablissement_id. */
     public const DIRECTES = [
         'users', 'annee_scolaires', 'classes', 'matieres', 'eleves', 'enseignants', 'parent_eleves',
-        'types_frais', 'grilles_tarifaires', 'paiements',
+        'types_frais', 'grilles_tarifaires', 'paiements', 'cours',
     ];
 
     /** Tables rattachées par une autre : table => [colonne, table directe]. */
     public const INDIRECTES = [
         'absences' => ['eleve_id', 'eleves'],
         'bulletins' => ['eleve_id', 'eleves'],
+        'chapitres' => ['matiere_id', 'matieres'],
         'classe_matieres' => ['classe_id', 'classes'],
+        'cours_classe' => ['classe_id', 'classes'],
+        'cours_consultations' => ['cours_id', 'cours'],
         'echeances' => ['grille_tarifaire_id', 'grilles_tarifaires'],
         'eleve_parents' => ['eleve_id', 'eleves'],
         'emploi_du_temps' => ['classe_id', 'classes'],
@@ -38,7 +41,9 @@ class Cloisonnement
     public const REFERENCES = [
         'annee_scolaire_id' => 'annee_scolaires',
         'bulletin_id' => 'bulletins',
+        'chapitre_id' => 'chapitres',
         'classe_id' => 'classes',
+        'cours_id' => 'cours',
         'echeance_id' => 'echeances',
         'eleve_id' => 'eleves',
         'enseignant_id' => 'enseignants',

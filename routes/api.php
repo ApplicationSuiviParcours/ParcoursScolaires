@@ -18,6 +18,9 @@ Route::middleware(['auth:sanctum', 'mot-de-passe.definitif'])->group(function ()
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::post('/change-password', [AuthController::class, 'changePassword']);
 
+    Route::get('/etablissement', \App\Http\Controllers\Api\EtablissementController::class);
+    Route::get('/cours/{cours}/fichier', [\App\Http\Controllers\CoursController::class, 'fichier'])->whereNumber('cours');
+
     // Notifications
     Route::get('/notifications', [\App\Http\Controllers\Api\NotificationController::class, 'index']);
     Route::post('/notifications/read-all', [\App\Http\Controllers\Api\NotificationController::class, 'markAllAsRead']);
@@ -39,6 +42,7 @@ Route::middleware(['auth:sanctum', 'mot-de-passe.definitif'])->group(function ()
             Route::get('/notes', [\App\Http\Controllers\Api\Parent\NoteController::class, 'index']);
             Route::get('/absences', [\App\Http\Controllers\Api\Parent\AbsenceController::class, 'index']);
             Route::post('/absences/{absence_id}/justifier', [\App\Http\Controllers\Api\Parent\AbsenceController::class, 'justifier']);
+            Route::get('/cours', [\App\Http\Controllers\CoursController::class, 'apiEnfant'])->whereNumber('eleve_id');
             Route::get('/paiements', [\App\Http\Controllers\SituationFinanciereController::class, 'apiEnfant'])->whereNumber('eleve_id');
             Route::get('/paiements/{paiement}/recu', [\App\Http\Controllers\SituationFinanciereController::class, 'apiRecuEnfant'])->whereNumber(['eleve_id', 'paiement']);
             Route::get('/emploi-du-temps', [\App\Http\Controllers\Api\Parent\EmploiController::class, 'show']);
@@ -56,6 +60,7 @@ Route::middleware(['auth:sanctum', 'mot-de-passe.definitif'])->group(function ()
         Route::get('/absences', [\App\Http\Controllers\Api\Eleve\AbsenceController::class, 'index']);
         Route::get('/bulletins', [\App\Http\Controllers\Api\Eleve\BulletinController::class, 'index']);
         Route::get('/bulletins/{bulletin_id}', [\App\Http\Controllers\Api\Eleve\BulletinController::class, 'show']);
+        Route::get('/cours', [\App\Http\Controllers\CoursController::class, 'apiEleve']);
         Route::get('/paiements', [\App\Http\Controllers\SituationFinanciereController::class, 'apiEleve']);
         Route::get('/paiements/{paiement}/recu', [\App\Http\Controllers\SituationFinanciereController::class, 'recuEleve'])->whereNumber('paiement');
         Route::get('/emploi-du-temps', [\App\Http\Controllers\Api\Eleve\EmploiController::class, 'index']);
@@ -69,6 +74,9 @@ Route::middleware(['auth:sanctum', 'mot-de-passe.definitif'])->group(function ()
     // -------------------------------------------------------
     Route::prefix('enseignant')->middleware('role:enseignant')->group(function () {
         Route::get('/dashboard', [\App\Http\Controllers\Api\Enseignant\DashboardController::class, 'index']);
+
+        Route::get('/cours', [\App\Http\Controllers\Enseignant\CoursController::class, 'apiIndex']);
+        Route::post('/cours', [\App\Http\Controllers\Enseignant\CoursController::class, 'apiStore']);
 
         Route::prefix('evaluations')->group(function () {
             Route::get('/', [\App\Http\Controllers\Api\Enseignant\EvaluationController::class, 'index']);

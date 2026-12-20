@@ -2,7 +2,9 @@
 
 namespace App\Exceptions;
 
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
+use Illuminate\Http\Request;
 use Throwable;
 
 class Handler extends ExceptionHandler
@@ -23,8 +25,15 @@ class Handler extends ExceptionHandler
      */
     public function register(): void
     {
-        $this->reportable(function (Throwable $e) {
-            //
+        // Supprimer un élément encore utilisé (paiements, cours…) : la base refuse, on l'explique.
+        $this->renderable(function (QueryException $e, Request $request) {
+            if (!$request->isMethod('DELETE') || !preg_match('/foreign key constraint/i', $e->getMessage())) {
+                return null;
+            }
+
+            $message = 'Suppression impossible : cet élément est encore utilisé ailleurs (cours, tarifs, paiements…).';
+
+            return $request->expectsJson() ? response()->json(['message' => $message], 409) : back()->with('error', $message);
         });
     }
 }
