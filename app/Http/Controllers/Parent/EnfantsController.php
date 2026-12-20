@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Parent;
 
+use App\Services\CalculBulletinService;
 use App\Http\Controllers\Controller;
 use App\Models\Eleve;
 use App\Models\Note;
@@ -66,8 +67,7 @@ class EnfantsController extends Controller
             // Récupérer les statistiques en une seule requête pour optimiser
             $notesStats = Note::query()->whereIn('eleve_id', $enfantIds)
                 ->select('eleve_id', 
-                    DB::raw('count(*) as count'),
-                    DB::raw('avg(note) as moyenne')
+                    DB::raw('count(*) as count')
                 )
                 ->groupBy('eleve_id')
                 ->get()
@@ -95,7 +95,7 @@ class EnfantsController extends Controller
                 $bulletinsStat = $bulletinsStats[$enfant->id] ?? null;
 
                 $notesCount = $notesStat->count ?? 0;
-                $moyenneGenerale = $notesStat->moyenne ?? 0;
+                $moyenneGenerale = app(CalculBulletinService::class)->moyenneActuelle($enfant->id) ?? 0;
                 $absencesCount = $absencesStat->count ?? 0;
                 $absencesNonJustifiees = $absencesStat->non_justifiees ?? 0;
                 $bulletinsCount = $bulletinsStat->count ?? 0;

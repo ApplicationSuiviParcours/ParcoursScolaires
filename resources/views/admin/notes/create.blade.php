@@ -135,7 +135,7 @@
                                         required>
                                     <option value="">Sélectionnez une évaluation</option>
                                     @foreach($evaluations as $evaluation)
-                                        <option value="{{ $evaluation->id }}" {{ old('evaluation_id') == $evaluation->id ? 'selected' : '' }} data-matiere="{{ $evaluation->matiere->nom ?? '' }}" data-coeff="{{ $evaluation->coefficient ?? 1 }}">
+                                        <option value="{{ $evaluation->id }}" {{ old('evaluation_id') == $evaluation->id ? 'selected' : '' }} data-bareme="{{ $evaluation->bareme ?: 20 }}" data-matiere="{{ $evaluation->matiere->nom ?? '' }}" data-coeff="{{ $evaluation->coefficient ?? 1 }}">
                                             {{ $evaluation->nom }} - {{ $evaluation->matiere->nom ?? 'N/A' }} ({{ $evaluation->classe->nom ?? 'N/A' }})
                                         </option>
                                     @endforeach
@@ -155,7 +155,7 @@
                         <div class="group">
                             <label for="note" class="block text-xs md:text-sm font-semibold text-gray-700 mb-2 group-hover:text-emerald-600 transition-colors duration-300">
                                 Note <span class="text-red-500">*</span>
-                                <span class="text-xs text-gray-500 ml-1">(0 à 20)</span>
+                                <span class="text-xs text-gray-500 ml-1">(0 à <span id="bareme">20</span>)</span>
                             </label>
                             <div class="relative">
                                 <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
@@ -167,7 +167,7 @@
                                        name="note" 
                                        id="note" 
                                        value="{{ old('note') }}"
-                                       step="0.5"
+                                       step="0.25"
                                        min="0"
                                        max="20"
                                        placeholder="Ex: 15.5"
@@ -256,6 +256,18 @@
 
 @push('scripts')
 <script>
+    // La note maximale suit le barème de l'évaluation choisie
+    (function () {
+        const evaluation = document.getElementById('evaluation_id');
+        const appliquerBareme = () => {
+            const bareme = evaluation.selectedOptions[0]?.dataset.bareme || 20;
+            document.getElementById('note').max = bareme;
+            document.getElementById('bareme').textContent = bareme;
+        };
+        evaluation.addEventListener('change', appliquerBareme);
+        appliquerBareme();
+    })();
+
     function setNote(valeur) {
         const noteInput = document.getElementById('note');
         if (noteInput) {

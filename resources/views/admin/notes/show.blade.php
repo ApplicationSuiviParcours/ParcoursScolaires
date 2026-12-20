@@ -163,15 +163,15 @@
                         <!-- Note et résultat -->
                         <div class="bg-blue-900 rounded-xl md:rounded-2xl p-4 md:p-6 text-center">
                             <span class="text-xs md:text-sm text-gray-500">Note obtenue</span>
-                            <div class="text-5xl md:text-7xl font-bold my-2 md:my-4 {{ $note->note >= 10 ? 'text-green-600' : 'text-red-600' }}">
+                            <div class="text-5xl md:text-7xl font-bold my-2 md:my-4 {{ $note->note_sur_20 >= 10 ? 'text-green-600' : 'text-red-600' }}">
                                 {{ number_format($note->note, 2) }}
-                                <span class="text-xl md:text-3xl text-gray-400">/20</span>
+                                <span class="text-xl md:text-3xl text-gray-400">/{{ $note->evaluation->bareme ?: 20 }}</span>
                             </div>
                             
                             @php
                                 $appreciation = $note->observation ?? $note->appreciation_auto;
                             @endphp
-                            <div class="inline-block px-4 md:px-6 py-2 md:py-3 rounded-full text-sm md:text-lg font-medium {{ $note->note >= 16 ? 'bg-green-100 text-green-700' : ($note->note >= 14 ? 'bg-blue-100 text-blue-700' : ($note->note >= 10 ? 'bg-yellow-100 text-yellow-700' : 'bg-red-100 text-red-700')) }}">
+                            <div class="inline-block px-4 md:px-6 py-2 md:py-3 rounded-full text-sm md:text-lg font-medium {{ $note->note_sur_20 >= 16 ? 'bg-green-100 text-green-700' : ($note->note_sur_20 >= 14 ? 'bg-blue-100 text-blue-700' : ($note->note_sur_20 >= 10 ? 'bg-yellow-100 text-yellow-700' : 'bg-red-100 text-red-700')) }}">
                                 {{ $appreciation }}
                             </div>
                         </div>

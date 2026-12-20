@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\CalculBulletinService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -257,43 +258,9 @@ class Eleve extends Model
      */
     public function getMoyenneGeneraleAttribute(): ?float
     {
-        $notes = $this->notes()->with(['evaluation.matiere'])->get();
-        
-        if ($notes->isEmpty()) {
-            return null;
-        }
-
-        // Group notes by subject
-        $notesByMatiere = $notes->groupBy(function ($note) {
-            return $note->evaluation->matiere_id;
-        });
-
-        $totalPoints = 0;
-        $totalCoefficients = 0;
-
-        foreach ($notesByMatiere as $matiereId => $matiereNotes) {
-            $matiere = $matiereNotes->first()->evaluation->matiere;
-            if (!$matiere) continue;
-
-            $sumNoteCoeff = 0;
-            $sumEvalCoeff = 0;
-
-            foreach ($matiereNotes as $note) {
-                $evalCoeff = $note->evaluation->coefficient ?? 1;
-                $sumNoteCoeff += ($note->note_sur_20 * $evalCoeff);
-                $sumEvalCoeff += $evalCoeff;
-            }
-
-            if ($sumEvalCoeff > 0) {
-                $moyenneMatiere = $sumNoteCoeff / $sumEvalCoeff;
-                $matiereCoeff = $matiere->coefficient ?? 1;
-                
-                $totalPoints += ($moyenneMatiere * $matiereCoeff);
-                $totalCoefficients += $matiereCoeff;
-            }
-        }
-
-        return $totalCoefficients > 0 ? round($totalPoints / $totalCoefficients, 2) : null;
+        return app(CalculBulletinService::class)->moyenneGenerale(
+            $this->notes()->with('evaluation.matiere')->get()
+        );
     }
 
     /**
@@ -448,8 +415,13 @@ class Eleve extends Model
     /**
      * ✅ AJOUT: Récupère les statistiques complètes de l'élève
      */
-    public function getStatsAttribute(): array
+    public function getStatsAttribute($value = null): array
     {
+        // Statistiques déjà préparées par un contrôleur
+        if (is_array($value)) {
+            return $value;
+        }
+
         return [
             'age' => $this->age,
             'moyenne' => $this->moyenne_generale,

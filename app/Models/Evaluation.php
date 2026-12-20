@@ -200,6 +200,16 @@ class Evaluation extends Model
     }
 
     /**
+     * Valeurs des notes ramenées sur 20
+     */
+    public function notesSur20(): \Illuminate\Support\Collection
+    {
+        $bareme = (float) ($this->bareme ?: 20);
+
+        return $this->notes->map(fn ($note) => round(min($note->note * 20 / $bareme, 20), 2))->toBase();
+    }
+
+    /**
      * Vérifie si l'évaluation a des notes saisies
      */
     public function hasNotes(): bool
@@ -224,14 +234,9 @@ class Evaluation extends Model
      */
     public function tauxReussite(): float
     {
-        $totalNotes = $this->notes()->count();
-        if ($totalNotes === 0) {
-            return 0;
-        }
+        $notes = $this->notesSur20();
 
-        // Vérifier d'abord le nom de la colonne dans votre table notes
-        $notesReussites = $this->notes()->where('note', '>=', 10)->count(); // Changé de 'valeur' à 'note'
-        return ($notesReussites / $totalNotes) * 100;
+        return $notes->isEmpty() ? 0 : $notes->filter(fn ($note) => $note >= 10)->count() * 100 / $notes->count();
     }
 
     /**

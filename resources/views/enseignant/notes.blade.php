@@ -223,8 +223,8 @@
                                 </td>
 
                                 <td class="p-4 text-center">
-                                    <div class="inline-flex items-center justify-center min-w-[70px] px-3 py-1.5 rounded-lg font-black text-sm {{ $note->note >= 10 ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700' }} border {{ $note->note >= 10 ? 'border-green-200' : 'border-red-200' }} shadow-sm">
-                                        {{ $note->note }}/20
+                                    <div class="inline-flex items-center justify-center min-w-[70px] px-3 py-1.5 rounded-lg font-black text-sm {{ $note->note_sur_20 >= 10 ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700' }} border {{ $note->note_sur_20 >= 10 ? 'border-green-200' : 'border-red-200' }} shadow-sm">
+                                        {{ $note->note_sur_20 }}/20
                                     </div>
                                 </td>
 

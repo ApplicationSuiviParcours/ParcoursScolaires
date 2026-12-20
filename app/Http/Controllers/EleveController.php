@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\CalculBulletinService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
@@ -140,7 +141,9 @@ class EleveController extends Controller
             ->orderByDesc('created_at')
             ->get();
 
-        $moyenneGenerale = $notes->avg('note');
+        $calcul = app(CalculBulletinService::class);
+        $notesAnnee = $calcul->anneeActive($notes);
+        $moyenneGenerale = $calcul->moyenneGenerale($notesAnnee);
         $dernieresNotes = $notes->take(5);
 
         $absences = Absence::query()->where('eleve_id', $eleve->id)
@@ -170,44 +173,12 @@ class EleveController extends Controller
                 ->get();
         }
 
-        $notesParMatiere = [];
-        foreach ($notes as $note) {
-            if ($note->evaluation && $note->evaluation->matiere) {
-                $matiereId = $note->evaluation->matiere->id;
-                $matiereNom = $note->evaluation->matiere->nom;
-                $coefficient = $note->evaluation->matiere->coefficient ?? 1;
-                
-                if (!isset($notesParMatiere[$matiereId])) {
-                    $notesParMatiere[$matiereId] = [
-                        'id' => $matiereId,
-                        'nom' => $matiereNom,
-                        'coefficient' => $coefficient,
-                        'notes' => collect(),
-                        'sommeNotes' => 0,
-                        'sommeCoefficients' => 0
-                    ];
-                }
-                $notesParMatiere[$matiereId]['notes']->push($note);
-                $notesParMatiere[$matiereId]['sommeNotes'] += $note->note * $coefficient;
-                $notesParMatiere[$matiereId]['sommeCoefficients'] += $coefficient;
-            }
-        }
-
-        $moyennesParMatiere = [];
-        foreach ($notesParMatiere as $matiereId => $data) {
-            if ($data['sommeCoefficients'] > 0) {
-                $moyennesParMatiere[$matiereId] = [
-                    'id' => $data['id'],
-                    'nom' => $data['nom'],
-                    'coefficient' => $data['coefficient'],
-                    'moyenne' => round($data['sommeNotes'] / $data['sommeCoefficients'], 2),
-                    'nombreNotes' => $data['notes']->count()
-                ];
-            }
-        }
+        $moyennesParMatiere = $calcul->moyennesParMatiere($notesAnnee)
+            ->map(fn ($matiere) => $matiere + ['nombreNotes' => $matiere['nb_notes']])
+            ->all();
 
         $stats = [
-            'moyenne_generale' => $moyenneGenerale ? round($moyenneGenerale, 2) : null,
+            'moyenne_generale' => $moyenneGenerale,
             'total_notes' => $notes->count(),
             'total_absences' => $absences->count(),
             'absences_justifiees' => $absencesJustifiees,
@@ -292,15 +263,17 @@ class EleveController extends Controller
             ->paginate(20)
             ->withQueryString();
 
+        // Sur toutes les notes filtrées, pas seulement la page affichée
+        $toutes = (clone $query)->reorder()->get();
         $stats = [
-            'moyenne_generale' => round($notes->avg('note') ?? 0, 2),
-            'note_min' => $notes->min('note') ?? 0,
-            'note_max' => $notes->max('note') ?? 0,
+            'moyenne_generale' => app(CalculBulletinService::class)->moyenneGenerale($toutes) ?? 0,
+            'note_min' => $toutes->min('note_sur_20') ?? 0,
+            'note_max' => $toutes->max('note_sur_20') ?? 0,
             'total_notes' => $notes->total(),
         ];
 
         $matieres = Matiere::query()->orderBy('nom')->get();
-        $periodes = ['trimestre1', 'trimestre2', 'trimestre3'];
+        $periodes = ['Trimestre 1', 'Trimestre 2', 'Trimestre 3'];
         $anneesScolaires = AnneeScolaire::query()->orderBy('nom', 'desc')->get();
 
         return view('eleve.notes', compact('notes', 'eleve', 'stats', 'matieres', 'periodes', 'anneesScolaires'));
@@ -608,7 +581,7 @@ class EleveController extends Controller
 
         $stats = [
             'age' => $age,
-            'moyenne_notes' => $eleve->notes->avg('note'),
+            'moyenne_notes' => app(CalculBulletinService::class)->moyenneActuelle($eleve->id),
             'total_absences' => $eleve->absences->count(),
             'absences_justifiees' => $eleve->absences->where('justifiee', true)->count(),
             'absences_non_justifiees' => $eleve->absences->where('justifiee', false)->count(),
@@ -664,7 +637,7 @@ class EleveController extends Controller
                 ->with('error', 'Aucun profil élève associé à ce compte.');
         }
 
-        $periode = $request->get('periode', 'trimestre1');
+        $periode = $request->get('periode', 'Trimestre 1');
 
         $notes = Note::query()->where('eleve_id', $eleve->id)
             ->with(['evaluation.matiere', 'evaluation.classe'])
@@ -686,7 +659,7 @@ class EleveController extends Controller
                     ];
                 }
                 $notesParMatiere[$matiereId]['notes']->push($note);
-                $notesParMatiere[$matiereId]['total'] += $note->note;
+                $notesParMatiere[$matiereId]['total'] += $note->note_sur_20;
                 $notesParMatiere[$matiereId]['count']++;
             }
         }
@@ -695,12 +668,12 @@ class EleveController extends Controller
         foreach ($notesParMatiere as $matiereId => $data) {
             $moyennes[$matiereId] = [
                 'matiere' => $data['matiere'],
-                'moyenne' => $data['count'] > 0 ? round($data['total'] / $data['count'], 2) : 0,
+                'moyenne' => round(app(CalculBulletinService::class)->moyenneMatiere($data['notes']), 2),
                 'nombre_notes' => $data['count']
             ];
         }
 
-        $moyenneGenerale = $notes->avg('note');
+        $moyenneGenerale = app(CalculBulletinService::class)->moyenneGenerale($notes);
         $periodes = ['Trimestre 1', 'Trimestre 2', 'Trimestre 3'];
 
         return view('eleve.releve-notes', compact('eleve', 'notesParMatiere', 'moyennes', 'moyenneGenerale', 'periode', 'periodes'));
@@ -745,9 +718,9 @@ class EleveController extends Controller
             ->get();
 
         $stats = [
-            'moyenne' => $notes->avg('note'),
-            'min' => $notes->min('note'),
-            'max' => $notes->max('note'),
+            'moyenne' => app(CalculBulletinService::class)->moyenneGenerale($notes),
+            'min' => $notes->min('note_sur_20'),
+            'max' => $notes->max('note_sur_20'),
             'total' => $notes->count()
         ];
 
@@ -966,7 +939,7 @@ class EleveController extends Controller
 
         $stats = [
             'age' => $eleve->date_naissance->age,
-            'moyenne_notes' => $eleve->notes->avg('note'),
+            'moyenne_notes' => app(CalculBulletinService::class)->moyenneActuelle($eleve->id),
             'total_absences' => $eleve->absences->count(),
             'absences_justifiees' => $eleve->absences->where('justifiee', true)->count(),
             'absences_non_justifiees' => $eleve->absences->where('justifiee', false)->count(),
@@ -993,7 +966,7 @@ class EleveController extends Controller
                 ->with('error', 'Aucun profil élève associé à ce compte.');
         }
 
-        $periode = $request->get('periode', 'trimestre1');
+        $periode = $request->get('periode', 'Trimestre 1');
 
         $notes = Note::query()->where('eleve_id', $eleve->id)
             ->with(['evaluation.matiere', 'evaluation.classe'])
@@ -1015,7 +988,7 @@ class EleveController extends Controller
                     ];
                 }
                 $notesParMatiere[$matiereId]['notes']->push($note);
-                $notesParMatiere[$matiereId]['total'] += $note->note;
+                $notesParMatiere[$matiereId]['total'] += $note->note_sur_20;
                 $notesParMatiere[$matiereId]['count']++;
             }
         }
@@ -1024,12 +997,12 @@ class EleveController extends Controller
         foreach ($notesParMatiere as $matiereId => $data) {
             $moyennes[$matiereId] = [
                 'matiere' => $data['matiere'],
-                'moyenne' => $data['count'] > 0 ? round($data['total'] / $data['count'], 2) : 0,
+                'moyenne' => round(app(CalculBulletinService::class)->moyenneMatiere($data['notes']), 2),
                 'nombre_notes' => $data['count']
             ];
         }
 
-        $moyenneGenerale = $notes->avg('note');
+        $moyenneGenerale = app(CalculBulletinService::class)->moyenneGenerale($notes);
 
         $stats = [
             'periode' => $periode,

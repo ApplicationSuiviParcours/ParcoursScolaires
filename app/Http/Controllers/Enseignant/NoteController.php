@@ -102,7 +102,7 @@ class NoteController extends Controller
 
         // Statistiques
         $totalNotes = $notes->total();
-        $moyenneGenerale = $query->avg('note') ?? 0;
+        $moyenneGenerale = Note::statistiquesSur20($query)['moyenne_generale'];
         $classesCount = $classeIds->count();
         $evaluationsCount = $evaluations->count();
 

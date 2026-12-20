@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Eleve;
 
+use App\Services\CalculBulletinService;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\NoteResource;
 use App\Http\Resources\AbsenceResource;
@@ -61,40 +62,10 @@ class DashboardController extends Controller
             ->with('evaluation.matiere')
             ->get();
 
-        $notesParMatiere = [];
-        foreach ($allNotes as $note) {
-            if ($note->evaluation && $note->evaluation->matiere) {
-                $matiereId = $note->evaluation->matiere->id;
-                $matiereNom = $note->evaluation->matiere->nom;
-                if (!isset($notesParMatiere[$matiereId])) {
-                    $notesParMatiere[$matiereId] = [
-                        'id' => $matiereId,
-                        'nom' => $matiereNom,
-                        'somme' => 0,
-                        'count' => 0
-                    ];
-                }
-                $notesParMatiere[$matiereId]['somme'] += $note->note;
-                $notesParMatiere[$matiereId]['count']++;
-            }
-        }
-
-        $moyennesParMatiere = collect($notesParMatiere)->map(function ($m) {
-            return [
-                'id' => $m['id'],
-                'nom' => $m['nom'],
-                'moyenne' => round($m['somme'] / $m['count'], 2),
-                'nb_notes' => $m['count'],
-            ];
-        })->values();
-
-        $moyenneClasse = 'N/A';
-        if ($classe) {
-            $avg = Note::whereHas('evaluation', function($q) use ($classe) {
-                $q->where('classe_id', $classe->id);
-            })->avg('note');
-            if ($avg !== null) $moyenneClasse = round($avg, 2);
-        }
+        $calcul = app(CalculBulletinService::class);
+        $notesAnnee = $calcul->anneeActive($allNotes);
+        $moyennesParMatiere = $calcul->moyennesParMatiere($notesAnnee)->values();
+        $moyenneClasse = ($classe ? $calcul->moyenneClasse($classe->id) : null) ?? 'N/A';
 
         return response()->json([
             'eleve' => new EleveResource($eleve),
@@ -102,7 +73,7 @@ class DashboardController extends Controller
             'annee' => $annee ? new AnneeScolaireResource($annee) : null,
             'stats' => [
                 'moyenne_classe' => $moyenneClasse,
-                'moyenne_generale' => $eleve->moyenne_generale ?? ($allNotes->avg('note') ? round($allNotes->avg('note'), 2) : 0),
+                'moyenne_generale' => $calcul->moyenneGenerale($notesAnnee) ?? 0,
                 'total_notes' => $allNotes->count(),
                 'total_absences' => $eleve->absences()->count(),
                 'absences_non_justifiees' => $eleve->absences()->where('justifiee', false)->count(),

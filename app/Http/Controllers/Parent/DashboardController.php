@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Parent;
 
+use App\Services\CalculBulletinService;
 use App\Http\Controllers\Controller;
 use App\Models\Eleve;
 use App\Models\Note;
@@ -63,7 +64,9 @@ class DashboardController extends Controller
                 ->get();
 
             // Calculs
-            $moyenneGenerale = $notes->avg('note') ?? 0;
+            $calcul = app(CalculBulletinService::class);
+            $notesAnnee = $calcul->anneeActive($notes);
+            $moyenneGenerale = $calcul->moyenneGenerale($notesAnnee) ?? 0;
             $absencesNonJustifiees = $absences->where('justifiee', false)->count();
             
             // Dernières notes (limité à 5)
@@ -77,19 +80,17 @@ class DashboardController extends Controller
 
             // Statistiques par matière
             $statsParMatiere = [];
-            foreach ($notes->groupBy('evaluation.matiere_id') as $matiereId => $notesMatiere) {
-                $firstNote = $notesMatiere->first();
-                $matiere = $firstNote && isset($firstNote->evaluation) && $firstNote->evaluation->matiere ? $firstNote->evaluation->matiere : null;
-                if ($matiere) {
-                    $moyenneMatiere = $notesMatiere->avg('note') ?? 0;
-                    $statsParMatiere[] = [
-                        'nom' => $matiere->nom ?? 'Inconnue',
-                        'moyenne' => round($moyenneMatiere, 2),
-                        'couleur' => $moyenneMatiere >= 16 ? 'green' : 
-                                   ($moyenneMatiere >= 14 ? 'blue' : 
-                                   ($moyenneMatiere >= 10 ? 'yellow' : 'red'))
-                    ];
-                }
+            foreach ($calcul->moyennesParMatiere($notesAnnee) as $matiere) {
+                $statsParMatiere[] = [
+                    'nom' => $matiere['nom'],
+                    'moyenne' => $matiere['moyenne'],
+                    'couleur' => match (true) {
+                        $matiere['moyenne'] >= 16 => 'green',
+                        $matiere['moyenne'] >= 14 => 'blue',
+                        $matiere['moyenne'] >= 10 => 'yellow',
+                        default => 'red',
+                    },
+                ];
             }
 
             // Mettre à jour les stats globales
@@ -154,8 +155,8 @@ class DashboardController extends Controller
             ];
         }
 
-        $premiereNote = $notes->last()->note ?? 0;
-        $derniereNote = $notes->first()->note ?? 0;
+        $premiereNote = $notes->last()->note_sur_20 ?? 0;
+        $derniereNote = $notes->first()->note_sur_20 ?? 0;
         
         if ($premiereNote == 0) return ['tendance' => 'stable', 'pourcentage' => 0];
         
@@ -193,7 +194,7 @@ class DashboardController extends Controller
                 
                 $data['series'][] = [
                     'name' => $enfant->prenom,
-                    'data' => $notes->pluck('note')->toArray()
+                    'data' => $notes->pluck('note_sur_20')->values()->toArray()
                 ];
             }
         }

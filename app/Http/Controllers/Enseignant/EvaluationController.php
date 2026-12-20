@@ -166,7 +166,7 @@ class EvaluationController extends Controller
             'moyenne' => $evaluation->notes->avg('note'),
             'note_min' => $evaluation->notes->min('note'),
             'note_max' => $evaluation->notes->max('note'),
-            'taux_reussite' => $evaluation->notes->where('note', '>=', 10)->count() / max($evaluation->notes->count(), 1) * 100,
+            'taux_reussite' => $evaluation->tauxReussite(),
         ];
 
         return view('enseignant.evaluations-show', compact('evaluation', 'stats'));
@@ -268,21 +268,23 @@ class EvaluationController extends Controller
         // Récupérer tous les élèves de la classe
         $eleves = $evaluation->classe->eleves()->get();
         
-        // Statistiques détaillées
+        // Statistiques détaillées, toutes sur 20
+        $notes = $evaluation->notesSur20();
+        $entre = fn ($min, $max) => $notes->filter(fn ($note) => $note >= $min && $note < $max)->count();
         $stats = [
             'total_eleves' => $eleves->count(),
             'notes_saisies' => $evaluation->notes->count(),
             'taux_saisie' => $eleves->count() > 0 ? round(($evaluation->notes->count() / $eleves->count()) * 100, 2) : 0,
-            'moyenne' => round($evaluation->notes->avg('note') ?? 0, 2),
-            'note_min' => $evaluation->notes->min('note') ?? 0,
-            'note_max' => $evaluation->notes->max('note') ?? 0,
-            'taux_reussite' => $evaluation->notes->where('note', '>=', 10)->count() / max($evaluation->notes->count(), 1) * 100,
+            'moyenne' => round($notes->avg() ?? 0, 2),
+            'note_min' => $notes->min() ?? 0,
+            'note_max' => $notes->max() ?? 0,
+            'taux_reussite' => $evaluation->tauxReussite(),
             'distribution' => [
-                'tres_bien' => $evaluation->notes->where('note', '>=', 16)->count(),
-                'bien' => $evaluation->notes->whereBetween('note', [14, 15.99])->count(),
-                'assez_bien' => $evaluation->notes->whereBetween('note', [12, 13.99])->count(),
-                'passable' => $evaluation->notes->whereBetween('note', [10, 11.99])->count(),
-                'insuffisant' => $evaluation->notes->where('note', '<', 10)->count(),
+                'tres_bien' => $entre(16, 21),
+                'bien' => $entre(14, 16),
+                'assez_bien' => $entre(12, 14),
+                'passable' => $entre(10, 12),
+                'insuffisant' => $entre(0, 10),
             ],
         ];
 

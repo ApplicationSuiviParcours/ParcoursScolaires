@@ -285,7 +285,7 @@
                         <div class="space-y-3">
                             @foreach($dernieresNotes->take(4) as $index => $note)
                             @php
-                                $noteValue = $note->note ?? $note->valeur ?? 0;
+                                $noteValue = $note->note_sur_20 ?? $note->valeur ?? 0;
                                 $colors = [
                                     ['bg' => 'from-green-500 to-green-600', 'text' => 'text-green-600', 'bg-light' => 'bg-green-50'],
                                     ['bg' => 'from-blue-500 to-blue-600', 'text' => 'text-blue-900', 'bg-light' => 'bg-blue-50'],

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\ReinscriptionService;
 use Illuminate\Http\Request;
 use App\Models\Inscription;
 use App\Models\Eleve;
@@ -358,10 +359,15 @@ class InscriptionController extends Controller
                         'statut' => $request->statut ? 'confirmee' : 'en_attente',
                         'observation' => $request->observation,
                     ]);
+                    $inscrit = app(ReinscriptionService::class)->appliquer($reinscription);
 
                     return redirect()
                         ->route('admin.reinscriptions.index')
-                        ->with('success', 'Réinscription effectuée avec succès.');
+                        ->with('success', 'Réinscription effectuée avec succès.' . match (true) {
+                            $inscrit => ' L\'élève est inscrit dans sa classe.',
+                            $reinscription->statut === 'confirmee' => ' L\'élève rejoindra sa classe à l\'activation de cette année scolaire.',
+                            default => '',
+                        });
                 }
             });
         } catch (\Exception $e) {

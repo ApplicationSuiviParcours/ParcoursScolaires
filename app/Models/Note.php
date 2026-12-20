@@ -80,6 +80,29 @@ class Note extends Model
         'note' => 'float',
     ];
 
+    /** La même conversion que note_sur_20, pour les requêtes SQL */
+    public const SQL_SUR_20 = '(notes.note * 20.0 / COALESCE((SELECT NULLIF(e.bareme, 0) FROM evaluations e WHERE e.id = notes.evaluation_id), 20))';
+
+    /**
+     * Statistiques sur 20 d'un ensemble de notes, calculées par la base.
+     */
+    public static function statistiquesSur20($query = null): array
+    {
+        $sql = self::SQL_SUR_20;
+        $r = ($query ? clone $query : static::query())->reorder()->toBase()->selectRaw(
+            "COUNT(*) as total, AVG($sql) as moyenne, MIN($sql) as mini, MAX($sql) as maxi, SUM(CASE WHEN $sql >= 10 THEN 1 ELSE 0 END) as reussites"
+        )->first();
+
+        return [
+            'total' => (int) $r->total,
+            'moyenne_generale' => round((float) $r->moyenne, 2),
+            'note_max' => round((float) $r->maxi, 2),
+            'note_min' => round((float) $r->mini, 2),
+            'reussites' => (int) $r->reussites,
+            'echecs' => (int) $r->total - (int) $r->reussites,
+        ];
+    }
+
     /**
      * Note ramenée sur 20 selon le barème de l'évaluation
      */
@@ -129,7 +152,7 @@ class Note extends Model
      */
     public function getEstReussiteAttribute(): bool
     {
-        return $this->note >= 10;
+        return $this->note_sur_20 >= 10;
     }
 
     /**
@@ -137,11 +160,11 @@ class Note extends Model
      */
     public function getCouleurAttribute(): string
     {
-        if ($this->note >= 16) {
+        if ($this->note_sur_20 >= 16) {
             return 'green';
-        } elseif ($this->note >= 14) {
+        } elseif ($this->note_sur_20 >= 14) {
             return 'blue';
-        } elseif ($this->note >= 10) {
+        } elseif ($this->note_sur_20 >= 10) {
             return 'yellow';
         } else {
             return 'red';
@@ -153,19 +176,19 @@ class Note extends Model
      */
     public function getAppreciationAutoAttribute(): string
     {
-        if ($this->note >= 18) {
+        if ($this->note_sur_20 >= 18) {
             return 'Excellent';
-        } elseif ($this->note >= 16) {
+        } elseif ($this->note_sur_20 >= 16) {
             return 'Très Bien';
-        } elseif ($this->note >= 14) {
+        } elseif ($this->note_sur_20 >= 14) {
             return 'Bien';
-        } elseif ($this->note >= 12) {
+        } elseif ($this->note_sur_20 >= 12) {
             return 'Assez Bien';
-        } elseif ($this->note >= 10) {
+        } elseif ($this->note_sur_20 >= 10) {
             return 'Passable';
-        } elseif ($this->note >= 8) {
+        } elseif ($this->note_sur_20 >= 8) {
             return 'Insuffisant';
-        } elseif ($this->note >= 5) {
+        } elseif ($this->note_sur_20 >= 5) {
             return 'Faible';
         } else {
             return 'Très Faible';
@@ -213,7 +236,7 @@ class Note extends Model
      */
     public function scopeReussites($query)
     {
-        return $query->where('note', '>=', 10);
+        return $query->whereRaw(self::SQL_SUR_20 . ' >= 10');
     }
 
     /**
@@ -221,7 +244,7 @@ class Note extends Model
      */
     public function scopeEchecs($query)
     {
-        return $query->where('note', '<', 10);
+        return $query->whereRaw(self::SQL_SUR_20 . ' < 10');
     }
 
     /**
@@ -229,7 +252,7 @@ class Note extends Model
      */
     public static function moyenne($notes)
     {
-        return $notes->avg('note');
+        return $notes->avg('note_sur_20');
     }
 
     /**

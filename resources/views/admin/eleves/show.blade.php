@@ -453,7 +453,7 @@
                                                     </td>
                                                     <td class="px-2 md:px-4 py-2 md:py-3">
                                                         <span class="px-1.5 md:px-2 py-0.5 md:py-1 bg-blue-100 text-indigo-800 font-semibold rounded-full text-[10px] md:text-xs">
-                                                            {{ number_format($note->note, 2) }}/20
+                                                            {{ number_format($note->note_sur_20, 2) }}/20
                                                         </span>
                                                     </td>
                                                     <td class="px-2 md:px-4 py-2 md:py-3 text-gray-600 hidden sm:table-cell">

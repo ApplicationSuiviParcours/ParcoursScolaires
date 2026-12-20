@@ -121,12 +121,12 @@
                         
                         <div class="relative overflow-hidden group">
                             <!-- Background glow effect behind card -->
-                            <div class="absolute -inset-1 bg-gradient-to-r {{ $note->note >= 10 ? 'from-green-400 to-emerald-500' : 'from-red-400 to-rose-500' }} rounded-3xl blur opacity-30 group-hover:opacity-60 transition duration-500"></div>
+                            <div class="absolute -inset-1 bg-gradient-to-r {{ $note->note_sur_20 >= 10 ? 'from-green-400 to-emerald-500' : 'from-red-400 to-rose-500' }} rounded-3xl blur opacity-30 group-hover:opacity-60 transition duration-500"></div>
                             
-                            <div class="relative bg-white rounded-2xl p-8 text-center border-2 {{ $note->note >= 10 ? 'border-green-100' : 'border-red-100' }} shadow-xl">
+                            <div class="relative bg-white rounded-2xl p-8 text-center border-2 {{ $note->note_sur_20 >= 10 ? 'border-green-100' : 'border-red-100' }} shadow-xl">
                                 
-                                <div class="inline-flex items-center justify-center p-3 mb-4 rounded-full {{ $note->note >= 10 ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600' }}">
-                                    @if($note->note >= 10)
+                                <div class="inline-flex items-center justify-center p-3 mb-4 rounded-full {{ $note->note_sur_20 >= 10 ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600' }}">
+                                    @if($note->note_sur_20 >= 10)
                                         <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"></path></svg>
                                     @else
                                         <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
@@ -136,15 +136,15 @@
                                 <span class="block text-sm font-bold text-gray-500 uppercase tracking-wider mb-2">Note Finale de l'élève</span>
                                 
                                 <div class="flex items-baseline justify-center">
-                                    <span class="text-7xl font-black tracking-tight {{ $note->note >= 10 ? 'text-transparent bg-clip-text bg-blue-900' : 'text-transparent bg-clip-text bg-blue-900' }}">
+                                    <span class="text-7xl font-black tracking-tight {{ $note->note_sur_20 >= 10 ? 'text-transparent bg-clip-text bg-blue-900' : 'text-transparent bg-clip-text bg-blue-900' }}">
                                         {{ $note->note }}
                                     </span>
                                     <span class="text-3xl text-gray-400 font-bold ml-1">/{{ $note->evaluation->bareme ?? 20 }}</span>
                                 </div>
                                 
                                 <div class="mt-6">
-                                    <span class="inline-block px-4 py-1.5 rounded-full text-sm font-bold {{ $note->note >= 10 ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' }}">
-                                        {{ $note->note >= 10 ? 'Note Satisfaisante' : 'À Améliorer' }}
+                                    <span class="inline-block px-4 py-1.5 rounded-full text-sm font-bold {{ $note->note_sur_20 >= 10 ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' }}">
+                                        {{ $note->note_sur_20 >= 10 ? 'Note Satisfaisante' : 'À Améliorer' }}
                                     </span>
                                 </div>
                             </div>

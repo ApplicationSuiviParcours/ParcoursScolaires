@@ -236,7 +236,7 @@
                             $notesCount = $enfant->notes()->count();
                             $absencesCount = $enfant->absences()->count();
                             $absencesNonJustifiees = $enfant->absences()->where('justifiee', false)->count();
-                            $moyenneGenerale = round($enfant->notes()->avg('note') ?? 0, 2);
+                            $moyenneGenerale = $enfant->stats['moyenne_generale'] ?? 0;
 
                             // Dernières activités
                             $derniereNote = $enfant->notes()->latest()->first();

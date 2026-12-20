@@ -296,8 +296,8 @@
                                             $note = $notesMatrice[$eleve->id][$evaluation->id] ?? null;
                                         @endphp
                                         @if($note)
-                                            <span class="inline-flex items-center justify-center w-7 h-7 md:w-10 md:h-10 rounded-full text-[10px] md:text-sm font-bold {{ $note->note >= 10 ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700' }}">
-                                                {{ number_format($note->note, 1) }}
+                                            <span class="inline-flex items-center justify-center w-7 h-7 md:w-10 md:h-10 rounded-full text-[10px] md:text-sm font-bold {{ $note->note_sur_20 >= 10 ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700' }}">
+                                                {{ number_format($note->note_sur_20, 1) }}
                                             </span>
                                         @else
                                             <span class="text-gray-300 text-[10px]">-</span>
@@ -306,13 +306,7 @@
                                 @endforeach
                                 <td class="px-3 md:px-4 py-2 md:py-3 text-center bg-blue-50">
                                     @php
-                                        $notesEleve = collect();
-                                        foreach($evaluations as $evaluation) {
-                                            if(isset($notesMatrice[$eleve->id][$evaluation->id])) {
-                                                $notesEleve->push($notesMatrice[$eleve->id][$evaluation->id]->note);
-                                            }
-                                        }
-                                        $moyenne = $notesEleve->isNotEmpty() ? $notesEleve->avg() : 0;
+                                        $moyenne = $moyennes[$eleve->id] ?? 0;
                                     @endphp
                                     <span class="inline-flex items-center justify-center w-9 h-7 md:w-12 md:h-8 rounded-lg text-[11px] md:text-sm font-bold {{ $moyenne >= 10 ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700' }}">
                                         {{ number_format($moyenne, 1) }}

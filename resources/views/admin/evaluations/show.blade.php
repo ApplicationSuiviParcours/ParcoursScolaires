@@ -398,13 +398,13 @@
                                             </div>
                                         </td>
                                         <td class="px-4 sm:px-6 py-4 whitespace-nowrap">
-                                            <span class="text-lg font-bold {{ $note->note >= 10 ? 'text-green-600' : 'text-red-600' }}">
+                                            <span class="text-lg font-bold {{ $note->note_sur_20 >= 10 ? 'text-green-600' : 'text-red-600' }}">
                                                 {{ number_format($note->note, 2) }}
                                             </span>
                                             <span class="text-sm text-gray-500 ml-1">/{{ $evaluation->bareme }}</span>
                                         </td>
                                         <td class="px-4 sm:px-6 py-4 whitespace-nowrap">
-                                            @php $noteSur20 = ($note->note / $evaluation->bareme) * 20; @endphp
+                                            @php $noteSur20 = $note->note_sur_20; @endphp
                                             <span class="text-sm {{ $noteSur20 >= 10 ? 'text-green-600' : 'text-red-600' }}">
                                                 {{ number_format($noteSur20, 2) }}/20
                                             </span>
@@ -430,7 +430,7 @@
                     <!-- CARTES NOTES — visible sur mobile uniquement (< md) -->
                     <div class="md:hidden space-y-3">
                         @foreach($evaluation->notes as $note)
-                            @php $noteSur20 = ($note->note / $evaluation->bareme) * 20; @endphp
+                            @php $noteSur20 = $note->note_sur_20; @endphp
                             <div class="bg-gray-50 rounded-xl p-4 border border-gray-100">
                                 <!-- Élève + Statut -->
                                 <div class="flex items-center justify-between mb-3">
@@ -458,7 +458,7 @@
                                     <div>
                                         <p class="text-xs text-gray-500 uppercase tracking-wide mb-0.5">Note</p>
                                         <p>
-                                            <span class="text-base font-bold {{ $note->note >= 10 ? 'text-green-600' : 'text-red-600' }}">
+                                            <span class="text-base font-bold {{ $note->note_sur_20 >= 10 ? 'text-green-600' : 'text-red-600' }}">
                                                 {{ number_format($note->note, 2) }}
                                             </span>
                                             <span class="text-xs text-gray-500">/{{ $evaluation->bareme }}</span>

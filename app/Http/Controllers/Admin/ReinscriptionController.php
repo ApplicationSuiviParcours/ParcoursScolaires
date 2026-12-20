@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use Illuminate\Support\Facades\DB;
+use App\Services\ReinscriptionService;
 use App\Models\Eleve;
 use App\Models\Classe;
 use App\Models\AnneeScolaire;
@@ -74,7 +76,7 @@ class ReinscriptionController extends Controller
     /**
      * Enregistrer une nouvelle réinscription
      */
-    public function store(Request $request)
+    public function store(Request $request, ReinscriptionService $service)
     {
         $validated = $request->validate([
             'eleve_id' => 'required|exists:eleves,id',
@@ -96,11 +98,11 @@ class ReinscriptionController extends Controller
                 ->withErrors(['eleve_id' => 'Cet élève a déjà une réinscription pour cette année scolaire.']);
         }
 
-        Reinscription::create($validated);
+        $inscrit = DB::transaction(fn () => $service->appliquer(Reinscription::create($validated)));
 
         return redirect()
             ->route('admin.reinscriptions.index')
-            ->with('success', 'Réinscription créée avec succès.');
+            ->with('success', 'Réinscription créée avec succès.' . $this->suite($validated['statut'], $inscrit));
     }
 
     /**
@@ -128,7 +130,7 @@ class ReinscriptionController extends Controller
     /**
      * Mettre à jour une réinscription
      */
-    public function update(Request $request, Reinscription $reinscription)
+    public function update(Request $request, Reinscription $reinscription, ReinscriptionService $service)
     {
         $validated = $request->validate([
             'classe_id' => 'required|exists:classes,id',
@@ -137,11 +139,22 @@ class ReinscriptionController extends Controller
             'observation' => 'nullable|string|max:1000',
         ]);
 
-        $reinscription->update($validated);
+        $etaitConfirmee = $reinscription->statut === 'confirmee';
+        $ancienneClasseId = $etaitConfirmee ? $reinscription->classe_id : null;
+
+        $inscrit = DB::transaction(function () use ($reinscription, $validated, $service, $ancienneClasseId) {
+            $reinscription->update($validated);
+
+            return $service->appliquer($reinscription->refresh(), $ancienneClasseId);
+        });
+
+        if ($etaitConfirmee && $validated['statut'] !== 'confirmee') {
+            session()->flash('warning', 'L\'inscription de l\'élève n\'a pas été modifiée. S\'il ne revient pas, désactivez-la dans la liste des inscriptions.');
+        }
 
         return redirect()
             ->route('admin.reinscriptions.index')
-            ->with('success', 'Réinscription mise à jour avec succès.');
+            ->with('success', 'Réinscription mise à jour avec succès.' . $this->suite($validated['statut'], $inscrit));
     }
 
     /**
@@ -154,5 +167,16 @@ class ReinscriptionController extends Controller
         return redirect()
             ->route('admin.reinscriptions.index')
             ->with('success', 'Réinscription supprimée avec succès.');
+    }
+
+    private function suite(string $statut, bool $inscrit): string
+    {
+        if ($statut !== 'confirmee') {
+            return '';
+        }
+
+        return $inscrit
+            ? ' L\'élève est inscrit dans sa classe.'
+            : ' L\'élève rejoindra sa classe à l\'activation de cette année scolaire.';
     }
 }

@@ -133,7 +133,7 @@
                         <div class="group">
                             <label for="note" class="block text-xs md:text-sm font-semibold text-gray-700 mb-2 group-hover:text-amber-600 transition-colors duration-300">
                                 Note <span class="text-red-500">*</span>
-                                <span class="text-xs text-gray-500 ml-1">(0 à 20)</span>
+                                <span class="text-xs text-gray-500 ml-1">(0 à {{ $note->evaluation->bareme ?: 20 }})</span>
                             </label>
                             <div class="relative">
                                 <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
@@ -145,9 +145,9 @@
                                        name="note" 
                                        id="note" 
                                        value="{{ old('note', $note->note) }}"
-                                       step="0.5"
+                                       step="0.25"
                                        min="0"
-                                       max="20"
+                                       max="{{ $note->evaluation->bareme ?: 20 }}"
                                        class="w-full pl-12 pr-4 py-2.5 md:py-3 rounded-xl border-2 border-gray-200 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 transition-all duration-300 @error('note') border-red-500 @enderror text-sm md:text-base"
                                        required>
                             </div>
@@ -223,7 +223,7 @@
                             <div id="appreciationPreview" class="text-base md:text-lg font-medium text-center">
                                 @php
                                     $appreciation = $note->appreciation_auto;
-                                    $colorClass = $note->note >= 16 ? 'text-green-600' : ($note->note >= 14 ? 'text-blue-900' : ($note->note >= 10 ? 'text-yellow-600' : 'text-red-600'));
+                                    $colorClass = $note->note_sur_20 >= 16 ? 'text-green-600' : ($note->note_sur_20 >= 14 ? 'text-blue-900' : ($note->note_sur_20 >= 10 ? 'text-yellow-600' : 'text-red-600'));
                                 @endphp
                                 <span class="{{ $colorClass }} font-bold">{{ $appreciation }}</span>
                             </div>

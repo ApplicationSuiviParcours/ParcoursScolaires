@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Services\CalculBulletinService;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Eleve;
@@ -330,7 +331,7 @@ class EleveAdminController extends Controller
 
         // Statistiques de l'élève
         $stats = [
-            'moyenne_generale' => $eleve->notes()->avg('note'),
+            'moyenne_generale' => app(CalculBulletinService::class)->moyenneActuelle($eleve->id),
             'total_absences' => $eleve->absences()->count(),
             'absences_justifiees' => $eleve->absences()->where('justifiee', true)->count(),
             'absences_non_justifiees' => $eleve->absences()->where('justifiee', false)->count(),
@@ -593,7 +594,7 @@ class EleveAdminController extends Controller
             $classeActuelle = $inscriptionActive?->classe->nom ?? 'Non inscrit';
             $anneeScolaire = $inscriptionActive?->classe?->anneeScolaire?->nom ?? 'N/A';
             $age = $eleve->date_naissance->age . ' ans';
-            $moyenne = $eleve->notes()->avg('note');
+            $moyenne = app(CalculBulletinService::class)->moyenneActuelle($eleve->id);
             $moyenneFormatted = $moyenne ? number_format($moyenne, 2) . '/20' : 'N/A';
 
             fputcsv($handle, [
@@ -839,7 +840,7 @@ class EleveAdminController extends Controller
             })
             ->get();
 
-        $moyenne = $notes->avg('note');
+        $moyenne = app(CalculBulletinService::class)->moyenneGenerale($notes);
 
         return view('admin.eleves.releve-notes', compact('eleve', 'notes', 'moyenne', 'periode'));
     }
@@ -980,7 +981,7 @@ class EleveAdminController extends Controller
 
             // Statistiques de l'élève
             $stats = [
-                'moyenne_generale' => $eleve->notes()->avg('note'),
+                'moyenne_generale' => app(CalculBulletinService::class)->moyenneActuelle($eleve->id),
                 'total_absences' => $eleve->absences()->count(),
                 'absences_justifiees' => $eleve->absences()->where('justifiee', true)->count(),
                 'absences_non_justifiees' => $eleve->absences()->where('justifiee', false)->count(),
@@ -1009,7 +1010,7 @@ class EleveAdminController extends Controller
     public function exportReleveNotesPdf(Eleve $eleve, Request $request)
     {
         try {
-            $periode = $request->get('periode', 'trimestre1');
+            $periode = $request->get('periode', 'Trimestre 1');
 
             $notes = $eleve->notes()
                 ->with(['evaluation.matiere', 'evaluation.classe'])
@@ -1018,7 +1019,7 @@ class EleveAdminController extends Controller
                 })
                 ->get();
 
-            $moyenne = $notes->avg('note');
+            $moyenne = app(CalculBulletinService::class)->moyenneGenerale($notes);
 
             $stats = [
                 'moyenne' => $moyenne,

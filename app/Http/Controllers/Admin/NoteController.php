@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Services\CalculBulletinService;
 use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Support\Str;
 use App\Services\ImportNotesService;
@@ -61,10 +62,10 @@ class NoteController extends Controller
 
         // Filtre par note (min/max)
         if ($request->filled('note_min')) {
-            $query->where('note', '>=', $request->note_min);
+            $query->whereRaw(Note::SQL_SUR_20 . ' >= ' . (float) $request->note_min);
         }
         if ($request->filled('note_max')) {
-            $query->where('note', '<=', $request->note_max);
+            $query->whereRaw(Note::SQL_SUR_20 . ' <= ' . (float) $request->note_max);
         }
 
         // Filtre par date d'évaluation
@@ -80,14 +81,7 @@ class NoteController extends Controller
         }
 
         // Statistiques
-        $stats = [
-            'total' => Note::count(),
-            'moyenne_generale' => round(Note::avg('note') ?? 0, 2),
-            'note_max' => Note::max('note') ?? 0,
-            'note_min' => Note::min('note') ?? 0,
-            'reussites' => Note::where('note', '>=', 10)->count(),
-            'echecs' => Note::where('note', '<', 10)->count(),
-        ];
+        $stats = Note::statistiquesSur20();
 
         $notes = $query->orderBy('created_at', 'desc')
                       ->paginate(20)
@@ -126,6 +120,8 @@ class NoteController extends Controller
         $eleves = [];
         $evaluations = [];
         $notesMatrice = [];
+        $moyennes = [];
+        $calcul = app(CalculBulletinService::class);
         $stats = [];
         
         if ($classeId && $anneeScolaireId) {
@@ -159,23 +155,25 @@ class NoteController extends Controller
                         ->where('evaluation_id', $evaluation->id)
                         ->first();
                     
+                    $note?->setRelation('evaluation', $evaluation);
                     $notesMatrice[$eleve->id][$evaluation->id] = $note;
                 }
+                $moyennes[$eleve->id] = $calcul->moyenneGenerale(collect($notesMatrice[$eleve->id] ?? [])->filter()->values());
             }
             
             // Statistiques par matière
             foreach ($evaluations->groupBy('matiere_id') as $matiereId => $evaluationsMatiere) {
                 $matiere = $evaluationsMatiere->first()->matiere;
-                $notesMatiere = Note::query()->whereIn('evaluation_id', $evaluationsMatiere->pluck('id'))
+                $notesMatiere = Note::query()->with('evaluation')->whereIn('evaluation_id', $evaluationsMatiere->pluck('id'))
                     ->get();
                 
                 $stats[$matiereId] = [
                     'matiere' => $matiere,
-                    'moyenne' => round($notesMatiere->avg('note') ?? 0, 2),
-                    'min' => round($notesMatiere->min('note') ?? 0, 2),
-                    'max' => round($notesMatiere->max('note') ?? 0, 2),
+                    'moyenne' => round($notesMatiere->avg('note_sur_20') ?? 0, 2),
+                    'min' => round($notesMatiere->min('note_sur_20') ?? 0, 2),
+                    'max' => round($notesMatiere->max('note_sur_20') ?? 0, 2),
                     'count' => $notesMatiere->count(),
-                    'reussites' => $notesMatiere->where('note', '>=', 10)->count(),
+                    'reussites' => $notesMatiere->where('note_sur_20', '>=', 10)->count(),
                 ];
             }
         }
@@ -186,6 +184,7 @@ class NoteController extends Controller
             'eleves', 
             'evaluations',
             'notesMatrice',
+            'moyennes',
             'stats',
             'classeId', 
             'anneeScolaireId', 
@@ -232,13 +231,15 @@ class NoteController extends Controller
                       });
 
         // Statistiques de l'élève
+        $toutes = $notes->flatten(1);
+        $reussites = $toutes->where('note_sur_20', '>=', 10)->count();
         $stats = [
-            'total_notes' => $query->count(),
-            'moyenne_generale' => round($query->avg('notes.note') ?? 0, 2),
-            'note_max' => round($query->max('notes.note') ?? 0, 2),
-            'note_min' => round($query->min('notes.note') ?? 0, 2),
-            'reussites' => (clone $query)->where('notes.note', '>=', 10)->count(),
-            'echecs' => (clone $query)->where('notes.note', '<', 10)->count(),
+            'total_notes' => $toutes->count(),
+            'moyenne_generale' => app(CalculBulletinService::class)->moyenneGenerale($toutes) ?? 0,
+            'note_max' => $toutes->max('note_sur_20') ?? 0,
+            'note_min' => $toutes->min('note_sur_20') ?? 0,
+            'reussites' => $reussites,
+            'echecs' => $toutes->count() - $reussites,
         ];
 
         return view('admin.notes.by-eleve', compact(
@@ -517,14 +518,7 @@ class NoteController extends Controller
      */
     public function getQuickStats()
     {
-        $stats = [
-            'total' => Note::count(),
-            'moyenne_generale' => round(Note::avg('note') ?? 0, 2),
-            'note_max' => Note::max('note') ?? 0,
-            'note_min' => Note::min('note') ?? 0,
-            'reussites' => Note::where('note', '>=', 10)->count(),
-            'echecs' => Note::where('note', '<', 10)->count(),
-        ];
+        $stats = Note::statistiquesSur20();
 
         return response()->json($stats);
     }

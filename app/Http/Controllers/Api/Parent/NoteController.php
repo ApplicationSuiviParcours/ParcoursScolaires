@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Parent;
 
+use App\Services\CalculBulletinService;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\NoteResource;
 use App\Models\Note;
@@ -51,7 +52,7 @@ class NoteController extends Controller
 
         $stats = [
             'total_notes' => (clone $statsQuery)->count(),
-            'moyenne_generale' => round((clone $statsQuery)->avg('note') ?? 0, 2),
+            'moyenne_generale' => app(CalculBulletinService::class)->moyenneGenerale($statsQuery->with('evaluation.matiere')->get()) ?? 0,
         ];
 
         return NoteResource::collection($notes)->additional(['stats' => $stats]);

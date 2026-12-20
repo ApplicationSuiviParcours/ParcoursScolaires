@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Parent;
 
+use App\Services\CalculBulletinService;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\EleveResource;
 use App\Models\ParentEleve;
@@ -35,19 +36,12 @@ class EnfantsController extends Controller
             ->paginate(20);
 
         // Add quick stats per enfant
-        $enfants->getCollection()->transform(function ($eleve) {
+        $calcul = app(CalculBulletinService::class);
+        $enfants->getCollection()->transform(function ($eleve) use ($calcul) {
             $classeId = $eleve->inscriptionActive?->classe_id ?? $eleve->classe_id;
-            $moyenneClasse = 'N/A';
-            if ($classeId) {
-                $avg = \App\Models\Note::whereHas('evaluation', function($q) use ($classeId) {
-                    $q->where('classe_id', $classeId);
-                })->avg('note');
-                if ($avg !== null) {
-                    $moyenneClasse = round($avg, 2);
-                }
-            }
+            $moyenneClasse = ($classeId ? $calcul->moyenneClasse($classeId) : null) ?? 'N/A';
             $eleve->setAttribute('quick_stats', [
-                'moyenne' => round($eleve->notes()->avg('note') ?? 0, 2),
+                'moyenne' => $calcul->moyenneActuelle($eleve->id) ?? 0,
                 'moyenne_classe' => $moyenneClasse,
                 'absences' => $eleve->absences()->count(),
                 'bulletins' => $eleve->bulletins()->count(),

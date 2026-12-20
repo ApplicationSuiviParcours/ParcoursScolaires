@@ -65,8 +65,8 @@
                                         <div class="text-[10px] text-gray-400 uppercase tracking-widest">{{ $note->evaluation->type }}</div>
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap">
-                                        <span class="px-2 py-1 text-sm font-bold rounded {{ $note->note >= 10 ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' }}">
-                                            {{ number_format($note->note, 2) }}/20
+                                        <span class="px-2 py-1 text-sm font-bold rounded {{ $note->note_sur_20 >= 10 ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' }}">
+                                            {{ number_format($note->note_sur_20, 2) }}/20
                                         </span>
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">

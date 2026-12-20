@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\AnneeScolaire;
 use App\Models\Bulletin;
 use App\Models\ClasseMatiere;
 use App\Models\Note;
@@ -19,6 +20,11 @@ class CalculBulletinService
 {
     /** @var array<int, Collection> */
     private array $coefficients = [];
+
+    /** @var array<int, float|null> */
+    private array $moyennesDeClasse = [];
+
+    private ?int $anneeActiveId = null;
 
     public function pourBulletin(Bulletin $bulletin): array
     {
@@ -96,6 +102,86 @@ class CalculBulletinService
             'moyenne' => $totalCoefficients > 0 ? round($totalPoints / $totalCoefficients, 2) : null,
             'nombre_notes' => $notes->count(),
         ];
+    }
+
+    /**
+     * Moyenne générale d'un élève : moyenne de ses trimestres, chacun calculé comme son bulletin.
+     */
+    public function moyenneGenerale(Collection $notes): ?float
+    {
+        $moyennes = $notes
+            ->filter(fn (Note $note) => $note->evaluation !== null)
+            ->groupBy(fn (Note $note) => "{$note->evaluation->classe_id}|{$note->evaluation->annee_scolaire_id}|{$note->evaluation->periode}")
+            ->map(fn (Collection $groupe) => $this->calculer($groupe, (int) $groupe->first()->evaluation->classe_id)['moyenne'])
+            ->filter(fn ($moyenne) => $moyenne !== null);
+
+        return $moyennes->isEmpty() ? null : round($moyennes->avg(), 2);
+    }
+
+    /** Notes de l'année scolaire active (toutes les notes si aucune année n'est active). */
+    public function anneeActive(Collection $notes): Collection
+    {
+        $anneeId = $this->anneeActiveId();
+
+        return $anneeId
+            ? $notes->filter(fn (Note $note) => (int) $note->evaluation?->annee_scolaire_id === $anneeId)->values()
+            : $notes;
+    }
+
+    /** Moyenne générale de l'élève pour l'année active. */
+    public function moyenneActuelle(int $eleveId): ?float
+    {
+        return $this->moyenneGenerale($this->anneeActive(
+            Note::query()->where('eleve_id', $eleveId)->with('evaluation.matiere')->get()
+        ));
+    }
+
+    /** Moyenne des moyennes générales des élèves de la classe, pour l'année active. */
+    public function moyenneClasse(int $classeId): ?float
+    {
+        return $this->moyennesDeClasse[$classeId] ??= $this->calculerMoyenneClasse($classeId);
+    }
+
+    private function calculerMoyenneClasse(int $classeId): ?float
+    {
+        $anneeId = $this->anneeActiveId();
+        $moyennes = Note::query()
+            ->whereHas('evaluation', fn ($q) => $q->where('classe_id', $classeId)
+                ->when($anneeId, fn ($q) => $q->where('annee_scolaire_id', $anneeId)))
+            ->with('evaluation.matiere')
+            ->get()
+            ->groupBy('eleve_id')
+            ->map(fn (Collection $notes) => $this->moyenneGenerale($notes))
+            ->filter(fn ($moyenne) => $moyenne !== null);
+
+        return $moyennes->isEmpty() ? null : round($moyennes->avg(), 2);
+    }
+
+    /**
+     * @return Collection<int, array{id: int, nom: string, coefficient: float, moyenne: float, nb_notes: int}>
+     */
+    public function moyennesParMatiere(Collection $notes): Collection
+    {
+        return $notes
+            ->filter(fn (Note $note) => $note->evaluation?->matiere)
+            ->groupBy(fn (Note $note) => $note->evaluation->matiere_id)
+            ->map(function (Collection $groupe) {
+                $evaluation = $groupe->first()->evaluation;
+
+                return [
+                    'id' => $evaluation->matiere->id,
+                    'nom' => $evaluation->matiere->nom,
+                    'coefficient' => (float) ($this->coefficientsDeClasse((int) $evaluation->classe_id)[$evaluation->matiere_id]
+                        ?? $evaluation->matiere->coefficient ?? 1),
+                    'moyenne' => round($this->moyenneMatiere($groupe), 2),
+                    'nb_notes' => $groupe->count(),
+                ];
+            });
+    }
+
+    private function anneeActiveId(): ?int
+    {
+        return $this->anneeActiveId ??= AnneeScolaire::query()->where('active', true)->value('id');
     }
 
     /** Moyenne sur 20 de notes d'une même matière, pondérée par le coefficient des évaluations. */

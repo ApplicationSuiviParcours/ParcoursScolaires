@@ -272,7 +272,7 @@
                         <tbody class="bg-white divide-y divide-gray-200">
                             @forelse($notes as $index => $note)
                                 @php
-                                    $noteValue = $note->note;
+                                    $noteValue = $note->note_sur_20;
                                     $bgColor = $index % 2 == 0 ? 'bg-white' : 'bg-gray-50/50';
                                     $noteClass = $noteValue >= 16 ? 'from-green-500 to-green-600 text-green-800 bg-green-100' : 
                                                 ($noteValue >= 14 ? 'from-blue-500 to-blue-600 text-blue-800 bg-blue-100' : 
@@ -377,7 +377,7 @@
             
             foreach ($notesData as $note) {
                 $dates[] = $note->evaluation->date_evaluation ? \Carbon\Carbon::parse($note->evaluation->date_evaluation)->format('d/m') : 'N/A';
-                $values[] = $note->note;
+                $values[] = $note->note_sur_20;
                 $matieres[] = $note->evaluation->matiere->nom ?? 'Matière';
             }
         @endphp

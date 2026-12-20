@@ -107,7 +107,7 @@
                             <td class="px-6 py-4 font-bold text-gray-900">{{ optional($note->eleve)->nom }} {{ optional($note->eleve)->prenom }}</td>
                             <td class="px-6 py-4 text-gray-500">{{ optional($note->eleve)->matricule }}</td>
                             <td class="px-6 py-4">
-                                <span class="px-3 py-1 rounded-full font-bold text-xs border {{ $note->note >= 10 ? 'bg-green-50 text-green-700 border-green-200' : 'bg-red-50 text-red-700 border-red-200' }}">
+                                <span class="px-3 py-1 rounded-full font-bold text-xs border {{ $note->note_sur_20 >= 10 ? 'bg-green-50 text-green-700 border-green-200' : 'bg-red-50 text-red-700 border-red-200' }}">
                                     {{ $note->note }}
                                 </span>
                             </td>

@@ -105,7 +105,7 @@
                     <tbody class="bg-white divide-y divide-gray-200">
                         @foreach($evaluation->notes->sortByDesc('note') as $note)
                         @php
-                            $n = $note->note;
+                            $n = $note->note_sur_20;
                             $color = $n >= 16 ? 'green' : ($n >= 14 ? 'blue' : ($n >= 10 ? 'yellow' : 'red'));
                             $mention = $n >= 16 ? 'Très bien' : ($n >= 14 ? 'Bien' : ($n >= 12 ? 'Assez bien' : ($n >= 10 ? 'Passable' : 'Insuffisant')));
                         @endphp

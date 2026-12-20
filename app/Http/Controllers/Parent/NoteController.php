@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Parent;
 
+use App\Services\CalculBulletinService;
 use App\Http\Controllers\Controller;
 use App\Models\Eleve;
 use App\Models\Note;
@@ -65,11 +66,12 @@ class NoteController extends Controller
         $notes = $query->orderBy('created_at', 'desc')->paginate(20);
 
         // Statistiques
+        $toutes = Note::query()->where('eleve_id', $eleve->id)->with('evaluation.matiere')->get();
         $stats = [
-            'total_notes' => Note::query()->where('eleve_id', $eleve->id)->count(),
-            'moyenne_generale' => round(Note::query()->where('eleve_id', $eleve->id)->avg('note') ?? 0, 2),
-            'note_max' => Note::query()->where('eleve_id', $eleve->id)->max('note') ?? 0,
-            'note_min' => Note::query()->where('eleve_id', $eleve->id)->min('note') ?? 0,
+            'total_notes' => $toutes->count(),
+            'moyenne_generale' => app(CalculBulletinService::class)->moyenneGenerale($toutes) ?? 0,
+            'note_max' => $toutes->max('note_sur_20') ?? 0,
+            'note_min' => $toutes->min('note_sur_20') ?? 0,
         ];
 
         // Matières pour les filtres

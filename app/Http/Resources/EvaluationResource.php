@@ -32,7 +32,7 @@ class EvaluationResource extends JsonResource
                 ];
             }),
             'notes_count'     => $notesCollection->count(),
-            'notes_avg'       => round($notesCollection->avg('note') ?? 0, 2),
+            'notes_avg'       => round($notesLoaded ? ($this->notesSur20()->avg() ?? 0) : 0, 2),
             'notes'           => $this->when($notesLoaded, fn() => NoteResource::collection($notesCollection)),
             'created_at'      => $this->created_at,
             'updated_at'      => $this->updated_at,

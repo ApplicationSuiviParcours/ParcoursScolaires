@@ -289,7 +289,7 @@
                         <div class="p-4 text-center bg-opacity-50 rounded-xl bg-card hover-scale"><div class="text-3xl font-extrabold gradient-text counter" data-target="{{ \App\Models\ParentEleve::count() }}">0</div><div class="text-secondary">Parents</div></div>
                         <div class="p-4 text-center bg-opacity-50 rounded-xl bg-card hover-scale"><div class="text-3xl font-extrabold gradient-text counter" data-target="{{ \App\Models\Eleve::count() }}">0</div><div class="text-secondary">Élèves</div></div>
                         <div class="p-4 text-center bg-opacity-50 rounded-xl bg-card hover-scale"><div class="text-3xl font-extrabold gradient-text counter" data-target="{{ \App\Models\Enseignant::count() }}">0</div><div class="text-secondary">Enseignants</div></div>
-                        <div class="p-4 text-center bg-opacity-50 rounded-xl bg-card hover-scale"><div class="text-3xl font-extrabold gradient-text"><span class="counter" data-target="{{ \App\Models\Note::count() > 0 ? round((\App\Models\Note::where('note', '>=', 10)->count() / \App\Models\Note::count()) * 100) : 98 }}">0</span>%</div><div class="text-secondary">Satisfaction</div></div>
+                        <div class="p-4 text-center bg-opacity-50 rounded-xl bg-card hover-scale"><div class="text-3xl font-extrabold gradient-text"><span class="counter" data-target="{{ \App\Models\Note::count() > 0 ? round((\App\Models\Note::reussites()->count() / \App\Models\Note::count()) * 100) : 98 }}">0</span>%</div><div class="text-secondary">Satisfaction</div></div>
                     </div>
                 </div>
 

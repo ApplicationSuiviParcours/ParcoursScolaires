@@ -89,7 +89,7 @@
                                 $count = 0;
                                 foreach($evaluations as $evaluation) {
                                     if($evaluation->notes && $evaluation->notes->count() > 0) {
-                                        $moyenne += $evaluation->notes->avg('note');
+                                        $moyenne += $evaluation->notesSur20()->avg();
                                         $count++;
                                     }
                                 }

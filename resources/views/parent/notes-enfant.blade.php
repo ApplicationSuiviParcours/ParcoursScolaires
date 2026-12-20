@@ -318,7 +318,7 @@
                     <tbody class="bg-white divide-y divide-gray-100">
                         @forelse($notes as $note)
                             @php
-                                $noteValue = $note->note;
+                                $noteValue = $note->note_sur_20;
                                 $noteClass = $noteValue >= 16 ? 'from-green-500 to-emerald-500' : 
                                             ($noteValue >= 14 ? 'from-blue-500 to-cyan-500' : 
                                             ($noteValue >= 10 ? 'from-yellow-500 to-orange-500' : 
@@ -446,10 +446,10 @@
                     @endphp
                     @foreach($recentNotes as $index => $note)
                         @php
-                            $height = ($note->note / 20) * 100;
-                            $color = $note->note >= 16 ? 'bg-blue-900' :
-                                    ($note->note >= 14 ? 'bg-blue-900' :
-                                    ($note->note >= 10 ? 'bg-blue-900' :
+                            $height = ($note->note_sur_20 / 20) * 100;
+                            $color = $note->note_sur_20 >= 16 ? 'bg-blue-900' :
+                                    ($note->note_sur_20 >= 14 ? 'bg-blue-900' :
+                                    ($note->note_sur_20 >= 10 ? 'bg-blue-900' :
                                     'bg-blue-900'));
                         @endphp
                         <div class="flex flex-col items-center flex-1 group">
@@ -459,7 +459,7 @@
                                          style="height: {{ $height }}%; width: 100%;"></div>
                                 </div>
                                 <div class="absolute px-1.5 md:px-2 py-0.5 md:py-1 text-[10px] md:text-xs text-white transition-opacity transform -translate-x-1/2 bg-gray-900 rounded opacity-0 -top-6 md:-top-8 left-1/2 group-hover:opacity-100 whitespace-nowrap">
-                                    {{ number_format($note->note, 2) }}/20
+                                    {{ number_format($note->note_sur_20, 2) }}/20
                                 </div>
                             </div>
                             <span class="mt-1 md:mt-2 text-[10px] md:text-xs text-gray-600">{{ $index + 1 }}</span>

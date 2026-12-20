@@ -107,7 +107,7 @@
                 <div class="p-4 bg-blue-900">
                     <h3 class="font-bold text-white">{{ $matiere }}</h3>
                     <p class="text-blue-200 text-sm">
-                        Moyenne : {{ number_format($notesMatiere->avg('note'), 2) }}/20 ·
+                        Moyenne : {{ number_format(app(\App\Services\CalculBulletinService::class)->moyenneMatiere($notesMatiere), 2) }}/20 ·
                         {{ $notesMatiere->count() }} note(s)
                     </p>
                 </div>
@@ -123,7 +123,7 @@
                         </thead>
                         <tbody class="bg-white divide-y divide-gray-200">
                             @foreach($notesMatiere->sortByDesc('evaluation.date_evaluation') as $note)
-                            @php $n = $note->note; $c = $n >= 16 ? 'green' : ($n >= 10 ? 'blue' : 'red'); @endphp
+                            @php $n = $note->note_sur_20; $c = $n >= 16 ? 'green' : ($n >= 10 ? 'blue' : 'red'); @endphp
                             <tr class="hover:bg-gray-50">
                                 <td class="px-4 py-3">
                                     <p class="font-medium text-gray-900">{{ $note->evaluation->nom ?? 'N/A' }}</p>

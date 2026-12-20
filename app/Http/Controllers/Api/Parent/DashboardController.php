@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Parent;
 
+use App\Services\CalculBulletinService;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\EleveResource;
 use App\Http\Resources\NoteResource;
@@ -35,31 +36,15 @@ class DashboardController extends Controller
             ->with(['inscriptionActive.classe.anneeScolaire'])
             ->get();
 
-        $enfants->transform(function ($enfant) {
+        $calcul = app(CalculBulletinService::class);
+
+        $enfants->transform(function ($enfant) use ($calcul) {
             $allNotes = Note::query()->where('eleve_id', $enfant->id)
                 ->with(['evaluation.matiere'])
                 ->get();
 
-            $notesParMatiere = [];
-            foreach ($allNotes as $note) {
-                if ($note->evaluation && $note->evaluation->matiere) {
-                    $mId = $note->evaluation->matiere->id;
-                    if (!isset($notesParMatiere[$mId])) {
-                        $notesParMatiere[$mId] = [
-                            'nom' => $note->evaluation->matiere->nom,
-                            'somme' => 0, 'count' => 0
-                        ];
-                    }
-                    $notesParMatiere[$mId]['somme'] += $note->note;
-                    $notesParMatiere[$mId]['count']++;
-                }
-            }
-
-            $moyennesParMatiere = collect($notesParMatiere)->map(fn($m) => [
-                'nom' => $m['nom'],
-                'moyenne' => round($m['somme'] / $m['count'], 2),
-                'nb_notes' => $m['count']
-            ])->values();
+            $notesAnnee = $calcul->anneeActive($allNotes);
+            $moyennesParMatiere = $calcul->moyennesParMatiere($notesAnnee)->values();
 
             $absences = Absence::query()->where('eleve_id', $enfant->id)
                 ->with(['matiere'])
@@ -72,19 +57,11 @@ class DashboardController extends Controller
                 ->first();
 
             $classeId = $enfant->inscriptionActive?->classe_id ?? $enfant->classe_id;
-            $moyenneClasse = 'N/A';
-            if ($classeId) {
-                $avg = Note::whereHas('evaluation', function($q) use ($classeId) {
-                    $q->where('classe_id', $classeId);
-                })->avg('note');
-                if ($avg !== null) {
-                    $moyenneClasse = round($avg, 2);
-                }
-            }
+            $moyenneClasse = ($classeId ? $calcul->moyenneClasse($classeId) : null) ?? 'N/A';
 
             $enfant->stats = [
                 'moyenne_classe' => $moyenneClasse,
-                'moyenne_generale' => $enfant->moyenne_generale ?? ($allNotes->avg('note') ? round($allNotes->avg('note'), 2) : 0),
+                'moyenne_generale' => $calcul->moyenneGenerale($notesAnnee) ?? 0,
                 'total_notes' => $allNotes->count(),
                 'total_absences' => $enfant->absences()->count(),
                 'total_bulletins' => $enfant->bulletins()->count(),

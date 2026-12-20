@@ -31,7 +31,7 @@
                     @php
                         $date = \Carbon\Carbon::parse($evaluation->date_evaluation);
                         $joursEcoules = $date->diffInDays(now());
-                        $moyenneNotes = $evaluation->notes->avg('note');
+                        $moyenneNotes = $evaluation->notesSur20()->avg();
                         $color = ($moyenneNotes ?? 0) >= 10 ? 'green' : 'red';
                     @endphp
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between p-4 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors gap-4">

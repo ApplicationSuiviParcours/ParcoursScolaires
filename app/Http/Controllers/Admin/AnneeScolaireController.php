@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Services\ReinscriptionService;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\AnneeScolaire;
@@ -178,12 +179,15 @@ class AnneeScolaireController extends Controller
             }
 
             $anneeScolaire->update($validated);
+            $reinscriptions = $anneeScolaire->wasChanged('active') && $anneeScolaire->active
+                ? app(ReinscriptionService::class)->appliquerAnnee($anneeScolaire)
+                : null;
 
             DB::commit();
 
             return redirect()
                 ->route('admin.annee_scolaires.show', $anneeScolaire)
-                ->with('success', 'Année scolaire mise à jour avec succès.');
+                ->with('success', trim('Année scolaire mise à jour avec succès. ' . $reinscriptions));
 
         } catch (\Exception $e) {
             DB::rollBack();
@@ -214,12 +218,13 @@ class AnneeScolaireController extends Controller
             
             // Activer l'année sélectionnée
             $anneeScolaire->update(['active' => true]);
+            $reinscriptions = app(ReinscriptionService::class)->appliquerAnnee($anneeScolaire);
 
             DB::commit();
 
             return redirect()
                 ->route('admin.annee_scolaires.index')
-                ->with('success', 'Année scolaire activée avec succès.');
+                ->with('success', trim('Année scolaire activée avec succès. ' . $reinscriptions));
 
         } catch (\Exception $e) {
             DB::rollBack();

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\CalculBulletinService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Models\ParentEleve;
@@ -208,27 +209,7 @@ class ParentController extends Controller
 
     private function calculerMoyenneEleve($eleveId): float
     {
-        $notes = Note::query()->where('eleve_id', $eleveId)
-            ->whereHas('evaluation', function($query) {
-                $query->whereNotNull('matiere_id');
-            })
-            ->with('evaluation.matiere')
-            ->get();
-
-        if ($notes->isEmpty()) {
-            return 0;
-        }
-
-        $totalPoints = 0;
-        $totalCoefficients = 0;
-
-        foreach ($notes as $note) {
-            $coefficient = $note->evaluation->matiere->coefficient ?? 1;
-            $totalPoints += $note->note * $coefficient;
-            $totalCoefficients += $coefficient;
-        }
-
-        return $totalCoefficients > 0 ? round($totalPoints / $totalCoefficients, 2) : 0;
+        return app(CalculBulletinService::class)->moyenneActuelle((int) $eleveId) ?? 0;
     }
 
     /**
@@ -366,16 +347,7 @@ class ParentController extends Controller
             return 0;
         }
 
-        $totalPoints = 0;
-        $totalCoefficients = 0;
-
-        foreach ($notes as $note) {
-            $coefficient = $note->evaluation->matiere->coefficient ?? 1;
-            $totalPoints += $note->note * $coefficient;
-            $totalCoefficients += $coefficient;
-        }
-
-        return $totalCoefficients > 0 ? round($totalPoints / $totalCoefficients, 2) : 0;
+        return app(CalculBulletinService::class)->moyenneGenerale($notes) ?? 0;
     }
 
     private function getTrimestreActuel(): string

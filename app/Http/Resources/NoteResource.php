@@ -11,6 +11,8 @@ class NoteResource extends JsonResource
         return [
             'id'          => $this->id,
             'note'        => $this->note,
+            'note_sur_20' => $this->note_sur_20,
+            'bareme'      => (float) ($this->evaluation?->bareme ?: 20),
             'appreciation'=> !empty($this->observation) ? $this->observation : $this->appreciation_auto,
             'observation' => $this->observation,
             'evaluation'  => $this->when($this->relationLoaded('evaluation'), function () {

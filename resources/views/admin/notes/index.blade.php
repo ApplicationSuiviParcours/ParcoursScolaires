@@ -303,15 +303,15 @@
                                 <div class="text-xs text-gray-500">{{ $note->evaluation->type ?? '' }}</div>
                             </td>
                             <td class="px-3 md:px-6 py-3 md:py-4 whitespace-nowrap">
-                                <span class="text-base md:text-lg font-bold {{ $note->note >= 10 ? 'text-green-600' : 'text-red-600' }}">
-                                    {{ number_format($note->note, 2) }}
+                                <span class="text-base md:text-lg font-bold {{ $note->note_sur_20 >= 10 ? 'text-green-600' : 'text-red-600' }}">
+                                    {{ number_format($note->note_sur_20, 2) }}
                                 </span>
                                 <span class="text-xs text-gray-500">/20</span>
                             </td>
                             <td class="hidden lg:table-cell px-6 py-4">
                                 @php
                                     $appreciation = $note->observation ?? $note->appreciation_auto;
-                                    $appreciationClass = $note->note >= 16 ? 'text-green-600' : ($note->note >= 14 ? 'text-blue-900' : ($note->note >= 10 ? 'text-yellow-600' : 'text-red-600'));
+                                    $appreciationClass = $note->note_sur_20 >= 16 ? 'text-green-600' : ($note->note_sur_20 >= 14 ? 'text-blue-900' : ($note->note_sur_20 >= 10 ? 'text-yellow-600' : 'text-red-600'));
                                 @endphp
                                 <span class="text-sm {{ $appreciationClass }}">{{ $appreciation }}</span>
                             </td>

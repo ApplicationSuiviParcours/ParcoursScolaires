@@ -212,14 +212,13 @@ class MatiereController extends Controller
         $notes = $matiere->evaluations()
             ->with('notes')
             ->get()
-            ->pluck('notes')
-            ->flatten();
+            ->flatMap(fn ($evaluation) => $evaluation->notesSur20());
 
         if ($notes->isEmpty()) {
             return 0;
         }
 
-        return round($notes->avg('note') ?? 0, 2);
+        return round($notes->avg() ?? 0, 2);
     }
 
     /**
@@ -230,10 +229,9 @@ class MatiereController extends Controller
         $notes = $matiere->evaluations()
             ->with('notes')
             ->get()
-            ->pluck('notes')
-            ->flatten();
+            ->flatMap(fn ($evaluation) => $evaluation->notesSur20());
 
-        return round($notes->min('note') ?? 0, 2);
+        return round($notes->min() ?? 0, 2);
     }
 
     /**
@@ -244,10 +242,9 @@ class MatiereController extends Controller
         $notes = $matiere->evaluations()
             ->with('notes')
             ->get()
-            ->pluck('notes')
-            ->flatten();
+            ->flatMap(fn ($evaluation) => $evaluation->notesSur20());
 
-        return round($notes->max('note') ?? 0, 2);
+        return round($notes->max() ?? 0, 2);
     }
 
     /**

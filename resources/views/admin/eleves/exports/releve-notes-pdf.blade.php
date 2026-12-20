@@ -28,7 +28,7 @@
                         </thead>
                         <tbody class="divide-y divide-gray-200">
                             @foreach($notes as $note)
-                            @php $n = $note->note; $color = $n >= 16 ? 'green' : ($n >= 14 ? 'blue' : ($n >= 10 ? 'yellow' : 'red')); @endphp
+                            @php $n = $note->note_sur_20; $color = $n >= 16 ? 'green' : ($n >= 14 ? 'blue' : ($n >= 10 ? 'yellow' : 'red')); @endphp
                             <tr class="hover:bg-gray-50">
                                 <td class="px-4 py-3 font-medium text-gray-900">{{ $note->evaluation->matiere->nom ?? 'N/A' }}</td>
                                 <td class="px-4 py-3 text-gray-600">{{ $note->evaluation->nom ?? 'N/A' }}</td>

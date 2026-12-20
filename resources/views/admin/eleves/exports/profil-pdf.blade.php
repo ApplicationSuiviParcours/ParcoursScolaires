@@ -336,7 +336,7 @@
                         @foreach($eleve->notes as $note)
                             <tr>
                                 <td>{{ $note->evaluation->nom ?? 'Non définie' }}</td>
-                                <td><strong>{{ number_format($note->note, 2) }}/20</strong></td>
+                                <td><strong>{{ number_format($note->note_sur_20, 2) }}/20</strong></td>
                                 <td>{{ $note->observation ?? '-' }}</td>
                                 <td>{{ $note->created_at->format('d/m/Y') }}</td>
                             </tr>
