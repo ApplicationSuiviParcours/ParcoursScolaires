@@ -109,6 +109,7 @@ class SituationFinanciereController extends Controller
             'annees' => $annees->map(fn ($a) => ['id' => $a->id, 'nom' => $a->nom]),
             'monnaie' => Etablissement::courant()->monnaie,
             'totaux' => ['du' => $s['du'], 'paye' => $s['paye'], 'reste' => $s['reste'], 'retard' => $s['retard'], 'avance' => $s['avance'], 'reduction' => $s['reduction']],
+            'bulletins_bloques' => Etablissement::courant()->bloquer_bulletin && $s['retard'] > 0,
             'frais' => $s['lignes']->map(fn (FraisEleve $f) => [
                 'id' => $f->id, 'libelle' => $f->libelle, 'montant' => $f->montant_net, 'paye' => $f->montant_paye, 'reste' => $f->reste,
                 'date_limite' => $f->date_limite->toDateString(), 'statut' => $f->statut, 'statut_libelle' => FraisEleve::STATUTS[$f->statut], 'jours_de_retard' => $f->jours_de_retard,

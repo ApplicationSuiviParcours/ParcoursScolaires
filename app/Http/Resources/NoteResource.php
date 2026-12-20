@@ -19,7 +19,7 @@ class NoteResource extends JsonResource
                 return [
                     'id'              => $this->evaluation->id,
                     'nom'             => $this->evaluation->nom,
-                    'date_evaluation' => $this->evaluation->date_evaluation,
+                    'date_evaluation' => $this->evaluation->date_evaluation?->format('Y-m-d'),
                     'coefficient'     => $this->evaluation->coefficient,
                     'matiere'         => $this->when(
                         $this->evaluation->relationLoaded('matiere'),

@@ -10,7 +10,7 @@ class AbsenceResource extends JsonResource
     {
         return [
             'id'           => $this->id,
-            'date_absence' => $this->date_absence,
+            'date_absence' => $this->date_absence?->format('Y-m-d'),
             'heure_debut'  => $this->heure_debut ? (is_string($this->heure_debut) ? substr(explode(' ', $this->heure_debut)[1] ?? $this->heure_debut, 0, 5) : $this->heure_debut->format('H:i')) : null,
             'heure_fin'    => $this->heure_fin ? (is_string($this->heure_fin) ? substr(explode(' ', $this->heure_fin)[1] ?? $this->heure_fin, 0, 5) : $this->heure_fin->format('H:i')) : null,
             'justifiee'    => (bool) $this->justifiee,

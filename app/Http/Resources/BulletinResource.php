@@ -11,7 +11,7 @@ class BulletinResource extends JsonResource
         return [
             'id'               => $this->id,
             'periode'          => $this->periode,
-            'date_bulletin'    => $this->date_bulletin,
+            'date_bulletin'    => $this->date_bulletin?->format('Y-m-d'),
             'moyenne_generale' => $this->moyenne_generale,
             'moyenne_classe'   => $this->moyenne_classe ?? 0,
             'ecart_classe'     => $this->ecart_classe,

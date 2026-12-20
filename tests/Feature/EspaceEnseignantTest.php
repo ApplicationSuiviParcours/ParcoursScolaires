@@ -196,6 +196,10 @@ class EspaceEnseignantTest extends TestCase
         $this->postJson('/api/enseignant/absences/bulk', $this->appel([$this->eleveA], ['heure_debut' => '09:00', 'heure_fin' => '10:00']))->assertJsonPath('enregistrees', 1);
         $this->getJson('/api/enseignant/absences')->assertOk()->assertJsonCount(2, 'data');
         $this->deleteJson("/api/enseignant/absences/$absence->id")->assertOk();
+
+        // Le jour affiché aux familles ne doit pas dépendre du fuseau horaire du téléphone.
+        Sanctum::actingAs($this->eleveA);
+        $this->assertStringContainsString('"date_absence":"' . today()->toDateString() . '"', $this->getJson('/api/eleve/absences')->assertOk()->getContent());
     }
 
     public function test_un_collegue_ne_voit_ni_ne_touche_les_absences_des_autres_classes(): void

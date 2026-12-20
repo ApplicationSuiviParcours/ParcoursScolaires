@@ -12,8 +12,8 @@ class AnneeScolaireResource extends JsonResource
             'id' => $this->id,
             'nom' => $this->nom,
             'libelle' => $this->nom, // Pour la compatibilité
-            'date_debut' => $this->date_debut,
-            'date_fin' => $this->date_fin,
+            'date_debut' => $this->date_debut?->format('Y-m-d'),
+            'date_fin' => $this->date_fin?->format('Y-m-d'),
             'active' => $this->active,
         ];
     }

@@ -114,7 +114,7 @@ class EnfantsController extends Controller
                         'nom'    => $item['classe']->nom,
                         'niveau' => $item['classe']->niveau,
                     ],
-                    'date_inscription'  => $item['date_inscription'],
+                    'date_inscription'  => $item['date_inscription']?->format('Y-m-d'),
                     'statut'            => $item['statut'],
                     'observation'       => $item['observation'],
                     'est_redoublant'    => $item['est_redoublant'] ?? false,
