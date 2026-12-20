@@ -3,7 +3,8 @@
 namespace App\Models;
 
 
-use App\Models\Concerns\AppartientAEtablissement;use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Models\Concerns\AppartientAEtablissement;
+use App\Services\FraisService;use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -138,7 +139,15 @@ class Inscription extends Model
             }
         });
 
+        static::saved(function (Inscription $inscription) {
+            if ($inscription->wasRecentlyCreated || $inscription->wasChanged(['classe_id', 'statut', 'annee_scolaire_id'])) {
+                app(FraisService::class)->synchroniserInscription($inscription->unsetRelation('classe'));
+            }
+        });
+
         static::deleted(function ($inscription) {
+            app(FraisService::class)->oublierInscription((int) $inscription->eleve_id, (int) $inscription->annee_scolaire_id);
+
             $eleve = $inscription->eleve;
             if ($eleve) {
                 $latest = $eleve->inscriptions()

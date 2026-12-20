@@ -48,6 +48,27 @@ class Reinscription extends Model
 {
     use AppartientAEtablissement, HasFactory;
 
+    protected static function booted(): void
+    {
+        static::saving(function (Reinscription $reinscription) {
+            if (!Etablissement::courant()->bloquer_reinscription || !($annee = AnneeScolaire::find($reinscription->annee_scolaire_id))
+                || ($reinscription->exists && !$reinscription->isDirty(['eleve_id', 'annee_scolaire_id', 'statut'])) || $reinscription->statut === 'annulee') {
+                return;
+            }
+
+            $reste = (int) FraisEleve::query()->nonSoldes()->where('eleve_id', $reinscription->eleve_id)
+                ->whereHas('anneeScolaire', fn ($q) => $q->where('date_debut', '<', $annee->date_debut))
+                ->sum(\Illuminate\Support\Facades\DB::raw('montant_net - montant_paye'));
+
+            if ($reste > 0) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'eleve_id' => 'Réinscription impossible : il reste ' . Etablissement::courant()->montant($reste) . ' à régler pour les années précédentes.',
+                ]);
+            }
+        });
+    }
+
+
     protected $fillable = [
         'eleve_id',
         'classe_id',

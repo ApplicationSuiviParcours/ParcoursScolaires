@@ -92,6 +92,15 @@ class Bulletin extends Model
 
             if ($user instanceof User && !$user->isAdmin()) {
                 $query->where($query->qualifyColumn('status'), 'publie');
+
+                // Réglage de l'école : le bulletin attend que les tranches en retard soient réglées
+                if (Etablissement::courant()->bloquer_bulletin && $user->hasAnyRole(['parent', 'eleve'])) {
+                    $query->whereNotExists(fn ($q) => $q->selectRaw('1')->from('frais_eleves')
+                        ->whereColumn('frais_eleves.eleve_id', 'bulletins.eleve_id')
+                        ->whereColumn('frais_eleves.annee_scolaire_id', 'bulletins.annee_scolaire_id')
+                        ->whereColumn('frais_eleves.montant_paye', '<', 'frais_eleves.montant_net')
+                        ->whereDate('frais_eleves.date_limite', '<', today()));
+                }
             }
         });
     }

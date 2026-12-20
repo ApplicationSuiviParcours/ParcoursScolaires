@@ -300,9 +300,9 @@
                             <span class="flex-1 text-xs sm:text-sm font-medium">Nouvel établissement</span>
                         </a>
                     @elseif($user?->isComptable() && !$user->isAdmin())
-                        <a href="{{ route('dashboard') }}" class="nav-link flex items-center space-x-2 sm:space-x-3 px-3 sm:px-4 py-2 sm:py-3 text-white rounded-lg sm:rounded-xl group {{ request()->routeIs('dashboard') ? 'bg-white/20 active' : '' }}">
-                            <div class="flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 rounded-lg bg-white/10"><svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg></div>
-                            <span class="flex-1 text-xs sm:text-sm font-medium">Tableau de bord</span>
+                        <a href="{{ route('finances.tableau') }}" class="nav-link flex items-center space-x-2 sm:space-x-3 px-3 sm:px-4 py-2 sm:py-3 text-white rounded-lg sm:rounded-xl group {{ request()->routeIs('finances.*') ? 'bg-white/20 shadow-lg active' : 'hover:bg-white/10' }}">
+                            <div class="flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 rounded-lg bg-white/10"><svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg></div>
+                            <span class="flex-1 text-xs sm:text-sm font-medium">Finances</span>
                         </a>
                     @endif
 
@@ -314,6 +314,10 @@
                                 <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3"/></svg>
                             </div>
                             <span class="flex-1 text-xs sm:text-sm font-medium">Tableau de bord</span>
+                        </a>
+                        <a href="{{ route('eleve.paiements') }}" class="nav-link flex items-center space-x-2 sm:space-x-3 px-3 sm:px-4 py-2 sm:py-3 text-white rounded-lg sm:rounded-xl group {{ request()->routeIs('eleve.paiements') ? 'bg-white/20 shadow-lg active' : 'hover:bg-white/10' }}">
+                            <div class="flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 rounded-lg bg-white/10"><svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg></div>
+                            <span class="flex-1 text-xs sm:text-sm font-medium">Mes paiements</span>
                         </a>
                         <a href="{{ route('eleve.bulletin') }}" class="nav-link flex items-center space-x-2 sm:space-x-3 px-3 sm:px-4 py-2 sm:py-3 text-white rounded-lg sm:rounded-xl group {{ request()->routeIs('eleve.bulletin') ? 'active bg-white/20' : 'hover:bg-white/10' }}">
                             <div class="flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 rounded-lg {{ request()->routeIs('eleve.bulletin') ? 'bg-white/30' : 'bg-white/10' }} group-hover:bg-white/20 transition-all">
@@ -505,6 +509,11 @@
                                 <a href="{{ route('admin.enseignant_matiere_classes.index') }}" class="block py-1.5 text-xs sm:text-sm {{ request()->routeIs('admin.enseignant_matiere_classes.*') ? 'text-white font-bold' : 'text-purple-200 hover:text-white' }}">Enseignants-Classes</a>
                             </div>
                         </div>
+
+                        <a href="{{ route('finances.tableau') }}" class="nav-link flex items-center space-x-2 sm:space-x-3 px-3 sm:px-4 py-2 sm:py-3 text-white rounded-lg sm:rounded-xl group {{ request()->routeIs('finances.*') ? 'bg-white/20 shadow-lg active' : 'hover:bg-white/10' }}">
+                            <div class="flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 rounded-lg bg-white/10"><svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg></div>
+                            <span class="flex-1 text-xs sm:text-sm font-medium">Finances</span>
+                        </a>
 
                         <!-- Administration Système -->
                         <div class="pt-4 mt-4 border-t border-white/20">

@@ -13,6 +13,7 @@ class Cloisonnement
     /** Tables qui portent la colonne etablissement_id. */
     public const DIRECTES = [
         'users', 'annee_scolaires', 'classes', 'matieres', 'eleves', 'enseignants', 'parent_eleves',
+        'types_frais', 'grilles_tarifaires', 'paiements',
     ];
 
     /** Tables rattachées par une autre : table => [colonne, table directe]. */
@@ -20,13 +21,16 @@ class Cloisonnement
         'absences' => ['eleve_id', 'eleves'],
         'bulletins' => ['eleve_id', 'eleves'],
         'classe_matieres' => ['classe_id', 'classes'],
+        'echeances' => ['grille_tarifaire_id', 'grilles_tarifaires'],
         'eleve_parents' => ['eleve_id', 'eleves'],
         'emploi_du_temps' => ['classe_id', 'classes'],
         'enseignant_matiere_classe' => ['classe_id', 'classes'],
         'evaluations' => ['classe_id', 'classes'],
+        'frais_eleves' => ['eleve_id', 'eleves'],
         'inscriptions' => ['eleve_id', 'eleves'],
         'notes' => ['eleve_id', 'eleves'],
         'notifications' => ['user_id', 'users'],
+        'paiement_affectations' => ['paiement_id', 'paiements'],
         'reinscriptions' => ['eleve_id', 'eleves'],
     ];
 
@@ -35,11 +39,16 @@ class Cloisonnement
         'annee_scolaire_id' => 'annee_scolaires',
         'bulletin_id' => 'bulletins',
         'classe_id' => 'classes',
+        'echeance_id' => 'echeances',
         'eleve_id' => 'eleves',
         'enseignant_id' => 'enseignants',
         'evaluation_id' => 'evaluations',
+        'frais_eleve_id' => 'frais_eleves',
+        'grille_tarifaire_id' => 'grilles_tarifaires',
         'matiere_id' => 'matieres',
+        'paiement_id' => 'paiements',
         'parent_eleve_id' => 'parent_eleves',
+        'type_frais_id' => 'types_frais',
         'user_id' => 'users',
     ];
 

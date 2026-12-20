@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Finances;
+use App\Http\Controllers\SituationFinanciereController;
 use App\Http\Controllers\Admin\MonEtablissementController;
 use App\Http\Controllers\AvatarController;
 use App\Http\Controllers\ProfileController;
@@ -73,6 +75,34 @@ Route::middleware(['auth', 'super.admin'])->prefix('plateforme')->name('platefor
         Route::post('etablissements/{etablissement}/comptes/{user}/mot-de-passe', [CompteController::class, 'reinitialiser'])->name('comptes.mot-de-passe');
         Route::patch('etablissements/{etablissement}/comptes/{user}/basculer', [CompteController::class, 'basculer'])->name('comptes.basculer');
     });
+});
+
+// Frais, paiements et reçus : administrateur et comptable de l'école
+Route::middleware(['auth', 'role:administrateur|comptable'])->prefix('finances')->name('finances.')->group(function () {
+    Route::get('/', [Finances\TableauController::class, 'index'])->name('tableau');
+    Route::put('/reglages', [Finances\TableauController::class, 'reglages'])->name('reglages');
+    Route::get('/tarifs', [Finances\GrilleController::class, 'index'])->name('tarifs');
+    Route::get('/tarifs/nouveau', [Finances\GrilleController::class, 'create'])->name('tarifs.create');
+    Route::post('/tarifs', [Finances\GrilleController::class, 'store'])->name('tarifs.store');
+    Route::get('/tarifs/{grille}/modifier', [Finances\GrilleController::class, 'edit'])->name('tarifs.edit');
+    Route::put('/tarifs/{grille}', [Finances\GrilleController::class, 'update'])->name('tarifs.update');
+    Route::delete('/tarifs/{grille}', [Finances\GrilleController::class, 'destroy'])->name('tarifs.destroy');
+    Route::post('/types', [Finances\GrilleController::class, 'enregistrerType'])->name('types.store');
+    Route::put('/types/{type}', [Finances\GrilleController::class, 'enregistrerType'])->name('types.update');
+    Route::get('/eleves', [Finances\EleveFraisController::class, 'index'])->name('eleves');
+    Route::get('/eleves/{eleve}', [Finances\EleveFraisController::class, 'show'])->name('eleves.show');
+    Route::post('/eleves/{eleve}/souscrire', [Finances\EleveFraisController::class, 'souscrire'])->name('eleves.souscrire');
+    Route::post('/eleves/{eleve}/ponctuel', [Finances\EleveFraisController::class, 'ponctuel'])->name('eleves.ponctuel');
+    Route::put('/frais/{frais}/reduction', [Finances\EleveFraisController::class, 'reduire'])->name('frais.reduire');
+    Route::delete('/frais/{frais}', [Finances\EleveFraisController::class, 'retirer'])->name('frais.retirer');
+    Route::post('/eleves/{eleve}/paiements', [Finances\PaiementController::class, 'store'])->name('paiements.store');
+    Route::get('/paiements/{paiement}/recu', [Finances\PaiementController::class, 'recu'])->name('paiements.recu');
+    Route::patch('/paiements/{paiement}/annuler', [Finances\PaiementController::class, 'annuler'])->name('paiements.annuler');
+    Route::get('/journal', [Finances\PaiementController::class, 'journal'])->name('journal');
+    Route::get('/journal/export/{format}', [Finances\PaiementController::class, 'exporter'])->whereIn('format', ['excel', 'pdf'])->name('journal.exporter');
+    Route::get('/retards', [Finances\RetardController::class, 'index'])->name('retards');
+    Route::get('/retards/export', [Finances\RetardController::class, 'exporter'])->name('retards.exporter');
+    Route::post('/retards/relancer', [Finances\RetardController::class, 'relancer'])->name('retards.relancer');
 });
 
 // Routes pour les tableaux de bord avec statistiques
@@ -393,6 +423,8 @@ Route::middleware(['auth', 'role:administrateur'])->group(function () {
 // ============================================
 Route::middleware(['auth', 'role:eleve'])->group(function () {
     Route::get('/eleve/dashboard', [EleveController::class, 'dashboard'])->name('eleve.dashboard');
+    Route::get('/eleve/paiements', [SituationFinanciereController::class, 'eleve'])->name('eleve.paiements');
+    Route::get('/eleve/paiements/{paiement}/recu', [SituationFinanciereController::class, 'recuEleve'])->whereNumber('paiement')->name('eleve.recu');
     Route::get('/eleve/mes-notes', [EleveController::class, 'mesNotes'])->name('eleve.notes');
     Route::get('/eleve/mes-absences', [EleveController::class, 'mesAbsences'])->name('eleve.absences');
     Route::get('/eleve/mon-bulletin', [EleveController::class, 'monBulletin'])->name('eleve.bulletin');
@@ -415,6 +447,8 @@ Route::middleware(['auth', 'role:parent', 'enfant.du.parent'])->group(function (
     Route::get('parent/mes-enfants', [App\Http\Controllers\Parent\EnfantsController::class, 'mesEnfants'])->name('parent.enfants');
 
     // Notes d'un enfant - remplacé par le nouveau contrôleur
+    Route::get('/parent/enfant/{eleve}/paiements', [SituationFinanciereController::class, 'enfant'])->name('parent.enfant.paiements');
+    Route::get('/parent/enfant/{eleve}/paiements/{paiement}/recu', [SituationFinanciereController::class, 'recuEnfant'])->whereNumber('paiement')->name('parent.enfant.recu');
     Route::get('/parent/enfant/{eleve}/notes', [App\Http\Controllers\Parent\NoteController::class, 'index'])->name('parent.enfant.notes');
 
     // Absences d'un enfant - remplacé par le nouveau contrôleur

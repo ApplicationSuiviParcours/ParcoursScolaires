@@ -40,12 +40,14 @@ class Etablissement extends Model
         'nom', 'sigle', 'type', 'devise', 'adresse', 'boite_postale', 'ville', 'pays', 'tutelle',
         'telephone', 'email', 'site_web', 'numero_autorisation', 'responsable_nom', 'responsable_titre',
         'prefixe_matricule', 'actif', 'systeme_periodes', 'note_max', 'seuil_passage', 'monnaie',
+        'relance_jours', 'bloquer_bulletin', 'bloquer_reinscription',
     ];
 
     /** Chemins de fichiers privés : jamais exposés par l'API. */
     protected $hidden = self::IMAGES;
 
-    protected $casts = ['actif' => 'boolean', 'note_max' => 'integer', 'seuil_passage' => 'float'];
+    protected $casts = ['actif' => 'boolean', 'note_max' => 'integer', 'seuil_passage' => 'float', 'relance_jours' => 'integer',
+        'bloquer_bulletin' => 'boolean', 'bloquer_reinscription' => 'boolean'];
 
     protected $attributes = [
         'type' => 'complexe', 'actif' => true,
@@ -162,6 +164,12 @@ class Etablissement extends Model
     public function noteAvecMax(float|int|string|null $sur20): string
     {
         return "{$this->note($sur20)}/{$this->note_max}";
+    }
+
+    /** Montant avec séparateur de milliers : 150 000 FCFA. */
+    public function montant(int|string|null $montant): string
+    {
+        return number_format((int) $montant, 0, ',', "\u{00A0}") . "\u{00A0}" . $this->monnaie;
     }
 
     /** Moyenne de passage ramenée sur 20, pour la comparer aux moyennes stockées. */

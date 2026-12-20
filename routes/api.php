@@ -39,6 +39,8 @@ Route::middleware(['auth:sanctum', 'mot-de-passe.definitif'])->group(function ()
             Route::get('/notes', [\App\Http\Controllers\Api\Parent\NoteController::class, 'index']);
             Route::get('/absences', [\App\Http\Controllers\Api\Parent\AbsenceController::class, 'index']);
             Route::post('/absences/{absence_id}/justifier', [\App\Http\Controllers\Api\Parent\AbsenceController::class, 'justifier']);
+            Route::get('/paiements', [\App\Http\Controllers\SituationFinanciereController::class, 'apiEnfant'])->whereNumber('eleve_id');
+            Route::get('/paiements/{paiement}/recu', [\App\Http\Controllers\SituationFinanciereController::class, 'apiRecuEnfant'])->whereNumber(['eleve_id', 'paiement']);
             Route::get('/emploi-du-temps', [\App\Http\Controllers\Api\Parent\EmploiController::class, 'show']);
             Route::get('/parcours', [\App\Http\Controllers\Api\Parent\EnfantsController::class, 'parcoursEnfant']);
             Route::get('/parcours/{annee_scolaire_id}/certificat', [\App\Http\Controllers\Api\Parent\EnfantsController::class, 'certificat']);
@@ -54,6 +56,8 @@ Route::middleware(['auth:sanctum', 'mot-de-passe.definitif'])->group(function ()
         Route::get('/absences', [\App\Http\Controllers\Api\Eleve\AbsenceController::class, 'index']);
         Route::get('/bulletins', [\App\Http\Controllers\Api\Eleve\BulletinController::class, 'index']);
         Route::get('/bulletins/{bulletin_id}', [\App\Http\Controllers\Api\Eleve\BulletinController::class, 'show']);
+        Route::get('/paiements', [\App\Http\Controllers\SituationFinanciereController::class, 'apiEleve']);
+        Route::get('/paiements/{paiement}/recu', [\App\Http\Controllers\SituationFinanciereController::class, 'recuEleve'])->whereNumber('paiement');
         Route::get('/emploi-du-temps', [\App\Http\Controllers\Api\Eleve\EmploiController::class, 'index']);
         Route::get('/agenda', [\App\Http\Controllers\Api\Eleve\AgendaController::class, 'index']);
         Route::get('/parcours', [\App\Http\Controllers\Api\Eleve\DashboardController::class, 'parcours']);

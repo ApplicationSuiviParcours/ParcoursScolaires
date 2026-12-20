@@ -22,7 +22,7 @@ class DashboardController extends Controller
         }
 
         if ($user->isComptable() && !$user->isAdmin()) {
-            return view('comptable.dashboard', ['etablissement' => $user->etablissement]);
+            return redirect()->route('finances.tableau');
         }
 
         // Log pour le débogage

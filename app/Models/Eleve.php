@@ -364,6 +364,11 @@ class Eleve extends Model
         static::deleting(function ($eleve) {
             // Note: Les inscriptions et autres relations sont gérées dans le contrôleur
             // Mais on peut ajouter une vérification ici
+            if (Paiement::query()->where('eleve_id', $eleve->id)->exists()) {
+                throw new \Exception('Cet élève a des paiements enregistrés : il peut être désactivé, pas supprimé.');
+            }
+            FraisEleve::query()->where('eleve_id', $eleve->id)->delete();
+
             if ($eleve->inscriptions()->exists()) {
                 throw new \Exception('Supprimez d\'abord les inscriptions de l\'élève.');
             }
