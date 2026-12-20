@@ -205,4 +205,42 @@ class CalculBulletinService
             ->where('classe_id', $classeId)
             ->pluck('coefficient', 'matiere_id');
     }
+
+    /**
+     * Calcule les rangs pour tous les bulletins d'une classe/période
+     */
+    public function calculerRangs(int $classeId, int $anneeScolaireId, string $periode): void
+    {
+        $bulletins = Bulletin::where('classe_id', $classeId)
+            ->where('annee_scolaire_id', $anneeScolaireId)
+            ->where('periode', $periode)
+            ->orderBy('moyenne_generale', 'desc')
+            ->get();
+
+        if ($bulletins->isEmpty()) return;
+
+        // Calcul de la moyenne globale de la classe
+        $moyenneClasse = round($bulletins->avg('moyenne_generale'), 2);
+
+        $rang = 1;
+        $moyennePrecedente = null;
+        $rangPrecedent = 1;
+
+        foreach ($bulletins as $index => $bulletin) {
+            if ($moyennePrecedente !== null && $bulletin->moyenne_generale == $moyennePrecedente) {
+                // Ex aequo - même rang
+                $bulletin->rang = $rangPrecedent;
+            } else {
+                // Nouveau rang
+                $bulletin->rang = $index + 1;
+                $rangPrecedent = $index + 1;
+            }
+            
+            // On sauvegarde la moyenne de classe pour chaque bulletin
+            $bulletin->moyenne_classe = $moyenneClasse;
+            
+            $bulletin->save();
+            $moyennePrecedente = $bulletin->moyenne_generale;
+        }
+    }
 }

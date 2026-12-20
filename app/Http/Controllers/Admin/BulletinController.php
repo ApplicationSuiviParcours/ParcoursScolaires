@@ -186,7 +186,7 @@ class BulletinController extends Controller
             }
 
             // Calculer les rangs après avoir créé tous les bulletins
-            $this->calculerRangs($request->classe_id, $request->annee_scolaire_id, $request->periode);
+            $this->calcul->calculerRangs($request->classe_id, $request->annee_scolaire_id, $request->periode);
 
             DB::commit();
 
@@ -260,44 +260,6 @@ class BulletinController extends Controller
         return $publier
             ? "{$aModifier->count()} bulletin(s) publié(s), {$notifies} parent(s) notifié(s)."
             : "{$aModifier->count()} bulletin(s) repassé(s) en brouillon.";
-    }
-
-    /**
-     * Calcule les rangs pour tous les bulletins d'une classe/période
-     */
-    private function calculerRangs($classeId, $anneeScolaireId, $periode)
-    {
-        $bulletins = Bulletin::where('classe_id', $classeId)
-            ->where('annee_scolaire_id', $anneeScolaireId)
-            ->where('periode', $periode)
-            ->orderBy('moyenne_generale', 'desc')
-            ->get();
-
-        if ($bulletins->isEmpty()) return;
-
-        // Calcul de la moyenne globale de la classe
-        $moyenneClasse = round($bulletins->avg('moyenne_generale'), 2);
-
-        $rang = 1;
-        $moyennePrecedente = null;
-        $rangPrecedent = 1;
-
-        foreach ($bulletins as $index => $bulletin) {
-            if ($moyennePrecedente !== null && $bulletin->moyenne_generale == $moyennePrecedente) {
-                // Ex aequo - même rang
-                $bulletin->rang = $rangPrecedent;
-            } else {
-                // Nouveau rang
-                $bulletin->rang = $index + 1;
-                $rangPrecedent = $index + 1;
-            }
-            
-            // On sauvegarde la moyenne de classe pour chaque bulletin
-            $bulletin->moyenne_classe = $moyenneClasse;
-            
-            $bulletin->save();
-            $moyennePrecedente = $bulletin->moyenne_generale;
-        }
     }
 
     /**
