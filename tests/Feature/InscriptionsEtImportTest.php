@@ -270,6 +270,19 @@ class InscriptionsEtImportTest extends TestCase
         }
     }
 
+    public function test_avatar_par_defaut_sans_service_externe(): void
+    {
+        $eleve = $this->eleve('MAT001', 'Élan', 'Béa');
+
+        $this->assertStringEndsWith('/avatar/BE.png', $eleve->photo_url);
+        $this->assertStringEndsWith('/avatar/X.png', \App\Support\Avatar::url(''));
+
+        // Accessible sans connexion : l'application mobile charge les images sans jeton.
+        $reponse = $this->get($eleve->photo_url)->assertOk()->assertHeader('Content-Type', 'image/png');
+        $this->assertSame([128, 128], array_slice(getimagesizefromstring($reponse->getContent()), 0, 2));
+        $this->assertEmpty($reponse->headers->getCookies());
+    }
+
     public function test_pages_reparees(): void
     {
         $eleve = $this->eleve('2026A0001');

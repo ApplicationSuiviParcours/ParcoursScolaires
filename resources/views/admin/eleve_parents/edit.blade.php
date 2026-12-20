@@ -359,7 +359,7 @@
         </div>
     </div>
 
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="{{ asset('vendor/fontawesome-6.7.2/css/all.min.css') }}">
 @endsection
 
 @push('styles')
@@ -446,13 +446,6 @@
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    // Vérifier si Font Awesome est chargé
-    if (typeof window.FontAwesome === 'undefined') {
-        const link = document.createElement('link');
-        link.rel = 'stylesheet';
-        link.href = 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css';
-        document.head.appendChild(link);
-    }
 
     // Éléments du DOM
     const eleveSelect = document.getElementById('eleve_id');

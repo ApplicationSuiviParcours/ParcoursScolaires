@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Avatar;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -320,8 +321,7 @@ class ParentEleve extends Model
         }
 
         // Avatar par défaut avec les initiales
-        return 'https://ui-avatars.com/api/?name=' . urlencode($this->nom_complet) .
-               '&color=7F9CF5&background=EBF4FF&bold=true&size=128&length=2';
+        return Avatar::url($this->nom_complet);
     }
 
     /**

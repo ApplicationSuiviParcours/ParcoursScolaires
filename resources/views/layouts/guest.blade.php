@@ -8,13 +8,6 @@
 
     <title>{{ config('app.name', 'GEST\'PARC') }}</title>
 
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700&display=swap" rel="stylesheet" />
-
-    <!-- Tailwind CSS via CDN (Rétabli) -->
-    <script src="https://cdn.tailwindcss.com"></script>
-
     <!-- Favicon -->
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('image_icon/favicon-32x32.png') }}">
 
@@ -74,6 +67,9 @@
             right: 0;
         }
     </style>
+
+    {{-- En dernier : Tailwind doit primer sur Bootstrap et sur les styles ci-dessus --}}
+    @vite('resources/css/app.css')
 </head>
 
 <body class="font-sans antialiased text-gray-900 bg-gray-100 overflow-x-hidden">

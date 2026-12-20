@@ -624,7 +624,7 @@
     </div>
 
     @push('scripts')
-        <script src="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/js/tom-select.complete.min.js"></script>
+        <script src="{{ asset('vendor/tom-select-2.2.2/tom-select.complete.min.js') }}"></script>
         <script>
             function toggleParentType(isNewParent) {
                 const newParentFields = document.getElementById('new-parent-fields');
@@ -854,7 +854,7 @@
     @endpush
 
     @push('styles')
-        <link href="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/css/tom-select.css" rel="stylesheet">
+        <link href="{{ asset('vendor/tom-select-2.2.2/tom-select.css') }}" rel="stylesheet">
         <style>
             .transition-all {
                 transition: all 0.3s ease-in-out;

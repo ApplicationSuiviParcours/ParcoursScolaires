@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AvatarController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EleveController;
@@ -460,5 +461,11 @@ Route::middleware('auth')->group(function () {
     // Paramètres de l'application
     Route::view('/settings', 'settings.index')->name('settings.index');
 });
+
+// Avatar par défaut : sans session ni connexion, car l'application mobile charge les images sans jeton.
+Route::get('/avatar/{initiales}.png', AvatarController::class)
+    ->where('initiales', '[A-Z0-9]{1,2}')
+    ->withoutMiddleware('web')
+    ->name('avatar');
 
 // ========== FIN DU FICHIER - AUCUNE LIGNE SUPPLÉMENTAIRE ==========

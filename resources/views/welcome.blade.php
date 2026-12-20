@@ -5,14 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ config('app.name') }}</title>
 
-    <!-- Tailwind CSS via CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-
     <!-- Favicon -->
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('image_icon/favicon-32x32.png') }}">
-
-    <!-- Font Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
         * {
@@ -195,6 +189,9 @@
             transition: color 0.3s ease;
         }
     </style>
+
+    {{-- En dernier : Tailwind doit primer sur Bootstrap et sur les styles ci-dessus --}}
+    @vite('resources/css/app.css')
 </head>
 <body class="bg-primary text-primary">
 
@@ -294,7 +291,7 @@
                 </div>
 
                 <div class="relative hidden animate-float md:block">
-                    <img src="https://z-cdn-media.chatglm.cn/files/e3aa25f2-e8b5-4f2b-b0eb-91de46d0356d.png?auth_key=1872452342-565ef1ac57c64c5b89f655037e44b1f4-0-015fbe66ba00a7e5c676685f36201a7c" alt="Dashboard Administrateur" class="w-full border shadow-2xl border-custom rounded-2xl">
+                    <img src="{{ asset('Image_app/'.rawurlencode('Capture d’écran 2026-03-02 094550.png')) }}" alt="Dashboard Administrateur" class="w-full border shadow-2xl border-custom rounded-2xl">
                     <div class="absolute p-4 border shadow-xl -bottom-6 -left-6 rounded-xl glass-effect border-custom animate-pulse-slow">
                         <div class="flex items-center space-x-3">
                             <div class="flex items-center justify-center w-10 h-10 bg-green-500 rounded-full bg-opacity-20"><svg class="w-5 h-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div>
@@ -353,7 +350,7 @@
                 <div class="grid gap-8 md:grid-cols-3">
                     <div class="overflow-hidden border shadow-xl cursor-pointer reveal bg-card rounded-2xl border-custom video-card group" onclick="openVideoModal('https://www.youtube.com/embed/cbLNO5F_qEA', true)">
                         <div class="relative h-48 overflow-hidden">
-                            <img src="https://z-cdn-media.chatglm.cn/files/0dbd00d1-3c61-4d77-af4a-2f6e55747034.png?auth_key=1872452342-3e05c2e559124b7188c0b8db591bd925-0-cc2c251edfd9b7816544d0321160baa9" alt="Espace Élève" class="object-cover w-full h-full transition-transform duration-700 group-hover:scale-110">
+                            <img src="{{ asset('Image_app/'.rawurlencode('Capture d’écran 2026-03-02 093919.png')) }}" alt="Espace Élève" class="object-cover w-full h-full transition-transform duration-700 group-hover:scale-110">
                             <div class="play-btn-wrapper">
                                 <div class="play-btn-circle">
                                     <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
@@ -368,7 +365,7 @@
 
                     <div class="overflow-hidden border shadow-xl cursor-pointer reveal bg-card rounded-2xl border-custom video-card group" style="transition-delay: 100ms;" onclick="openVideoModal('https://www.youtube.com/embed/vSec9iueOZw', true)">
                         <div class="relative h-48 overflow-hidden">
-                            <img src="https://z-cdn-media.chatglm.cn/files/ed746af5-b175-491c-85ad-47388256bd16.png?auth_key=1872452342-5d66e8c660bc4ebdb51a5fdb4751a074-0-414238cb599d65d540b8a65aa59b4c51" alt="Emploi du temps" class="object-cover w-full h-full transition-transform duration-700 group-hover:scale-110">
+                            <img src="{{ asset('Image_app/'.rawurlencode('Capture d’écran 2026-03-02 094334.png')) }}" alt="Emploi du temps" class="object-cover w-full h-full transition-transform duration-700 group-hover:scale-110">
                             <div class="play-btn-wrapper">
                                 <div class="play-btn-circle">
                                     <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
@@ -383,7 +380,7 @@
 
                     <div class="overflow-hidden border shadow-xl cursor-pointer reveal bg-card rounded-2xl border-custom video-card group" style="transition-delay: 200ms;" onclick="openVideoModal('https://www.youtube.com/embed/yOzMExB8omo', true)">
                         <div class="relative h-48 overflow-hidden">
-                            <img src="https://z-cdn-media.chatglm.cn/files/8a6eb535-304e-47f7-b4ba-4308e2293df2.png?auth_key=1872452342-89a8cef1b00943098d12fe4462ee72f2-0-b20b5a178af899a913c363dc315f9479" alt="Gestion Classe" class="object-cover w-full h-full transition-transform duration-700 group-hover:scale-110">
+                            <img src="{{ asset('Image_app/'.rawurlencode('Capture d’écran 2026-03-02 095205.png')) }}" alt="Gestion Classe" class="object-cover w-full h-full transition-transform duration-700 group-hover:scale-110">
                             <div class="play-btn-wrapper">
                                 <div class="play-btn-circle">
                                     <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
@@ -401,15 +398,15 @@
             <!-- Image Gallery Grid -->
             <div class="grid grid-cols-2 gap-4 md:grid-cols-3">
                 <div class="overflow-hidden border reveal bg-card rounded-xl border-custom hover-scale">
-                    <img src="https://z-cdn-media.chatglm.cn/files/8c3f2055-82b8-4092-84ce-3dafe403389e.png?auth_key=1872452342-5bb2414987f242c7a2abdb0536c8f6b7-0-23994bfed0ce52445e4b4a2db22e15fe" alt="Espace Enseignant" class="object-cover w-full h-48">
+                    <img src="{{ asset('Image_app/'.rawurlencode('Capture d’écran 2026-03-02 094147.png')) }}" alt="Espace Enseignant" class="object-cover w-full h-48">
                     <div class="p-4"><h4 class="font-bold text-primary">Espace Enseignant</h4><p class="text-sm text-secondary">Vue rapide et outils</p></div>
                 </div>
                 <div class="overflow-hidden border reveal bg-card rounded-xl border-custom hover-scale" style="transition-delay: 100ms;">
-                    <img src="https://z-cdn-media.chatglm.cn/files/91eb2432-ef46-498c-9148-ce4e5e505b0c.png?auth_key=1872452342-1d4268395696414299cfdfef68a05723-0-fccce8e0a6734c9666e96f77f463fe68" alt="Statistiques" class="object-cover w-full h-48">
+                    <img src="{{ asset('Image_app/'.rawurlencode('Capture d’écran 2026-03-02 094631.png')) }}" alt="Statistiques" class="object-cover w-full h-48">
                     <div class="p-4"><h4 class="font-bold text-primary">Statistiques</h4><p class="text-sm text-secondary">Graphiques et analyses</p></div>
                 </div>
                 <div class="overflow-hidden border reveal bg-card rounded-xl border-custom hover-scale" style="transition-delay: 200ms;">
-                    <img src="https://z-cdn-media.chatglm.cn/files/2e610a11-80f8-4e4f-8224-52ea4afc3ca5.png?auth_key=1872452342-26b7f559ab154109b5b64cbfe9401504-0-06b805b21f29e54e71ba9870e389997c" alt="Dashboard Enseignant" class="object-cover w-full h-48">
+                    <img src="{{ asset('Image_app/'.rawurlencode('Capture d’écran 2026-03-02 094256.png')) }}" alt="Dashboard Enseignant" class="object-cover w-full h-48">
                     <div class="p-4"><h4 class="font-bold text-primary">Tableau de bord</h4><p class="text-sm text-secondary">Dernières notes saisies</p></div>
                 </div>
             </div>
@@ -448,7 +445,7 @@
                     <h3 class="mb-6 text-2xl font-bold text-primary reveal">Dernières Infos</h3>
                     <div class="space-y-4">
                         <div class="overflow-hidden border reveal bg-card rounded-xl border-custom hover-scale">
-                            <img src="https://z-cdn-media.chatglm.cn/files/8a6eb535-304e-47f7-b4ba-4308e2293df2.png?auth_key=1872452342-89a8cef1b00943098d12fe4462ee72f2-0-b20b5a178af899a913c363dc315f9479" alt="Infos Classe" class="object-cover w-full h-32">
+                            <img src="{{ asset('Image_app/'.rawurlencode('Capture d’écran 2026-03-02 095205.png')) }}" alt="Infos Classe" class="object-cover w-full h-32">
                             <div class="p-4"><span class="text-xs font-semibold text-blue-400">Administration</span><h4 class="mt-1 font-bold text-primary">Inscriptions 2025-2026 ouvertes</h4><p class="mt-2 text-sm text-secondary">Les dossiers sont à retirer au secrétariat...</p></div>
                         </div>
                         <div class="p-4 border reveal bg-card rounded-xl border-custom hover-scale" style="transition-delay: 100ms;">

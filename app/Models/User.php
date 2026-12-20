@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Avatar;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -527,9 +528,8 @@ class User extends Authenticatable
             return asset('storage/' . $profile->photo);
         }
 
-        // Avatar par défaut avec les initiales via UI Avatars
-        return 'https://ui-avatars.com/api/?name=' . urlencode($this->name) .
-               '&color=7F9CF5&background=EBF4FF&bold=true&size=100&length=2';
+        // Avatar par défaut avec les initiales
+        return Avatar::url($this->name);
     }
 
     /**

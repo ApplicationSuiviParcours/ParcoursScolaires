@@ -581,6 +581,4 @@
 .delay-500 { animation-delay: 500ms; }
 </style>
 
-<!-- Alpine.js pour les animations dynamiques -->
-<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 @endsection

@@ -371,7 +371,7 @@
         <span>Copié dans le presse-papier !</span>
     </div>
 
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="{{ asset('vendor/fontawesome-6.7.2/css/all.min.css') }}">
 @endsection
 
 @push('styles')
@@ -405,7 +405,7 @@
 @endpush
 
 @push('scripts')
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="{{ asset('vendor/sweetalert2-11.26.28/sweetalert2.all.min.js') }}"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     // Delete Confirm

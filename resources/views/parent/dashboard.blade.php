@@ -364,6 +364,4 @@
 .hover\:-translate-y-2:hover { transform: translateY(-0.5rem); }
 </style>
 
-<!-- Alpine.js -->
-<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 @endsection

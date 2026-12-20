@@ -508,9 +508,6 @@
             reader.readAsDataURL(input.files[0]);
         }
     }
-
-        // JS pour la suppression de photo (fin de section)
-    });
 </script>
 @endpush
 

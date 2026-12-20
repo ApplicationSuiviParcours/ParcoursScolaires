@@ -845,13 +845,11 @@
         }
     </style>
 
-    <!-- Alpine.js -->
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             // Tooltips pour les notes
-            const notes = document.querySelectorAll('.group/note');
+            const notes = document.querySelectorAll('.group\\/note');
             notes.forEach(note => {
                 note.addEventListener('mouseenter', function () {
                     const tooltip = this.querySelector('.opacity-0');

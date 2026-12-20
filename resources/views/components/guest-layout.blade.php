@@ -8,15 +8,11 @@
 
     <title>{{ config('app.name', 'GEST\'PARC') }}</title>
 
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
-
-    <!-- Tailwind CSS via CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-
     <!-- Scripts -->
     @vite(['resources/sass/app.scss', 'resources/js/app.js'])
+
+    {{-- En dernier : Tailwind doit primer sur Bootstrap et sur les styles ci-dessus --}}
+    @vite('resources/css/app.css')
 </head>
 
 <body class="font-sans text-gray-900 antialiased">

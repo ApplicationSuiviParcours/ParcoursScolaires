@@ -8,18 +8,8 @@
 
     <title>{{ config('app.name', 'GEST\'PARC') }}</title>
 
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Alpine JS (Requis pour les menus déroulants) -->
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-
     <!-- Favicon -->
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('image_icon/favicon-32x32.png') }}">
-
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
 
     @vite(['resources/sass/app.scss', 'resources/js/app.js'])
 
@@ -171,30 +161,10 @@
         }
     </style>
 
-    <script>
-        tailwind.config = {
-            darkMode: 'class', // Active le mode sombre via la classe 'dark'
-            theme: {
-                extend: {
-                    colors: {
-                        primary: {
-                            50: '#f0f9ff',
-                            100: '#e0f2fe',
-                            200: '#bae6fd',
-                            300: '#7dd3fc',
-                            400: '#38bdf8',
-                            500: '#0ea5e9',
-                            600: '#0284c7',
-                            700: '#0369a1',
-                            800: '#075985',
-                            900: '#0c4a6e',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
     @stack('styles')
+
+    {{-- En dernier : Tailwind doit primer sur Bootstrap et sur les styles ci-dessus --}}
+    @vite('resources/css/app.css')
 </head>
 
 <body class="min-h-screen antialiased transition-colors duration-300 bg-gray-50 dark:bg-gray-900 overflow-x-hidden">

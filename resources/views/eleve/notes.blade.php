@@ -400,7 +400,7 @@
             </div>
         </div>
 
-        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+        <script src="{{ asset('vendor/chartjs-4.4.0/chart.umd.js') }}"></script>
         <script>
         document.addEventListener('DOMContentLoaded', function() {
             const ctx = document.getElementById('notesChart').getContext('2d');
@@ -737,6 +737,4 @@ body, html {
 }
 </style>
 
-<!-- Alpine.js pour les animations interactives -->
-<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 @endsection
