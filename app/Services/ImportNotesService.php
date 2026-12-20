@@ -11,6 +11,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Maatwebsite\Excel\Concerns\Import;
 use Maatwebsite\Excel\Facades\Excel;
 
 /**
@@ -38,7 +39,7 @@ class ImportNotesService
      */
     public function importer(Evaluation $evaluation, UploadedFile $fichier, bool $remplacer): array
     {
-        $lignes = Excel::toArray(new class {}, $fichier)[0] ?? [];
+        $lignes = Excel::toArray(new class implements Import {}, $fichier)[0] ?? [];
         $entetes = array_map(fn ($titre) => Str::slug((string) $titre, '_'), array_shift($lignes) ?? []);
 
         $this->verifierEntetes($entetes);

@@ -145,8 +145,8 @@
                                     @php
                                         $debut = \Carbon\Carbon::parse($anneeScolaire->date_debut);
                                         $fin = \Carbon\Carbon::parse($anneeScolaire->date_fin);
-                                        $diffJours = $debut->diffInDays($fin);
-                                        $diffMois = $debut->diffInMonths($fin);
+                                        $diffJours = (int) $debut->diffInDays($fin);
+                                        $diffMois = (int) $debut->diffInMonths($fin);
                                     @endphp
                                     {{ $diffJours }} jours ({{ $diffMois }} mois)
                                 </p>
@@ -238,8 +238,8 @@
                         $aujourdhui = now();
                         $debut = \Carbon\Carbon::parse($anneeScolaire->date_debut);
                         $fin = \Carbon\Carbon::parse($anneeScolaire->date_fin);
-                        $totalJours = $debut->diffInDays($fin);
-                        $joursPasses = $debut->diffInDays($aujourdhui);
+                        $totalJours = (int) $debut->diffInDays($fin);
+                        $joursPasses = max(0, (int) $debut->diffInDays($aujourdhui));
                         $pourcentage = $totalJours > 0 ? round(($joursPasses / $totalJours) * 100, 1) : 0;
                         $pourcentage = min(100, max(0, $pourcentage));
                     @endphp

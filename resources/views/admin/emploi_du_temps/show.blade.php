@@ -158,7 +158,7 @@
                             @php
                                 $debut = \Carbon\Carbon::parse($emploiDuTemps->heure_debut);
                                 $fin = \Carbon\Carbon::parse($emploiDuTemps->heure_fin);
-                                $duree = $debut->diffInHours($fin) . 'h' . ($debut->diffInMinutes($fin) % 60);
+                                $duree = (int) $debut->diffInHours($fin, true) . 'h' . ((int) $debut->diffInMinutes($fin, true) % 60);
                             @endphp
                             <span class="px-3 py-1 bg-blue-100 text-blue-900 rounded-full text-sm">
                                 Durée: {{ $duree }}

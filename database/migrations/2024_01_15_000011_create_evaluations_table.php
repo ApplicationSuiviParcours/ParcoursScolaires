@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('type'); // devoir, examen, projet, etc.
             $table->string('nom');
             $table->date('date_evaluation');
-            $table->float('bareme')->default(20);
+            $table->rawColumn('bareme', 'double(8,2)')->default(20);
             $table->string('periode'); // trimestre 1, 2, 3 ou semestre 1, 2
             $table->timestamps();
         });

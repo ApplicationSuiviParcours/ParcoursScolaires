@@ -5,6 +5,7 @@ namespace App\Exports;
 
 use App\Models\Eleve;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
@@ -14,7 +15,7 @@ use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
 
-class ElevesExport implements FromCollection, WithHeadings, WithMapping, WithStyles, ShouldAutoSize, WithTitle
+class ElevesExport extends ExportTexte implements FromCollection, WithHeadings, WithMapping, WithStyles, ShouldAutoSize, WithTitle
 {
     protected $request;
 
@@ -23,7 +24,7 @@ class ElevesExport implements FromCollection, WithHeadings, WithMapping, WithSty
         $this->request = $request;
     }
 
-    public function collection()
+    public function collection(): Collection
     {
         $query = Eleve::query();
 
@@ -75,7 +76,7 @@ class ElevesExport implements FromCollection, WithHeadings, WithMapping, WithSty
         ];
     }
 
-    public function styles(Worksheet $sheet)
+    public function styles(Worksheet $sheet): array
     {
         $sheet->getStyle('A1:F1')->getFont()->setBold(true);
         return [];

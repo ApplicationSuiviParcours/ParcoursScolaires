@@ -3,6 +3,7 @@
 namespace App\Exports;
 
 use App\Models\EleveParent;
+use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
@@ -12,7 +13,7 @@ use Maatwebsite\Excel\Concerns\WithTitle;
 use Maatwebsite\Excel\Concerns\WithEvents;
 use Maatwebsite\Excel\Events\AfterSheet;
 
-class EleveParentsExport implements FromCollection, WithHeadings, WithMapping, WithStyles, WithTitle
+class EleveParentsExport extends ExportTexte implements FromCollection, WithHeadings, WithMapping, WithStyles, WithTitle
 {
     protected $filters;
     
@@ -24,7 +25,7 @@ class EleveParentsExport implements FromCollection, WithHeadings, WithMapping, W
     /**
     * @return \Illuminate\Support\Collection
     */
-    public function collection()
+    public function collection(): Collection
     {
         $query = EleveParent::query()->with(['eleve.inscriptions.classe', 'parentEleve']);
         
@@ -109,7 +110,7 @@ class EleveParentsExport implements FromCollection, WithHeadings, WithMapping, W
     * @param Worksheet $sheet
     * @return array
     */
-    public function styles(Worksheet $sheet)
+    public function styles(Worksheet $sheet): array
     {
         return [
             // Style pour la première ligne (en-têtes)

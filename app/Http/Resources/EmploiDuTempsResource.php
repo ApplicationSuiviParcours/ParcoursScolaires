@@ -31,7 +31,7 @@ class EmploiDuTempsResource extends JsonResource
             'heure_fin' => $this->heure_fin instanceof \Carbon\Carbon ? $this->heure_fin->format('H:i') : substr($this->heure_fin, 0, 5),
             'salle' => $this->salle,
             'duree' => $this->heure_fin instanceof \Carbon\Carbon && $this->heure_debut instanceof \Carbon\Carbon 
-                ? $this->heure_fin->diffInMinutes($this->heure_debut) 
+                ? (int) $this->heure_debut->diffInMinutes($this->heure_fin, true) 
                 : 0,
         ];
     }

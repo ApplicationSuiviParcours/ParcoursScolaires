@@ -138,7 +138,7 @@
                                     @php
                                         $debut = \Carbon\Carbon::parse($absence->heure_debut);
                                         $fin = \Carbon\Carbon::parse($absence->heure_fin);
-                                        echo $debut->diffInHours($fin);
+                                        echo (int) $debut->diffInHours($fin, true);
                                     @endphp
                                 </span>
                                 <span class="ml-2 text-gray-600">heure(s)</span>

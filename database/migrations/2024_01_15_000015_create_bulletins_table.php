@@ -14,7 +14,7 @@ return new class extends Migration
             $table->foreignId('classe_id')->constrained('classes')->onDelete('cascade');
             $table->foreignId('annee_scolaire_id')->constrained('annee_scolaires')->onDelete('cascade');
             $table->string('periode'); // trimestre 1, 2, 3 ou semestre 1, 2
-            $table->float('moyenne_generale')->nullable();
+            $table->rawColumn('moyenne_generale', 'double(8,2)')->nullable();
             $table->integer('rang')->nullable();
             $table->integer('effectif_classe')->nullable();
             $table->text('appreciation')->nullable();

@@ -124,7 +124,7 @@
                         <p class="text-[10px] md:text-sm font-medium text-gray-500 uppercase">Ancienneté</p>
                         <div class="mt-1 md:mt-2">
                             @php
-                                $days = now()->diffInDays($eleveParent->created_at);
+                                $days = (int) $eleveParent->created_at?->diffInDays(now());
                                 if ($days < 30) $anciennete = $days . ' j';
                                 elseif ($days < 365) $anciennete = floor($days / 30) . ' mois';
                                 else $anciennete = floor($days / 365) . ' an' . (floor($days / 365) > 1 ? 's' : '');

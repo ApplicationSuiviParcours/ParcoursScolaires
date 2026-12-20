@@ -261,6 +261,15 @@ class InscriptionsEtImportTest extends TestCase
 
     // ---------- Pages réparées ----------
 
+    public function test_toutes_les_classes_d_export_excel_se_telechargent(): void
+    {
+        $this->eleve('MAT001');
+
+        foreach (['classes/exports/excel', 'eleves/export/excel', 'eleve-parents/export/excel'] as $page) {
+            $this->actingAs($this->admin)->get("/admin/$page")->assertOk()->assertDownload();
+        }
+    }
+
     public function test_pages_reparees(): void
     {
         $eleve = $this->eleve('2026A0001');

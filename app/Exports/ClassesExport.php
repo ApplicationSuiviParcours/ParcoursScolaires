@@ -5,13 +5,14 @@ namespace App\Exports;
 
 use App\Models\Classe;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 use Maatwebsite\Excel\Concerns\WithStyles;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
-class ClassesExport implements FromCollection, WithHeadings, WithMapping, WithStyles
+class ClassesExport extends ExportTexte implements FromCollection, WithHeadings, WithMapping, WithStyles
 {
     protected $request;
 
@@ -20,7 +21,7 @@ class ClassesExport implements FromCollection, WithHeadings, WithMapping, WithSt
         $this->request = $request;
     }
 
-    public function collection()
+    public function collection(): Collection
     {
         $query = Classe::query()->with('anneeScolaire')->withCount('eleves');
         
@@ -70,7 +71,7 @@ class ClassesExport implements FromCollection, WithHeadings, WithMapping, WithSt
         ];
     }
 
-    public function styles(Worksheet $sheet)
+    public function styles(Worksheet $sheet): array
     {
         return [
             1 => ['font' => ['bold' => true]],

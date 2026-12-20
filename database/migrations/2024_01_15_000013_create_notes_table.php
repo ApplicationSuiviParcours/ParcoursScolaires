@@ -12,7 +12,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('eleve_id')->constrained('eleves')->onDelete('cascade');
             $table->foreignId('evaluation_id')->constrained('evaluations')->onDelete('cascade');
-            $table->float('note');
+            $table->rawColumn('note', 'double(8,2)');
             $table->text('observation')->nullable();
             $table->timestamps();
         });

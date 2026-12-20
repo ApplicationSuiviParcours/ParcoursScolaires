@@ -161,7 +161,7 @@ class EnseignantAdminController extends Controller
             'enseignantMatiereClasses.matiere', 
             'enseignantMatiereClasses.classe',
             'evaluations' => function ($query) {
-                $query->latest()->take(5);
+                $query->latest()->latest('id')->take(5);
             }
         ]);
         

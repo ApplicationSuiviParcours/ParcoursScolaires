@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('bulletins', function (Blueprint $table) {
-            $table->float('moyenne_classe')->nullable()->after('moyenne_generale');
+            $table->rawColumn('moyenne_classe', 'double(8,2)')->nullable()->after('moyenne_generale');
         });
     }
 

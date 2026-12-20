@@ -134,7 +134,7 @@
                                 @php
                                     $debut = \Carbon\Carbon::parse($absence->heure_debut);
                                     $fin = \Carbon\Carbon::parse($absence->heure_fin);
-                                    $duree = $debut->diffInHours($fin);
+                                    $duree = (int) $debut->diffInHours($fin, true);
                                 @endphp
                                 {{ $duree }} heure(s)
                             </p>

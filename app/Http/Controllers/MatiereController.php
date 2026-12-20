@@ -140,6 +140,7 @@ class MatiereController extends Controller
             'evaluations' => function($q) {
                 $q->with(['classe', 'notes'])
                   ->latest()
+                  ->latest('id')
                   ->limit(10);
             },
             'absences' => function($q) {
@@ -153,6 +154,7 @@ class MatiereController extends Controller
                     }
                 ])
                 ->latest()
+                ->latest('id')
                 ->limit(10);
             },
             'emploiDuTemps' => function($q) {

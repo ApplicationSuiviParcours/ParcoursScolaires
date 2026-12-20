@@ -30,7 +30,7 @@
                     @foreach($evaluations as $evaluation)
                     @php
                         $date = \Carbon\Carbon::parse($evaluation->date_evaluation);
-                        $joursEcoules = $date->diffInDays(now());
+                        $joursEcoules = (int) $date->diffInDays(now(), true);
                         $moyenneNotes = $evaluation->notesSur20()->avg();
                         $color = ($moyenneNotes ?? 0) >= 10 ? 'green' : 'red';
                     @endphp

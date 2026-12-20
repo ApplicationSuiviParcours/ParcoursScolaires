@@ -352,7 +352,7 @@
                                 <div class="space-y-2 sm:space-y-3">
                                     <div class="flex justify-between items-center flex-wrap gap-1">
                                         <span class="text-[10px] sm:text-xs text-gray-600">Ancienneté</span>
-                                        <span class="text-xs sm:text-sm font-medium">{{ $user->created_at->diffInDays(now()) }} jours</span>
+                                        <span class="text-xs sm:text-sm font-medium">{{ (int) $user->created_at->diffInDays(now()) }} jours</span>
                                     </div>
                                     <div class="flex justify-between items-center flex-wrap gap-1">
                                         <span class="text-[10px] sm:text-xs text-gray-600">Dernière action</span>
@@ -362,7 +362,7 @@
                                         <span class="text-[10px] sm:text-xs text-gray-600">Fréquence de connexion</span>
                                         <span class="text-xs sm:text-sm font-medium">
                                             @if($user->last_login_at)
-                                                {{ $user->last_login_at->diffInDays(now()) == 0 ? 'Aujourd\'hui' : $user->last_login_at->diffInDays(now()) . ' jours' }}
+                                                {{ (int) $user->last_login_at->diffInDays(now()) == 0 ? 'Aujourd\'hui' : (int) $user->last_login_at->diffInDays(now()) . ' jours' }}
                                             @else
                                                 Jamais
                                             @endif
