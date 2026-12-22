@@ -59,9 +59,9 @@
 <body>
 @php
     $roleLabel = match($role) {
-        'eleve' => '🎓 Élève',
-        'enseignant' => '📚 Enseignant',
-        'parent' => '👨‍👩‍👧 Parent',
+        'eleve' => 'Élève',
+        'enseignant' => 'Enseignant',
+        'parent' => 'Parent',
         default => ucfirst($role),
     };
 @endphp
@@ -87,7 +87,7 @@
 
         {{-- Credentials : toujours afficher email + mot de passe --}}
         <div class="credentials-box">
-            <h3>🔐 Connectez-vous avec votre matricule</h3>
+            <h3>Connectez-vous avec votre matricule</h3>
             <div class="cred-item">
                 <span class="cred-label">Email</span>
                 <span class="cred-value">{{ $email }}</span>
@@ -127,7 +127,7 @@
 
         {{-- Warning --}}
         <div class="warning-box">
-            <span class="warning-icon">⚠️</span>
+            <span class="warning-icon"></span>
             <div class="warning-text">
                 <strong>Important :</strong> Pour la sécurité de votre compte, ce mot de passe est provisoire :
                 il vous sera demandé de <strong>le changer</strong> à votre première connexion.

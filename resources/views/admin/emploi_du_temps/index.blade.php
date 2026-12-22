@@ -1,12 +1,8 @@
 ﻿@extends('layouts.app')
 
-@section('title', 'Emplois du temps')
+@section('title', 'Emploi du temps')
 
-@section('content')
-<div class="min-h-screen bg-transparent py-8">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-
-        <!-- En-tête -->
+@section('header')
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 space-y-4 sm:space-y-0 animate__animated animate__fadeInDown">
             <div class="flex items-center space-x-3">
                 <div class="p-3 bg-blue-900 rounded-xl shadow-lg flex-shrink-0">
@@ -41,6 +37,13 @@
                 </a>
             </div>
         </div>
+@endsection
+
+@section('content')
+<div class="min-h-screen bg-transparent py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <!-- En-tête -->
 
         <!-- Filtres avancés -->
         <div class="mb-8 animate__animated animate__fadeInUp">

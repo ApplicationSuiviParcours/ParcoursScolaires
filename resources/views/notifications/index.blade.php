@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Mes Notifications')
+@section('title', 'Mes notifications')
 
 @section('header')
 <div class="relative overflow-hidden bg-blue-900 py-8 md:py-12">

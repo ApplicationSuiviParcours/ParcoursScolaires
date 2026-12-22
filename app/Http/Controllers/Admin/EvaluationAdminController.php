@@ -24,30 +24,34 @@ class EvaluationAdminController extends Controller
         $classe_id = $request->get('classe_id');
         $matiere_id = $request->get('matiere_id');
         $periode = $request->get('periode');
-        
-        $evaluations = Evaluation::with(['classe', 'matiere', 'anneeScolaire', 'enseignant'])
-            ->when($search, function ($query) use ($search) {
-                return $query->where('nom', 'like', "%{$search}%")
-                             ->orWhere('description', 'like', "%{$search}%");
-            })
-            ->when($classe_id, function ($query) use ($classe_id) {
-                return $query->where('classe_id', $classe_id);
-            })
-            ->when($matiere_id, function ($query) use ($matiere_id) {
-                return $query->where('matiere_id', $matiere_id);
-            })
-            ->when($periode, function ($query) use ($periode) {
-                return $query->where('periode', $periode);
-            })
+        $type = $request->get('type');
+
+        $filtres = Evaluation::query()
+            ->when($search, fn ($q) => $q->where(fn ($q) => $q
+                ->where('nom', 'like', "%{$search}%")
+                ->orWhere('description', 'like', "%{$search}%")))
+            ->when($classe_id, fn ($q) => $q->where('classe_id', $classe_id))
+            ->when($matiere_id, fn ($q) => $q->where('matiere_id', $matiere_id))
+            ->when($periode, fn ($q) => $q->where('periode', $periode))
+            ->when($type, fn ($q) => $q->where('type', $type));
+
+        $evaluations = (clone $filtres)
+            ->with(['classe', 'matiere', 'anneeScolaire', 'enseignant'])
+            ->withCount('notes')
             ->orderBy('date_evaluation', 'desc')
-            ->paginate(15);
+            ->paginate(15)
+            ->withQueryString();
+
+        $totalEvaluations = $evaluations->total();
+        $upcomingCount = (clone $filtres)->whereDate('date_evaluation', '>=', today())->count();
+        $pastCount = (clone $filtres)->whereDate('date_evaluation', '<', today())->count();
 
         $classes = Classe::orderBy('nom')->get();
         $matieres = Matiere::orderBy('nom')->get();
         
         return view('admin.evaluations.index', compact(
-            'evaluations', 'search', 'classe_id', 'matiere_id', 'periode',
-            'classes', 'matieres'
+            'evaluations', 'search', 'classe_id', 'matiere_id', 'periode', 'type',
+            'classes', 'matieres', 'totalEvaluations', 'upcomingCount', 'pastCount'
         ));
     }
 

@@ -115,7 +115,7 @@
         <div class="mt-4 sm:mt-5 md:mt-6 grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
             <!-- Bonnes pratiques -->
             <div class="bg-green-50 border border-green-200 rounded-lg p-3 sm:p-4">
-                <h3 class="font-medium text-green-800 mb-2 text-sm sm:text-base">✅ Bonnes pratiques</h3>
+                <h3 class="font-medium text-green-800 mb-2 text-sm sm:text-base">Bonnes pratiques</h3>
                 <ul class="text-xs sm:text-sm text-green-700 space-y-1 list-disc list-inside">
                     <li>Utilisez un mot de passe unique</li>
                     <li>Mélangez lettres, chiffres et symboles</li>
@@ -125,7 +125,7 @@
 
             <!-- À éviter -->
             <div class="bg-red-50 border border-red-200 rounded-lg p-3 sm:p-4">
-                <h3 class="font-medium text-red-800 mb-2 text-sm sm:text-base">❌ À éviter</h3>
+                <h3 class="font-medium text-red-800 mb-2 text-sm sm:text-base">À éviter</h3>
                 <ul class="text-xs sm:text-sm text-red-700 space-y-1 list-disc list-inside">
                     <li>N'utilisez pas d'informations personnelles</li>
                     <li>Évitez les mots de passe trop simples</li>

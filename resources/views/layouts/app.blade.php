@@ -163,6 +163,18 @@
 
     @stack('styles')
 
+    <style>
+        /* Affichage immédiat : les effets d'apparition, bulles et vagues animées sont coupés partout.
+           Seules les roues de chargement tournent encore. */
+        body *:not(.animate-spin),
+        body *::before,
+        body *::after {
+            animation-duration: 0s !important;
+            animation-delay: 0s !important;
+            animation-iteration-count: 1 !important;
+        }
+    </style>
+
     {{-- En dernier : Tailwind doit primer sur Bootstrap et sur les styles ci-dessus --}}
     @vite('resources/css/app.css')
 </head>
@@ -276,7 +288,7 @@
                             <p class="text-[10px] text-purple-200 font-medium opacity-80 mb-1 truncate">{{ $infoRole }}</p>
                             <div class="inline-flex items-center px-2 py-0.5 rounded-full bg-green-500/20 border border-green-500/30">
                                 <span class="w-1.5 h-1.5 bg-green-400 rounded-full mr-1.5 animate-pulse"></span>
-                                <span class="text-[10px] text-green-300 font-bold tracking-tight">En ligne</span>
+                                <span class="text-[11px] text-green-300 font-semibold">En ligne</span>
                             </div>
                         </div>
                     </div>
@@ -308,10 +320,7 @@
                             <span class="flex-1 text-xs sm:text-sm font-medium">Journal des actions</span>
                         </a>
                     @elseif($user?->isComptable() && !$user->isAdmin())
-                        <a href="{{ route('finances.tableau') }}" class="nav-link flex items-center space-x-2 sm:space-x-3 px-3 sm:px-4 py-2 sm:py-3 text-white rounded-lg sm:rounded-xl group {{ request()->routeIs('finances.*') ? 'bg-white/20 shadow-lg active' : 'hover:bg-white/10' }}">
-                            <div class="flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 rounded-lg bg-white/10"><svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg></div>
-                            <span class="flex-1 text-xs sm:text-sm font-medium">Finances</span>
-                        </a>
+                        @include('layouts.partials.menu-admin')
                     @endif
 
 
@@ -323,25 +332,25 @@
                             <div class="flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 rounded-lg {{ request()->routeIs('enseignant.dashboard') ? 'bg-white/30' : 'bg-white/10' }} group-hover:bg-white/20 transition-all">
                                 <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
                             </div>
-                            <span class="flex-1 text-xs sm:text-sm font-medium">Tableau de Bord</span>
+                            <span class="flex-1 text-xs sm:text-sm font-medium">Tableau de bord</span>
                         </a>
                         <a href="{{ route('enseignant.classes') }}" class="nav-link flex items-center space-x-2 sm:space-x-3 px-3 sm:px-4 py-2 sm:py-3 text-white rounded-lg sm:rounded-xl group {{ request()->routeIs('enseignant.classes*') ? 'active bg-white/20' : 'hover:bg-white/10' }}">
                             <div class="flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 rounded-lg {{ request()->routeIs('enseignant.classes*') ? 'bg-white/30' : 'bg-white/10' }} group-hover:bg-white/20 transition-all">
                                 <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg>
                             </div>
-                            <span class="flex-1 text-xs sm:text-sm font-medium">Mes Classes</span>
+                            <span class="flex-1 text-xs sm:text-sm font-medium">Mes classes</span>
                         </a>
                         <a href="{{ route('enseignant.evaluations.index') }}" class="nav-link flex items-center space-x-2 sm:space-x-3 px-3 sm:px-4 py-2 sm:py-3 text-white rounded-lg sm:rounded-xl group {{ request()->routeIs('enseignant.evaluations*') ? 'active bg-white/20' : 'hover:bg-white/10' }}">
                             <div class="flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 rounded-lg {{ request()->routeIs('enseignant.evaluations*') ? 'bg-white/30' : 'bg-white/10' }} group-hover:bg-white/20 transition-all">
                                 <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>
                             </div>
-                            <span class="flex-1 text-xs sm:text-sm font-medium">Mes Évaluations</span>
+                            <span class="flex-1 text-xs sm:text-sm font-medium">Mes évaluations</span>
                         </a>
                         <a href="{{ route('enseignant.notes.index') }}" class="nav-link flex items-center space-x-2 sm:space-x-3 px-3 sm:px-4 py-2 sm:py-3 text-white rounded-lg sm:rounded-xl group {{ request()->routeIs('enseignant.notes*') ? 'active bg-white/20' : 'hover:bg-white/10' }}">
                             <div class="flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 rounded-lg {{ request()->routeIs('enseignant.notes*') ? 'bg-white/30' : 'bg-white/10' }} group-hover:bg-white/20 transition-all">
                                 <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
                             </div>
-                            <span class="flex-1 text-xs sm:text-sm font-medium">Saisir Notes</span>
+                            <span class="flex-1 text-xs sm:text-sm font-medium">Saisir les notes</span>
                         </a>
                         <a href="{{ route('enseignant.cours.index') }}" class="nav-link flex items-center space-x-2 sm:space-x-3 px-3 sm:px-4 py-2 sm:py-3 text-white rounded-lg sm:rounded-xl group {{ request()->routeIs('enseignant.cours.*') ? 'bg-white/20 shadow-lg active' : 'hover:bg-white/10' }}">
                             <div class="flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 rounded-lg bg-white/10"><svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg></div>
@@ -351,7 +360,7 @@
                             <div class="flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 rounded-lg {{ request()->routeIs('enseignant.absences*') ? 'bg-white/30' : 'bg-white/10' }} group-hover:bg-white/20 transition-all">
                                 <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
                             </div>
-                            <span class="flex-1 text-xs sm:text-sm font-medium">Gestion Absences</span>
+                            <span class="flex-1 text-xs sm:text-sm font-medium">Absences</span>
                         </a>
 
                         <a href="{{ route('enseignant.emploi-du-temps') }}" class="nav-link flex items-center space-x-2 sm:space-x-3 px-3 sm:px-4 py-2 sm:py-3 text-white rounded-lg sm:rounded-xl group {{ request()->routeIs('enseignant.emploi-du-temps') ? 'active bg-white/20' : 'hover:bg-white/10' }}">
@@ -369,130 +378,8 @@
                         </a>
                     @endif
 
-                    <!-- PARENT MENU -->
-
-
-                    <!-- ADMIN MENU -->
-
                     @if(Auth::check() && $user && $user->isAdmin())
-                        <a href="{{ route('admin.dashboard') }}" class="nav-link flex items-center space-x-2 sm:space-x-3 px-3 sm:px-4 py-2 sm:py-3 text-white rounded-lg sm:rounded-xl group {{ request()->routeIs('admin.dashboard') ? 'active bg-white/20' : 'hover:bg-white/10' }}">
-                            <div class="flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 rounded-lg {{ request()->routeIs('admin.dashboard') ? 'bg-white/30' : 'bg-white/10' }} group-hover:bg-white/20 transition-all">
-                                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
-                            </div>
-                            <span class="flex-1 text-xs sm:text-sm font-medium">Tableau de Bord</span>
-                        </a>
-
-                        <!-- Gestion des Utilisateurs -->
-                        <div x-data="{ open: {{ request()->routeIs('admin.eleves.*') || request()->routeIs('admin.enseignants.*') || request()->routeIs('admin.parents.*') ? 'true' : 'false' }} }">
-                            <button @click="open = !open" class="w-full flex items-center justify-between px-3 sm:px-4 py-2 sm:py-3 text-white rounded-lg sm:rounded-xl hover:bg-white/10 transition-colors {{ request()->routeIs('admin.eleves.*') || request()->routeIs('admin.enseignants.*') || request()->routeIs('admin.parents.*') ? 'bg-white/10' : '' }}">
-                                <div class="flex items-center space-x-2 sm:space-x-3">
-                                    <div class="flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 rounded-lg bg-white/10">
-                                        <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
-                                    </div>
-                                    <span class="font-medium text-xs sm:text-sm">Gestion des Utilisateurs</span>
-                                </div>
-                                <svg :class="{'rotate-180': open}" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-                            </button>
-                            <div x-show="open" x-transition class="pl-12 pr-4 py-2 space-y-1">
-                                <a href="{{ route('admin.eleves.index') }}" class="block py-1.5 text-xs sm:text-sm {{ request()->routeIs('admin.eleves.*') ? 'text-white font-bold' : 'text-purple-200 hover:text-white' }}">Élèves</a>
-                                <a href="{{ route('admin.enseignants.index') }}" class="block py-1.5 text-xs sm:text-sm {{ request()->routeIs('admin.enseignants.*') ? 'text-white font-bold' : 'text-purple-200 hover:text-white' }}">Enseignants</a>
-                                <a href="{{ route('admin.parents.index') }}" class="block py-1.5 text-xs sm:text-sm {{ request()->routeIs('admin.parents.*') ? 'text-white font-bold' : 'text-purple-200 hover:text-white' }}">Parents</a>
-                                {{-- <a href="{{ route('admin.eleve-parents.index') }}" class="block py-1.5 text-xs sm:text-sm {{ request()->routeIs('admin.eleve-parents.*') ? 'text-white font-bold' : 'text-purple-200 hover:text-white' }}">Liaison Élève-Parents</a> --}}
-                            </div>
-                        </div>
-
-                        <!-- Configuration Scolaire -->
-                        <div x-data="{ open: {{ request()->routeIs('admin.classes.*') || request()->routeIs('admin.matieres.*') || request()->routeIs('admin.classe_matieres.*') || request()->routeIs('admin.annee_scolaires.*') ? 'true' : 'false' }} }">
-                            <button @click="open = !open" class="w-full flex items-center justify-between px-3 sm:px-4 py-2 sm:py-3 text-white rounded-lg sm:rounded-xl hover:bg-white/10 transition-colors {{ request()->routeIs('admin.classes.*') || request()->routeIs('admin.matieres.*') || request()->routeIs('admin.classe_matieres.*') || request()->routeIs('admin.annee_scolaires.*') ? 'bg-white/10' : '' }}">
-                                <div class="flex items-center space-x-2 sm:space-x-3">
-                                    <div class="flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 rounded-lg bg-white/10">
-                                        <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
-                                    </div>
-                                    <span class="font-medium text-xs sm:text-sm">Configuration Scolaire</span>
-                                </div>
-                                <svg :class="{'rotate-180': open}" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-                            </button>
-                            <div x-show="open" x-transition class="pl-12 pr-4 py-2 space-y-1">
-                                <a href="{{ route('admin.annee_scolaires.index') }}" class="block py-1.5 text-xs sm:text-sm {{ request()->routeIs('admin.annee_scolaires.*') ? 'text-white font-bold' : 'text-purple-200 hover:text-white' }}">Années scolaires</a>
-                                <a href="{{ route('admin.classes.index') }}" class="block py-1.5 text-xs sm:text-sm {{ request()->routeIs('admin.classes.*') ? 'text-white font-bold' : 'text-purple-200 hover:text-white' }}">Classes</a>
-                                <a href="{{ route('admin.matieres.index') }}" class="block py-1.5 text-xs sm:text-sm {{ request()->routeIs('admin.matieres.*') ? 'text-white font-bold' : 'text-purple-200 hover:text-white' }}">Matières</a>
-                                <a href="{{ route('admin.classe_matieres.index') }}" class="block py-1.5 text-xs sm:text-sm {{ request()->routeIs('admin.classe_matieres.*') ? 'text-white font-bold' : 'text-purple-200 hover:text-white' }}">Classe-Matières</a>
-                            </div>
-                        </div>
-
-                        <!-- Inscriptions & Parcours -->
-                        <div x-data="{ open: {{ request()->routeIs('admin.inscriptions.*') || request()->routeIs('admin.reinscriptions.*') ? 'true' : 'false' }} }">
-                            <button @click="open = !open" class="w-full flex items-center justify-between px-3 sm:px-4 py-2 sm:py-3 text-white rounded-lg sm:rounded-xl hover:bg-white/10 transition-colors {{ request()->routeIs('admin.inscriptions.*') || request()->routeIs('admin.reinscriptions.*') ? 'bg-white/10' : '' }}">
-                                <div class="flex items-center space-x-2 sm:space-x-3">
-                                    <div class="flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 rounded-lg bg-white/10">
-                                        <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
-                                    </div>
-                                    <span class="font-medium text-xs sm:text-sm">Inscriptions & Parcours</span>
-                                </div>
-                                <svg :class="{'rotate-180': open}" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-                            </button>
-                            <div x-show="open" x-transition class="pl-12 pr-4 py-2 space-y-1">
-                                <a href="{{ route('admin.inscriptions.index') }}" class="block py-1.5 text-xs sm:text-sm {{ request()->routeIs('admin.inscriptions.*') ? 'text-white font-bold' : 'text-purple-200 hover:text-white' }}">Nouvelles Inscriptions</a>
-                                <a href="{{ route('admin.reinscriptions.index') }}" class="block py-1.5 text-xs sm:text-sm {{ request()->routeIs('admin.reinscriptions.*') ? 'text-white font-bold' : 'text-purple-200 hover:text-white' }}">Réinscriptions</a>
-                            </div>
-                        </div>
-
-                        <!-- Suivi & Évaluations -->
-                        <div x-data="{ open: {{ request()->routeIs('admin.evaluations.*') || request()->routeIs('admin.notes.*') || request()->routeIs('admin.bulletins.*') || request()->routeIs('admin.decisions.*') || request()->routeIs('admin.absences.*') || request()->routeIs('admin.emploi_du_temps.*') || request()->routeIs('admin.enseignant_matiere_classes.*') ? 'true' : 'false' }} }">
-                            <button @click="open = !open" class="w-full flex items-center justify-between px-3 sm:px-4 py-2 sm:py-3 text-white rounded-lg sm:rounded-xl hover:bg-white/10 transition-colors {{ request()->routeIs('admin.evaluations.*') || request()->routeIs('admin.notes.*') || request()->routeIs('admin.bulletins.*') || request()->routeIs('admin.decisions.*') || request()->routeIs('admin.absences.*') || request()->routeIs('admin.emploi_du_temps.*') || request()->routeIs('admin.enseignant_matiere_classes.*') ? 'bg-white/10' : '' }}">
-                                <div class="flex items-center space-x-2 sm:space-x-3">
-                                    <div class="flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 rounded-lg bg-white/10">
-                                        <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                    </div>
-                                    <span class="font-medium text-xs sm:text-sm">Suivi & Évaluations</span>
-                                </div>
-                                <svg :class="{'rotate-180': open}" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-                            </button>
-                            <div x-show="open" x-transition class="pl-12 pr-4 py-2 space-y-1">
-                                <a href="{{ route('admin.evaluations.index') }}" class="block py-1.5 text-xs sm:text-sm {{ request()->routeIs('admin.evaluations.*') ? 'text-white font-bold' : 'text-purple-200 hover:text-white' }}">Évaluations</a>
-                                <a href="{{ route('admin.notes.index') }}" class="block py-1.5 text-xs sm:text-sm {{ request()->routeIs('admin.notes.*') ? 'text-white font-bold' : 'text-purple-200 hover:text-white' }}">Notes</a>
-                                <a href="{{ route('admin.bulletins.index') }}" class="block py-1.5 text-xs sm:text-sm {{ request()->routeIs('admin.bulletins.*') ? 'text-white font-bold' : 'text-purple-200 hover:text-white' }}">Bulletins</a>
-                                <a href="{{ route('admin.decisions.index') }}" class="block py-1.5 text-xs sm:text-sm {{ request()->routeIs('admin.decisions.*') ? 'text-white font-bold' : 'text-purple-200 hover:text-white' }}">Décisions de fin d'année</a>
-                                <a href="{{ route('admin.cours.index') }}" class="block py-1.5 text-xs sm:text-sm {{ request()->routeIs('admin.cours.*') ? 'text-white font-bold' : 'text-purple-200 hover:text-white' }}">Cours</a>
-                                <a href="{{ route('admin.absences.index') }}" class="block py-1.5 text-xs sm:text-sm {{ request()->routeIs('admin.absences.*') ? 'text-white font-bold' : 'text-purple-200 hover:text-white' }}">Absences</a>
-
-                                <!-- Tableau d'honneur -->
-                                <a href="{{ route('admin.tableau_honneur.index') }}" class="block py-1.5 text-xs sm:text-sm {{ request()->routeIs('admin.tableau_honneur.*') ? 'text-white font-bold' : 'text-purple-200 hover:text-white' }}">Tableau d'honneur</a>
-
-                                <!-- Présences rapides -->
-                                <a href="{{ route('admin.presences_rapides.create') }}" class="block py-1.5 text-xs sm:text-sm {{ request()->routeIs('admin.presences_rapides.*') ? 'text-white font-bold' : 'text-purple-200 hover:text-white' }}">Présences</a>
-
-                                <a href="{{ route('admin.emploi_du_temps.index') }}" class="block py-1.5 text-xs sm:text-sm {{ request()->routeIs('admin.emploi_du_temps.*') ? 'text-white font-bold' : 'text-purple-200 hover:text-white' }}">Emploi du temps</a>
-                                <a href="{{ route('admin.enseignant_matiere_classes.index') }}" class="block py-1.5 text-xs sm:text-sm {{ request()->routeIs('admin.enseignant_matiere_classes.*') ? 'text-white font-bold' : 'text-purple-200 hover:text-white' }}">Enseignants-Classes</a>
-                            </div>
-                        </div>
-
-                        <a href="{{ route('finances.tableau') }}" class="nav-link flex items-center space-x-2 sm:space-x-3 px-3 sm:px-4 py-2 sm:py-3 text-white rounded-lg sm:rounded-xl group {{ request()->routeIs('finances.*') ? 'bg-white/20 shadow-lg active' : 'hover:bg-white/10' }}">
-                            <div class="flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 rounded-lg bg-white/10"><svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg></div>
-                            <span class="flex-1 text-xs sm:text-sm font-medium">Finances</span>
-                        </a>
-
-                        <!-- Administration Système -->
-                        <div class="pt-4 mt-4 border-t border-white/20">
-                            <p class="px-4 mb-4 text-[10px] font-bold tracking-widest uppercase text-purple-200/60">PARAMÈTRES AVANCÉS</p>
-                            <div x-data="{ open: {{ request()->routeIs('admin.etablissement.*') || request()->routeIs('admin.journal') || request()->routeIs('admin.users.*') || request()->routeIs('admin.messages.*') ? 'true' : 'false' }} }">
-                                <button @click="open = !open" class="w-full flex items-center justify-between px-3 sm:px-4 py-2 sm:py-3 text-white rounded-lg sm:rounded-xl hover:bg-white/10 transition-colors {{ request()->routeIs('admin.users.*') || request()->routeIs('admin.messages.*') ? 'bg-white/10' : '' }}">
-                                    <div class="flex items-center space-x-2 sm:space-x-3">
-                                        <div class="flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 rounded-lg bg-white/10">
-                                            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                                        </div>
-                                        <span class="font-medium text-xs sm:text-sm">Admin Système</span>
-                                    </div>
-                                    <svg :class="{'rotate-180': open}" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-                                </button>
-                                <div x-show="open" x-transition class="pl-12 pr-4 py-2 space-y-1">
-                                    <a href="{{ route('admin.etablissement.edit') }}" class="block py-1.5 text-xs sm:text-sm {{ request()->routeIs('admin.etablissement.*') ? 'text-white font-bold' : 'text-purple-200 hover:text-white' }}">Mon établissement</a>
-                                    <a href="{{ route('admin.users.index') }}" class="block py-1.5 text-xs sm:text-sm {{ request()->routeIs('admin.users.*') ? 'text-white font-bold' : 'text-purple-200 hover:text-white' }}">Comptes Utilisateurs</a>
-                                    <a href="{{ route('admin.journal') }}" class="block py-1.5 text-xs sm:text-sm {{ request()->routeIs('admin.journal') ? 'text-white font-bold' : 'text-purple-200 hover:text-white' }}">Journal des actions</a>
-                                    <a href="{{ route('admin.messages.index') }}" class="block py-1.5 text-xs sm:text-sm {{ request()->routeIs('admin.messages.*') ? 'text-white font-bold' : 'text-purple-200 hover:text-white' }}">Messages & Notifs</a>
-                                </div>
-                            </div>
-                        </div>
+                        @include('layouts.partials.menu-admin')
                     @endif
                 </div>
 
@@ -556,7 +443,7 @@
                                     $estBandeau = str_contains($enTete, '<h1');
                                     $aDesBoutons = ! $estBandeau && preg_match('/<(a|button|form)\b/', $enTete);
                                 @endphp
-                                @if($estBandeau || $aDesBoutons || trim($enTete) === '') @yield('title') @else {!! $enTete !!} @endif
+                                @if($estBandeau || $aDesBoutons || trim($enTete) === '') @yield('title') @else {{ trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($enTete), ENT_QUOTES))) }} @endif
                             </div>
                             <p class="text-[10px] sm:text-xs text-gray-500 dark:text-gray-400 mt-0.5 truncate">{{ auth()->user()?->estSuperAdmin() ? 'Gestion de la plateforme' : 'Année scolaire ' . ($anneeScolaireActive?->nom ?? 'non définie') }}</p>
                         </div>
@@ -786,7 +673,12 @@
             </header>
 
             @if($estBandeau)
-                {!! $enTete !!}
+                @php $entete = \App\Support\EnteteDePage::depuis($enTete); @endphp
+                @if($entete)
+                    @include('layouts.partials.barre-page', ['entete' => $entete])
+                @else
+                    {!! $enTete !!}
+                @endif
             @endif
             @if($aDesBoutons)
                 <div class="px-4 pt-6 sm:px-6 lg:px-8 dark:[&_h2]:!text-white">{!! $enTete !!}</div>
@@ -797,7 +689,12 @@
                 <!-- Messages Flash -->
                 @include('partials.mots-de-passe-provisoires')
                 @include('plateforme._bandeau')
-                @if (session('success'))
+                @php
+                    // Certaines pages affichent déjà le message : on ne le répète pas
+                    $contenuPage = $__env->yieldContent('content');
+                    $dejaAffiche = fn ($texte) => is_string($texte) && $texte !== '' && str_contains($contenuPage, e($texte));
+                @endphp
+                @if (session('success') && ! $dejaAffiche(session('success')))
                     <div class="mb-4 p-4 rounded-lg bg-green-100 border-l-4 border-green-500 text-green-700 shadow-sm flex items-center justify-between" x-data="{ show: true }" x-show="show" x-transition.duration.500ms>
                         <div class="flex items-center">
                             <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
@@ -809,7 +706,7 @@
                     </div>
                 @endif
 
-                @if (session('error'))
+                @if (session('error') && ! $dejaAffiche(session('error')))
                     <div class="mb-4 p-4 rounded-lg bg-red-100 border-l-4 border-red-500 text-red-700 shadow-sm flex items-center justify-between" x-data="{ show: true }" x-show="show" x-transition.duration.500ms>
                         <div class="flex items-center">
                             <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
@@ -821,7 +718,7 @@
                     </div>
                 @endif
 
-                @if ($errors->any())
+                @if ($errors->any() && ! collect($errors->all())->every($dejaAffiche))
                     <div class="mb-4 p-4 rounded-lg bg-red-50 border-l-4 border-red-500 text-red-700 shadow-sm" x-data="{ show: true }" x-show="show" x-transition.duration.500ms>
                         <div class="flex items-start justify-between">
                             <div class="flex items-start">
@@ -955,20 +852,6 @@
                 document.documentElement.classList.add('dark');
                 localStorage.setItem('color-theme', 'dark');
             }
-        });
-
-        // 2. Animation for nav items
-        document.addEventListener('DOMContentLoaded', function () {
-            const navItems = document.querySelectorAll('.nav-link');
-            navItems.forEach((item, index) => {
-                item.style.opacity = '0';
-                item.style.transform = 'translateX(-20px)';
-                setTimeout(() => {
-                    item.style.transition = 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)';
-                    item.style.opacity = '1';
-                    item.style.transform = 'translateX(0)';
-                }, index * 50);
-            });
         });
     </script>
     @stack('scripts')

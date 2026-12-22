@@ -1,7 +1,7 @@
 {{-- resources/views/admin/eleve_parents/index.blade.php --}}
 @extends('layouts.app')
 
-@section('title', 'Gestion des relations Élèves-Parents')
+@section('title', 'Liens élèves-parents')
 
 @section('header')
     {{-- Header Responsive --}}

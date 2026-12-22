@@ -9,7 +9,7 @@
         <div class="bg-blue-900 rounded-3xl p-6 mb-8 shadow-2xl">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
-                    <h1 class="text-2xl font-bold text-white">📅 Évaluations à venir</h1>
+                    <h1 class="text-2xl font-bold text-white">Évaluations à venir</h1>
                     <p class="text-green-200 mt-1">{{ $evaluations->total() }} évaluation(s) planifiée(s)</p>
                 </div>
                 <div class="flex gap-3">

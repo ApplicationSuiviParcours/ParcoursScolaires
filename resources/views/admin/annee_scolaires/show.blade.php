@@ -269,7 +269,7 @@
 
                     @if($anneeScolaire->containsDate(now()))
                         <div class="mt-3 sm:mt-4 bg-green-100 text-green-700 rounded-lg sm:rounded-xl p-2 sm:p-3 text-center text-xs sm:text-sm">
-                            ✅ Nous sommes actuellement dans cette année scolaire
+                            Nous sommes actuellement dans cette année scolaire
                         </div>
                     @else
                         <div class="mt-3 sm:mt-4 bg-gray-100 text-gray-700 rounded-lg sm:rounded-xl p-2 sm:p-3 text-center text-xs sm:text-sm">

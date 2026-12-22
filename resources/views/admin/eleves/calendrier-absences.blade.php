@@ -10,7 +10,7 @@
         <div class="bg-blue-900 rounded-3xl p-6 mb-8 shadow-2xl">
             <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div>
-                    <h1 class="text-2xl font-bold text-white">📅 Calendrier des absences</h1>
+                    <h1 class="text-2xl font-bold text-white">Calendrier des absences</h1>
                     <p class="text-red-200 mt-1">{{ $eleve->prenom }} {{ $eleve->nom }} — {{ \Carbon\Carbon::createFromDate($annee, $mois, 1)->translatedFormat('F Y') }}</p>
                 </div>
                 <div class="flex gap-3">

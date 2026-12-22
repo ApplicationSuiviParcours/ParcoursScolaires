@@ -16,7 +16,7 @@
                         {{ mb_strtoupper(mb_substr($eleve->prenom, 0, 1)) }}{{ mb_strtoupper(mb_substr($eleve->nom, 0, 1)) }}
                     </div>
                     <div>
-                        <h1 class="text-2xl font-bold text-white">📝 Notes de {{ $eleve->prenom }} {{ $eleve->nom }}</h1>
+                        <h1 class="text-2xl font-bold text-white">Notes de {{ $eleve->prenom }} {{ $eleve->nom }}</h1>
                         <p class="text-blue-200 mt-1">{{ $eleve->matricule ?? 'N/A' }}</p>
                     </div>
                 </div>

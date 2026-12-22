@@ -1,19 +1,13 @@
 @extends('layouts.app')
 
-@section('header')
-    <h2 class="font-semibold text-sm text-gray-800 leading-tight">
-        {{ __('Gestion des Absences') }}
-    </h2>
-@endsection
+@section('title', 'Absences')
 
-@section('content')
-<div class="py-6 sm:py-12">
-    <div class="px-4 mx-auto max-w-7xl sm:px-6 lg:px-8">
-        <!-- Header avec bouton de création -->
+
+@section('header')
         <div class="bg-blue-900 rounded-lg sm:rounded-xl shadow-lg mb-6 sm:mb-8 p-4 sm:p-6">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
-                    <h3 class="text-xl sm:text-2xl font-bold text-white">Gestion des Absences</h3>
+                    <h1 class="text-xl sm:text-2xl font-bold text-white">Gestion des Absences</h1>
                     <p class="text-red-100 text-sm sm:text-base mt-0.5 sm:mt-1">Suivre, créer et gérer les absences</p>
                 </div>
                 <div class="flex items-center justify-between sm:justify-end gap-3 sm:gap-4">
@@ -34,6 +28,12 @@
                 </div>
             </div>
         </div>
+@endsection
+
+@section('content')
+<div class="py-6 sm:py-12">
+    <div class="px-4 mx-auto max-w-7xl sm:px-6 lg:px-8">
+        <!-- Header avec bouton de création -->
 
         <!-- Filtres de recherche -->
         <div class="bg-white rounded-lg sm:rounded-xl shadow-md mb-6 sm:mb-8 p-4 sm:p-6">

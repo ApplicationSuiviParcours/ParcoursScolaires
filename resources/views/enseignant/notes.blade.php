@@ -1,23 +1,16 @@
 ﻿@extends('layouts.app')
 
-@section('header')
-    <h2 class="font-semibold text-sm text-gray-800 leading-tight">
-        {{ __('Gestion des Notes') }}
-    </h2>
-@endsection
+@section('title', 'Mes notes')
 
-@section('content')
-<div class="py-6 sm:py-12 bg-gray-50 min-h-screen">
-    <div class="px-4 mx-auto max-w-7xl sm:px-6 lg:px-8 space-y-8">
-        
-        <!-- Header Section -->
+
+@section('header')
         <div class="bg-blue-900 rounded-3xl shadow-xl p-8 relative overflow-hidden">
             <!-- Decorative Background Element -->
             <div class="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-white opacity-10 rounded-full blur-3xl"></div>
             
             <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6 relative z-10">
                 <div>
-                    <h3 class="text-3xl font-extrabold text-white mb-2">Historique des Notes</h3>
+                    <h1 class="text-3xl font-extrabold text-white mb-2">Historique des Notes</h1>
                     <p class="text-emerald-100 text-base font-medium">Consultez, modifiez et gérez l'ensemble des notes de vos évaluations.</p>
                 </div>
                 <div class="flex items-center gap-4">
@@ -31,6 +24,13 @@
                 </div>
             </div>
         </div>
+@endsection
+
+@section('content')
+<div class="py-6 sm:py-12 bg-gray-50 min-h-screen">
+    <div class="px-4 mx-auto max-w-7xl sm:px-6 lg:px-8 space-y-8">
+        
+        <!-- Header Section -->
 
         <!-- Stats Cards -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-6">

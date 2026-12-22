@@ -1,6 +1,6 @@
 ﻿@extends('layouts.app')
 
-@section('title', 'Centre de Messages')
+@section('title', 'Messages et notifications')
 
 @section('header')
 <div class="relative overflow-hidden bg-blue-900 py-8 md:py-12">
@@ -74,17 +74,16 @@
                         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                             @php
                                 $destinataires = [
-                                    'tous_parents'     => ['label' => 'Tous les parents',     'icon' => '👨‍👩‍👧‍👦', 'count' => $stats['parents'],     'color' => 'border-green-300 bg-green-50 text-green-700'],
-                                    'tous_enseignants' => ['label' => 'Tous enseignants',      'icon' => '🎓',      'count' => $stats['enseignants'], 'color' => 'border-blue-300 bg-blue-50 text-blue-700'],
-                                    'classe'           => ['label' => 'Parents d\'une classe', 'icon' => '🏫',      'count' => null,                 'color' => 'border-amber-300 bg-amber-50 text-amber-700'],
-                                    'utilisateur'      => ['label' => 'Utilisateur précis',   'icon' => '👤',      'count' => null,                 'color' => 'border-purple-300 bg-purple-50 text-blue-900'],
+                                    'tous_parents'     => ['label' => 'Tous les parents',     'icon' => '', 'count' => $stats['parents'],     'color' => 'border-green-300 bg-green-50 text-green-700'],
+                                    'tous_enseignants' => ['label' => 'Tous enseignants',      'icon' => '',      'count' => $stats['enseignants'], 'color' => 'border-blue-300 bg-blue-50 text-blue-700'],
+                                    'classe'           => ['label' => 'Parents d\'une classe', 'icon' => '',      'count' => null,                 'color' => 'border-amber-300 bg-amber-50 text-amber-700'],
+                                    'utilisateur'      => ['label' => 'Utilisateur précis',   'icon' => '',      'count' => null,                 'color' => 'border-purple-300 bg-purple-50 text-blue-900'],
                                 ];
                             @endphp
                             @foreach($destinataires as $value => $dest)
                                 <label class="relative flex flex-col items-center p-3 rounded-xl border-2 cursor-pointer transition-all duration-200 hover:shadow-md dest-option {{ $value === 'tous_parents' ? 'border-green-400 bg-green-50 ring-2 ring-green-300' : 'border-gray-200 bg-white' }}"
                                        data-dest="{{ $value }}">
                                     <input type="radio" name="destinataire" value="{{ $value }}" class="sr-only" {{ $value === 'tous_parents' ? 'checked' : '' }}>
-                                    <span class="text-2xl mb-1">{{ $dest['icon'] }}</span>
                                     <span class="text-xs font-semibold text-gray-700 text-center leading-tight">{{ $dest['label'] }}</span>
                                     @if($dest['count'] !== null)
                                         <span class="mt-1 text-xs px-2 py-0.5 rounded-full {{ $dest['color'] }} font-medium">{{ $dest['count'] }}</span>
@@ -120,10 +119,10 @@
                     <div>
                         <label class="block text-sm font-semibold text-gray-700 mb-2">Type de notification *</label>
                         <div class="flex flex-wrap gap-2">
-                            @foreach(['info' => ['🔵', 'Info', 'border-blue-300 text-blue-700'], 'success' => ['🟢', 'Succès', 'border-green-300 text-green-700'], 'warning' => ['🟡', 'Avertissement', 'border-amber-300 text-amber-700'], 'error' => ['🔴', 'Alerte', 'border-red-300 text-red-700']] as $val => [$emoji, $label, $style])
+                            @foreach(['info' => ['bg-blue-500', 'Info', 'border-blue-300 text-blue-700'], 'success' => ['bg-green-500', 'Succès', 'border-green-300 text-green-700'], 'warning' => ['bg-amber-500', 'Avertissement', 'border-amber-300 text-amber-700'], 'error' => ['bg-red-500', 'Alerte', 'border-red-300 text-red-700']] as $val => [$emoji, $label, $style])
                                 <label class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border-2 cursor-pointer transition-all type-option {{ $val === 'info' ? $style . ' ring-2' : 'border-gray-200' }}" data-type="{{ $val }}">
                                     <input type="radio" name="type" value="{{ $val }}" class="sr-only" {{ $val === 'info' ? 'checked' : '' }}>
-                                    <span>{{ $emoji }}</span>
+                                    <span class="w-2.5 h-2.5 rounded-full {{ $emoji }}" aria-hidden="true"></span>
                                     <span class="text-sm font-medium">{{ $label }}</span>
                                 </label>
                             @endforeach
@@ -210,19 +209,15 @@
                 </div>
                 <div class="p-5 space-y-3 text-sm text-gray-600">
                     <div class="flex items-start gap-2">
-                        <span class="text-base flex-shrink-0">📋</span>
                         <p>Les <strong>bulletins générés</strong> notifient automatiquement les parents concernés.</p>
                     </div>
                     <div class="flex items-start gap-2">
-                        <span class="text-base flex-shrink-0">⚠️</span>
                         <p>Les <strong>absences enregistrées</strong> sont automatiquement communiquées aux parents.</p>
                     </div>
                     <div class="flex items-start gap-2">
-                        <span class="text-base flex-shrink-0">📢</span>
                         <p>Utilisez ce formulaire pour envoyer des <strong>annonces générales</strong> (réunions, événements, etc.).</p>
                     </div>
                     <div class="flex items-start gap-2">
-                        <span class="text-base flex-shrink-0">🔔</span>
                         <p>Les destinataires voient les notifications dans leur <strong>clochette</strong> en haut de page.</p>
                     </div>
                 </div>

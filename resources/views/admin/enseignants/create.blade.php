@@ -31,7 +31,7 @@
                 </div>
             </div>
 
-            <!-- ✅ Messages flash améliorés -->
+            <!-- Messages flash améliorés -->
             @if(session('error'))
                 <div class="mb-6 bg-red-100 border-l-4 border-red-500 text-red-700 p-4 rounded-r-lg shadow-md animate-slideDown" role="alert">
                     <div class="flex items-center">
@@ -65,14 +65,14 @@
                 </div>
             @endif
 
-            <!-- ✅ AJOUT : Message d'information important -->
+            <!-- AJOUT : Message d'information important -->
             <div class="mb-6 bg-blue-50 border border-blue-200 rounded-xl p-4">
                 <div class="flex items-start">
                     <svg class="w-5 h-5 text-blue-600 mr-3 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                     </svg>
                     <div class="text-sm text-blue-800">
-                        <p class="font-semibold mb-1">📧 Important concernant l'email :</p>
+                        <p class="font-semibold mb-1">Important concernant l'email :</p>
                         <ul class="list-disc list-inside space-y-0.5 text-xs">
                             <li>L'email est <strong>obligatoire</strong> pour la connexion à la plateforme</li>
                             <li>Les identifiants de connexion seront envoyés à cette adresse</li>
@@ -269,7 +269,7 @@
                                 @enderror
                             </div>
 
-                            <!-- ✅ Email CORRIGÉ : Obligatoire -->
+                            <!-- Email CORRIGÉ : Obligatoire -->
                             <div>
                                 <label for="email" class="block text-sm font-medium text-gray-700 mb-1">
                                     Email <span class="text-red-500">*</span>
@@ -287,7 +287,7 @@
                                 @error('email')
                                     <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                                 @enderror
-                                <p class="mt-1 text-xs text-gray-500">📧 L'email servira pour la connexion et l'envoi des identifiants</p>
+                                <p class="mt-1 text-xs text-gray-500">L'email servira pour la connexion et l'envoi des identifiants</p>
                             </div>
 
                             <!-- Spécialité -->

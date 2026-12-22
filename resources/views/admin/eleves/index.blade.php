@@ -4,7 +4,7 @@
 @section('header')
     {{-- Titre Header Responsive --}}
     <h2 class="font-semibold text-base md:text-xl text-gray-800 leading-tight">
-        {{ __('Gestion des élèves') }}
+        {{ __('Élèves') }}
     </h2>
 @endsection
 

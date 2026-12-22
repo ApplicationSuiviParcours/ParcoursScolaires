@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Gestion des matières')
+@section('title', 'Matières')
 
 @section('header')
 <div class="relative overflow-hidden bg-blue-900 py-8 md:py-12">
@@ -487,15 +487,15 @@
 
     // Fonction de confirmation avancée pour la suppression
     function confirmSuppression(evaluations, absences, classes) {
-        let message = "⚠️ Êtes-vous sûr de vouloir supprimer cette matière ?\n\n";
+        let message = "Êtes-vous sûr de vouloir supprimer cette matière ?\n\n";
         let details = [];
         
-        if (evaluations > 0) details.push(`📝 ${evaluations} évaluation(s)`);
-        if (absences > 0) details.push(`📅 ${absences} absence(s)`);
-        if (classes > 0) details.push(`🏫 ${classes} classe(s)`);
+        if (evaluations > 0) details.push(`${evaluations} évaluation(s)`);
+        if (absences > 0) details.push(`${absences} absence(s)`);
+        if (classes > 0) details.push(`${classes} classe(s)`);
         
         if (details.length > 0) {
-            message += "❌ SUPPRESSION IMPOSSIBLE\n\n";
+            message += "SUPPRESSION IMPOSSIBLE\n\n";
             message += "Cette matière est utilisée dans :\n";
             message += details.join('\n');
             message += "\n\nVeuillez d'abord supprimer ces dépendances.";
@@ -503,7 +503,7 @@
             return false;
         }
         
-        return confirm("✅ Aucune dépendance trouvée.\n\nConfirmez-vous la suppression ?");
+        return confirm("Aucune dépendance trouvée.\n\nConfirmez-vous la suppression ?");
     }
 </script>
 @endpush

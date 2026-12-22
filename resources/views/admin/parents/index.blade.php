@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Gestion des parents')
+@section('title', 'Parents')
 
 @section('header')
 <div class="relative overflow-hidden bg-blue-900 py-10 sm:py-12">

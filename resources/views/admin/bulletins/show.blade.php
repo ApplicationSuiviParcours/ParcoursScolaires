@@ -195,11 +195,11 @@
                 </div>
                 @if($stats['est_admis'])
                     <div class="mt-4 bg-green-100 text-green-700 rounded-xl p-3 text-center font-medium text-sm md:text-base">
-                        ✅ Admis(e)
+                        Admis(e)
                     </div>
                 @else
                     <div class="mt-4 bg-red-100 text-red-700 rounded-xl p-3 text-center font-medium text-sm md:text-base">
-                        ❌ Non admis(e)
+                        Non admis(e)
                     </div>
                 @endif
             </div>

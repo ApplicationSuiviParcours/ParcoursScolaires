@@ -1,6 +1,6 @@
 ﻿@extends('layouts.app')
 
-@section('title', 'Gestion des absences')
+@section('title', 'Absences')
 
 @section('header')
 <div class="relative overflow-hidden bg-blue-900 py-8 md:py-12">

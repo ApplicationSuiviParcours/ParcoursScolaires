@@ -1,20 +1,14 @@
 @extends('layouts.app')
 
-@section('header')
-    <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-        {{ __('Gestion des enseignants') }}
-    </h2>
-@endsection
+@section('title', 'Enseignants')
 
-@section('content')
-<div class="py-12">
-    <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-        <!-- Header avec titre et actions modernisé -->
+
+@section('header')
         <div class="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div class="relative">
-                <h3 class="text-2xl font-bold bg-blue-900 bg-clip-text text-transparent">
+                <h1 class="text-2xl font-bold bg-blue-900 bg-clip-text text-transparent">
                     Liste des enseignants
-                </h3>
+                </h1>
                 <p class="text-sm text-gray-500 mt-1 flex items-center gap-2">
                     <span class="w-1 h-1 bg-blue-500 rounded-full"></span>
                     Gérez tous les enseignants de l'établissement
@@ -29,6 +23,12 @@
                 <span class="ml-2 px-2 py-0.5 bg-white/20 rounded-full text-xs">+</span>
             </a>
         </div>
+@endsection
+
+@section('content')
+<div class="py-12">
+    <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+        <!-- Header avec titre et actions modernisé -->
 
         <!-- Filtres et recherche avancée - Design moderne -->
         <div class="bg-white rounded-2xl shadow-xl border border-gray-100 mb-8 overflow-hidden backdrop-blur-sm backdrop-filter">

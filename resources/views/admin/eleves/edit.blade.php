@@ -55,14 +55,14 @@
             </div>
         </div>
 
-        <!-- ✅ AJOUT : Message d'information important -->
+        <!-- AJOUT : Message d'information important -->
         <div class="mb-4 md:mb-6 p-3 md:p-4 bg-blue-50 border border-blue-200 rounded-lg">
             <div class="flex items-start">
                 <svg class="w-5 h-5 text-blue-600 mr-2 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                 </svg>
                 <div class="text-xs md:text-sm text-blue-800">
-                    <p class="font-semibold mb-1">📧 Important concernant l'email :</p>
+                    <p class="font-semibold mb-1">Important concernant l'email :</p>
                     <ul class="list-disc list-inside space-y-0.5 text-[10px] md:text-xs">
                         <li>L'email est <strong>obligatoire</strong> pour la connexion à la plateforme</li>
                         <li>Si vous modifiez l'email, le compte utilisateur sera mis à jour</li>
@@ -201,7 +201,7 @@
                         </div>
                     </div>
 
-                    <!-- ✅ Section Contact CORRIGÉE -->
+                    <!-- Section Contact CORRIGÉE -->
                     <div>
                         <div class="flex items-center mb-3 pb-2 border-b border-gray-200">
                             <div class="bg-blue-800 w-1 h-5 md:h-6 mr-2 md:mr-3 rounded-full"></div>
@@ -217,12 +217,12 @@
                                 @error('telephone')<p class="mt-1 text-[10px] text-red-600">{{ $message }}</p>@enderror
                             </div>
                             <div>
-                                <!-- ✅ AJOUT : required et astérisque -->
+                                <!-- AJOUT : required et astérisque -->
                                 <label for="email" class="block text-[10px] md:text-xs font-semibold text-gray-600 uppercase mb-1">Email <span class="text-red-500">*</span></label>
                                 <input type="email" name="email" id="email" required placeholder="eleve@exemple.com"
                                        class="block w-full px-3 md:px-4 py-2.5 md:py-3 border rounded-lg text-xs md:text-sm focus:border-blue-900 focus:ring-1 @error('email') border-red-500 @enderror" value="{{ old('email', $eleve->email) }}">
                                 @error('email')<p class="mt-1 text-[10px] text-red-600">{{ $message }}</p>@enderror
-                                <p class="mt-1 text-[10px] text-gray-500">📧 L'email sert pour la connexion et les communications</p>
+                                <p class="mt-1 text-[10px] text-gray-500">L'email sert pour la connexion et les communications</p>
                             </div>
                         </div>
                     </div>

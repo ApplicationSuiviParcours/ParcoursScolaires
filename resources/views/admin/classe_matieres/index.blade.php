@@ -230,42 +230,30 @@
     </div>
 
     <!-- Liste des classes -->
-    <div class="space-y-6 sm:space-y-8">
+    <div class="space-y-3">
         @forelse($classes as $index => $classe)
-            <div class="bg-white rounded-2xl sm:rounded-3xl shadow-xl overflow-hidden transition-all duration-500 hover:shadow-2xl transform hover:-translate-y-1">
-                <!-- En-tête de classe -->
-                <div class="bg-blue-900 px-4 sm:px-8 py-4 sm:py-5 relative overflow-hidden">
-                    <!-- Décorations -->
-                    <div class="absolute top-0 right-0 w-32 h-32 bg-white opacity-10 rounded-full transform translate-x-16 -translate-y-16"></div>
-                    
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
-                        <div class="flex items-center">
-                            <div class="w-12 h-12 sm:w-14 sm:h-14 bg-white/20 backdrop-blur-lg rounded-xl flex items-center justify-center mr-3 sm:mr-4">
-                                <span class="text-white font-bold text-xl sm:text-2xl">{{ mb_substr($classe->nom, 0, 2) }}</span>
-                            </div>
-                            <div>
-                                <h2 class="text-xl sm:text-2xl font-bold text-white">
-                                    {{ $classe->nom_complet }}
-                                </h2>
-                                <div class="flex flex-wrap items-center mt-1 text-blue-100 text-xs sm:text-sm">
-                                    <span class="mr-2 px-2 py-0.5 bg-white/20 rounded-full">
-                                        {{ $classe->matieres->count() }} matière(s)
-                                    </span>
-                                    <span class="hidden sm:inline">
-                                        • {{ $classe->matieres->sum('coefficient') }} coeff. total
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-                        <a href="{{ route('admin.classe_matieres.manage', ['classe_id' => $classe->id]) }}" 
-                           class="px-4 py-2 sm:px-5 sm:py-2.5 bg-white/20 hover:bg-white/30 text-white text-sm rounded-lg sm:rounded-xl transition-all duration-300 text-center">
-                            Gérer les matières
-                        </a>
-                    </div>
+            <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden" x-data="{ ouvert: {{ $classes->count() === 1 ? 'true' : 'false' }} }">
+                <!-- En-tête de classe : cliquer pour afficher les matières -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 sm:px-6 py-3">
+                    <button type="button" @click="ouvert = !ouvert" :aria-expanded="ouvert.toString()" class="flex items-center gap-3 text-left min-w-0 flex-1">
+                        <svg :class="{ 'rotate-90': ouvert }" class="w-4 h-4 text-gray-500 flex-shrink-0 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                        <span class="w-10 h-10 bg-blue-900 rounded-lg flex items-center justify-center flex-shrink-0 text-white font-bold">{{ mb_substr($classe->nom, 0, 2) }}</span>
+                        <span class="min-w-0">
+                            <span class="block text-base font-semibold text-gray-900 truncate">{{ $classe->nom_complet }}</span>
+                            <span class="block text-xs text-gray-500">
+                                {{ $classe->matieres->count() }} matière(s)
+                                @if($classe->matieres->isNotEmpty()) · coefficient total {{ $classe->matieres->sum('coefficient') }} @endif
+                            </span>
+                        </span>
+                    </button>
+                    <a href="{{ route('admin.classe_matieres.manage', ['classe_id' => $classe->id]) }}"
+                       class="inline-flex items-center justify-center px-3 py-2 text-sm font-medium text-blue-900 border border-blue-900 rounded-lg hover:bg-blue-50">
+                        Gérer les matières
+                    </a>
                 </div>
 
                 <!-- Tableau des matières -->
-                <div class="p-4 sm:p-8">
+                <div class="p-4 sm:p-6 border-t border-gray-100" x-show="ouvert" x-cloak>
                     @if($classe->matieres->isNotEmpty())
                         <div class="overflow-x-auto -mx-4 sm:mx-0">
                             <table class="min-w-full w-full">

@@ -8,7 +8,7 @@
 
         {{-- En-tête --}}
         <div class="bg-blue-900 rounded-3xl p-8 mb-8 shadow-2xl">
-            <h1 class="text-2xl font-bold text-white">📊 Statistiques des absences</h1>
+            <h1 class="text-2xl font-bold text-white">Statistiques des absences</h1>
             <p class="text-red-200 mt-1">Vue d'ensemble de l'assiduité de vos élèves</p>
         </div>
 
@@ -62,7 +62,7 @@
         @if($topElevesAbsents->count() > 0)
         <div class="bg-white shadow-lg rounded-2xl overflow-hidden mb-6">
             <div class="p-6 bg-blue-900">
-                <h3 class="text-lg font-bold text-white">🔴 Top 5 — Élèves les plus absents</h3>
+                <h3 class="text-lg font-bold text-white">Top 5 — Élèves les plus absents</h3>
             </div>
             <div class="p-6">
                 <div class="space-y-4">

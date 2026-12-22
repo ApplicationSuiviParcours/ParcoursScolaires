@@ -1,19 +1,13 @@
 ﻿@extends('layouts.app')
 
-@section('header')
-    <h2 class="text-sm font-semibold leading-tight text-gray-800">
-        {{ __('Mes Évaluations') }}
-    </h2>
-@endsection
+@section('title', 'Mes évaluations')
 
-@section('content')
-<div class="py-6 sm:py-12">
-    <div class="px-4 mx-auto max-w-7xl sm:px-6 lg:px-8">
-        <!-- Header avec bouton de création -->
+
+@section('header')
         <div class="p-4 sm:p-6 mb-6 sm:mb-8 shadow-lg bg-blue-900 rounded-lg sm:rounded-xl">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
-                    <h3 class="text-xl sm:text-2xl font-bold text-white">Mes Évaluations</h3>
+                    <h1 class="text-xl sm:text-2xl font-bold text-white">Mes Évaluations</h1>
                     <p class="mt-0.5 sm:mt-1 text-blue-100 text-sm sm:text-base">Gérer et créer mes évaluations</p>
                 </div>
                 <div class="flex items-center justify-between sm:justify-end gap-3 sm:gap-4">
@@ -33,6 +27,12 @@
                 </div>
             </div>
         </div>
+@endsection
+
+@section('content')
+<div class="py-6 sm:py-12">
+    <div class="px-4 mx-auto max-w-7xl sm:px-6 lg:px-8">
+        <!-- Header avec bouton de création -->
 
         <!-- Stats Cards -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-6 sm:mb-8">

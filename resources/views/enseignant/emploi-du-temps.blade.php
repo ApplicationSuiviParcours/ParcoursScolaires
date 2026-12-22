@@ -1,15 +1,17 @@
 @extends('layouts.app')
+
+@section('title', 'Mon emploi du temps')
 @section('header')
-    <h2 class="text-sm font-semibold leading-tight text-gray-800">Mon emploi du temps</h2>
+        <div class="bg-blue-900 rounded-3xl p-8 mb-8 shadow-2xl">
+            <h1 class="text-2xl font-bold text-white">Mon emploi du temps</h1>
+            <p class="text-purple-200 mt-1">Semaine du {{ now()->startOfWeek()->format('d/m') }} au {{ now()->endOfWeek()->format('d/m/Y') }}</p>
+        </div>
 @endsection
+
 @section('content')
 <div class="py-6 sm:py-12">
     <div class="px-4 mx-auto max-w-6xl sm:px-6 lg:px-8">
 
-        <div class="bg-blue-900 rounded-3xl p-8 mb-8 shadow-2xl">
-            <h1 class="text-2xl font-bold text-white">📅 Mon emploi du temps</h1>
-            <p class="text-purple-200 mt-1">Semaine du {{ now()->startOfWeek()->format('d/m') }} au {{ now()->endOfWeek()->format('d/m/Y') }}</p>
-        </div>
 
         <div class="bg-white shadow-lg rounded-2xl overflow-hidden">
             <div class="p-6 overflow-x-auto">

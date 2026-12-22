@@ -509,11 +509,11 @@ document.addEventListener('DOMContentLoaded', function() {
             if (this.checked) {
                 const lienValue = this.value;
                 const config = {
-                    'Père': '👨 Père',
-                    'Mère': '👩 Mère',
-                    'Tuteur': '👤 Tuteur',
-                    'Grand-parent': '👴 Grand-parent',
-                    'Autre': '🤝 Autre'
+                    'Père': 'Père',
+                    'Mère': 'Mère',
+                    'Tuteur': 'Tuteur',
+                    'Grand-parent': 'Grand-parent',
+                    'Autre': 'Autre'
                 };
                 previewText.textContent = `Lien sélectionné : ${config[lienValue] || lienValue}`;
                 lienPreview.classList.remove('hidden');

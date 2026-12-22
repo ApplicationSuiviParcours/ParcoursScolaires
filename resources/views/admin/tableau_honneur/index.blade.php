@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Tableau d’honneur par niveau')
+@section('title', 'Tableau d’honneur')
 
 @section('header')
     <div class="relative overflow-hidden bg-blue-900 py-8 md:py-12">

@@ -1,14 +1,16 @@
 @extends('layouts.app')
+
+@section('title', 'Mes statistiques')
 @section('header')
-    <h2 class="text-sm font-semibold leading-tight text-gray-800">Mes statistiques</h2>
+        <div class="bg-blue-900 rounded-3xl p-8 mb-8 shadow-2xl">
+            <h1 class="text-2xl font-bold text-white">Mes statistiques</h1>
+            <p class="text-indigo-200 mt-1">Vue d'ensemble de vos activités d'enseignement</p>
+        </div>
 @endsection
+
 @section('content')
 <div class="py-6 sm:py-12">
     <div class="px-4 mx-auto max-w-6xl sm:px-6 lg:px-8">
-        <div class="bg-blue-900 rounded-3xl p-8 mb-8 shadow-2xl">
-            <h1 class="text-2xl font-bold text-white">📈 Mes statistiques</h1>
-            <p class="text-indigo-200 mt-1">Vue d'ensemble de vos activités d'enseignement</p>
-        </div>
 
         <form method="GET" class="mb-6 flex flex-wrap items-center gap-3">
             <label for="periode" class="text-sm font-medium text-gray-700 dark:text-gray-200">Période</label>

@@ -12,7 +12,7 @@
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
                     <h1 class="text-2xl font-bold text-white">
-                        📅 Emploi du temps — {{ $classe->nom_complet ?? $classe->nom }}
+                        Emploi du temps — {{ $classe->nom_complet ?? $classe->nom }}
                     </h1>
                     <p class="text-purple-200 mt-1">{{ $emplois->count() }} créneaux configurés</p>
                 </div>

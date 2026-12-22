@@ -1,6 +1,6 @@
 ﻿@extends('layouts.app')
 
-@section('title', 'Gestion des réinscriptions')
+@section('title', 'Réinscriptions')
 
 @section('header')
     <div class="relative overflow-hidden bg-blue-900 py-6 sm:py-10 md:py-16 overflow-x-hidden">

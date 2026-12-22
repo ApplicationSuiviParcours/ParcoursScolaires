@@ -2,7 +2,7 @@
 
 @section('header')
     <h2 class="text-sm font-semibold leading-tight text-gray-800">
-        {{ __('Mon Profil') }}
+        {{ __('Mon profil') }}
     </h2>
 @endsection
 

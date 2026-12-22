@@ -11,7 +11,7 @@
 
         {{-- Info évaluation --}}
         <div class="bg-blue-900 rounded-2xl p-6 mb-6 shadow-lg">
-            <h1 class="text-2xl font-bold text-white">⚡ Saisie rapide des notes</h1>
+            <h1 class="text-2xl font-bold text-white">Saisie rapide des notes</h1>
             <p class="text-purple-200 mt-1">{{ $evaluation->nom }} — {{ $evaluation->classe->nom_complet ?? $evaluation->classe->nom }}</p>
             <div class="flex flex-wrap gap-4 mt-3 text-sm">
                 <span class="bg-white/20 text-white px-3 py-1 rounded-full">{{ $evaluation->matiere->nom }}</span>
@@ -95,7 +95,7 @@
                 @if($eleves->count() > 0)
                 <div class="p-6 bg-gray-50 border-t flex gap-4">
                     <button type="submit" class="flex-1 px-6 py-3 bg-green-600 text-white font-semibold rounded-xl hover:bg-green-700 transition-colors">
-                        💾 Enregistrer toutes les notes
+                        Enregistrer toutes les notes
                     </button>
                     <a href="{{ route('enseignant.notes.index') }}" class="px-6 py-3 bg-gray-100 text-gray-700 font-semibold rounded-xl hover:bg-gray-200 transition-colors">
                         Annuler

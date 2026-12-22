@@ -86,7 +86,7 @@
                             <option value="">Sélectionner un type</option>
                             @foreach(App\Models\Evaluation::getTypesForAdmin() as $key => $label)
                                 <option value="{{ $key }}" {{ old('type', $evaluation->type) == $key ? 'selected' : '' }}>
-                                    {{ App\Models\Evaluation::getTypeEmojis()[$key] ?? '' }} {{ $label }}
+                                    {{ $label }}
                                 </option>
                             @endforeach
                         </select>

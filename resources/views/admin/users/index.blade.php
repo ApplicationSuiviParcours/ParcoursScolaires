@@ -1,10 +1,34 @@
 {{-- resources/views/admin/users/index.blade.php --}}
 @extends('layouts.app')
 
+@section('title', 'Comptes utilisateurs')
+
+
 @section('header')
-    <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-        {{ __('Gestion des utilisateurs') }}
-    </h2>
+            <div class="mb-6 sm:mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 animate-fade-in-down">
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold bg-blue-900 bg-clip-text text-transparent">
+                        Liste des utilisateurs
+                    </h1>
+                    <p class="text-xs sm:text-sm text-gray-500 mt-1 flex items-center gap-1 flex-wrap">
+                        <svg class="w-3 h-3 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        Gérez tous les utilisateurs du système
+                    </p>
+                </div>
+                <a href="{{ route('admin.users.export') }}"
+                    class="inline-flex items-center justify-center sm:ml-auto px-4 sm:px-5 py-2 sm:py-2.5 md:py-3 bg-green-600 hover:bg-green-700 text-white text-xs sm:text-sm font-medium rounded-xl shadow-lg">
+                    Exporter (Excel)
+                </a>
+                <a href="{{ route('admin.users.create') }}"
+                    class="group inline-flex items-center justify-center px-4 sm:px-5 md:px-6 py-2 sm:py-2.5 md:py-3 bg-blue-900 hover:from-emerald-600 hover:to-green-700 text-white text-xs sm:text-sm font-medium rounded-xl shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-300">
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5 mr-1.5 sm:mr-2 group-hover:rotate-90 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                    </svg>
+                    Nouvel utilisateur
+                </a>
+            </div>
 @endsection
 
 @section('content')
@@ -60,30 +84,6 @@
             @endif
 
             <!-- Header avec animation -->
-            <div class="mb-6 sm:mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 animate-fade-in-down">
-                <div>
-                    <h3 class="text-xl sm:text-2xl font-bold bg-blue-900 bg-clip-text text-transparent">
-                        Liste des utilisateurs
-                    </h3>
-                    <p class="text-xs sm:text-sm text-gray-500 mt-1 flex items-center gap-1 flex-wrap">
-                        <svg class="w-3 h-3 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                        </svg>
-                        Gérez tous les utilisateurs du système
-                    </p>
-                </div>
-                <a href="{{ route('admin.users.export') }}"
-                    class="inline-flex items-center justify-center sm:ml-auto px-4 sm:px-5 py-2 sm:py-2.5 md:py-3 bg-green-600 hover:bg-green-700 text-white text-xs sm:text-sm font-medium rounded-xl shadow-lg">
-                    Exporter (Excel)
-                </a>
-                <a href="{{ route('admin.users.create') }}"
-                    class="group inline-flex items-center justify-center px-4 sm:px-5 md:px-6 py-2 sm:py-2.5 md:py-3 bg-blue-900 hover:from-emerald-600 hover:to-green-700 text-white text-xs sm:text-sm font-medium rounded-xl shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-300">
-                    <svg class="w-4 h-4 sm:w-5 sm:h-5 mr-1.5 sm:mr-2 group-hover:rotate-90 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
-                    </svg>
-                    Nouvel utilisateur
-                </a>
-            </div>
 
             <!-- Statistiques avec animations -->
             <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3 sm:gap-4 md:gap-5 mb-6 sm:mb-8">
@@ -740,7 +740,7 @@
 
         // Auto-hide des messages flash (sauf l'alerte mot de passe)
         setTimeout(function() {
-            document.querySelectorAll('.bg-green-100, .bg-red-100, .bg-yellow-100').forEach(msg => {
+            document.querySelectorAll('.animate-fade-in-down[role="alert"]').forEach(msg => {
                 msg.style.transition = 'opacity 0.5s';
                 msg.style.opacity = '0';
                 setTimeout(() => msg.remove(), 500);

@@ -2,7 +2,7 @@
 
 @section('header')
     <h2 class="text-sm font-semibold leading-tight text-gray-800">
-        {{ __('Tableau de bord Enseignant') }}
+        {{ __('Tableau de bord') }}
     </h2>
 @endsection
 
@@ -217,36 +217,25 @@
                 </div>
 
                 <div class="p-4 sm:p-6 overflow-x-auto">
-                    @php
-                        // Simuler des notes récentes (à remplacer par vos données réelles)
-                        $notesRecentes = [
-                            ['eleve' => 'Jean Dupont', 'matiere' => 'Mathématiques', 'note' => 16.5, 'date' => '15/02/2024'],
-                            ['eleve' => 'Marie Martin', 'matiere' => 'Français', 'note' => 14, 'date' => '15/02/2024'],
-                            ['eleve' => 'Pierre Durand', 'matiere' => 'Anglais', 'note' => 12.5, 'date' => '14/02/2024'],
-                            ['eleve' => 'Sophie Leroy', 'matiere' => 'Physique', 'note' => 18, 'date' => '14/02/2024'],
-                        ];
-                    @endphp
-
-                    <div class="space-y-2 sm:space-y-3 min-w-[280px] sm:min-w-0">
-                        @foreach($notesRecentes as $note)
+                    @php $seuil = \App\Models\Etablissement::courant()->seuil_sur20; @endphp
+                    <div class="space-y-2 sm:space-y-3">
+                        @forelse($dernieresNotes as $note)
                         @php
-                            $couleurNote = $note['note'] >= 16 ? 'green' : ($note['note'] >= 14 ? 'blue' : ($note['note'] >= 10 ? 'yellow' : 'red'));
+                            $sur20 = $note->note_sur_20;
+                            $couleur = $sur20 >= 14 ? 'bg-green-100 text-green-800' : ($sur20 >= $seuil ? 'bg-blue-100 text-blue-800' : 'bg-red-100 text-red-800');
                         @endphp
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between p-3 sm:p-4 transition-all bg-gray-50 rounded-lg sm:rounded-xl hover:bg-gray-100 gap-3">
-                            <div class="flex items-center space-x-3 sm:space-x-4">
-                                <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-gradient-to-br from-{{ $couleurNote }}-500 to-{{ $couleurNote }}-600 flex items-center justify-center text-white font-bold text-sm sm:text-base">
-                                    {{ $note['note'] }}
-                                </div>
-                                <div class="flex-1 min-w-0">
-                                    <p class="font-semibold text-gray-900 text-sm sm:text-base truncate">{{ $note['eleve'] }}</p>
-                                    <p class="text-xs text-gray-500 truncate">{{ $note['matiere'] }}</p>
-                                </div>
+                        <div class="flex items-center justify-between gap-3 p-3 rounded-lg bg-gray-50 dark:bg-gray-700/40">
+                            <div class="min-w-0">
+                                <p class="font-semibold text-gray-900 dark:text-white text-sm truncate">{{ $note->eleve?->nom_complet ?? '—' }}</p>
+                                <p class="text-xs text-gray-500 dark:text-gray-400 truncate">{{ $note->evaluation?->matiere?->nom ?? '—' }} · {{ $note->updated_at?->format('d/m/Y') }}</p>
                             </div>
-                            <span class="px-2 py-0.5 sm:px-3 sm:py-1 text-xs sm:text-sm font-bold bg-{{ $couleurNote }}-100 text-{{ $couleurNote }}-700 rounded-full whitespace-nowrap self-start sm:self-center">
-                                {{ number_format($note['note'], 1) }}/20
+                            <span class="px-2.5 py-1 text-sm font-bold rounded-full whitespace-nowrap {{ $couleur }}">
+                                {{ rtrim(rtrim(number_format($note->note, 2, ',', ''), '0'), ',') }} / {{ rtrim(rtrim(number_format($note->evaluation?->bareme ?: 20, 2, ',', ''), '0'), ',') }}
                             </span>
                         </div>
-                        @endforeach
+                        @empty
+                        <p class="py-6 text-sm text-center text-gray-500">Aucune note saisie pour le moment.</p>
+                        @endforelse
                     </div>
                 </div>
             </div>
@@ -270,16 +259,18 @@
 
             <div class="p-4 sm:p-6 overflow-x-auto">
                 @php
-                    // Simuler un emploi du temps (à remplacer par vos données réelles)
-                    $emploiDuTemps = [
-                        ['jour' => 'Lundi', 'matiere' => 'Mathématiques', 'classe' => '3ème A', 'heure' => '08:00 - 10:00', 'salle' => '101'],
-                        ['jour' => 'Lundi', 'matiere' => 'Physique', 'classe' => '3ème B', 'heure' => '10:00 - 12:00', 'salle' => '102'],
-                        ['jour' => 'Mardi', 'matiere' => 'Mathématiques', 'classe' => '3ème C', 'heure' => '08:00 - 10:00', 'salle' => '103'],
-                        ['jour' => 'Mercredi', 'matiere' => 'SVT', 'classe' => '3ème A', 'heure' => '09:00 - 11:00', 'salle' => '104'],
-                        ['jour' => 'Jeudi', 'matiere' => 'Mathématiques', 'classe' => '3ème B', 'heure' => '13:00 - 15:00', 'salle' => '101'],
-                        ['jour' => 'Vendredi', 'matiere' => 'Physique', 'classe' => '3ème C', 'heure' => '08:00 - 10:00', 'salle' => '102'],
-                    ];
+                    $nomsJours = [1 => 'Lundi', 2 => 'Mardi', 3 => 'Mercredi', 4 => 'Jeudi', 5 => 'Vendredi', 6 => 'Samedi', 7 => 'Dimanche'];
+                    $emploiDuTemps = $emploiDuTemps->map(fn ($c) => [
+                        'jour' => $nomsJours[$c->jour] ?? '—',
+                        'matiere' => $c->matiere?->nom ?? '—',
+                        'classe' => $c->classe?->nom ?? '—',
+                        'heure' => substr((string) $c->heure_debut, 0, 5) . ' - ' . substr((string) $c->heure_fin, 0, 5),
+                        'salle' => $c->salle ?: '—',
+                    ]);
                 @endphp
+                @if($emploiDuTemps->isEmpty())
+                    <p class="py-6 text-sm text-center text-gray-500">Aucun cours n'est encore prévu dans votre emploi du temps.</p>
+                @else
 
                 <div class="overflow-x-auto">
                     <table class="min-w-full divide-y divide-gray-200 text-sm sm:text-base">
@@ -313,6 +304,7 @@
                         </tbody>
                     </table>
                 </div>
+                @endif
             </div>
         </div>
 

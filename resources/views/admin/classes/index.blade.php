@@ -1,18 +1,10 @@
 ﻿{{-- resources/views/admin/classes/index.blade.php --}}
 @extends('layouts.app')
 
+@section('title', 'Classes')
+
+
 @section('header')
-    <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-        {{ __('Gestion des Classes') }}
-    </h2>
-@endsection
-
-@section('content')
-    {{-- Container avec padding horizontal responsive --}}
-    <div class="py-6 md:py-12">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-
-            <!-- En-tête moderne -->
             <div class="bg-blue-900 rounded-xl md:rounded-2xl shadow-2xl mb-6 md:mb-8 overflow-hidden relative group">
                 <div class="absolute inset-0 bg-gradient-to-r from-white/10 to-transparent"></div>
 
@@ -27,7 +19,7 @@
                                     </svg>
                                 </div>
                                 <div class="min-w-0"> {{-- min-w-0 permet au texte de wrap correctement --}}
-                                    <h3 class="text-xl sm:text-2xl font-bold text-white truncate">Liste des Classes</h3>
+                                    <h1 class="text-xl sm:text-2xl font-bold text-white truncate">Liste des Classes</h1>
                                     @if(isset($anneeScolaire) && $anneeScolaire)
                                         <p class="text-blue-100 flex items-center text-xs sm:text-sm mt-1">
                                             <svg class="w-3 h-3 sm:w-4 sm:h-4 mr-1 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -69,6 +61,14 @@
                     </div>
                 </div>
             </div>
+@endsection
+
+@section('content')
+    {{-- Container avec padding horizontal responsive --}}
+    <div class="py-6 md:py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+            <!-- En-tête moderne -->
 
             <!-- Cartes statistiques -->
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-6 mb-6 md:mb-8">

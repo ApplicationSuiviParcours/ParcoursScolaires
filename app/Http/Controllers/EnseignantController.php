@@ -77,8 +77,24 @@ class EnseignantController extends Controller
             ->limit(5)
             ->get();
 
+        $dernieresNotes = Note::query()
+            ->whereHas('evaluation', fn ($q) => $q->where('enseignant_id', $enseignant->id))
+            ->with(['eleve', 'evaluation.matiere'])
+            ->latest('updated_at')
+            ->limit(4)
+            ->get();
+
+        $emploiDuTemps = EmploiDuTemps::query()->where('enseignant_id', $enseignant->id)
+            ->whereHas('anneeScolaire', fn ($q) => $q->where('active', true))
+            ->with(['classe', 'matiere'])
+            ->orderBy('jour')
+            ->orderBy('heure_debut')
+            ->get();
+
         return view('enseignant.dashboard', compact(
             'enseignant',
+            'dernieresNotes',
+            'emploiDuTemps',
             'classesCount',
             'evaluationsCount',
             'evaluationsAVenir',

@@ -73,7 +73,7 @@
                     <div class="bg-gray-50/50 p-4 md:p-6 rounded-xl border border-gray-100">
                         <div class="flex items-center mb-3 md:mb-4 pb-2 border-b border-gray-200">
                             <div class="w-1 h-5 md:h-6 bg-blue-900 rounded-full mr-2 md:mr-3"></div>
-                            <h4 class="text-sm md:text-md font-semibold text-gray-700">📋 Informations générales</h4>
+                            <h4 class="text-sm md:text-md font-semibold text-gray-700">Informations générales</h4>
                         </div>
 
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
@@ -157,7 +157,7 @@
                     <div class="bg-gray-50/50 p-4 md:p-6 rounded-xl border border-gray-100">
                         <div class="flex items-center mb-3 md:mb-4 pb-2 border-b border-gray-200">
                             <div class="w-1 h-5 md:h-6 bg-blue-900 rounded-full mr-2 md:mr-3"></div>
-                            <h4 class="text-sm md:text-md font-semibold text-gray-700">🎓 Niveau et Série</h4>
+                            <h4 class="text-sm md:text-md font-semibold text-gray-700">Niveau et Série</h4>
                         </div>
 
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
@@ -234,7 +234,7 @@
                     <div class="bg-gray-50/50 p-4 md:p-6 rounded-xl border border-gray-100">
                         <div class="flex items-center mb-3 md:mb-4 pb-2 border-b border-gray-200">
                             <div class="w-1 h-5 md:h-6 bg-blue-900 rounded-full mr-2 md:mr-3"></div>
-                            <h4 class="text-sm md:text-md font-semibold text-gray-700">📅 Année scolaire</h4>
+                            <h4 class="text-sm md:text-md font-semibold text-gray-700">Année scolaire</h4>
                         </div>
 
                         <!-- Année scolaire -->

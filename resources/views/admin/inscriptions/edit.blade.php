@@ -572,7 +572,7 @@
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                                     </svg>
                                     <div>
-                                        <strong class="font-bold">❌ Non éligible</strong>
+                                        <strong class="font-bold">Non éligible</strong>
                                         <p class="text-sm mt-1">Cet élève est déjà inscrit pour cette année scolaire.</p>
                                         <p class="text-xs mt-1">Un élève ne peut être inscrit qu'une seule fois par année scolaire.</p>
                                     </div>
@@ -587,7 +587,7 @@
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                                     </svg>
                                     <div>
-                                        <strong class="font-bold">❌ Non éligible</strong>
+                                        <strong class="font-bold">Non éligible</strong>
                                         <p class="text-sm mt-1">Cet élève est déjà inscrit dans cette classe.</p>
                                     </div>
                                 </div>`;
@@ -601,7 +601,7 @@
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                                     </svg>
                                     <div>
-                                        <strong class="font-bold">❌ Non éligible</strong>
+                                        <strong class="font-bold">Non éligible</strong>
                                         <p class="text-sm mt-1">Cette classe n'a plus de places disponibles.</p>
                                     </div>
                                 </div>`;
@@ -615,7 +615,7 @@
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                                     </svg>
                                     <div>
-                                        <strong class="font-bold">✅ Éligible</strong>
+                                        <strong class="font-bold">Éligible</strong>
                                         <p class="text-sm mt-1">${data.places_disponibles} place(s) disponible(s) dans cette classe.</p>
                                     </div>
                                 </div>`;

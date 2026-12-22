@@ -2,7 +2,7 @@
 
 @section('header')
     <h2 class="font-semibold text-lg sm:text-xl text-gray-800 leading-tight">
-        {{ __('Gestion des Inscriptions') }}
+        {{ __('Inscriptions') }}
     </h2>
 @endsection
 
