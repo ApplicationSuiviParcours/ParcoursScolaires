@@ -1019,83 +1019,40 @@ class EleveController extends Controller
 
         return $pdf->download($filename);
     }
-    /**
-     * Affiche le parcours complet (historique) de l'élève
-     */
-    public function monParcours()
+    public function monParcours(\App\Services\ParcoursService $parcours)
     {
         $eleve = $this->getEleveConnecte();
 
         if (!$eleve) {
-            return redirect()->route('login')
-                ->with('error', 'Aucun profil élève associé à ce compte.');
+            return redirect()->route('login')->with('error', 'Aucun profil élève associé à ce compte.');
         }
 
-        // Charger l'historique via l'attribut du modèle
-        $historique = $eleve->historique_classes;
-
-        // Calculer quelques statistiques globales pour le parcours
-        $statsParcours = [
-            'nombre_annees' => $historique->count(),
-            'premiere_annee' => $historique->last()['annee_scolaire']->nom ?? 'N/A',
-            'derniere_annee' => $historique->first()['annee_scolaire']->nom ?? 'N/A',
-            'moyenne_globale' => $eleve->moyenne_generale,
-            'total_bulletins' => $eleve->bulletins->count(),
-        ];
-
-        return view('eleve.parcours', compact('eleve', 'historique', 'statsParcours'));
+        return view('parcours.page', ['eleve' => $eleve, 'espace' => 'eleve'] + $parcours->pour($eleve));
     }
 
-    /**
-     * Exporter le certificat de réussite au format PDF
-     */
-    public function exportCertificatPdf($anneeScolaireId)
+    /** Livret de parcours de l'élève connecté (PDF). */
+    public function livret(\App\Services\ParcoursService $parcours)
+    {
+        $eleve = $this->getEleveConnecte();
+        abort_unless($eleve, 404, 'Aucun profil élève associé à ce compte.');
+
+        return $parcours->pdfLivret($eleve)->download($parcours->nomLivret($eleve));
+    }
+
+    public function exportCertificatPdf($anneeScolaireId, \App\Services\ParcoursService $parcours)
     {
         $eleve = $this->getEleveConnecte();
 
         if (!$eleve) {
-            return redirect()->route('login')
-                ->with('error', 'Aucun profil élève associé à ce compte.');
+            return redirect()->route('login')->with('error', 'Aucun profil élève associé à ce compte.');
         }
 
-        $anneeScolaire = \App\Models\AnneeScolaire::findOrFail($anneeScolaireId);
+        $donnees = $parcours->certificat($eleve, $anneeScolaireId);
 
-        // Récupérer l'inscription de l'élève pour cette année scolaire
-        $inscription = \App\Models\Inscription::where('eleve_id', $eleve->id)
-            ->where('annee_scolaire_id', $anneeScolaire->id)
-            ->orderByDesc('statut') // l'inscription active d'abord
-            ->with('classe')
-            ->first();
-
-        if (!$inscription) {
-            return redirect()->back()
-                ->with('error', 'Aucune inscription trouvée pour l\'année scolaire demandée.');
+        if (is_string($donnees)) {
+            return redirect()->back()->with('error', $donnees);
         }
 
-        // Récupérer les bulletins de cette année scolaire
-        $bulletinsAnnee = $eleve->bulletins->where('annee_scolaire_id', $anneeScolaire->id);
-        $moyenneAnnee = $bulletinsAnnee->isNotEmpty() ? round($bulletinsAnnee->avg('moyenne_generale'), 2) : null;
-
-        if ($moyenneAnnee === null || $moyenneAnnee < \App\Models\Etablissement::courant()->seuil_sur20) {
-            return redirect()->back()
-                ->with('error', 'Le certificat de réussite n\'est pas disponible car la moyenne annuelle est insuffisante ou non calculée.');
-        }
-
-        // Calculer la mention
-        $mention = 'Passable';
-        if ($moyenneAnnee >= 16) {
-            $mention = 'Très Bien';
-        } elseif ($moyenneAnnee >= 14) {
-            $mention = 'Bien';
-        } elseif ($moyenneAnnee >= 12) {
-            $mention = 'Assez Bien';
-        }
-
-        $pdf = Pdf::loadView('eleve.exports.certificat-pdf', compact('eleve', 'anneeScolaire', 'inscription', 'moyenneAnnee', 'mention'));
-        $pdf->setPaper('A4', 'landscape');
-
-        $filename = str_replace(['/', '\\'], '-', 'certificat_reussite_' . $eleve->matricule . '_' . $anneeScolaire->nom) . '.pdf';
-
-        return $pdf->download($filename);
+        return $parcours->pdfCertificat($donnees)->download($parcours->nomCertificat($donnees));
     }
 }

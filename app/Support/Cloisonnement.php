@@ -34,6 +34,7 @@ class Cloisonnement
         'notes' => ['eleve_id', 'eleves'],
         'notifications' => ['user_id', 'users'],
         'paiement_affectations' => ['paiement_id', 'paiements'],
+        'parcours_anterieurs' => ['eleve_id', 'eleves'],
         'reinscriptions' => ['eleve_id', 'eleves'],
     ];
 

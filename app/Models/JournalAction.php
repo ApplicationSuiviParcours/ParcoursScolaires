@@ -13,7 +13,7 @@ class JournalAction extends Model
 {
     public const ACTIONS = [
         'creation' => 'Création', 'modification' => 'Modification', 'suppression' => 'Suppression', 'annulation' => 'Annulation',
-        'role' => 'Rôle', 'compte' => 'Compte', 'mot_de_passe' => 'Mot de passe',
+        'role' => 'Rôle', 'compte' => 'Compte', 'mot_de_passe' => 'Mot de passe', 'decision' => 'Décision',
     ];
 
     protected $table = 'journal_actions';

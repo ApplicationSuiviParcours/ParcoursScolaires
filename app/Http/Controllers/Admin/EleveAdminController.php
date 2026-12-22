@@ -803,37 +803,9 @@ class EleveAdminController extends Controller
         return view('admin.eleves.releve-notes', compact('eleve', 'notes', 'moyenne', 'periode'));
     }
 
-    /**
-     * Affiche le parcours complet (historique) de l'élève pour l'administrateur
-     */
-    public function parcours(Eleve $eleve)
+    public function parcours(Eleve $eleve, \App\Services\ParcoursService $parcours)
     {
-        $eleve->load([
-            'inscriptions' => function($q) {
-                $q->with(['classe.anneeScolaire'])->orderByDesc('statut')->latest();
-            },
-            'bulletins' => function($q) {
-                $q->with(['classe', 'anneeScolaire'])->latest();
-            },
-            'notes' => function($q) {
-                $q->with(['evaluation.matiere', 'evaluation.classe'])->latest();
-            },
-        ]);
-
-        // Historique via l'attribut du modèle
-        $historique = $eleve->historique_classes;
-
-        // Statistiques globales pour le parcours
-        $statsParcours = [
-            'nombre_annees' => $historique->count(),
-            'premiere_annee' => $historique->last()['annee_scolaire']->nom ?? 'N/A',
-            'derniere_annee' => $historique->first()['annee_scolaire']->nom ?? 'N/A',
-            'moyenne_globale' => $eleve->moyenne_generale,
-            'total_bulletins' => $eleve->bulletins->count(),
-            'total_absences' => $eleve->absences()->count(),
-        ];
-
-        return view('admin.eleves.parcours', compact('eleve', 'historique', 'statsParcours'));
+        return view('parcours.page', ['eleve' => $eleve, 'espace' => 'admin'] + $parcours->pour($eleve));
     }
 
     // ============ MÉTHODES D'EXPORT PDF ============
@@ -1001,61 +973,14 @@ class EleveAdminController extends Controller
         }
     }
 
-    /**
-     * Exporter le certificat de réussite d'un élève (admin seulement)
-     */
-    public function exportCertificatPdf(Eleve $eleve, Request $request)
+    public function exportCertificatPdf(Eleve $eleve, Request $request, \App\Services\ParcoursService $parcours)
     {
-        try {
-            $anneeScolaireId = $request->get('annee_scolaire_id');
+        $donnees = $parcours->certificat($eleve, $request->get('annee_scolaire_id'));
 
-            if (!$anneeScolaireId) {
-                return redirect()->back()->with('error', 'Année scolaire non spécifiée.');
-            }
-
-            $anneeScolaire = AnneeScolaire::findOrFail($anneeScolaireId);
-
-            // Récupérer l'inscription de l'élève pour cette année scolaire
-            $inscription = Inscription::where('eleve_id', $eleve->id)
-                ->where('annee_scolaire_id', $anneeScolaire->id)
-                ->orderByDesc('statut') // l'inscription active d'abord
-                ->with('classe')
-                ->first();
-
-            if (!$inscription) {
-                return redirect()->back()
-                    ->with('error', 'Aucune inscription trouvée pour cet élève pour l\'année scolaire demandée.');
-            }
-
-            // Récupérer les bulletins de cette année scolaire
-            $bulletinsAnnee = $eleve->bulletins->where('annee_scolaire_id', $anneeScolaire->id);
-            $moyenneAnnee = $bulletinsAnnee->isNotEmpty() ? round($bulletinsAnnee->avg('moyenne_generale'), 2) : null;
-
-            if ($moyenneAnnee === null || $moyenneAnnee < \App\Models\Etablissement::courant()->seuil_sur20) {
-                return redirect()->back()
-                    ->with('error', 'Le certificat de réussite n\'est pas disponible car la moyenne annuelle est insuffisante ou non calculée.');
-            }
-
-            // Calculer la mention
-            $mention = 'Passable';
-            if ($moyenneAnnee >= 16) {
-                $mention = 'Très Bien';
-            } elseif ($moyenneAnnee >= 14) {
-                $mention = 'Bien';
-            } elseif ($moyenneAnnee >= 12) {
-                $mention = 'Assez Bien';
-            }
-
-            $pdf = Pdf::loadView('eleve.exports.certificat-pdf', compact('eleve', 'anneeScolaire', 'inscription', 'moyenneAnnee', 'mention'));
-            $pdf->setPaper('A4', 'landscape');
-
-            $filename = str_replace(['/', '\\'], '-', 'certificat_reussite_' . $eleve->matricule . '_' . $anneeScolaire->nom) . '.pdf';
-
-            return $pdf->download($filename);
-
-        } catch (\Exception $e) {
-            Log::error('Erreur export certificat PDF admin : ' . $e->getMessage());
-            return redirect()->back()->with('error', 'Erreur lors de l\'export du certificat : ' . $e->getMessage());
+        if (is_string($donnees)) {
+            return redirect()->back()->with('error', $donnees);
         }
+
+        return $parcours->pdfCertificat($donnees)->download($parcours->nomCertificat($donnees));
     }
 }

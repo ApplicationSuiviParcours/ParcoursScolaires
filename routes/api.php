@@ -47,7 +47,8 @@ Route::middleware(['auth:sanctum', 'mot-de-passe.definitif'])->group(function ()
             Route::get('/paiements/{paiement}/recu', [\App\Http\Controllers\SituationFinanciereController::class, 'apiRecuEnfant'])->whereNumber(['eleve_id', 'paiement']);
             Route::get('/emploi-du-temps', [\App\Http\Controllers\Api\Parent\EmploiController::class, 'show']);
             Route::get('/parcours', [\App\Http\Controllers\Api\Parent\EnfantsController::class, 'parcoursEnfant']);
-            Route::get('/parcours/{annee_scolaire_id}/certificat', [\App\Http\Controllers\Api\Parent\EnfantsController::class, 'certificat']);
+            Route::get('/parcours/{annee_scolaire_id}/certificat', [\App\Http\Controllers\Api\Parent\EnfantsController::class, 'certificat'])->whereNumber('annee_scolaire_id');
+            Route::get('/parcours/livret', [\App\Http\Controllers\Api\Parent\EnfantsController::class, 'livret']);
         });
     });
 
@@ -66,7 +67,8 @@ Route::middleware(['auth:sanctum', 'mot-de-passe.definitif'])->group(function ()
         Route::get('/emploi-du-temps', [\App\Http\Controllers\Api\Eleve\EmploiController::class, 'index']);
         Route::get('/agenda', [\App\Http\Controllers\Api\Eleve\AgendaController::class, 'index']);
         Route::get('/parcours', [\App\Http\Controllers\Api\Eleve\DashboardController::class, 'parcours']);
-        Route::get('/parcours/{annee_scolaire_id}/certificat', [\App\Http\Controllers\Api\Eleve\DashboardController::class, 'certificat']);
+        Route::get('/parcours/{annee_scolaire_id}/certificat', [\App\Http\Controllers\Api\Eleve\DashboardController::class, 'certificat'])->whereNumber('annee_scolaire_id');
+        Route::get('/parcours/livret', [\App\Http\Controllers\Api\Eleve\DashboardController::class, 'livret']);
     });
 
     // -------------------------------------------------------

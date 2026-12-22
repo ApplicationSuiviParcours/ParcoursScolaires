@@ -57,82 +57,27 @@ class EnfantsController extends Controller
     }
 
     /**
-     * Get an enfant's full academic career (parcours).
+     * Parcours scolaire complet d'un enfant.
      */
-    public function parcoursEnfant(Request $request, $eleve_id): JsonResponse
+    public function parcoursEnfant(Request $request, $eleve_id, \App\Services\ParcoursService $parcours): JsonResponse
     {
-        /** @var \App\Models\User $user */
-        $user = Auth::user();
-        if (!$user || !$user->isParent()) {
-            abort(403, 'Accès réservé aux parents.');
-        }
+        $eleve = $this->enfant($eleve_id);
 
-        $eleve = Eleve::find($eleve_id);
-        if (!$eleve) {
-            abort(404, 'Enfant non trouvé.');
-        }
+        return response()->json($parcours->json($eleve, url("/api/parent/eleve/$eleve->id/parcours/livret"), fn ($annee) => url("/api/parent/eleve/$eleve->id/parcours/$annee/certificat")));
+    }
 
-        // Check if this child belongs to the parent
-        $parentEleve = ParentEleve::query()->whereHas('user', fn($q) => $q->where('id', $user->id))->first();
-        if (!$parentEleve || !$parentEleve->eleves()->where('eleve_id', $eleve->id)->exists()) {
-            abort(403, 'Vous n\'avez pas accès au parcours de cet élève.');
-        }
+    /** Livret de parcours (PDF) d'un enfant pour l'application mobile. */
+    public function livret(Request $request, $eleve_id, \App\Services\ParcoursService $parcours)
+    {
+        $eleve = $this->enfant($eleve_id);
 
-        $historique = $eleve->historique_classes;
-
-        return response()->json([
-            'eleve' => [
-                'id' => $eleve->id,
-                'nom_complet' => $eleve->nom_complet,
-                'matricule' => $eleve->matricule,
-                'photo' => $eleve->photo ? asset('storage/' . $eleve->photo) : null,
-            ],
-            'stats' => [
-                'nombre_annees' => $historique->count(),
-                'moyenne_globale' => round($eleve->moyenne_generale ?? 0, 2),
-                'total_bulletins' => $eleve->bulletins->count(),
-            ],
-            'historique' => $historique->map(function ($item) use ($eleve) {
-                $bulletinsAnnee = $eleve->bulletins
-                    ->where('annee_scolaire_id', $item['annee_scolaire']->id);
-
-                $bT1 = $bulletinsAnnee->first(fn ($b) => str_ends_with($b->periode, ' 1'));
-                $bT2 = $bulletinsAnnee->first(fn ($b) => str_ends_with($b->periode, ' 2'));
-                $bT3 = $bulletinsAnnee->first(fn ($b) => str_ends_with($b->periode, ' 3'));
-
-                $moyenneAnnuelle = $bulletinsAnnee->isNotEmpty()
-                    ? round($bulletinsAnnee->avg('moyenne_generale'), 2)
-                    : null;
-
-                return [
-                    'annee_scolaire' => [
-                        'id'  => $item['annee_scolaire']->id,
-                        'nom' => $item['annee_scolaire']->nom,
-                    ],
-                    'classe' => [
-                        'id'     => $item['classe']->id,
-                        'nom'    => $item['classe']->nom,
-                        'niveau' => $item['classe']->niveau,
-                    ],
-                    'date_inscription'  => $item['date_inscription']?->format('Y-m-d'),
-                    'statut'            => $item['statut'],
-                    'observation'       => $item['observation'],
-                    'est_redoublant'    => $item['est_redoublant'] ?? false,
-                    'moyenne_annuelle'  => $moyenneAnnuelle,
-                    'trimestres' => [
-                        'Trimestre 1' => $bT1 ? ['moyenne' => round($bT1->moyenne_generale, 2), 'rang' => $bT1->rang, 'effectif' => $bT1->effectif_classe] : null,
-                        'Trimestre 2' => $bT2 ? ['moyenne' => round($bT2->moyenne_generale, 2), 'rang' => $bT2->rang, 'effectif' => $bT2->effectif_classe] : null,
-                        'Trimestre 3' => $bT3 ? ['moyenne' => round($bT3->moyenne_generale, 2), 'rang' => $bT3->rang, 'effectif' => $bT3->effectif_classe] : null,
-                    ],
-                ];
-            }),
+        return response($parcours->pdfLivret($eleve)->output(), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="' . $parcours->nomLivret($eleve) . '"',
         ]);
     }
 
-    /**
-     * Export the child's success certificate as a PDF file for mobile.
-     */
-    public function certificat(Request $request, $eleve_id, $anneeScolaireId)
+    private function enfant($eleveId): Eleve
     {
         /** @var \App\Models\User $user */
         $user = Auth::user();
@@ -140,53 +85,30 @@ class EnfantsController extends Controller
             abort(403, 'Accès réservé aux parents.');
         }
 
-        $eleve = Eleve::find($eleve_id);
-        if (!$eleve) {
-            abort(404, 'Enfant non trouvé.');
-        }
+        $eleve = Eleve::find($eleveId) ?? abort(404, 'Enfant non trouvé.');
 
-        // Check relationship
-        $parentEleve = ParentEleve::query()->whereHas('user', fn($q) => $q->where('id', $user->id))->first();
+        $parentEleve = ParentEleve::query()->whereHas('user', fn ($q) => $q->where('id', $user->id))->first();
         if (!$parentEleve || !$parentEleve->eleves()->where('eleve_id', $eleve->id)->exists()) {
             abort(403, 'Vous n\'avez pas accès au parcours de cet élève.');
         }
 
-        $anneeScolaire = \App\Models\AnneeScolaire::findOrFail($anneeScolaireId);
+        return $eleve;
+    }
 
-        $inscription = \App\Models\Inscription::where('eleve_id', $eleve->id)
-            ->where('annee_scolaire_id', $anneeScolaire->id)
-            ->orderByDesc('statut') // l'inscription active d'abord
-            ->with('classe')
-            ->first();
+    /**
+     * Certificat de réussite (PDF) d'un enfant pour l'application mobile.
+     */
+    public function certificat(Request $request, $eleve_id, $anneeScolaireId, \App\Services\ParcoursService $parcours)
+    {
+        $donnees = $parcours->certificat($this->enfant($eleve_id), $anneeScolaireId);
 
-        if (!$inscription) {
-            return response()->json(['error' => 'Aucune inscription trouvée pour cette année scolaire.'], 404);
+        if (is_string($donnees)) {
+            return response()->json(['error' => $donnees], 400);
         }
 
-        $bulletinsAnnee = $eleve->bulletins->where('annee_scolaire_id', $anneeScolaire->id);
-        $moyenneAnnee = $bulletinsAnnee->isNotEmpty() ? round($bulletinsAnnee->avg('moyenne_generale'), 2) : null;
-
-        if ($moyenneAnnee === null || $moyenneAnnee < \App\Models\Etablissement::courant()->seuil_sur20) {
-            return response()->json(['error' => 'Le certificat n\'est pas disponible (moyenne insuffisante).'], 400);
-        }
-
-        $mention = 'Passable';
-        if ($moyenneAnnee >= 16) {
-            $mention = 'Très Bien';
-        } elseif ($moyenneAnnee >= 14) {
-            $mention = 'Bien';
-        } elseif ($moyenneAnnee >= 12) {
-            $mention = 'Assez Bien';
-        }
-
-        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('eleve.exports.certificat-pdf', compact('eleve', 'anneeScolaire', 'inscription', 'moyenneAnnee', 'mention'));
-        $pdf->setPaper('A4', 'landscape');
-
-        $filename = str_replace(['/', '\\'], '-', 'certificat_reussite_' . $eleve->matricule . '_' . $anneeScolaire->nom) . '.pdf';
-
-        return response($pdf->output(), 200, [
+        return response($parcours->pdfCertificat($donnees)->output(), 200, [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'inline; filename="' . $filename . '"',
+            'Content-Disposition' => 'inline; filename="' . $parcours->nomCertificat($donnees) . '"',
         ]);
     }
 }

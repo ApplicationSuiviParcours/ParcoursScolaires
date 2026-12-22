@@ -59,6 +59,19 @@ class Inscription extends Model
     /** Valeurs de statut considérées comme actives */
     public const STATUTS_ACTIFS = ['inscrit', 'active', '1'];
 
+    /** Décision de fin d'année, validée par l'école. */
+    public const DECISIONS = [
+        'admis' => 'Admis en classe supérieure',
+        'redouble' => 'Redouble',
+        'oriente' => 'Orienté',
+        'transfere' => 'Transféré',
+        'exclu' => 'Exclu',
+        'abandon' => 'Abandon',
+    ];
+
+    /** Décisions qui ferment la porte d'une réinscription dans l'école. */
+    public const DECISIONS_SANS_REINSCRIPTION = ['transfere', 'exclu'];
+
     protected $fillable = [
         'eleve_id',
         'classe_id',
@@ -72,7 +85,14 @@ class Inscription extends Model
     // 🔹 Ajout du cast pour que date_inscription soit un objet Carbon
     protected $casts = [
         'date_inscription' => 'datetime',
+        'decision_le' => 'datetime',
+        'est_redoublant' => 'boolean',
     ];
+
+    public function getDecisionLibelleAttribute(): ?string
+    {
+        return self::DECISIONS[$this->decision] ?? null;
+    }
 
     public function scopeActives(Builder $query): Builder
     {

@@ -50,6 +50,25 @@ class Reinscription extends Model
 
     protected static function booted(): void
     {
+        // La décision de fin d'année précédente guide la réinscription.
+        static::saving(function (Reinscription $reinscription) {
+            if ($reinscription->statut === 'annulee' || ($reinscription->exists && !$reinscription->isDirty(['eleve_id', 'annee_scolaire_id', 'statut']))) {
+                return;
+            }
+
+            $precedente = $reinscription->decisionPrecedente();
+
+            if ($precedente && in_array($precedente->decision, Inscription::DECISIONS_SANS_REINSCRIPTION, true)) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'eleve_id' => "Réinscription impossible : décision de fin d'année « {$precedente->decision_libelle} » ({$precedente->anneeScolaire?->nom}). Modifiez d'abord la décision si elle est erronée.",
+                ]);
+            }
+
+            if (!$reinscription->exists && !$reinscription->isDirty('est_redoublant')) {
+                $reinscription->est_redoublant = $precedente?->decision === 'redouble';
+            }
+        });
+
         static::saving(function (Reinscription $reinscription) {
             if (!Etablissement::courant()->bloquer_reinscription || !($annee = AnneeScolaire::find($reinscription->annee_scolaire_id))
                 || ($reinscription->exists && !$reinscription->isDirty(['eleve_id', 'annee_scolaire_id', 'statut'])) || $reinscription->statut === 'annulee') {
@@ -81,6 +100,7 @@ class Reinscription extends Model
 
     protected $casts = [
         'date_reinscription' => 'datetime',
+        'est_redoublant' => 'boolean',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];
@@ -90,6 +110,26 @@ class Reinscription extends Model
         'confirmee' => 'Confirmée',
         'annulee' => 'Annulée',
     ];
+
+    /** Dernière inscription décidée de l'élève, d'une année antérieure à celle de la réinscription. */
+    public function decisionPrecedente(): ?Inscription
+    {
+        $annee = AnneeScolaire::find($this->annee_scolaire_id);
+
+        if (!$annee || !$this->eleve_id) {
+            return null;
+        }
+
+        return Inscription::where('eleve_id', $this->eleve_id)
+            ->whereNotNull('decision')
+            ->join('annee_scolaires', 'annee_scolaires.id', '=', 'inscriptions.annee_scolaire_id')
+            ->where('annee_scolaires.date_debut', '<', $annee->date_debut)
+            ->orderByDesc('annee_scolaires.date_debut')
+            ->orderByDesc('inscriptions.id')
+            ->select('inscriptions.*')
+            ->with('anneeScolaire')
+            ->first();
+    }
 
     public function eleve(): BelongsTo
     {

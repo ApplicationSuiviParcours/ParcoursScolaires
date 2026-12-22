@@ -127,6 +127,12 @@ class Eleve extends Model
         return $this->hasMany(Inscription::class);
     }
 
+    /** Années faites dans d'autres établissements avant l'arrivée de l'élève. */
+    public function parcoursAnterieurs(): HasMany
+    {
+        return $this->hasMany(ParcoursAnterieur::class)->orderByDesc('annee');
+    }
+
     /**
      * Relation directe avec la classe via l'inscription active
      */
@@ -438,6 +444,8 @@ class Eleve extends Model
                             'date_inscription' => $inscription->date_inscription,
                             'statut' => $inscription->statut,
                             'observation' => $inscription->observation,
+                            'est_redoublant' => (bool) $inscription->est_redoublant,
+                            'decision' => $inscription->decision,
                         ];
                     });
     }

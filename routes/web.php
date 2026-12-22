@@ -211,6 +211,11 @@ Route::middleware(['auth', 'role:administrateur'])->group(function () {
     Route::get('/admin/eleves/{eleve}/profil-pdf', [EleveAdminController::class, 'exportProfilPdf'])->name('admin.eleves.exports.profil-pdf');
     Route::get('/admin/eleves/{eleve}/releve-notes-pdf', [EleveAdminController::class, 'exportReleveNotesPdf'])->name('admin.eleves.releve-notes-pdf');
     Route::get('/admin/eleves/{eleve}/certificat', [EleveAdminController::class, 'exportCertificatPdf'])->name('admin.eleves.certificat');
+    Route::get('/admin/eleves/{eleve}/livret', [\App\Http\Controllers\Admin\ParcoursController::class, 'livret'])->name('admin.eleves.livret');
+    Route::post('/admin/eleves/{eleve}/anterieurs', [\App\Http\Controllers\Admin\ParcoursController::class, 'ajouterAnterieur'])->name('admin.eleves.anterieurs.store');
+    Route::delete('/admin/eleves/{eleve}/anterieurs/{anterieur}', [\App\Http\Controllers\Admin\ParcoursController::class, 'retirerAnterieur'])->whereNumber('anterieur')->name('admin.eleves.anterieurs.destroy');
+    Route::get('/admin/decisions', [\App\Http\Controllers\Admin\ParcoursController::class, 'decisions'])->name('admin.decisions.index');
+    Route::post('/admin/decisions', [\App\Http\Controllers\Admin\ParcoursController::class, 'enregistrerDecisions'])->name('admin.decisions.store');
 
     // Enseignants routes
     Route::get('/admin/enseignants', [EnseignantAdminController::class, 'index'])->name('admin.enseignants.index');
@@ -451,6 +456,7 @@ Route::middleware(['auth', 'role:eleve'])->group(function () {
     Route::get('/eleve/emploi-du-temps/export-pdf', [EleveController::class, 'exportEmploiDuTempsPdf'])->name('eleve.emploi-du-temps.exportPdf');
     Route::get('/eleve/emploi-du-temps/imprimer', [EleveController::class, 'imprimerEmploiDuTemps'])->name('eleve.emploi-du-temps.imprimer');
     Route::get('/eleve/mon-parcours', [EleveController::class, 'monParcours'])->name('eleve.parcours');
+    Route::get('/eleve/mon-parcours/livret', [EleveController::class, 'livret'])->name('eleve.livret');
     // Route certificat supprimée : seul l'administrateur peut télécharger le certificat de réussite
 });
 
@@ -491,6 +497,7 @@ Route::middleware(['auth', 'role:parent', 'enfant.du.parent'])->group(function (
     // Parcours de l'enfant
     Route::get('/parent/enfant/{eleve}/parcours', [App\Http\Controllers\Parent\EnfantsController::class, 'parcoursEnfant'])->name('parent.enfant.parcours');
     Route::get('/parent/enfant/{eleve}/parcours/{annee_scolaire_id}/certificat', [App\Http\Controllers\Parent\EnfantsController::class, 'exportCertificatEnfantPdf'])->name('parent.enfant.certificat');
+    Route::get('/parent/enfant/{eleve}/parcours/livret', [App\Http\Controllers\Parent\EnfantsController::class, 'livret'])->name('parent.enfant.livret');
 });
 
 // Recherche globale : réservée à l'administration (données de tous les élèves)

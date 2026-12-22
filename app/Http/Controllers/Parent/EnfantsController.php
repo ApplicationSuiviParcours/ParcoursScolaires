@@ -119,86 +119,40 @@ class EnfantsController extends Controller
         return view('parent.enfants', compact('enfants', 'statsGlobales'));
     }
 
-    /**
-     * Affiche le parcours complet d'un enfant spécifique pour le parent
-     */
-    public function parcoursEnfant(Eleve $eleve)
+    public function parcoursEnfant(Eleve $eleve, \App\Services\ParcoursService $parcours)
     {
-        /** @var \App\Models\User $user */
-        $user = Auth::user();
-        
-        // Vérifier que c'est bien l'enfant du parent
-        $parent = $user->parentEleve;
-        if (!$parent || !$parent->eleves()->where('eleve_id', $eleve->id)->exists()) {
-            abort(403, 'Vous n\'êtes pas autorisé à consulter le parcours de cet élève.');
-        }
+        $this->verifierEnfant($eleve);
 
-        // Charger l'historique via l'attribut du modèle
-        $historique = $eleve->historique_classes;
-
-        // Calculer quelques statistiques globales pour le parcours
-        $statsParcours = [
-            'nombre_annees' => $historique->count(),
-            'premiere_annee' => $historique->last()['annee_scolaire']->nom ?? 'N/A',
-            'derniere_annee' => $historique->first()['annee_scolaire']->nom ?? 'N/A',
-            'moyenne_globale' => $eleve->moyenne_generale,
-            'total_bulletins' => $eleve->bulletins->count(),
-        ];
-
-        return view('parent.enfant-parcours', compact('eleve', 'historique', 'statsParcours'));
+        return view('parcours.page', ['eleve' => $eleve, 'espace' => 'parent'] + $parcours->pour($eleve));
     }
 
-    /**
-     * Exporter le certificat de réussite d'un enfant au format PDF pour les parents
-     */
-    public function exportCertificatEnfantPdf(Eleve $eleve, $anneeScolaireId)
+    /** Livret de parcours de l'enfant (PDF). */
+    public function livret(Eleve $eleve, \App\Services\ParcoursService $parcours)
     {
-        /** @var \App\Models\User $user */
-        $user = Auth::user();
-        $parent = $user->parentEleve;
+        $this->verifierEnfant($eleve);
+
+        return $parcours->pdfLivret($eleve)->download($parcours->nomLivret($eleve));
+    }
+
+    private function verifierEnfant(Eleve $eleve): void
+    {
+        $parent = Auth::user()?->parentEleve;
 
         if (!$parent || !$parent->eleves()->where('eleve_id', $eleve->id)->exists()) {
             abort(403, 'Vous n\'êtes pas autorisé à consulter le parcours de cet élève.');
         }
+    }
 
-        $anneeScolaire = \App\Models\AnneeScolaire::findOrFail($anneeScolaireId);
+    public function exportCertificatEnfantPdf(Eleve $eleve, $anneeScolaireId, \App\Services\ParcoursService $parcours)
+    {
+        $this->verifierEnfant($eleve);
 
-        // Récupérer l'inscription de l'élève pour cette année scolaire
-        $inscription = \App\Models\Inscription::where('eleve_id', $eleve->id)
-            ->where('annee_scolaire_id', $anneeScolaire->id)
-            ->orderByDesc('statut') // l'inscription active d'abord
-            ->with('classe')
-            ->first();
+        $donnees = $parcours->certificat($eleve, $anneeScolaireId);
 
-        if (!$inscription) {
-            return redirect()->back()
-                ->with('error', 'Aucune inscription trouvée pour l\'année scolaire demandée.');
+        if (is_string($donnees)) {
+            return redirect()->back()->with('error', $donnees);
         }
 
-        // Récupérer les bulletins de cette année scolaire
-        $bulletinsAnnee = $eleve->bulletins->where('annee_scolaire_id', $anneeScolaire->id);
-        $moyenneAnnee = $bulletinsAnnee->isNotEmpty() ? round($bulletinsAnnee->avg('moyenne_generale'), 2) : null;
-
-        if ($moyenneAnnee === null || $moyenneAnnee < \App\Models\Etablissement::courant()->seuil_sur20) {
-            return redirect()->back()
-                ->with('error', 'Le certificat de réussite n\'est pas disponible car la moyenne annuelle est insuffisante ou non calculée.');
-        }
-
-        // Calculer la mention
-        $mention = 'Passable';
-        if ($moyenneAnnee >= 16) {
-            $mention = 'Très Bien';
-        } elseif ($moyenneAnnee >= 14) {
-            $mention = 'Bien';
-        } elseif ($moyenneAnnee >= 12) {
-            $mention = 'Assez Bien';
-        }
-
-        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('eleve.exports.certificat-pdf', compact('eleve', 'anneeScolaire', 'inscription', 'moyenneAnnee', 'mention'));
-        $pdf->setPaper('A4', 'landscape');
-
-        $filename = str_replace(['/', '\\'], '-', 'certificat_reussite_' . $eleve->matricule . '_' . $anneeScolaire->nom) . '.pdf';
-
-        return $pdf->download($filename);
+        return $parcours->pdfCertificat($donnees)->download($parcours->nomCertificat($donnees));
     }
 }
