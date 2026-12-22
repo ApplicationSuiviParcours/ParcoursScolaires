@@ -152,6 +152,20 @@ class User extends Authenticatable
         return $this->etablissement_id === null && $this->hasRole('super_admin');
     }
 
+    /** Rôles qui travaillent sur le site web. L'élève et le parent utilisent l'application mobile. */
+    public const ROLES_WEB = ['administrateur', 'comptable', 'enseignant'];
+
+    public function accesWeb(): bool
+    {
+        return $this->estSuperAdmin() || $this->hasAnyRole(self::ROLES_WEB);
+    }
+
+    /** Élève ou parent sans rôle du personnel : son espace est dans l'application mobile. */
+    public function reserveAuMobile(): bool
+    {
+        return !$this->accesWeb() && $this->hasAnyRole(['eleve', 'parent']);
+    }
+
     public function isComptable(): bool
     {
         return $this->hasRole('comptable');

@@ -6,9 +6,7 @@ use App\Http\Controllers\Admin\MonEtablissementController;
 use App\Http\Controllers\AvatarController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\EleveController;
 use App\Http\Controllers\EnseignantController;
-use App\Http\Controllers\ParentController;
 use App\Http\Controllers\ClasseController;
 use App\Http\Controllers\Plateforme\CompteController;
 use App\Http\Controllers\Plateforme\EtablissementController as PlateformeEtablissementController;
@@ -442,63 +440,9 @@ Route::middleware(['auth', 'role:administrateur'])->group(function () {
 });
 
 // ============================================
-// ROUTES ÉLÈVE
+// ÉLÈVES ET PARENTS : application mobile seulement (voir ReserverWebAuPersonnel)
 // ============================================
-Route::middleware(['auth', 'role:eleve'])->group(function () {
-    Route::get('/eleve/dashboard', [EleveController::class, 'dashboard'])->name('eleve.dashboard');
-    Route::get('/eleve/cours', [\App\Http\Controllers\CoursController::class, 'eleve'])->name('eleve.cours');
-    Route::get('/eleve/paiements', [SituationFinanciereController::class, 'eleve'])->name('eleve.paiements');
-    Route::get('/eleve/paiements/{paiement}/recu', [SituationFinanciereController::class, 'recuEleve'])->whereNumber('paiement')->name('eleve.recu');
-    Route::get('/eleve/mes-notes', [EleveController::class, 'mesNotes'])->name('eleve.notes');
-    Route::get('/eleve/mes-absences', [EleveController::class, 'mesAbsences'])->name('eleve.absences');
-    Route::get('/eleve/mon-bulletin', [EleveController::class, 'monBulletin'])->name('eleve.bulletin');
-    Route::get('/eleve/emploi-du-temps', [EleveController::class, 'emploiDuTemps'])->name('eleve.emploi-du-temps');
-    Route::get('/eleve/emploi-du-temps/export-pdf', [EleveController::class, 'exportEmploiDuTempsPdf'])->name('eleve.emploi-du-temps.exportPdf');
-    Route::get('/eleve/emploi-du-temps/imprimer', [EleveController::class, 'imprimerEmploiDuTemps'])->name('eleve.emploi-du-temps.imprimer');
-    Route::get('/eleve/mon-parcours', [EleveController::class, 'monParcours'])->name('eleve.parcours');
-    Route::get('/eleve/mon-parcours/livret', [EleveController::class, 'livret'])->name('eleve.livret');
-    // Route certificat supprimée : seul l'administrateur peut télécharger le certificat de réussite
-});
-
-// ============================================
-// ROUTES PARENT
-// ============================================
-Route::middleware(['auth', 'role:parent', 'enfant.du.parent'])->group(function () {
-    // Dashboard - remplacé par le nouveau contrôleur
-    Route::get('/parent/dashboard', [App\Http\Controllers\Parent\DashboardController::class, 'index'])->name('parent.dashboard');
-
-    // Mes enfants - gardé avec l'ancien contrôleur
-    // Route::get('/parent/mes-enfants', [ParentController::class, 'mesEnfants'])->name('parent.enfants');
-    Route::get('parent/mes-enfants', [App\Http\Controllers\Parent\EnfantsController::class, 'mesEnfants'])->name('parent.enfants');
-
-    // Notes d'un enfant - remplacé par le nouveau contrôleur
-    Route::get('/parent/enfant/{eleve}/cours', [\App\Http\Controllers\CoursController::class, 'enfant'])->name('parent.enfant.cours');
-    Route::get('/parent/enfant/{eleve}/paiements', [SituationFinanciereController::class, 'enfant'])->name('parent.enfant.paiements');
-    Route::get('/parent/enfant/{eleve}/paiements/{paiement}/recu', [SituationFinanciereController::class, 'recuEnfant'])->whereNumber('paiement')->name('parent.enfant.recu');
-    Route::get('/parent/enfant/{eleve}/notes', [App\Http\Controllers\Parent\NoteController::class, 'index'])->name('parent.enfant.notes');
-
-    // Absences d'un enfant - remplacé par le nouveau contrôleur
-    Route::get('/parent/enfant/{eleve}/absences', [App\Http\Controllers\Parent\AbsenceController::class, 'index'])->name('parent.enfant.absences');
-
-    // Justification d'absence - remplacé par le nouveau contrôleur
-    Route::post('/parent/absence/{absence}/justifier', [App\Http\Controllers\Parent\AbsenceController::class, 'justifier'])->name('parent.justifier-absence');
-
-    // Bulletins d'un enfant - remplacé par le nouveau contrôleur
-    Route::get('/parent/enfant/{eleve}/bulletins', [App\Http\Controllers\Parent\BulletinController::class, 'index'])->name('parent.enfant.bulletin');
-    Route::get('/parent/enfant/{eleve}/bulletin/{bulletin}', [App\Http\Controllers\Parent\BulletinController::class, 'show'])->name('parent.enfant.bulletin.detail');
-    Route::get('/parent/enfant/{eleve}/bulletin/{bulletin}/telecharger', [App\Http\Controllers\Parent\BulletinController::class, 'telecharger'])->name('parent.telecharger-bulletin');
-    Route::get('/parent/enfant/{eleve}/bulletin/{bulletin}/imprimer', [App\Http\Controllers\Parent\BulletinController::class, 'imprimer'])->name('parent.imprimer-bulletin');
-
-    // Emploi du temps - gardé avec l'ancien contrôleur
-    Route::get('/parent/enfant/{eleve}/emploi-du-temps', [ParentController::class, 'emploiDuTempsEnfant'])->name('parent.enfant.emploi-du-temps');
-    Route::get('/parent/enfant/{eleve}/emploi-du-temps/export-pdf', [ParentController::class, 'exportEmploiDuTempsPdf'])->name('parent.enfant.emploi-du-temps.exportPdf');
-    Route::get('/parent/enfant/{eleve}/emploi-du-temps/imprimer', [ParentController::class, 'imprimerEmploiDuTemps'])->name('parent.enfant.emploi-du-temps.imprimer');
-
-    // Parcours de l'enfant
-    Route::get('/parent/enfant/{eleve}/parcours', [App\Http\Controllers\Parent\EnfantsController::class, 'parcoursEnfant'])->name('parent.enfant.parcours');
-    Route::get('/parent/enfant/{eleve}/parcours/{annee_scolaire_id}/certificat', [App\Http\Controllers\Parent\EnfantsController::class, 'exportCertificatEnfantPdf'])->name('parent.enfant.certificat');
-    Route::get('/parent/enfant/{eleve}/parcours/livret', [App\Http\Controllers\Parent\EnfantsController::class, 'livret'])->name('parent.enfant.livret');
-});
+Route::view('/application-mobile', 'auth.application-mobile')->name('application-mobile');
 
 // Recherche globale : réservée à l'administration (données de tous les élèves)
 Route::middleware(['auth', 'role:administrateur'])->group(function () {

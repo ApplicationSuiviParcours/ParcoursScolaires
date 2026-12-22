@@ -62,12 +62,9 @@ class RouteServiceProvider extends ServiceProvider
             return route('enseignant.dashboard'); // Changé de enseignant.classes à enseignant.dashboard
         }
 
-        if ($user->hasRole('eleve')) {
-            return route('eleve.dashboard'); // Changé de eleve.notes à eleve.dashboard
-        }
-
-        if ($user->hasRole('parent')) {
-            return route('parent.dashboard'); // ✅ Correct
+        // Élèves et parents : application mobile
+        if ($user->hasAnyRole(['eleve', 'parent'])) {
+            return route('application-mobile');
         }
 
         return self::HOME;

@@ -449,26 +449,8 @@ class BulletinController extends Controller
     /**
      * Imprimer un bulletin
      */
-    /**
-     * Imprimer un bulletin
-     */
-    public function print(Bulletin $bulletin)
+    public function print(Bulletin $bulletin, \App\Services\BulletinDocument $document)
     {
-        // Charger les relations de base
-        $bulletin->load(['eleve', 'classe', 'anneeScolaire']);
-
-        $resultat = $this->calcul->pourBulletin($bulletin);
-        $notesParMatiere = $resultat['matieres'];
-        $totalPoints = $resultat['total_points'];
-        $totalCoeffs = $resultat['total_coefficients'];
-        $moyenneGenerale = $bulletin->moyenne_generale ?? $resultat['moyenne'] ?? 0;
-
-        return view('admin.bulletins.print', compact(
-            'bulletin', 
-            'notesParMatiere', 
-            'moyenneGenerale', 
-            'totalPoints', 
-            'totalCoeffs'
-        ));
+        return view('admin.bulletins.print', $document->donnees($bulletin));
     }
 }

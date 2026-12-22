@@ -193,16 +193,32 @@ class ParcoursTest extends TestCase
         $this->assertSame(0, ParcoursAnterieur::count());
     }
 
-    public function test_eleve_et_parent_voient_le_parcours_et_le_livret(): void
+    public function test_le_site_est_ferme_aux_eleves_et_parents_qui_utilisent_le_mobile(): void
     {
         $this->decider('admis', 'Félicitations');
 
-        $this->actingAs($this->compteEleve)->get(route('eleve.parcours'))->assertOk()->assertSee('Admis en classe supérieure')->assertSee('Félicitations');
-        $this->actingAs($this->compteEleve)->get(route('eleve.livret'))->assertOk()->assertHeader('content-type', 'application/pdf');
+        // Connexion refusée sur le site, avec le chemin vers l'application
+        $this->app['auth']->forgetGuards();
+        $this->post('/login', ['credential' => 'ELV-1', 'password' => 'password', 'role' => 'user'])
+            ->assertSessionHasErrors(['credential' => \App\Http\Middleware\ReserverWebAuPersonnel::MESSAGE]);
+        $this->assertGuest();
 
-        $this->actingAs($this->compteParent)->get(route('parent.enfant.parcours', $this->eleve))->assertOk()->assertSee('Certificat de réussite');
-        $this->actingAs($this->compteParent)->get(route('parent.enfant.livret', $this->eleve))->assertOk();
-        $this->actingAs($this->compteParent)->get(route('parent.enfant.certificat', [$this->eleve, $this->passee->id]))->assertOk();
+        // Une session déjà ouverte est fermée et dirigée vers l'application
+        foreach ([$this->compteEleve, $this->compteParent] as $compte) {
+            $this->actingAs($compte)->get('/dashboard')->assertRedirect(route('application-mobile'));
+            $this->assertGuest();
+        }
+        $this->get(route('application-mobile'))->assertOk()->assertSee("utilisez l'application mobile", false);
+
+        // Le personnel garde le site
+        $this->actingAs($this->admin)->get(route('admin.eleves.parcours', $this->eleve))->assertOk()->assertSee('Félicitations');
+
+        // Dans l'application : parcours, livret et certificat
+        Sanctum::actingAs($this->compteEleve);
+        $this->getJson('/api/eleve/parcours')->assertOk()->assertJsonPath('historique.0.decision_motif', 'Félicitations');
+        $this->get('/api/eleve/parcours/livret')->assertOk()->assertHeader('content-type', 'application/pdf');
+        Sanctum::actingAs($this->compteParent);
+        $this->get("/api/parent/eleve/{$this->eleve->id}/parcours/{$this->passee->id}/certificat")->assertOk()->assertHeader('content-type', 'application/pdf');
     }
 
     public function test_api_mobile_garde_les_anciennes_cles_et_ajoute_la_decision(): void

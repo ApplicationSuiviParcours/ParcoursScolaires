@@ -320,7 +320,7 @@ class InscriptionsEtImportTest extends TestCase
         $this->get('/admin/absences')->assertOk()->assertSee('Matière non précisée');
         $this->get('/admin/eleve-parents/export/pdf')->assertOk();
 
-        $this->actingAs($parent)->get("/parent/enfant/{$eleve->id}/parcours/{$this->annee->id}/certificat")->assertOk();
+        $this->actingAs($parent, 'sanctum')->get("/api/parent/eleve/{$eleve->id}/parcours/{$this->annee->id}/certificat")->assertOk();
         $this->actingAs($parent, 'sanctum')->getJson('/api/parent/enfants')->assertOk()->assertJsonPath('stats.total_enfants', 1);
     }
 }

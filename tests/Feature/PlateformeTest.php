@@ -72,7 +72,11 @@ class PlateformeTest extends TestCase
         $url = '/plateforme/etablissements';
         $this->get($url)->assertRedirect('/login');
 
-        foreach (['administrateur', 'enseignant', 'eleve', 'parent', 'comptable'] as $role) {
+        foreach (['eleve', 'parent'] as $role) {
+            $this->actingAs($this->compte($role, $this->principal))->get($url)->assertRedirect(route('application-mobile'));
+        }
+
+        foreach (['administrateur', 'enseignant', 'comptable'] as $role) {
             $this->actingAs($this->compte($role, $this->principal));
             $this->get($url)->assertForbidden();
             $this->post($url, ['nom' => 'x', 'type' => 'lycee', 'prefixe_matricule' => 'XX'])->assertForbidden();

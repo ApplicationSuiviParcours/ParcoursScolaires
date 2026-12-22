@@ -122,6 +122,16 @@ class CoursTest extends TestCase
         return $this->actingAs($par ?? $this->prof)->post(route('enseignant.cours.store'), $this->donnees($plus));
     }
 
+    /** L'élève et le parent ouvrent les cours dans l'application mobile. */
+    private function fichierMobile(User $user, int $cours, bool $telecharger = false)
+    {
+        Sanctum::actingAs($user);
+        $reponse = $this->get("/api/cours/$cours/fichier" . ($telecharger ? '?telecharger=1' : ''));
+        $this->app['auth']->shouldUse('web');
+
+        return $reponse;
+    }
+
     private function dernier(): Cours
     {
         return Cours::withoutGlobalScopes()->latest('id')->firstOrFail();
@@ -138,17 +148,20 @@ class CoursTest extends TestCase
         // Notification à la seule classe concernée
         $this->assertSame([$this->eleveA->id], Notification::query()->where('title', 'Nouveau cours en Maths')->pluck('user_id')->all());
 
-        $this->actingAs($this->eleveA)->get(route('eleve.cours'))->assertOk()->assertSee('Les fractions')->assertSee('Nombres');
-        $this->get(route('cours.fichier', $cours->id))->assertOk()->assertHeader('content-type', 'application/pdf');
-        $this->assertStringContainsString('attachment', $this->get(route('cours.fichier', [$cours->id, 'telecharger' => 1]))->headers->get('content-disposition'));
+        Sanctum::actingAs($this->eleveA);
+        $this->getJson('/api/eleve/cours')->assertOk()->assertSee('Les fractions')->assertSee('Nombres');
+        $this->fichierMobile($this->eleveA, $cours->id)->assertOk()->assertHeader('content-type', 'application/pdf');
+        $this->assertStringContainsString('attachment', $this->fichierMobile($this->eleveA, $cours->id, true)->headers->get('content-disposition'));
         $this->assertSame(2, CoursConsultation::count());
 
-        $this->actingAs($this->eleveB)->get(route('eleve.cours'))->assertOk()->assertDontSee('Les fractions');
-        $this->get(route('cours.fichier', $cours->id))->assertNotFound();
+        Sanctum::actingAs($this->eleveB);
+        $this->getJson('/api/eleve/cours')->assertOk()->assertDontSee('Les fractions');
+        $this->fichierMobile($this->eleveB, $cours->id)->assertNotFound();
 
-        $this->actingAs($parent = $this->parentDe($this->eleveA))->get(route('parent.enfant.cours', $this->eleveA->eleve))->assertOk()->assertSee('Les fractions');
-        $this->get(route('cours.fichier', $cours->id))->assertOk();
-        $this->actingAs($this->parentDe($this->eleveB))->get(route('cours.fichier', $cours->id))->assertNotFound();
+        Sanctum::actingAs($parent = $this->parentDe($this->eleveA));
+        $this->getJson("/api/parent/eleve/{$this->eleveA->eleve->id}/cours")->assertOk()->assertSee('Les fractions');
+        $this->fichierMobile($parent, $cours->id)->assertOk();
+        $this->fichierMobile($this->parentDe($this->eleveB), $cours->id)->assertNotFound();
         $this->actingAs($this->compte('comptable'))->get(route('cours.fichier', $cours->id))->assertNotFound();
 
         $this->actingAs($this->prof)->get(route('enseignant.cours.show', $cours))->assertOk()->assertSee('1 élève(s) sur 1')->assertSee('2 lecture(s)');
@@ -192,14 +205,14 @@ class CoursTest extends TestCase
         $this->travelTo('2026-12-20 10:00:00');
         $this->deposer(['action' => 'brouillon']);
         $cours = $this->dernier();
-        $this->actingAs($this->eleveA)->get(route('cours.fichier', $cours->id))->assertNotFound();
+        $this->fichierMobile($this->eleveA, $cours->id)->assertNotFound();
 
         $this->actingAs($this->prof)->put(route('enseignant.cours.update', $cours), ['fichier' => null, 'action' => 'programmer'] + $this->donnees())->assertSessionHasErrors('publie_le');
         $this->put(route('enseignant.cours.update', $cours), ['fichier' => null, 'action' => 'programmer', 'publie_le' => '2026-12-21T08:00'] + $this->donnees())->assertSessionHasNoErrors();
         $this->assertSame('programme', $cours->fresh()->etat);
         $this->artisan('cours:notifier');
         $this->assertSame(0, Notification::count());
-        $this->actingAs($this->eleveA)->get(route('cours.fichier', $cours->id))->assertNotFound();
+        $this->fichierMobile($this->eleveA, $cours->id)->assertNotFound();
 
         $this->travelTo('2026-12-21 08:01:00');
         $this->artisan('cours:notifier');
@@ -257,7 +270,7 @@ class CoursTest extends TestCase
         $this->assertCount(2, Storage::disk('cours')->allFiles());
 
         // L'élève n'a plus accès aux cours de l'année passée
-        $this->actingAs($this->eleveA)->get(route('cours.fichier', $cours->id))->assertNotFound();
+        $this->fichierMobile($this->eleveA, $cours->id)->assertNotFound();
     }
 
     public function test_l_administration_masque_un_cours(): void
@@ -270,7 +283,7 @@ class CoursTest extends TestCase
         $this->actingAs($admin)->get(route('admin.cours.index'))->assertOk()->assertSee('Les fractions');
         $this->patch(route('admin.cours.masquer', $cours))->assertSessionHasErrors('motif');
         $this->patch(route('admin.cours.masquer', $cours), ['motif' => 'Erreur de classe']);
-        $this->actingAs($this->eleveA)->get(route('cours.fichier', $cours->id))->assertNotFound();
+        $this->fichierMobile($this->eleveA, $cours->id)->assertNotFound();
         $this->assertSame(1, Notification::query()->where('user_id', $this->prof->id)->count());
 
         // L'enseignant ne peut pas lever le masquage en republiant
@@ -278,7 +291,7 @@ class CoursTest extends TestCase
         $this->assertSame('masque', $cours->fresh()->etat);
 
         $this->actingAs($admin)->patch(route('admin.cours.masquer', $cours));
-        $this->actingAs($this->eleveA)->get(route('cours.fichier', $cours->id))->assertOk();
+        $this->fichierMobile($this->eleveA, $cours->id)->assertOk();
         $this->actingAs($admin)->put(route('admin.cours.reglages'), ['cours_notifier_parents' => 1]);
         $parent = $this->parentDe($this->eleveA);
         $this->deposer(['titre' => 'Deux']);
@@ -294,9 +307,10 @@ class CoursTest extends TestCase
         $this->monde($autre, 'Z');
         $adminB = app(EtablissementCourant::class)->pour($autre, fn () => $this->compte('administrateur'));
 
-        foreach ([$adminB, $this->prof, $this->eleveA] as $user) {
+        foreach ([$adminB, $this->prof] as $user) {
             $this->actingAs($user)->get(route('cours.fichier', $cours->id))->assertNotFound();
         }
+        $this->fichierMobile($this->eleveA, $cours->id)->assertNotFound();
         $this->actingAs($adminB)->get(route('admin.cours.index'))->assertDontSee('Les fractions');
         $this->patch(route('admin.cours.masquer', $cours), ['motif' => 'Intrusion'])->assertNotFound();
         $this->deposer(['matiere_id' => $matiereA->id])->assertSessionHasErrors('matiere_id');

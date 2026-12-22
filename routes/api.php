@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\AuthController;
 
 // Public routes
 Route::post('/login', [AuthController::class, 'login']);
+Route::post('/mot-de-passe-oublie', [AuthController::class, 'motDePasseOublie'])->middleware('throttle:5,1');
 
 Route::middleware(['auth:sanctum', 'mot-de-passe.definitif'])->group(function () {
     Route::get('/user', [AuthController::class, 'user']);
@@ -39,6 +40,7 @@ Route::middleware(['auth:sanctum', 'mot-de-passe.definitif'])->group(function ()
         Route::prefix('eleve/{eleve_id}')->group(function () {
             Route::get('/bulletins', [\App\Http\Controllers\Api\Parent\BulletinController::class, 'index']);
             Route::get('/bulletins/{bulletin_id}', [\App\Http\Controllers\Api\Parent\BulletinController::class, 'show']);
+            Route::get('/bulletins/{bulletin_id}/pdf', [\App\Http\Controllers\Api\Parent\BulletinController::class, 'pdf'])->whereNumber('bulletin_id');
             Route::get('/notes', [\App\Http\Controllers\Api\Parent\NoteController::class, 'index']);
             Route::get('/absences', [\App\Http\Controllers\Api\Parent\AbsenceController::class, 'index']);
             Route::post('/absences/{absence_id}/justifier', [\App\Http\Controllers\Api\Parent\AbsenceController::class, 'justifier']);
@@ -61,6 +63,7 @@ Route::middleware(['auth:sanctum', 'mot-de-passe.definitif'])->group(function ()
         Route::get('/absences', [\App\Http\Controllers\Api\Eleve\AbsenceController::class, 'index']);
         Route::get('/bulletins', [\App\Http\Controllers\Api\Eleve\BulletinController::class, 'index']);
         Route::get('/bulletins/{bulletin_id}', [\App\Http\Controllers\Api\Eleve\BulletinController::class, 'show']);
+        Route::get('/bulletins/{bulletin_id}/pdf', [\App\Http\Controllers\Api\Eleve\BulletinController::class, 'pdf'])->whereNumber('bulletin_id');
         Route::get('/cours', [\App\Http\Controllers\CoursController::class, 'apiEleve']);
         Route::get('/paiements', [\App\Http\Controllers\SituationFinanciereController::class, 'apiEleve']);
         Route::get('/paiements/{paiement}/recu', [\App\Http\Controllers\SituationFinanciereController::class, 'recuEleve'])->whereNumber('paiement');

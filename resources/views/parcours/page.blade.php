@@ -1,18 +1,14 @@
 {{--
-    Parcours scolaire, commun à l'administration, à l'élève et au parent.
-    Reçoit : $eleve, $ecole, $seuil, $etapes, $stats, $espace (admin|eleve|parent).
+    Parcours scolaire, page de l'administration. Élèves et parents le voient dans l'application mobile.
+    Reçoit : $eleve, $ecole, $seuil, $etapes, $stats.
 --}}
 @extends('layouts.app')
 
 @section('title', 'Parcours scolaire')
 
 @php
-    $admin = $espace === 'admin';
-    $lienLivret = match ($espace) {
-        'admin' => route('admin.eleves.livret', $eleve),
-        'parent' => route('parent.enfant.livret', $eleve),
-        default => route('eleve.livret'),
-    };
+    $admin = true;
+    $lienLivret = route('admin.eleves.livret', $eleve);
     $couleurDecision = fn (array $e) => match (true) {
         $e['decision'] === 'admis' => 'bg-green-100 text-green-800',
         in_array($e['decision'], ['redouble', 'abandon'], true) => 'bg-amber-100 text-amber-800',
@@ -27,7 +23,7 @@
 @section('header')
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <h2 class="text-lg sm:text-xl font-semibold leading-tight text-gray-800">
-            Parcours scolaire{{ $espace === 'eleve' ? '' : ' de ' . $eleve->nom_complet }}
+            Parcours scolaire de {{ $eleve->nom_complet }}
         </h2>
         <div class="flex flex-wrap gap-2">
             <a href="{{ $lienLivret }}" class="inline-flex items-center px-3 py-2 bg-blue-900 rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-blue-800">
@@ -160,8 +156,6 @@
                         @endif
                         @if($e['certificat'] && $admin)
                             <a href="{{ route('admin.eleves.certificat', ['eleve' => $eleve->id, 'annee_scolaire_id' => $e['annee_id']]) }}" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-amber-600 text-white hover:bg-amber-700">Certificat de réussite</a>
-                        @elseif($e['certificat'] && $espace === 'parent')
-                            <a href="{{ route('parent.enfant.certificat', [$eleve, $e['annee_id']]) }}" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-amber-600 text-white hover:bg-amber-700">Certificat de réussite</a>
                         @endif
                         @if($admin && !$e['interne'])
                             <form method="POST" action="{{ route('admin.eleves.anterieurs.destroy', [$eleve, $e['id']]) }}" onsubmit="return confirm('Retirer cette année du parcours ?')">

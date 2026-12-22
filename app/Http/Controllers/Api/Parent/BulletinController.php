@@ -41,7 +41,8 @@ class BulletinController extends Controller
                 'total' => Bulletin::query()->where('eleve_id', $eleve_id)->count(),
                 'moyenne_globale' => round(Bulletin::query()->where('eleve_id', $eleve_id)->avg('moyenne_generale') ?? 0, 2),
             ],
-            'filters' => ['periodes' => $periodes, 'annees' => $annees]
+            'filters' => ['periodes' => $periodes, 'annees' => $annees],
+            'blocage' => Bulletin::messageBlocage((int) $eleve_id),
         ]);
     }
 
@@ -108,5 +109,18 @@ class BulletinController extends Controller
         if ($moyenne >= 12) return 'Bien';
         if ($moyenne >= 10) return 'Passable';
         return 'Insuffisant';
+    }
+
+    /** Bulletin officiel de l'enfant en PDF, pour l'application mobile. */
+    public function pdf($eleve_id, $bulletin_id, \App\Services\BulletinDocument $document)
+    {
+        /** @var \App\Models\User $user */
+        $user = Auth::user();
+        if (!$user || !$user->isParent()) abort(403);
+
+        $bulletin = Bulletin::query()->findOrFail($bulletin_id);
+        if ($bulletin->eleve_id != $eleve_id) abort(404);
+
+        return $document->reponsePdf($bulletin);
     }
 }

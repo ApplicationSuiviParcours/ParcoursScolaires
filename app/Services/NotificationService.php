@@ -80,7 +80,7 @@ class NotificationService
                 'message' => "Une absence de {$eleve->prenom} {$eleve->nom} a été enregistrée le {$date} en {$matiere}."
                            . ($absence->justifiee ? ' (Justifiée)' : ' (Non justifiée)'),
                 'icon'    => 'warning',
-                'link'    => route('parent.enfant.absences', $eleve->id),
+                'link'    => "/parent/enfant/{$eleve->id}/absences",
             ]);
             $count++;
         }
@@ -117,7 +117,7 @@ class NotificationService
                 'message' => "Le bulletin de {$eleve->prenom} {$eleve->nom} pour le {$periode} est disponible."
                            . " Moyenne : {$moyenne}/20 — {$mention}.",
                 'icon'    => 'bulletin',
-                'link'    => route('parent.enfant.bulletin', $eleve->id),
+                'link'    => "/parent/enfant/{$eleve->id}/bulletins",
             ]);
             $count++;
         }

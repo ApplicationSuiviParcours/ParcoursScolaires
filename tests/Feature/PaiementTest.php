@@ -291,7 +291,10 @@ class PaiementTest extends TestCase
         foreach (['enseignant', 'eleve', 'parent'] as $role) {
             $user = $this->compte($role);
             foreach ($urls as $url) {
-                $this->actingAs($user)->get($url)->assertForbidden();
+                // L'élève et le parent n'ont plus accès au site : ils sont renvoyés vers l'application
+                $role === 'enseignant'
+                    ? $this->actingAs($user)->get($url)->assertForbidden()
+                    : $this->actingAs($user)->get($url)->assertRedirect(route('application-mobile'));
             }
         }
     }
@@ -317,21 +320,16 @@ class PaiementTest extends TestCase
         $this->verser($autre, 10000);
         [$p1, $p2] = Paiement::query()->orderBy('id')->get()->all();
 
-        $this->actingAs($parent)->get(route('parent.enfant.paiements', $mien))->assertOk()->assertSee("20\u{00A0}000")->assertSee('REC-2026-000001');
-        $this->get(route('parent.enfant.recu', [$mien, $p1->id]))->assertOk()->assertHeader('content-type', 'application/pdf');
-        $this->get(route('parent.enfant.recu', [$mien, $p2->id]))->assertNotFound();
-        $this->assertNotSame(200, $this->get(route('parent.enfant.paiements', $autre))->status());
-        $this->get(route('parent.enfants'))->assertOk()->assertSee(route('parent.enfant.paiements', $mien));
-
-        $this->actingAs($compteEleve)->get(route('eleve.paiements'))->assertOk()->assertSee('REC-2026-000001');
-        $this->get(route('eleve.recu', $p2->id))->assertNotFound();
-
         Sanctum::actingAs($parent);
+        $this->get("/api/parent/eleve/$mien->id/paiements/$p2->id/recu")->assertNotFound();
+        $this->assertNotSame(200, $this->get("/api/parent/eleve/$autre->id/paiements/$p2->id/recu")->status());
         $this->getJson("/api/parent/eleve/$mien->id/paiements")->assertOk()->assertJsonPath('totaux.reste', 80000)->assertJsonPath('totaux.retard', 30000)->assertJsonPath('paiements.0.numero', 'REC-2026-000001');
         $this->assertNotSame(200, $this->getJson("/api/parent/eleve/$autre->id/paiements")->status());
         $this->get("/api/parent/eleve/$mien->id/paiements/$p1->id/recu")->assertOk()->assertHeader('content-type', 'application/pdf');
         Sanctum::actingAs($compteEleve);
-        $this->getJson('/api/eleve/paiements')->assertOk()->assertJsonPath('totaux.du', 100000);
+        $this->getJson('/api/eleve/paiements')->assertOk()->assertJsonPath('totaux.du', 100000)->assertJsonPath('paiements.0.numero', 'REC-2026-000001');
+        $this->get("/api/eleve/paiements/$p1->id/recu")->assertOk()->assertHeader('content-type', 'application/pdf');
+        $this->get("/api/eleve/paiements/$p2->id/recu")->assertNotFound();
     }
 
     public function test_relances(): void
@@ -374,8 +372,11 @@ class PaiementTest extends TestCase
 
         $this->actingAs($this->admin)->put(route('finances.reglages'), ['bloquer_bulletin' => 1, 'bloquer_reinscription' => 1])->assertSessionHasNoErrors();
         $this->assertSame([0, 0, 1], [$voit($parent), $voit($compteEleve), $voit($this->admin)]);
-        $this->actingAs($parent)->get(route('parent.enfant.bulletin', $eleve))->assertOk()->assertSee('frais de scolarité sont en retard');
-        $this->actingAs($compteEleve)->get(route('eleve.bulletin'))->assertOk()->assertSee('frais de scolarité sont en retard');
+        Sanctum::actingAs($parent);
+        $this->getJson("/api/parent/eleve/$eleve->id/bulletins")->assertOk()->assertJsonCount(0, 'data')->assertJsonPath('blocage', fn ($m) => str_contains($m, 'frais de scolarité sont en retard'));
+        Sanctum::actingAs($compteEleve);
+        $this->getJson('/api/eleve/bulletins')->assertOk()->assertJsonCount(0, 'bulletins')->assertJsonPath('blocage', fn ($m) => str_contains($m, 'frais de scolarité sont en retard'));
+        $this->app['auth']->shouldUse('web');
         $this->actingAs($this->admin);
         $this->assertThrows($reinscrire, \Illuminate\Validation\ValidationException::class);
 

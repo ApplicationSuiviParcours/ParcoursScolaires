@@ -167,19 +167,15 @@ class ReinscriptionsEtMoyennesTest extends TestCase
         $this->assertSame(14.0, $calcul->moyenneClasse($this->sixieme->id));
 
         $compteEleve = $this->eleve->user;
-        $this->assertSame(14.0, $this->actingAs($compteEleve)->get('/eleve/dashboard')->assertOk()->viewData('stats')['moyenne_generale']);
-        $this->assertSame(16.0, $this->get('/eleve/mes-notes?periode=Trimestre+1&annee_scolaire_id=' . $this->annee->id)->assertOk()->viewData('stats')['moyenne_generale']);
         $this->actingAs($compteEleve, 'sanctum')->getJson('/api/eleve/dashboard')->assertOk()
             ->assertJsonPath('stats.moyenne_generale', 14)->assertJsonPath('stats.moyenne_classe', 14);
         $this->getJson('/api/eleve/notes?annee_scolaire_id=' . $this->annee->id)->assertOk()
             ->assertJsonPath('stats.moyenne_generale', 14)->assertJsonFragment(['note' => 36, 'note_sur_20' => 18, 'bareme' => 40]);
+        $this->getJson('/api/eleve/notes?periode=Trimestre+1&annee_scolaire_id=' . $this->annee->id)->assertOk()->assertJsonPath('stats.moyenne_generale', 16);
 
         $parent = $this->compte('parent');
         $fiche = ParentEleve::create(['user_id' => $parent->id, 'nom' => 'Zed', 'prenom' => 'Zoé', 'genre' => 'f', 'telephone' => '1', 'adresse' => 'x', 'email' => $parent->email, 'statut' => true]);
         $this->eleve->parents()->attach($fiche->id, ['lien_parental' => 'Mère']);
-        $donnees = $this->actingAs($parent, 'web')->get('/parent/dashboard')->assertOk()->viewData('donneesEnfants');
-        $this->assertSame(14.0, $donnees[$this->eleve->id]['moyenne_generale']);
-        $this->get('/parent/mes-enfants')->assertOk()->assertSee('14');
         $this->actingAs($parent, 'sanctum')->getJson('/api/parent/dashboard')->assertOk()->assertJsonPath('data.0.stats.moyenne_generale', 14);
 
         $this->actingAs($this->admin, 'web');

@@ -45,14 +45,19 @@ class NoteController extends Controller
 
         $notes = $query->orderBy('created_at', 'desc')->paginate(20);
 
-        $statsQuery = Note::query()->where('eleve_id', $eleve_id);
-        if ($request->filled('annee_scolaire_id')) {
-            $statsQuery->whereHas('evaluation', fn($q) => $q->where('annee_scolaire_id', $request->annee_scolaire_id));
+        // Moyenne de la période choisie, sinon de l'année choisie, sinon de l'année en cours
+        $calcul = app(CalculBulletinService::class);
+        $notesStats = Note::query()->where('eleve_id', $eleve_id)
+            ->when($request->filled('annee_scolaire_id'), fn ($q) => $q->whereHas('evaluation', fn ($e) => $e->where('annee_scolaire_id', $request->annee_scolaire_id)))
+            ->when($request->filled('periode'), fn ($q) => $q->whereHas('evaluation', fn ($e) => $e->where('periode', $request->periode)))
+            ->with('evaluation.matiere')->get();
+        if (!$request->filled('annee_scolaire_id')) {
+            $notesStats = $calcul->anneeActive($notesStats);
         }
 
         $stats = [
-            'total_notes' => (clone $statsQuery)->count(),
-            'moyenne_generale' => app(CalculBulletinService::class)->moyenneGenerale($statsQuery->with('evaluation.matiere')->get()) ?? 0,
+            'total_notes' => $notesStats->count(),
+            'moyenne_generale' => $calcul->moyenneGenerale($notesStats) ?? 0,
         ];
 
         return NoteResource::collection($notes)->additional(['stats' => $stats]);

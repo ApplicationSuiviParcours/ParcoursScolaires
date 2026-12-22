@@ -43,6 +43,7 @@ class BulletinController extends Controller
                 'moyenne_globale' => round(Bulletin::query()->where('eleve_id', $eleve->id)->avg('moyenne_generale') ?? 0, 2),
             ],
             'filters' => ['periodes' => $periodes],
+            'blocage' => Bulletin::messageBlocage($eleve->id),
         ]);
     }
 
@@ -118,5 +119,18 @@ class BulletinController extends Controller
         if ($moyenne >= 12) return 'Bien';
         if ($moyenne >= 10) return 'Passable';
         return 'Insuffisant';
+    }
+
+    /** Bulletin officiel en PDF, pour l'application mobile. */
+    public function pdf($bulletin_id, \App\Services\BulletinDocument $document)
+    {
+        /** @var \App\Models\User $user */
+        $user = Auth::user();
+        if (!$user || !$user->isEleve()) abort(403);
+
+        $bulletin = Bulletin::query()->with('eleve')->findOrFail($bulletin_id);
+        if ($bulletin->eleve?->user_id != $user->id) abort(403);
+
+        return $document->reponsePdf($bulletin);
     }
 }

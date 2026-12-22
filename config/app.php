@@ -18,6 +18,9 @@ return [
 
     'name' => env('APP_NAME', 'GEST\'PARC'),
 
+    // Lien de téléchargement de l'application mobile (élèves et parents)
+    'application_mobile' => env('APPLICATION_MOBILE_URL'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Environment

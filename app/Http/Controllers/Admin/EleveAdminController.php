@@ -805,7 +805,7 @@ class EleveAdminController extends Controller
 
     public function parcours(Eleve $eleve, \App\Services\ParcoursService $parcours)
     {
-        return view('parcours.page', ['eleve' => $eleve, 'espace' => 'admin'] + $parcours->pour($eleve));
+        return view('parcours.page', ['eleve' => $eleve] + $parcours->pour($eleve));
     }
 
     // ============ MÉTHODES D'EXPORT PDF ============

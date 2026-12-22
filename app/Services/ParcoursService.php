@@ -212,7 +212,7 @@ class ParcoursService
 
     public function pdfCertificat(array $donnees): \Barryvdh\DomPDF\PDF
     {
-        return Pdf::loadView('eleve.exports.certificat-pdf', $donnees)->setPaper('A4', 'landscape');
+        return Pdf::loadView('parcours.certificat', $donnees)->setPaper('A4', 'landscape');
     }
 
     public function nomCertificat(array $donnees): string

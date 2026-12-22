@@ -43,7 +43,7 @@ class RelanceService
                     'title' => 'Paiement en retard',
                     'message' => "$total restent à régler pour $eleve->prenom $eleve->nom : " . $frais->pluck('libelle')->implode(', ') . '.',
                     'icon' => 'warning',
-                    'link' => route('parent.enfant.paiements', $eleve->id),
+                    'link' => "/parent/enfant/{$eleve->id}/paiements",
                 ]);
 
                 if ($compte->email) {

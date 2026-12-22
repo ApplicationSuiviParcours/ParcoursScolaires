@@ -43,14 +43,9 @@ class DashboardController extends Controller
             return redirect()->route('enseignant.dashboard');
         }
 
-        if (in_array('eleve', explode(',', $roles)) || $effectiveRole === 'eleve') {
-            Log::info('Redirecting to eleve.dashboard');
-            return redirect()->route('eleve.dashboard');
-        }
-
-        if (in_array('parent', explode(',', $roles)) || $effectiveRole === 'parent') {
-            Log::info('Redirecting to parent.dashboard');
-            return redirect()->route('parent.dashboard');
+        // Élèves et parents : application mobile (ReserverWebAuPersonnel les a déjà déconnectés)
+        if ($user->hasAnyRole(['eleve', 'parent'])) {
+            return redirect()->route('application-mobile');
         }
 
         // Debug fallback - show generic dashboard instead of logout

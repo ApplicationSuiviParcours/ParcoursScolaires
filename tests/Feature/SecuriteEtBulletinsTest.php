@@ -107,8 +107,10 @@ class SecuriteEtBulletinsTest extends TestCase
         $this->postJson('/api/login', ['credential' => '2026A0001', 'password' => 'password'])
             ->assertOk()->assertJsonPath('user.must_change_password', false)->assertJsonStructure(['token']);
 
-        $this->post('/login', ['credential' => '2026A0001', 'password' => 'password'])->assertRedirect('/dashboard');
-        $this->assertAuthenticatedAs($this->eleve->user);
+        // Sur le site, l'élève est renvoyé vers l'application mobile
+        $this->post('/login', ['credential' => '2026A0001', 'password' => 'password'])
+            ->assertSessionHasErrors(['credential' => \App\Http\Middleware\ReserverWebAuPersonnel::MESSAGE]);
+        $this->assertGuest();
     }
 
     public function test_un_nom_accentue_ne_bloque_pas_la_connexion(): void
@@ -133,16 +135,17 @@ class SecuriteEtBulletinsTest extends TestCase
 
     public function test_mot_de_passe_provisoire_a_changer_sur_le_web(): void
     {
-        $user = $this->eleve->user;
+        // Le site sert au personnel : un administrateur avec un mot de passe provisoire
+        $user = $this->admin;
         $provisoire = $user->attribuerMotDePasseProvisoire();
 
-        $this->post('/login', ['credential' => '2026A0001', 'password' => $provisoire]);
-        $this->get('/eleve/dashboard')->assertRedirect('/profile/password');
+        $this->post('/login', ['credential' => $user->email, 'password' => $provisoire, 'role' => 'administrateur']);
+        $this->get('/admin/dashboard')->assertRedirect('/profile/password');
         $this->get('/profile/password')->assertOk()->assertSee('provisoire');
 
         $this->put('/profile/password', ['current_password' => $provisoire, 'new_password' => 'MonSecret9', 'new_password_confirmation' => 'MonSecret9'])
             ->assertSessionHasNoErrors();
-        $this->get('/eleve/dashboard')->assertOk();
+        $this->get('/admin/dashboard')->assertOk();
         $this->assertFalse($user->fresh()->must_change_password);
     }
 
@@ -194,7 +197,7 @@ class SecuriteEtBulletinsTest extends TestCase
         $this->post('/register', ['role' => 'enseignant'])->assertNotFound();
         $this->postJson('/api/register')->assertNotFound();
         $this->get('/search/live?q=A')->assertRedirect('/login');
-        $this->actingAs($this->parent)->get('/search/live?q=A')->assertForbidden();
+        $this->actingAs($this->parent)->get('/search/live?q=A')->assertRedirect(route('application-mobile'));
         $this->actingAs($this->admin)->get('/search?q=Alpha')->assertOk();
     }
 
@@ -203,8 +206,6 @@ class SecuriteEtBulletinsTest extends TestCase
         $id = $this->eleve->id;
 
         foreach (['notes', 'absences', 'bulletins', 'emploi-du-temps'] as $page) {
-            $this->actingAs($this->parent)->get("/parent/enfant/$id/$page")->assertOk();
-            $this->actingAs($this->autreParent)->get("/parent/enfant/$id/$page")->assertForbidden();
             $this->actingAs($this->parent, 'sanctum')->getJson("/api/parent/eleve/$id/$page")->assertOk();
             $this->actingAs($this->autreParent, 'sanctum')->getJson("/api/parent/eleve/$id/$page")->assertForbidden();
         }
@@ -218,9 +219,10 @@ class SecuriteEtBulletinsTest extends TestCase
             'date_absence' => '2026-11-01', 'heure_debut' => '08:00', 'heure_fin' => '09:00', 'justifiee' => false,
         ]);
 
-        $this->actingAs($this->autreParent)->post("/parent/absence/$absence/justifier", ['motif' => 'x'])->assertForbidden();
+        $id = $this->eleve->id;
+        $this->actingAs($this->autreParent, 'sanctum')->postJson("/api/parent/eleve/$id/absences/$absence/justifier", ['motif' => 'x'])->assertForbidden();
         $this->assertEquals(0, DB::table('absences')->value('justifiee'));
-        $this->actingAs($this->parent)->post("/parent/absence/$absence/justifier", ['motif' => 'Malade']);
+        $this->actingAs($this->parent, 'sanctum')->postJson("/api/parent/eleve/$id/absences/$absence/justifier", ['motif' => 'Malade'])->assertOk();
         $this->assertEquals(1, DB::table('absences')->value('justifiee'));
     }
 
@@ -259,7 +261,7 @@ class SecuriteEtBulletinsTest extends TestCase
 
         $this->assertSame('brouillon', $bulletin->status);
         $this->assertSame(0, $this->parent->notifications()->count());
-        $this->actingAs($this->parent)->get("/parent/enfant/$id/bulletin/{$bulletin->id}")->assertNotFound();
+        $this->actingAs($this->parent, 'sanctum')->get("/api/parent/eleve/$id/bulletins/{$bulletin->id}/pdf")->assertNotFound();
         $this->actingAs($this->parent, 'sanctum')->getJson("/api/parent/eleve/$id/bulletins")->assertJsonCount(0, 'data');
         $this->actingAs($eleve, 'sanctum')->getJson("/api/eleve/bulletins/{$bulletin->id}")->assertNotFound();
 
@@ -267,10 +269,11 @@ class SecuriteEtBulletinsTest extends TestCase
             'classe_id' => $this->classe->id, 'annee_scolaire_id' => $this->annee->id, 'periode' => 'Trimestre 1', 'action' => 'publier',
         ])->assertSessionHas('success', '1 bulletin(s) publié(s), 1 parent(s) notifié(s).');
 
-        foreach (['', '/imprimer', '/telecharger'] as $suffixe) {
-            $this->actingAs($this->parent, 'web')->get("/parent/enfant/$id/bulletin/{$bulletin->id}$suffixe")->assertOk();
-        }
-        $this->actingAs($eleve, 'web')->get('/eleve/mon-bulletin')->assertOk()->assertSee('18.00/20');
+        // Bulletin officiel en PDF dans l'application, pour l'élève et ses parents seulement
+        $this->actingAs($this->parent, 'sanctum')->get("/api/parent/eleve/$id/bulletins/{$bulletin->id}/pdf")->assertOk()->assertHeader('content-type', 'application/pdf');
+        $this->actingAs($this->autreParent, 'sanctum')->get("/api/parent/eleve/$id/bulletins/{$bulletin->id}/pdf")->assertForbidden();
+        $this->actingAs($eleve, 'sanctum')->get("/api/eleve/bulletins/{$bulletin->id}/pdf")->assertOk()->assertHeader('content-type', 'application/pdf');
+        $this->actingAs($this->admin, 'web')->get("/admin/bulletins/{$bulletin->id}/print")->assertOk()->assertSee('18.00');
         $this->actingAs($this->parent, 'sanctum')->getJson("/api/parent/eleve/$id/bulletins/{$bulletin->id}")->assertOk()->assertJsonPath('notes.0.coefficient', 5);
         $this->actingAs($eleve, 'sanctum')->getJson("/api/eleve/bulletins/{$bulletin->id}")->assertOk()->assertJsonPath('data.notes.0.coefficient', 5);
     }

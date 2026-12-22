@@ -12,19 +12,13 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
- * Lecture des cours par les familles, contrôle par l'administration et envoi des fichiers.
+ * Lecture des cours par les familles (application mobile), contrôle par l'administration et envoi des fichiers.
  */
 class CoursController extends Controller
 {
-    public function eleve(Request $request): View
-    {
-        return $this->page($request, $this->monDossier($request));
-    }
 
-    public function enfant(Request $request, Eleve $eleve): View
-    {
-        return $this->page($request, $eleve);
-    }
+
+
 
     public function apiEleve(Request $request): JsonResponse
     {
@@ -95,18 +89,7 @@ class CoursController extends Controller
         return $request->user()->eleve ?? abort(404);
     }
 
-    private function page(Request $request, Eleve $eleve): View
-    {
-        $tous = Cours::query()->pourEleve($eleve)->with(['matiere', 'chapitre'])->get();
 
-        return view('famille.cours', [
-            'eleve' => $eleve,
-            'matieres' => $tous->pluck('matiere')->unique('id')->sortBy('nom'),
-            'chapitres' => $tous->when($request->integer('matiere'), fn ($c, $m) => $c->where('matiere_id', $m))->pluck('chapitre')->filter()->unique('id')->sortBy('ordre'),
-            'cours' => $this->requete($request, $eleve)->get()->groupBy(fn (Cours $c) => $c->matiere->nom),
-            'total' => $tous->count(),
-        ]);
-    }
 
     private function json(Request $request, Eleve $eleve): JsonResponse
     {

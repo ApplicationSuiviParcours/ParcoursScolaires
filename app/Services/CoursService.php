@@ -151,12 +151,12 @@ class CoursService
 
         foreach ($eleves as $eleve) {
             if ($eleve->user?->is_active) {
-                $this->notifications->envoyer($eleve->user, ['type' => 'info', 'title' => $titre, 'message' => $cours->titre, 'link' => route('eleve.cours')]);
+                $this->notifications->envoyer($eleve->user, ['type' => 'info', 'title' => $titre, 'message' => $cours->titre, 'link' => '/eleve/cours']);
             }
 
             if (Etablissement::courant()->cours_notifier_parents) {
                 foreach ($eleve->parents->pluck('user')->filter(fn ($u) => $u?->is_active) as $compte) {
-                    $this->notifications->envoyer($compte, ['type' => 'info', 'title' => $titre, 'message' => "$cours->titre ($eleve->prenom)", 'link' => route('parent.enfant.cours', $eleve->id)]);
+                    $this->notifications->envoyer($compte, ['type' => 'info', 'title' => $titre, 'message' => "$cours->titre ($eleve->prenom)", 'link' => "/parent/enfant/{$eleve->id}/cours"]);
                 }
             }
         }

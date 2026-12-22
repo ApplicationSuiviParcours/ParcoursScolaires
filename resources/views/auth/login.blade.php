@@ -12,7 +12,8 @@
             </div>
         </div>
         <h2 class="text-2xl font-extrabold text-gray-900">Connexion </h2>
-        <p class="mt-1 text-sm text-gray-500">Saisissez votre matricule et votre mot de passe</p>
+        <p class="mt-1 text-sm text-gray-500">Enseignants : saisissez votre matricule et votre mot de passe</p>
+        <p class="mt-2 text-xs text-gray-500">Élève ou parent ? <a href="{{ route('application-mobile') }}" class="font-medium text-blue-900 hover:underline">Votre espace est dans l'application mobile</a></p>
     </div>
 
     <form method="POST" action="{{ route('login') }}" class="space-y-4">
@@ -38,7 +39,7 @@
                     autofocus
                     autocomplete="username"
                     class="pl-11 pr-4 w-full py-3 border-2 border-gray-200 rounded-xl text-gray-800 focus:border-green-500 focus:ring-4 focus:ring-green-100 transition-all outline-none bg-gray-50 hover:bg-white text-base font-semibold tracking-wide"
-                    placeholder="Ex: PAR2026X001"
+                    placeholder="Votre matricule"
                 >
             </div>
             <x-input-error :messages="$errors->get('credential')" class="mt-1" />

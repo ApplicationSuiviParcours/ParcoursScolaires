@@ -105,6 +105,14 @@ class Bulletin extends Model
         });
     }
 
+    /** Message à montrer à la famille quand des bulletins sont cachés pour frais en retard (réglage de l'école). */
+    public static function messageBlocage(int $eleveId): ?string
+    {
+        return Etablissement::courant()->bloquer_bulletin && FraisEleve::query()->enRetard()->where('eleve_id', $eleveId)->exists()
+            ? "Des frais de scolarité sont en retard : les bulletins de l'année concernée seront visibles une fois la situation réglée."
+            : null;
+    }
+
     /**
      * Vérifie si le bulletin est validé
      */

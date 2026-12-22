@@ -68,6 +68,24 @@ class AuthController extends Controller
     }
 
     /**
+     * Mot de passe oublié (application mobile) : envoie le lien de réinitialisation par e-mail.
+     * Réponse identique que l'adresse existe ou non, pour ne rien révéler.
+     */
+    public function motDePasseOublie(Request $request): JsonResponse
+    {
+        $request->validate(['email' => 'required|email'], [
+            'email.required' => 'Indiquez votre adresse e-mail.',
+            'email.email' => 'Adresse e-mail invalide.',
+        ]);
+
+        rescue(fn () => \Illuminate\Support\Facades\Password::sendResetLink($request->only('email')), report: true);
+
+        return response()->json([
+            'message' => "Si cette adresse est enregistrée, un lien pour choisir un nouveau mot de passe vient d'être envoyé. Sans adresse e-mail, demandez un nouveau mot de passe à votre établissement.",
+        ]);
+    }
+
+    /**
      * Changer son mot de passe (obligatoire s'il est provisoire).
      */
     public function changePassword(Request $request): JsonResponse

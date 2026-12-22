@@ -71,6 +71,13 @@ class LoginController extends Controller
             return $this->echec($request, User::MESSAGE_ETABLISSEMENT_DESACTIVE);
         }
 
+        // Le site est réservé au personnel ; l'élève et le parent se connectent dans l'application mobile.
+        if ($user->reserveAuMobile()) {
+            $this->clearLoginAttempts($request);
+
+            return $this->echec($request, \App\Http\Middleware\ReserverWebAuPersonnel::MESSAGE);
+        }
+
         $this->clearLoginAttempts($request);
         Auth::login($user, $request->boolean('remember'));
         $request->session()->regenerate();
