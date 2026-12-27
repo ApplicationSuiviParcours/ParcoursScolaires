@@ -6,8 +6,6 @@
     $BC = \App\Support\Site::BOUTON_CONTOUR;
     // Titres de section : une seule taille pour toute la page
     $H2 = \App\Support\Site::TITRE;
-    // Pastille d'icône : carré teinté, même style dans toute la page
-    $ICONE = 'flex h-10 w-10 flex-shrink-0 items-center justify-center bg-primary-50 text-primary-700 dark:bg-primary-500/15 dark:text-primary-300';
     $avantages = [['notes', __('Bulletins automatiques')], ['cloche', __('Parents prévenus')], ['sauvegarde', __('Sauvegarde quotidienne')]];
     $modules = [
         ['notes', __('Notes et bulletins'), __('Moyennes et rangs calculés.')],
@@ -85,7 +83,7 @@
 
     {{-- ============ FONCTIONNALITÉS : la fiche d'une élève, module par module (exemple fictif) ============ --}}
     <section class="border-t border-gray-100 bg-gray-50 py-20 dark:border-white/10 dark:bg-white/[0.02] lg:py-24">
-        <div class="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:px-8"
+        <div class="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:items-center lg:gap-10 lg:px-8"
              x-data="{ o: 0, auto: !matchMedia('(prefers-reduced-motion: reduce)').matches }"
              x-init="setInterval(() => { if (auto) o = (o + 1) % {{ count($modules) }} }, 5000)">
             <div class="min-w-0 lg:col-span-4">
@@ -93,18 +91,15 @@
                 <p data-reveal class="mt-4 text-lg text-gray-600 dark:text-gray-400">{{ __('Saisie une fois à l’inscription. Le reste s’ajoute tout seul.') }}</p>
 
                 {{-- Sur grand écran, la liste des modules sert d'onglets --}}
-                <ul data-reveal class="mt-8 hidden space-y-1 lg:block">
+                <ul data-reveal class="mt-10 hidden border-l border-gray-200 dark:border-white/10 lg:block">
                     @foreach ($modules as $n => [$icone, $titre, $resume])
                         <li>
                             <button type="button" @click="o = {{ $n }}; auto = false" :aria-pressed="(o === {{ $n }}).toString()"
-                                    class="flex w-full items-center gap-4 px-3 py-3 text-left transition duration-300"
-                                    :class="o === {{ $n }} ? 'bg-white shadow-sm ring-1 ring-gray-200 dark:bg-white/5 dark:ring-white/10' : 'hover:bg-white/60 dark:hover:bg-white/[0.03]'">
-                                <span class="flex h-10 w-10 flex-shrink-0 items-center justify-center transition-colors duration-300"
-                                      :class="o === {{ $n }} ? 'bg-primary-600 text-white' : 'bg-primary-50 text-primary-700 dark:bg-primary-500/15 dark:text-primary-300'">
-                                    <x-site.icone :nom="$icone" class="h-5 w-5" />
-                                </span>
+                                    class="relative -ml-px flex w-full items-start gap-3.5 border-l-2 py-3 pl-5 text-left transition-colors duration-300 focus:outline-none focus-visible:bg-white dark:focus-visible:bg-white/5"
+                                    :class="o === {{ $n }} ? 'border-primary-600 dark:border-primary-400' : 'border-transparent text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white'">
+                                <x-site.icone :nom="$icone" class="mt-0.5 h-5 w-5 flex-shrink-0 transition-colors duration-300" x-bind:class="o === {{ $n }} ? 'text-primary-600 dark:text-primary-400' : ''" />
                                 <span class="min-w-0">
-                                    <span class="block font-semibold">{{ $titre }}</span>
+                                    <span class="block font-semibold" :class="o === {{ $n }} && 'text-gray-950 dark:text-white'">{{ $titre }}</span>
                                     <span class="block text-sm text-gray-500 dark:text-gray-400">{{ $resume }}</span>
                                 </span>
                             </button>
@@ -134,7 +129,7 @@
                     <div role="tablist" aria-label="{{ __('Modules') }}" class="flex gap-1 overflow-x-auto border-b border-gray-100 px-3 dark:border-white/10 sm:px-4 lg:hidden">
                         @foreach ($modules as $n => [$icone, $onglet])
                             <button type="button" role="tab" :aria-selected="(o === {{ $n }}).toString()" @click="o = {{ $n }}; auto = false"
-                                    class="relative flex items-center gap-1.5 whitespace-nowrap px-3 py-3 text-sm font-medium transition-colors"
+                                    class="relative flex items-center gap-1.5 whitespace-nowrap px-3 py-3 text-sm font-medium transition-colors focus:outline-none focus-visible:bg-gray-50 dark:focus-visible:bg-white/5"
                                     :class="o === {{ $n }} ? 'text-gray-950 dark:text-white' : 'text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200'">
                                 <x-site.icone :nom="$icone" class="h-4 w-4" />{{ $onglet }}
                                 <span aria-hidden="true" class="absolute inset-x-3 -bottom-px h-0.5 bg-primary-600 transition-opacity" :class="o === {{ $n }} ? 'opacity-100' : 'opacity-0'"></span>
@@ -142,16 +137,10 @@
                         @endforeach
                     </div>
 
-                    <div class="hidden items-center gap-2 border-b border-gray-100 px-6 py-3 text-sm font-semibold dark:border-white/10 lg:flex">
-                        @foreach ($modules as $n => [$icone, $titre])
-                            <span x-show="o === {{ $n }}" @if($n) x-cloak @endif class="flex items-center gap-2"><x-site.icone :nom="$icone" class="h-4 w-4 text-primary-600 dark:text-primary-400" />{{ $titre }}</span>
-                        @endforeach
-                    </div>
-
                     {{-- Contenu de chaque onglet --}}
-                    <div class="grid min-h-[19rem] text-sm lg:min-h-[24rem] [&>div]:col-start-1 [&>div]:row-start-1">
+                    <div class="grid text-sm [&>div]:col-start-1 [&>div]:row-start-1 [&>div]:transition-opacity [&>div]:duration-300">
                         {{-- Notes --}}
-                        <div x-show="o === 0" x-transition.opacity.duration.300ms class="p-5 sm:p-6">
+                        <div :class="o === 0 ? 'opacity-100' : 'invisible opacity-0'" class="p-5 sm:p-6" :aria-hidden="(o !== 0).toString()">
                             <table class="w-full">
                                 <thead><tr class="text-left text-xs text-gray-500 dark:text-gray-400"><th class="pb-2 font-medium">{{ __('Matière') }}</th><th class="pb-2 text-right font-medium">{{ __('Coef.') }}</th><th class="pb-2 text-right font-medium">{{ __('Moyenne') }}</th></tr></thead>
                                 <tbody class="divide-y divide-gray-100 dark:divide-white/5">
@@ -166,15 +155,15 @@
                             </div>
                         </div>
                         {{-- Absences --}}
-                        <div x-show="o === 1" x-cloak x-transition.opacity.duration.300ms class="p-5 sm:p-6">
+                        <div :class="o === 1 ? 'opacity-100' : 'invisible opacity-0'" class="p-5 sm:p-6" x-cloak :aria-hidden="(o !== 1).toString()">
                             <ul class="divide-y divide-gray-100 dark:divide-white/5">
                                 <li class="flex flex-wrap items-center justify-between gap-2 py-3"><span><span class="font-medium">{{ __('Mardi 14 octobre') }}</span> <span class="text-gray-500">· {{ __('Anglais, 10 h') }}</span></span><span class="text-xs font-medium text-emerald-700 dark:text-emerald-400">{{ __('Justifiée par le parent') }}</span></li>
                                 <li class="flex flex-wrap items-center justify-between gap-2 py-3"><span><span class="font-medium">{{ __('Jeudi 6 novembre') }}</span> <span class="text-gray-500">· {{ __('Mathématiques, 8 h') }}</span></span><span class="text-xs font-medium text-amber-700 dark:text-amber-400">{{ __('À justifier') }}</span></li>
                             </ul>
-                            <p class="mt-5 bg-gray-50 px-4 py-3 text-gray-600 dark:bg-white/5 dark:text-gray-300">{{ __('Paul Mbemba a été prévenu sur son téléphone le jour même.') }}</p>
+                            <p class="mt-5 flex items-center gap-2 text-gray-500 dark:text-gray-400"><x-site.icone nom="cloche" class="h-4 w-4 text-primary-600 dark:text-primary-400" />{{ __('Paul Mbemba est prévenu sur son téléphone le jour même.') }}</p>
                         </div>
                         {{-- Paiements --}}
-                        <div x-show="o === 2" x-cloak x-transition.opacity.duration.300ms class="p-5 sm:p-6">
+                        <div :class="o === 2 ? 'opacity-100' : 'invisible opacity-0'" class="p-5 sm:p-6" x-cloak :aria-hidden="(o !== 2).toString()">
                             <p class="flex items-baseline justify-between"><span class="font-medium">{{ __('Frais de scolarité 2025-2026') }}</span><span class="tabular-nums text-gray-500">120 000 / 180 000 FCFA</span></p>
                             <div class="mt-3 h-1.5 bg-gray-100 dark:bg-white/10"><div class="h-full w-2/3 bg-primary-600"></div></div>
                             <ul class="mt-4 divide-y divide-gray-100 dark:divide-white/5">
@@ -184,16 +173,16 @@
                             </ul>
                         </div>
                         {{-- Emploi du temps --}}
-                        <div x-show="o === 3" x-cloak x-transition.opacity.duration.300ms class="p-5 sm:p-6">
+                        <div :class="o === 3 ? 'opacity-100' : 'invisible opacity-0'" class="p-5 sm:p-6" x-cloak :aria-hidden="(o !== 3).toString()">
                             <p class="font-medium">{{ __('Lundi') }}</p>
-                            <ul class="mt-3 space-y-2">
+                            <ul class="mt-2 divide-y divide-gray-100 dark:divide-white/5">
                                 @foreach ([['8 h – 10 h', __('Mathématiques'), __('Salle 12')], ['10 h – 12 h', __('Français'), __('Salle 12')], ['14 h – 15 h', __('Anglais'), __('Salle 5')], ['15 h – 17 h', __('Histoire-géo'), __('Salle 12')]] as [$heure, $cours, $salle])
-                                    <li class="grid grid-cols-[6.5rem_1fr_auto] items-center gap-3 border-l-2 border-primary-500 bg-gray-50 px-3 py-2.5 dark:bg-white/5"><span class="tabular-nums text-gray-500">{{ $heure }}</span><span class="font-medium">{{ $cours }}</span><span class="text-xs text-gray-500">{{ $salle }}</span></li>
+                                    <li class="grid grid-cols-[6.5rem_1fr_auto] items-center gap-3 py-3"><span class="tabular-nums text-gray-500">{{ $heure }}</span><span class="font-medium">{{ $cours }}</span><span class="text-xs text-gray-500">{{ $salle }}</span></li>
                                 @endforeach
                             </ul>
                         </div>
                         {{-- Parcours --}}
-                        <div x-show="o === 4" x-cloak x-transition.opacity.duration.300ms class="p-5 sm:p-6">
+                        <div :class="o === 4 ? 'opacity-100' : 'invisible opacity-0'" class="p-5 sm:p-6" x-cloak :aria-hidden="(o !== 4).toString()">
                             <ol class="divide-y divide-gray-100 dark:divide-white/5">
                                 @foreach ([['2022-2023', '6e', '12,40', __('Admise')], ['2023-2024', '5e', '13,15', __('Admise')], ['2024-2025', '4e', '13,80', __('Admise')], ['2025-2026', '3e', '14,25', __('En cours')]] as [$annee, $classe, $moyenne, $decision])
                                     <li class="grid grid-cols-[5.5rem_3rem_1fr_auto] items-center gap-3 py-3"><span class="tabular-nums text-gray-500">{{ $annee }}</span><span class="font-display font-semibold">{{ $classe }}</span><span class="tabular-nums">{{ $moyenne }} / 20</span><span class="text-xs font-medium {{ $decision === __('En cours') ? 'text-gray-500' : 'text-emerald-700 dark:text-emerald-400' }}">{{ $decision }}</span></li>
@@ -216,9 +205,9 @@
             <div class="min-w-0 lg:col-span-5">
                 <h2 data-reveal class="{{ $H2 }}">{{ __('Toute la scolarité, sans rien perdre.') }}</h2>
                 <p data-reveal class="mt-4 max-w-md text-lg text-white/70">{{ __('Classes, moyennes et décisions de chaque année, depuis l’arrivée de l’élève.') }}</p>
-                <ul data-reveal class="mt-8 space-y-4">
+                <ul data-reveal class="mt-8 space-y-3.5">
                     @foreach ([['document', __('Certificat de scolarité en un clic')], ['export', __('Livret de parcours en PDF')], ['ecole', __('Historique prêt en cas de changement d’école')]] as [$icone, $texte])
-                        <li class="flex items-center gap-4"><span class="flex h-10 w-10 flex-shrink-0 items-center justify-center bg-white/10 text-primary-300"><x-site.icone :nom="$icone" class="h-5 w-5" /></span><span class="font-medium">{{ $texte }}</span></li>
+                        <li class="flex items-center gap-3"><x-site.icone :nom="$icone" class="h-5 w-5 flex-shrink-0 text-primary-300" /><span class="font-medium">{{ $texte }}</span></li>
                     @endforeach
                 </ul>
                 <a data-reveal href="{{ route('site.parcours') }}" class="group mt-10 inline-flex items-center gap-2 bg-white px-6 py-3.5 text-sm font-semibold text-gray-950 transition hover:bg-primary-200">{{ __('Découvrir le parcours') }} <x-site.icone nom="fleche" class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" /></a>
@@ -269,9 +258,9 @@
             <div class="order-1 min-w-0 lg:order-2">
                 <h2 data-reveal class="{{ $H2 }}">{{ __('Les familles suivent tout, en temps réel.') }}</h2>
                 <p data-reveal class="mt-4 max-w-md text-lg text-gray-600 dark:text-gray-300">{{ __('Une application pour les parents et les élèves. Tous les enfants dans un seul compte.') }}</p>
-                <ul data-reveal class="mt-8 grid gap-x-6 gap-y-5 sm:grid-cols-2">
+                <ul data-reveal class="mt-8 grid gap-x-6 gap-y-4 sm:grid-cols-2">
                     @foreach ([['notes', __('Notes et moyennes')], ['document', __('Bulletins en PDF')], ['absences', __('Absences à justifier')], ['finances', __('Paiements et reçus')], ['horloge', __('Emploi du temps')], ['cloche', __('Notifications')]] as [$icone, $point])
-                        <li class="flex items-center gap-3.5"><span class="{{ $ICONE }}"><x-site.icone :nom="$icone" class="h-5 w-5" /></span><span class="font-medium">{{ $point }}</span></li>
+                        <li class="flex items-center gap-3"><x-site.icone :nom="$icone" class="h-5 w-5 flex-shrink-0 text-primary-600 dark:text-primary-400" /><span class="font-medium">{{ $point }}</span></li>
                     @endforeach
                 </ul>
                 <a data-reveal href="{{ route('application-mobile') }}" class="{{ $B }} mt-10">{{ __('Obtenir l\'application') }} <x-site.icone nom="mobile" class="h-4 w-4" /></a>
