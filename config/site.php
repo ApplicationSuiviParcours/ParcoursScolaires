@@ -15,6 +15,9 @@ return [
     'whatsapp' => env('SITE_WHATSAPP'),
     'adresse' => env('SITE_ADRESSE'),
 
+    // Tarifs : false = toujours « Devis sur mesure » ; true = afficher les formules actives avec leur prix
+    'prix_publics' => env('SITE_PRIX_PUBLICS', false),
+
     // Mentions légales
     'editeur' => env('SITE_EDITEUR'),
     'forme_juridique' => env('SITE_FORME_JURIDIQUE'),

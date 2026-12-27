@@ -7,7 +7,7 @@
         ['notes', __('Tous les modules')],
         ['mobile', __('Application mobile')],
         ['utilisateurs', __('Comptes illimités')],
-        ['reglages', __('Aux couleurs de votre école')],
+        ['reglages', __('À vos couleurs')],
         ['sauvegarde', __('Sauvegarde quotidienne')],
         ['export', __('Exports PDF et Excel')],
         ['parcours', __('Mises à jour comprises')],
@@ -26,27 +26,27 @@
         $wa = \App\Support\Site::whatsapp();
         $nb = $formules->count();
     @endphp
-    <x-site.entete-page :titre="__('Un abonnement simple, tout compris.')"
+    <x-site.entete-page :titre="__('Un abonnement simple, tout compris')"
         :texte="__('Toutes les fonctionnalités dans chaque formule. Le prix dépend de l\'effectif.')" />
 
     <section class="py-20 lg:py-24">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            @if ($nb === 0)
-                {{-- Aucune formule publiée : un devis sur mesure, avec ce qui est compris --}}
+            @if ($nb === 0 || ! config('site.prix_publics'))
+                {{-- Devis sur mesure (choix actuel ; SITE_PRIX_PUBLICS=true affiche les formules actives), avec ce qui est compris --}}
                 <div data-reveal class="mx-auto grid max-w-5xl overflow-hidden bg-white shadow-[0_30px_70px_-35px_rgb(15_23_42/.35)] dark:bg-gray-900 lg:grid-cols-2">
                     <div class="relative overflow-hidden bg-[#2C4E9A] p-8 text-white sm:p-12">
                         <img aria-hidden="true" src="{{ asset('images/logo-gestparc-embleme.png') }}" alt="" class="pointer-events-none absolute -bottom-16 -right-16 w-64 select-none opacity-[0.08]">
                         <p class="relative text-sm font-semibold text-[#F2BA22]">{{ __('Devis sur mesure') }}</p>
-                        <h2 class="relative mt-3 font-display text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{{ __('Un prix adapté à votre école.') }}</h2>
+                        <h2 class="relative mt-3 font-display text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{{ __('Un prix adapté à votre école') }}</h2>
                         <p class="relative mt-4 text-white/80">{{ __('Dites-nous combien d\'élèves vous accueillez : nous vous envoyons un devis clair.') }}</p>
                         <div class="relative mt-10 flex flex-col gap-3">
                             <a href="{{ route('site.demo') }}" class="group inline-flex items-center justify-center gap-2 bg-[#F2BA22] px-6 py-3.5 text-sm font-semibold text-[#1a1230] transition hover:bg-[#ffcd45]">{{ __('Demander un devis') }} <x-site.icone nom="fleche" class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" /></a>
                             @if ($wa)
-                                <a href="{{ $wa }}" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-2 bg-white/10 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-white/20"><x-site.icone nom="message" class="h-4 w-4" />{{ __('Demander sur WhatsApp') }}</a>
+                                <a href="{{ $wa }}" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-2 bg-[#ffffff] px-6 py-3.5 text-sm font-semibold text-[#2C4E9A] transition hover:bg-[#eef2fb]"><x-site.icone nom="message" class="h-4 w-4" />{{ __('Demander sur WhatsApp') }}</a>
                             @endif
                         </div>
                     </div>
-                    <div class="p-8 sm:p-12">
+                    <div class="flex flex-col justify-center p-8 sm:p-12">
                         <p class="font-semibold">{{ __('Compris dans toutes les formules') }}</p>
                         <ul class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
                             @foreach ($inclus as [$icone, $point])
@@ -81,7 +81,7 @@
                 </div>
 
                 <div class="mt-20">
-                    <x-site.titre-section :titre="__('Compris dans toutes les formules.')" />
+                    <x-site.titre-section :titre="__('Compris dans toutes les formules')" />
                     <ul data-reveal="fade" class="mx-auto mt-12 grid max-w-4xl gap-x-10 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
                         @foreach ($inclus as [$icone, $point])
                             <li class="flex items-center gap-3 text-sm font-medium"><x-site.icone :nom="$icone" class="h-5 w-5 flex-shrink-0 text-primary-600 dark:text-primary-400" /><span>{{ $point }}</span></li>
@@ -98,7 +98,7 @@
     {{-- Questions : elles s'ouvrent au clic, comme sur l'accueil --}}
     <section class="bg-gray-50 py-20 dark:bg-white/[0.02] lg:py-24">
         <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
-            <x-site.titre-section :titre="__('Questions sur les tarifs.')" />
+            <x-site.titre-section :titre="__('Questions sur les tarifs')" />
             <div x-data="{ ouverte: null }" class="mt-12 space-y-3">
                 @foreach ($questions as $i => [$question, $reponse])
                     <div data-reveal class="bg-white dark:bg-white/5">

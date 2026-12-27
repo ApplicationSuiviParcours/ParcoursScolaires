@@ -76,6 +76,10 @@ class SiteTest extends TestCase
         Formule::create(['nom' => 'Essentielle', 'prix' => 150000, 'duree_mois' => 12, 'max_eleves' => 300, 'actif' => true]);
         Formule::create(['nom' => 'Ancienne', 'prix' => 99000, 'duree_mois' => 12, 'actif' => false]);
 
+        // Par défaut, le devis sur mesure reste affiché même avec des formules actives
+        $this->get(route('site.tarifs'))->assertOk()->assertSee('Demander un devis')->assertDontSee('Essentielle');
+
+        config(['site.prix_publics' => true]);
         $this->get(route('site.tarifs'))->assertOk()
             ->assertSee('Essentielle')->assertSee("150\u{00A0}000\u{00A0}FCFA")->assertSee("Jusqu'à 300 élèves")
             ->assertDontSee('Ancienne')->assertDontSee('Demander un devis');
