@@ -67,7 +67,6 @@
                 </nav>
             </div>
             <div class="flex items-center gap-3 whitespace-nowrap">
-                @include('layouts.partials.choix-theme', ['carre' => true])
                 <a href="{{ route('login') }}" class="hidden px-2 py-2 text-sm font-medium text-gray-800 transition hover:text-primary-700 dark:text-gray-200 dark:hover:text-primary-300 sm:inline-flex">{{ __('Se connecter') }}</a>
                 <a href="{{ route('site.demo') }}" class="{{ \App\Support\Site::BOUTON }} hidden sm:inline-flex">
                     <span class="xl:hidden">{{ __('Démo') }}</span><span class="hidden xl:inline">{{ __('Demander une démo') }}</span>
@@ -141,7 +140,10 @@
         </div>
 
         <div class="border-t border-gray-200 dark:border-white/10">
-            <p class="mx-auto max-w-7xl px-4 py-6 text-sm text-gray-500 dark:text-gray-400 sm:px-6 lg:px-8">&copy; {{ date('Y') }} GEST'PARC. {{ __('Tous droits réservés.') }}</p>
+            <div class="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-4 px-4 py-6 sm:px-6 lg:px-8">
+                @include('layouts.partials.choix-theme', ['carre' => true, 'bas' => true])
+                <p class="text-sm text-gray-500 dark:text-gray-400">&copy; {{ date('Y') }} GEST'PARC. {{ __('Tous droits réservés.') }}</p>
+            </div>
         </div>
     </footer>
 
