@@ -47,5 +47,4 @@
         </div>
     </section>
 
-    <x-site.appel :titre="__('Des questions sur la sécurité ?')" :texte="__('Nous vous expliquons tout pendant la démonstration.')" />
 @endsection

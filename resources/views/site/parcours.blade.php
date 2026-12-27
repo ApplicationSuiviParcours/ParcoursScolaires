@@ -90,5 +90,4 @@
         </div>
     </section>
 
-    <x-site.appel :titre="__('Commencez à construire le parcours de vos élèves.')" />
 @endsection

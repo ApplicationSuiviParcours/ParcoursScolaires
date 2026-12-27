@@ -79,5 +79,4 @@
         </div>
     </section>
 
-    <x-site.appel />
 @endsection

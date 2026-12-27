@@ -105,5 +105,4 @@
         </div>
     </div>
 
-    <x-site.appel />
 @endsection
