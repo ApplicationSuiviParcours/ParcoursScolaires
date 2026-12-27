@@ -144,3 +144,7 @@
     .menu-lien { animation: menu-monte .6s cubic-bezier(.2, .7, .2, 1) both; animation-delay: var(--d, 0ms); }
 }
 @keyframes menu-monte { from { opacity: 0; transform: translate3d(0, 24px, 0); } to { opacity: 1; transform: none; } }
+
+/* Écrans dessinés à largeur fixe puis réduits (data-echelle, voir site.js) */
+[data-echelle] { position: relative; width: 100%; }
+[data-echelle] > * { position: absolute; top: 0; left: 0; transform-origin: top left; }

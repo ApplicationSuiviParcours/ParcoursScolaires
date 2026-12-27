@@ -4,7 +4,8 @@
  *   data-reveal="up|fade|scale|left|right"  apparaît quand l'élément entre dans l'écran
  *   data-stagger="90"                        décale l'apparition des enfants data-reveal (ms)
  *   data-delai="200"                         retarde l'apparition (ms)
- *   data-split                               titre révélé mot par mot
+ *   data-split                               titre qui apparaît d'un bloc (comme data-reveal)
+ *   data-echelle="760"                       écran dessiné sur 760 px, réduit à la place disponible
  *   data-scroll                              reçoit --p de 0 à 1 pendant qu'il traverse l'écran
  *   data-scroll="entree"                     --p de 0 à 1 pendant qu'il entre dans l'écran
  *   data-spotlight                           lumière qui suit la souris (--mx, --my)
@@ -18,37 +19,27 @@ const racine = document.documentElement;
 racine.classList.toggle('motion', !reduit);
 window.motionPret = true;
 
-/** Découpe le texte en mots, en gardant les balises (<span>, <br>…) autour. */
-function decouper(element) {
-    let i = 0;
-    const marcher = (noeud) => {
-        [...noeud.childNodes].forEach((enfant) => {
-            if (enfant.nodeType === Node.TEXT_NODE) {
-                const morceaux = enfant.textContent.split(/(\s+)/);
-                const fragment = document.createDocumentFragment();
-                morceaux.forEach((m) => {
-                    if (!m) return;
-                    if (/^\s+$/.test(m)) { fragment.append(document.createTextNode(' ')); return; }
-                    const mot = document.createElement('span');
-                    mot.className = 'mot';
-                    const dedans = document.createElement('span');
-                    dedans.className = 'mot-i';
-                    dedans.style.setProperty('--i', i++);
-                    dedans.textContent = m;
-                    mot.append(dedans);
-                    fragment.append(mot);
-                });
-                enfant.replaceWith(fragment);
-            } else if (enfant.nodeType === Node.ELEMENT_NODE && !['BR', 'SVG', 'svg'].includes(enfant.tagName)) {
-                marcher(enfant);
-            }
-        });
-    };
-    marcher(element);
+/** Écrans dessinés à une largeur fixe (data-echelle="760") : réduits pour tenir dans leur place. */
+function mettreALechelle() {
+    document.querySelectorAll('[data-echelle]').forEach((boite) => {
+        const base = parseFloat(boite.dataset.echelle);
+        const dedans = boite.firstElementChild;
+        if (!base || !dedans) return;
+        const ajuster = () => {
+            const e = boite.clientWidth / base;
+            dedans.style.transform = `scale(${e})`;
+            boite.style.height = `${dedans.offsetHeight * e}px`;
+        };
+        ajuster();
+        new ResizeObserver(ajuster).observe(boite);
+    });
 }
 
 function demarrer() {
-    document.querySelectorAll('[data-split]').forEach(decouper);
+    mettreALechelle();
+
+    // Titres : ils apparaissent d'un seul bloc, simplement
+    document.querySelectorAll('[data-split]').forEach((e) => { if (!e.hasAttribute('data-reveal')) e.setAttribute('data-reveal', 'up'); });
 
     document.querySelectorAll('[data-stagger]').forEach((parent) => {
         const pas = Number(parent.dataset.stagger) || 90;
