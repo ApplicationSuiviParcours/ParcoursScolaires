@@ -1,5 +1,5 @@
 <x-guest-layout>
-    @include('layouts.partials.entete-invite', ['titre' => 'Administration', 'texte' => 'Direction, secrétariat, comptabilité et plateforme.'])
+    @include('layouts.partials.entete-invite', ['titre' => 'Connexion'])
 
     @php($status = session('status'))
     @if (! empty($status) && ! is_array($status))

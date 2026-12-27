@@ -196,7 +196,7 @@ class SecuriteEtBulletinsTest extends TestCase
         $this->get('/register')->assertNotFound();
         $this->post('/register', ['role' => 'enseignant'])->assertNotFound();
         $this->postJson('/api/register')->assertNotFound();
-        $this->get('/search/live?q=A')->assertRedirect('/login');
+        $this->get('/search/live?q=A')->assertRedirect('/enseignant/login');
         $this->actingAs($this->parent)->get('/search/live?q=A')->assertRedirect(route('application-mobile'));
         $this->actingAs($this->admin)->get('/search?q=Alpha')->assertOk();
     }

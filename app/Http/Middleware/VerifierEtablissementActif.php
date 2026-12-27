@@ -35,12 +35,15 @@ class VerifierEtablissementActif
             ], 403);
         }
 
+        // Chacun revient sur sa page de connexion : l'enseignant sur la sienne, le personnel sur /admin/login
+        $page = $user->hasRole('enseignant') ? 'login.enseignant' : 'login.admin';
+
         Auth::guard('web')->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
         return $request->expectsJson()
             ? response()->json(['message' => $motif], 403)
-            : redirect()->route('login')->withErrors(['credential' => $motif]);
+            : redirect()->route($page)->withErrors(['credential' => $motif]);
     }
 }

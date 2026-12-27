@@ -70,7 +70,7 @@ class PlateformeTest extends TestCase
     public function test_espace_reserve_au_super_admin(): void
     {
         $url = '/plateforme/etablissements';
-        $this->get($url)->assertRedirect('/login');
+        $this->get($url)->assertRedirect('/admin/login');
 
         foreach (['eleve', 'parent'] as $role) {
             $this->actingAs($this->compte($role, $this->principal))->get($url)->assertRedirect(route('application-mobile'));
@@ -160,7 +160,7 @@ class PlateformeTest extends TestCase
 
         // Un compte désactivé perd l'accès même s'il est déjà connecté
         $this->patch(route('plateforme.comptes.basculer', [$this->principal, $this->admin]));
-        $this->actingAs($this->admin->fresh())->get('/admin/eleves')->assertRedirect('/login');
+        $this->actingAs($this->admin->fresh())->get('/admin/eleves')->assertRedirect('/admin/login');
         $this->assertGuest();
     }
 
@@ -192,7 +192,7 @@ class PlateformeTest extends TestCase
         $this->actingAs($this->super)->patch(route('plateforme.etablissements.basculer', $this->principal));
         $this->assertFalse($this->principal->fresh()->actif);
 
-        $this->actingAs($this->admin->fresh())->get('/admin/eleves')->assertRedirect('/login');
+        $this->actingAs($this->admin->fresh())->get('/admin/eleves')->assertRedirect('/admin/login');
 
         $this->actingAs($this->super)->patch(route('plateforme.etablissements.basculer', $this->principal));
         $this->actingAs($this->admin->fresh())->get('/admin/eleves')->assertOk();

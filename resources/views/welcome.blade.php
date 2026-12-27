@@ -161,10 +161,6 @@
     <footer class="border-t border-gray-100 py-8 dark:border-white/10">
         <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 text-sm text-gray-500 dark:text-gray-400 sm:flex-row sm:px-6">
             <p>&copy; {{ date('Y') }} GEST'PARC. Tous droits réservés.</p>
-            <div class="flex gap-5">
-                <a href="{{ route('login.enseignant') }}" class="hover:text-gray-900 dark:hover:text-white">Espace enseignant</a>
-                <a href="{{ route('login.admin') }}" class="hover:text-gray-900 dark:hover:text-white">Administration</a>
-            </div>
         </div>
     </footer>
 </body>

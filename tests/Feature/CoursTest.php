@@ -169,7 +169,7 @@ class CoursTest extends TestCase
         $this->get(route('enseignant.cours.index', ['q' => '%']))->assertDontSee('Les fractions');
 
         auth()->logout();
-        $this->get(route('cours.fichier', $cours->id))->assertRedirect('/login');
+        $this->get(route('cours.fichier', $cours->id))->assertRedirect('/enseignant/login');
     }
 
     public function test_un_enseignant_ne_depose_que_pour_ses_classes_et_matieres(): void

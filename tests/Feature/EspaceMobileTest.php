@@ -39,9 +39,16 @@ class EspaceMobileTest extends TestCase
 
     public function test_chaque_espace_a_son_adresse_de_connexion(): void
     {
-        $this->get('/login')->assertOk()->assertSee(route('login.enseignant'))->assertSee(route('login.admin'));
-        $this->get('/enseignant/login')->assertOk()->assertSee('Espace enseignant')->assertSee('name="role" value="enseignant"', false);
-        $this->get('/admin/login')->assertOk()->assertSee('name="role" value="administrateur"', false);
+        // /login mène à l'espace enseignant ; l'administration n'est annoncée nulle part
+        $this->get('/login')->assertRedirect(route('login.enseignant'));
+        $this->get('/enseignant/login')->assertOk()->assertSee('name="role" value="enseignant"', false)->assertDontSee(route('login.admin'));
+        $this->get('/admin/login')->assertOk()->assertSee('name="role" value="administrateur"', false)->assertDontSee(route('login.enseignant'));
+        $this->get('/')->assertOk()->assertDontSee(route('login.admin'));
+
+        // Session expirée : retour sur la bonne page de connexion
+        $this->get('/admin/eleves')->assertRedirect(route('login.admin'));
+        $this->get('/finances')->assertRedirect(route('login.admin'));
+        $this->get('/enseignant/dashboard')->assertRedirect(route('login.enseignant'));
 
         // Déjà connecté : pas de formulaire, retour au tableau de bord
         $this->actingAs($this->compte('enseignant', 'deja@ecole.test'));

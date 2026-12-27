@@ -29,10 +29,15 @@ class LoginController extends Controller
         return 'credential';
     }
 
-    /** /login : choix de l'espace (administration ou enseignant). */
+    /**
+     * /login mène à la connexion enseignant. L'administration n'est annoncée nulle part :
+     * elle se trouve à /admin/login. Les erreurs éventuelles suivent la redirection.
+     */
     public function showLoginForm()
     {
-        return view('auth.choix-connexion');
+        session()->reflash();
+
+        return redirect()->route('login.enseignant');
     }
 
     public function login(Request $request, ConnexionService $connexion)

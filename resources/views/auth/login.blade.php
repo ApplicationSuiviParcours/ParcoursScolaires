@@ -1,5 +1,5 @@
 <x-guest-layout>
-    @include('layouts.partials.entete-invite', ['titre' => 'Espace enseignant', 'texte' => 'Connectez-vous avec votre adresse e-mail.'])
+    @include('layouts.partials.entete-invite', ['titre' => 'Connexion'])
 
     @if (session('status'))
         <x-ui.alerte type="succes" class="mb-6">{{ session('status') }}</x-ui.alerte>

@@ -267,7 +267,7 @@ class EtablissementTest extends TestCase
         $this->getJson('/api/eleve/notes', $jeton)->assertForbidden()->assertJsonPath('code', 'etablissement_desactive');
 
         $this->app['auth']->forgetGuards();
-        $this->actingAs($this->b['admin']->fresh(), 'web')->get('/admin/eleves')->assertRedirect('/login');
+        $this->actingAs($this->b['admin']->fresh(), 'web')->get('/admin/eleves')->assertRedirect('/admin/login');
         $this->assertGuest('web');
         $this->assertDatabaseHas('eleves', ['id' => $eleve->id]);
 
