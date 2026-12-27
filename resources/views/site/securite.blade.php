@@ -16,32 +16,34 @@
 @endphp
 
 @section('contenu')
-    <x-site.entete-page :surtitre="__('Sécurité')" :titre="__('Les données de vos élèves sont protégées')"
+    <x-site.entete-page :surtitre="__('Sécurité')" :titre="__('Les données de vos élèves sont protégées.')"
         :texte="__('Une école confie à GEST\'PARC des informations sur des enfants et leurs familles. Voici, concrètement, comment nous les protégeons.')" />
 
-    <section class="py-16">
-        <div class="mx-auto grid max-w-6xl gap-4 px-4 sm:px-6 md:grid-cols-2">
-            @foreach ($mesures as [$icone, $titre, $texte])
-                <div class="flex gap-5 rounded-2xl border border-gray-200 p-6 dark:border-white/10">
-                    <span class="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl bg-primary-50 text-primary-700 dark:bg-primary-500/15 dark:text-primary-300"><x-site.icone :nom="$icone" /></span>
-                    <div>
-                        <h2 class="font-semibold">{{ $titre }}</h2>
-                        <p class="mt-1.5 text-sm text-gray-600 dark:text-gray-400">{{ $texte }}</p>
+    <section class="py-24">
+        <div data-stagger="90" class="mx-auto grid max-w-7xl border-l border-t border-gray-200 px-0 dark:border-white/10 sm:grid-cols-2 lg:grid-cols-4">
+            @foreach ($mesures as $i => [$icone, $titre, $texte])
+                <article data-reveal data-spotlight class="group border-b border-r border-gray-200 p-8 dark:border-white/10">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm tabular-nums text-gray-400">{{ str_pad($i + 1, 2, '0', STR_PAD_LEFT) }}</span>
+                        <span class="flex h-11 w-11 items-center justify-center bg-gray-100 text-gray-700 transition duration-500 group-hover:bg-primary-600 group-hover:text-white dark:bg-white/5 dark:text-gray-300"><x-site.icone :nom="$icone" class="h-5 w-5" /></span>
                     </div>
-                </div>
+                    <h2 class="mt-12 text-xl font-semibold tracking-tight">{{ $titre }}</h2>
+                    <p class="mt-3 text-sm leading-relaxed text-gray-600 dark:text-gray-400">{{ $texte }}</p>
+                </article>
             @endforeach
         </div>
     </section>
 
-    <section class="border-t border-gray-100 bg-gray-50 py-16 dark:border-white/10 dark:bg-white/[0.02]">
-        <div class="mx-auto max-w-3xl px-4 sm:px-6">
-            <h2 class="text-2xl font-bold tracking-tight">{{ __('Données personnelles') }}</h2>
-            <div class="mt-6 space-y-4 text-gray-600 dark:text-gray-300">
-                <p>{{ __('L\'école reste responsable des données de ses élèves, de ses familles et de son personnel. GEST\'PARC les traite uniquement pour faire fonctionner le service, ne les vend pas et ne les utilise pas pour de la publicité.') }}</p>
+    <section class="relative overflow-hidden bg-[#0b0f17] py-24 text-white">
+        <div aria-hidden="true" class="aurore opacity-50"><span></span><span></span><span></span></div>
+        <div class="relative mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
+            <h2 data-split class="text-4xl font-semibold leading-[1.05] tracking-tight sm:text-6xl">{{ __('Vos données vous appartiennent.') }}</h2>
+            <div class="space-y-5 text-lg leading-relaxed text-white/70">
+                <p data-reveal>{{ __('L\'école reste responsable des données de ses élèves, de ses familles et de son personnel. GEST\'PARC les traite uniquement pour faire fonctionner le service, ne les vend pas et ne les utilise pas pour de la publicité.') }}</p>
                 @if (config('site.lieu_donnees'))
-                    <p>{{ __('Les données sont hébergées :lieu.', ['lieu' => config('site.lieu_donnees')]) }}</p>
+                    <p data-reveal>{{ __('Les données sont hébergées :lieu.', ['lieu' => config('site.lieu_donnees')]) }}</p>
                 @endif
-                <p>{{ __('Pour en savoir plus, lisez notre') }} <a href="{{ route('site.confidentialite') }}" class="font-medium text-primary-700 hover:underline dark:text-primary-300">{{ __('politique de confidentialité') }}</a>.</p>
+                <p data-reveal>{{ __('Pour en savoir plus, lisez notre') }} <a href="{{ route('site.confidentialite') }}" class="font-medium text-white underline decoration-primary-400 underline-offset-4 hover:decoration-white">{{ __('politique de confidentialité') }}</a>.</p>
             </div>
         </div>
     </section>

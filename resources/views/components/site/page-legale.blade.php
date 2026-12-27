@@ -1,9 +1,10 @@
 {{-- Page de texte (mentions légales, confidentialité, conditions) --}}
 @props(['titre', 'misAJour'])
-<section class="border-b border-gray-100 bg-gray-50 dark:border-white/10 dark:bg-white/[0.02]">
-    <div class="mx-auto max-w-3xl px-4 py-14 sm:px-6">
-        <h1 class="text-4xl font-bold tracking-tight">{{ $titre }}</h1>
-        <p class="mt-3 text-sm text-gray-500 dark:text-gray-400">{{ __('Dernière mise à jour : :date', ['date' => $misAJour]) }}</p>
+<section class="relative overflow-hidden border-b border-gray-100 bg-gray-50 pt-20 dark:border-white/10 dark:bg-white/[0.02]">
+    <div aria-hidden="true" class="quadrillage absolute inset-0"></div>
+    <div class="relative mx-auto max-w-3xl px-4 py-16 sm:px-6">
+        <h1 data-split class="text-5xl font-semibold tracking-[-0.03em]">{{ $titre }}</h1>
+        <p data-reveal class="mt-4 text-sm text-gray-500 dark:text-gray-400">{{ __('Dernière mise à jour : :date', ['date' => $misAJour]) }}</p>
     </div>
 </section>
 <article class="mx-auto max-w-3xl px-4 py-12 text-gray-700 dark:text-gray-300 sm:px-6

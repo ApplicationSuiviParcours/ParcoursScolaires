@@ -11,6 +11,9 @@
 /* Mode sombre des couleurs écrites dans les pages (fichier fabriqué, voir scripts/generer-sombre.mjs) */
 @import './sombre.css';
 
+/* Animations du site de présentation */
+@import './site.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;

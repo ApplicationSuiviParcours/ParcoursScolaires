@@ -3,7 +3,7 @@
 @section('description', __('Demandez une démonstration gratuite de GEST\'PARC pour votre école. Nous vous recontactons pour vous présenter l\'application.'))
 
 @php
-    $champ = \App\Support\Ui::CHAMP;
+    $champ = 'block w-full border border-gray-300 bg-white px-4 py-3 text-sm text-gray-900 transition placeholder:text-gray-400 focus:border-gray-950 focus:outline-none focus:ring-0 dark:border-white/15 dark:bg-white/5 dark:text-gray-100 dark:focus:border-white';
     $libelle = 'block text-sm font-medium text-gray-700 dark:text-gray-300';
     $whatsapp = \App\Support\Site::whatsapp();
     $telephones = \App\Support\Site::telephones();
@@ -11,17 +11,18 @@
 
 @section('contenu')
     <section class="relative overflow-hidden">
-        <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-0 h-96 bg-gradient-to-b from-primary-50 to-transparent dark:from-primary-500/10"></div>
-        <div class="relative mx-auto grid max-w-6xl gap-12 px-4 py-16 sm:px-6 lg:grid-cols-[1fr_1.3fr] lg:py-20">
+        <div aria-hidden="true" class="quadrillage absolute inset-0"></div>
+        <div aria-hidden="true" data-reveal="panneau" class="absolute inset-y-0 right-0 hidden w-[45%] lg:block"><span class="block h-full w-full bg-primary-100 dark:bg-primary-500/10"></span></div>
+        <div class="relative mx-auto grid max-w-7xl gap-12 px-4 pb-24 pt-36 sm:px-6 lg:grid-cols-[1fr_1.25fr] lg:px-8 lg:pt-40">
             <div>
-                <p class="text-sm font-semibold uppercase tracking-wide text-primary-700 dark:text-primary-300">{{ __('Démonstration gratuite') }}</p>
-                <h1 class="mt-3 text-4xl font-bold leading-tight tracking-tight">{{ __('Voyons ensemble ce que GEST\'PARC peut faire pour votre école') }}</h1>
-                <p class="mt-5 text-lg text-gray-600 dark:text-gray-300">{{ __('Laissez vos coordonnées : nous vous recontactons pour fixer un moment.') }}</p>
+                <p data-reveal class="text-sm font-medium uppercase tracking-[0.2em] text-primary-700 dark:text-primary-300">{{ __('Démonstration gratuite') }}</p>
+                <h1 data-split class="mt-5 text-[clamp(2.4rem,4.6vw,4rem)] font-semibold leading-[1.02] tracking-[-0.03em]">{{ __('Voyons ensemble ce que GEST\'PARC peut faire pour votre école') }}</h1>
+                <p data-reveal data-delai="400" class="mt-6 text-lg text-gray-600 dark:text-gray-300">{{ __('Laissez vos coordonnées : nous vous recontactons pour fixer un moment.') }}</p>
 
-                <h2 class="mt-10 font-semibold">{{ __('Pendant la démonstration') }}</h2>
-                <ul class="mt-4 space-y-3 text-sm">
+                <h2 data-reveal class="mt-12 font-semibold">{{ __('Pendant la démonstration') }}</h2>
+                <ul data-stagger="90" class="mt-4 space-y-3 text-sm">
                     @foreach ([__('Nous vous montrons l\'application en direct, sur ordinateur et sur mobile'), __('Nous regardons comment l\'adapter à votre organisation'), __('Nous répondons à vos questions sur la sécurité et les tarifs'), __('Nous préparons avec vous la mise en place')] as $point)
-                        <li class="flex gap-3"><x-site.icone nom="coche" class="mt-0.5 h-5 w-5 flex-shrink-0 text-primary-600 dark:text-primary-400" /><span>{{ $point }}</span></li>
+                        <li data-reveal class="flex gap-3"><x-site.icone nom="coche" class="mt-0.5 h-5 w-5 flex-shrink-0 text-primary-600 dark:text-primary-400" /><span>{{ $point }}</span></li>
                     @endforeach
                 </ul>
 
@@ -35,13 +36,13 @@
                 @endif
             </div>
 
-            <div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-xl shadow-primary-900/5 dark:border-white/10 dark:bg-gray-900 sm:p-8">
+            <div data-reveal="right" data-delai="300" class="relative border border-gray-200 bg-white p-6 shadow-[0_40px_80px_-40px_rgb(15_23_42/.35)] dark:border-white/10 dark:bg-gray-900 sm:p-10">
                 @if (session('demande_envoyee'))
                     <div role="status" class="py-10 text-center">
-                        <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-green-100 text-green-700 dark:bg-green-500/15 dark:text-green-400"><x-site.icone nom="coche" class="h-7 w-7" /></span>
+                        <span class="mx-auto flex h-14 w-14 items-center justify-center bg-green-100 text-green-700 dark:bg-green-500/15 dark:text-green-400"><x-site.icone nom="coche" class="h-7 w-7" /></span>
                         <h2 class="mt-5 text-2xl font-bold">{{ __('Merci, votre demande est envoyée') }}</h2>
                         <p class="mt-2 text-gray-600 dark:text-gray-300">{{ __('Nous vous recontactons très vite pour fixer la démonstration.') }}</p>
-                        <a href="{{ route('site.accueil') }}" class="{{ \App\Support\Ui::bouton('secondaire') }} mt-8">{{ __('Retour à l\'accueil') }}</a>
+                        <a href="{{ route('site.accueil') }}" class="{{ \App\Support\Site::BOUTON_CONTOUR }} mt-8">{{ __('Retour à l\'accueil') }}</a>
                     </div>
                 @else
                     <form method="POST" action="{{ route('site.demo.envoyer') }}" class="space-y-5" novalidate>
@@ -93,13 +94,13 @@
 
                         <div>
                             <label class="flex gap-3 text-sm text-gray-600 dark:text-gray-400">
-                                <input type="checkbox" name="accord" value="1" @checked(old('accord')) class="mt-0.5 h-4 w-4 flex-shrink-0 rounded border-gray-300 text-primary-600 focus:ring-primary-500">
+                                <input type="checkbox" name="accord" value="1" @checked(old('accord')) class="mt-0.5 h-4 w-4 flex-shrink-0 rounded-none border-gray-300 text-primary-600 focus:ring-primary-500">
                                 <span>{{ __('J\'accepte d\'être recontacté par GEST\'PARC au sujet de ma demande.') }} <a href="{{ route('site.confidentialite') }}" class="text-primary-700 hover:underline dark:text-primary-300">{{ __('Confidentialité') }}</a></span>
                             </label>
                             @error('accord')<p class="mt-1.5 text-sm text-red-600">{{ $message }}</p>@enderror
                         </div>
 
-                        <button type="submit" class="{{ \App\Support\Ui::bouton('principal') }} w-full">{{ __('Envoyer ma demande') }}</button>
+                        <button type="submit" class="{{ \App\Support\Site::BOUTON }} w-full">{{ __('Envoyer ma demande') }} <x-site.icone nom="fleche" class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" /></button>
                         <p class="text-center text-xs text-gray-500 dark:text-gray-400">{{ __('Les champs marqués d\'une étoile sont obligatoires.') }}</p>
                     </form>
                 @endif
