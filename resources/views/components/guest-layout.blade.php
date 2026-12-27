@@ -12,6 +12,7 @@
     @vite('resources/js/app.js')
 
     {{-- En dernier : Tailwind doit primer sur Bootstrap et sur les styles ci-dessus --}}
+    @include('layouts.partials.tete')
     @vite('resources/css/app.css')
 </head>
 
