@@ -9,6 +9,10 @@
         ['site.tarifs', __('Tarifs')],
         ['site.securite', __('Sécurité')],
     ];
+    $icones = ['site.fonctionnalites' => 'ecole', 'site.parcours' => 'parcours', 'site.tarifs' => 'finances', 'site.securite' => 'bouclier'];
+    // Nom de la page ouverte, affiché à côté du logo (rien sur l'accueil)
+    $pageActuelle = collect($liens)->first(fn ($l) => request()->routeIs($l[0]))[1]
+        ?? (request()->routeIs('site.demo') ? __('Démo') : (request()->routeIs('site.mentions', 'site.confidentialite', 'site.conditions') ? __('Informations légales') : null));
     // Phrase courte sous chaque lien du menu
     $resumes = [
         'site.fonctionnalites' => __('Inscriptions, notes, bulletins, absences et paiements.'),
@@ -61,9 +65,14 @@
             x-effect="document.documentElement.classList.toggle('overflow-hidden', menu)"
             class="fixed inset-x-0 top-0 z-50 border-b border-transparent">
         <div class="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-            <a href="{{ route('site.accueil') }}" class="group flex items-center" aria-label="GEST'PARC, {{ __('accueil') }}">
-                <x-site.logo />
-            </a>
+            <div class="flex min-w-0 items-center gap-4">
+                <a href="{{ route('site.accueil') }}" class="group flex items-center" aria-label="GEST'PARC, {{ __('accueil') }}">
+                    <x-site.logo />
+                </a>
+                @if ($pageActuelle)
+                    <span class="hidden items-center gap-4 text-sm font-medium text-gray-500 dark:text-gray-400 md:flex"><span aria-hidden="true" class="h-6 w-px bg-gray-200 dark:bg-white/15"></span><span aria-current="page">{{ $pageActuelle }}</span></span>
+                @endif
+            </div>
             <div class="flex items-center gap-2 whitespace-nowrap sm:gap-3">
                 @include('layouts.partials.choix-theme', ['carre' => true])
                 <a href="{{ route('login') }}" class="hidden px-2 py-2 text-sm font-medium text-gray-800 transition hover:text-primary-700 dark:text-gray-200 dark:hover:text-primary-300 md:inline-flex">{{ __('Se connecter') }}</a>
@@ -86,21 +95,25 @@
         <div id="menu-site" x-show="menu" x-cloak
              x-transition:enter="transition duration-300 ease-out" x-transition:enter-start="opacity-0 -translate-y-2" x-transition:enter-end="opacity-100 translate-y-0"
              x-transition:leave="transition duration-200 ease-in" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
-             class="h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain border-t border-gray-100 dark:border-white/10">
-            <div class="mx-auto grid max-w-7xl gap-10 px-4 pb-10 pt-4 sm:px-6 lg:grid-cols-12 lg:gap-16 lg:px-8 lg:pt-10">
-                <nav class="lg:col-span-7" aria-label="{{ __('Menu principal') }}">
+             class="h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain border-t border-gray-100 bg-white dark:border-white/10 dark:bg-[#07090d] lg:h-auto lg:max-h-[calc(100dvh-5rem)] lg:border-b lg:shadow-[0_30px_60px_-30px_rgb(15_23_42/.35)]">
+            <div class="mx-auto grid max-w-7xl gap-10 px-4 pb-10 pt-6 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:py-10">
+                <nav class="grid gap-1 sm:grid-cols-2 lg:col-span-8" aria-label="{{ __('Menu principal') }}">
                     @foreach ($liens as $n => [$route, $libelle])
-                        <a href="{{ route($route) }}" @if(request()->routeIs($route)) aria-current="page" @endif style="--d: {{ 60 + $n * 70 }}ms"
-                           class="menu-lien group flex items-center gap-6 border-b border-gray-100 py-5 dark:border-white/10">
-                            <span class="min-w-0">
-                                <span class="block font-display text-xl font-semibold tracking-tight transition duration-300 group-hover:text-primary-600 dark:group-hover:text-primary-300 sm:text-2xl {{ request()->routeIs($route) ? 'text-primary-600 dark:text-primary-300' : '' }}">{{ $libelle }}</span>
+                        @php $ici = request()->routeIs($route); @endphp
+                        <a href="{{ route($route) }}" @if($ici) aria-current="page" @endif style="--d: {{ 60 + $n * 60 }}ms"
+                           class="menu-lien group flex items-start gap-4 p-4 transition-colors duration-300 hover:bg-gray-50 dark:hover:bg-white/5 {{ $ici ? 'bg-gray-50 dark:bg-white/5' : '' }}">
+                            <x-site.icone :nom="$icones[$route]" class="mt-0.5 h-6 w-6 flex-shrink-0 text-primary-600 dark:text-primary-400" />
+                            <span class="min-w-0 flex-1">
+                                <span class="flex items-center gap-2 font-display text-lg font-semibold tracking-tight">{{ $libelle }}
+                                    @if ($ici)<span class="font-sans text-[13px] font-medium tracking-normal text-primary-600 dark:text-primary-400">{{ __('Vous êtes ici') }}</span>@endif
+                                </span>
                                 <span class="mt-1 block text-sm text-gray-500 dark:text-gray-400">{{ $resumes[$route] }}</span>
                             </span>
-                            <x-site.icone nom="fleche" class="ml-auto h-5 w-5 shrink-0 -translate-x-2 text-gray-300 transition duration-300 group-hover:translate-x-0 group-hover:text-primary-600 dark:text-gray-600 dark:group-hover:text-primary-300" />
+                            <x-site.icone nom="fleche" class="mt-1 h-5 w-5 shrink-0 text-gray-400 transition duration-300 group-hover:translate-x-1 group-hover:text-primary-600 dark:text-gray-500 dark:group-hover:text-primary-300" />
                         </a>
                     @endforeach
                 </nav>
-                <div class="menu-lien space-y-8 lg:col-span-4 lg:col-start-9 lg:border-l lg:pt-5 lg:border-gray-100 lg:pl-10 lg:dark:border-white/10" style="--d: 360ms">
+                <div class="menu-lien space-y-8 lg:col-span-4 lg:border-l lg:border-gray-100 lg:pl-10 lg:dark:border-white/10" style="--d: 300ms">
                     <div class="grid gap-2 md:hidden">
                         <a href="{{ route('site.demo') }}" class="{{ \App\Support\Site::BOUTON }} w-full">{{ __('Demander une démo') }}
                             <x-site.icone nom="fleche" class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" /></a>
@@ -108,17 +121,24 @@
                     </div>
                     @if ($telephones || $whatsapp)
                         <div>
-                            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-gray-400">{{ __('Nous joindre') }}</p>
-                            <ul class="mt-4 space-y-2 text-base font-medium">
-                                @foreach ($telephones as $tel)<li><a href="tel:{{ $tel['lien'] }}" class="whitespace-nowrap transition hover:text-primary-600 dark:hover:text-primary-300">{{ $tel['affiche'] }}</a></li>@endforeach
-                                @if ($whatsapp)<li><a href="{{ $whatsapp }}" target="_blank" rel="noopener" class="transition hover:text-primary-600 dark:hover:text-primary-300">WhatsApp</a></li>@endif
+                            <p class="text-sm font-semibold">{{ __('Nous joindre') }}</p>
+                            <ul class="mt-4 space-y-3 text-sm">
+                                @foreach ($telephones as $tel)
+                                    <li><a href="tel:{{ $tel['lien'] }}" class="inline-flex items-center gap-3 whitespace-nowrap text-gray-700 transition hover:text-primary-600 dark:text-gray-300 dark:hover:text-primary-300"><x-site.icone nom="telephone" class="h-4 w-4 text-gray-400" />{{ $tel['affiche'] }}</a></li>
+                                @endforeach
+                                @if ($whatsapp)
+                                    <li><a href="{{ $whatsapp }}" target="_blank" rel="noopener" class="inline-flex items-center gap-3 text-gray-700 transition hover:text-primary-600 dark:text-gray-300 dark:hover:text-primary-300"><x-site.icone nom="message" class="h-4 w-4 text-[#25D366]" />{{ __('Écrire sur WhatsApp') }}</a></li>
+                                @endif
                             </ul>
                         </div>
                     @endif
+                    <p class="hidden text-sm text-gray-500 dark:text-gray-400 lg:block">{{ __('La démonstration est gratuite. Nous vous recontactons pour fixer un moment.') }}</p>
                 </div>
             </div>
         </div>
-        <div aria-hidden="true" data-progression class="absolute inset-x-0 bottom-0 h-0.5 origin-left scale-x-0 bg-gradient-to-r from-primary-400 to-primary-600"></div>
+        {{-- Fond assombri sous le menu, sur grand écran : un clic le referme --}}
+        <div x-show="menu" x-cloak x-transition.opacity @click="menu = false" aria-hidden="true" class="fixed inset-x-0 bottom-0 top-20 -z-10 hidden bg-gray-950/40 lg:block"></div>
+        <div aria-hidden="true" data-progression x-show="!menu" class="absolute inset-x-0 bottom-0 h-0.5 origin-left scale-x-0 bg-gradient-to-r from-[#2C4E9A] via-[#713F7E] to-[#F2BA22]"></div>
     </header>
 
     <main id="contenu">

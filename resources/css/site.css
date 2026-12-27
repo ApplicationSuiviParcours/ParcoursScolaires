@@ -23,9 +23,9 @@
 
 /* En-tête toujours visible : transparent en haut, fond flouté en descendant */
 [data-entete] { transition: background-color .4s, box-shadow .4s, border-color .4s; }
-[data-entete].defile { -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5); background-color: rgb(255 255 255 / .78); border-color: rgb(229 231 235 / .8); box-shadow: 0 10px 30px -18px rgb(15 23 42 / .25); }
-.dark [data-entete].defile { background-color: rgb(10 13 18 / .82); border-color: rgb(255 255 255 / .08); }
-[data-entete].menu-ouvert { background-color: #fff; }
+[data-entete].defile { -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5); background-color: rgb(255 255 255 / .95); border-color: rgb(229 231 235 / .8); box-shadow: 0 10px 30px -18px rgb(15 23 42 / .25); }
+.dark [data-entete].defile { background-color: rgb(7 9 13 / .95); border-color: rgb(255 255 255 / .08); }
+[data-entete].menu-ouvert { background-color: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .dark [data-entete].menu-ouvert { background-color: #07090d; }
 
 /* Accordéon des questions : hauteur animée */
