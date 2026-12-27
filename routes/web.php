@@ -59,9 +59,20 @@ Route::middleware('guest')->group(function () {
 // Pas d'inscription publique : les comptes sont créés par l'administration
 Auth::routes(['verify' => true, 'register' => false]);
 
-Route::get('/', function () {
-    return view('welcome');
-})->name('welcome');
+// Site de présentation public
+Route::name('site.')->controller(\App\Http\Controllers\Site\SiteController::class)->group(function () {
+    Route::view('/', 'site.accueil')->name('accueil');
+    Route::view('/fonctionnalites', 'site.fonctionnalites')->name('fonctionnalites');
+    Route::view('/parcours-scolaire', 'site.parcours')->name('parcours');
+    Route::get('/tarifs', 'tarifs')->name('tarifs');
+    Route::view('/securite', 'site.securite')->name('securite');
+    Route::get('/demander-une-demo', 'demo')->name('demo');
+    Route::post('/demander-une-demo', 'envoyerDemo')->middleware('throttle:5,60')->name('demo.envoyer');
+    Route::view('/mentions-legales', 'site.mentions')->name('mentions');
+    Route::view('/confidentialite', 'site.confidentialite')->name('confidentialite');
+    Route::view('/conditions-utilisation', 'site.conditions')->name('conditions');
+    Route::get('/sitemap.xml', 'plan')->name('plan');
+});
 
 // Dashboard principal - redirige vers le tableau de bord approprié selon le rôle
 Route::get('/dashboard', [DashboardController::class, 'index'])
@@ -74,6 +85,8 @@ Route::middleware(['auth', 'super.admin'])->prefix('plateforme')->name('platefor
     Route::patch('etablissements/{etablissement}/basculer', [PlateformeEtablissementController::class, 'basculer'])->name('etablissements.basculer');
     Route::post('etablissements/{etablissement}/comptes', [CompteController::class, 'store'])->name('comptes.store');
     Route::get('journal', \App\Http\Controllers\JournalController::class)->name('journal');
+    Route::get('demandes', [\App\Http\Controllers\Plateforme\DemandeDemoController::class, 'index'])->name('demandes');
+    Route::patch('demandes/{demande}', [\App\Http\Controllers\Plateforme\DemandeDemoController::class, 'basculer'])->name('demandes.basculer');
     Route::get('formules', [\App\Http\Controllers\Plateforme\AbonnementController::class, 'formules'])->name('formules');
     Route::post('formules', [\App\Http\Controllers\Plateforme\AbonnementController::class, 'enregistrerFormule'])->name('formules.store');
     Route::put('formules/{formule}', [\App\Http\Controllers\Plateforme\AbonnementController::class, 'enregistrerFormule'])->name('formules.update');

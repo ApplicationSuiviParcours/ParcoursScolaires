@@ -16,6 +16,7 @@
         'ecole' => 'M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4',
         'plus' => 'M12 4v16m8-8H4',
         'formules' => 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2',
+        'demandes' => 'M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z',
         'journal' => 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z',
         'classes' => 'M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10',
         'evaluations' => 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4',
@@ -32,6 +33,7 @@
             ['Établissements', 'plateforme.etablissements.index', ['plateforme.etablissements.index', 'plateforme.etablissements.show', 'plateforme.etablissements.edit'], 'ecole'],
             ['Nouvel établissement', 'plateforme.etablissements.create', ['plateforme.etablissements.create'], 'plus'],
             ['Formules', 'plateforme.formules', ['plateforme.formules'], 'formules'],
+            ['Demandes de démo', 'plateforme.demandes', ['plateforme.demandes'], 'demandes'],
             ['Journal des actions', 'plateforme.journal', ['plateforme.journal'], 'journal'],
         ];
     } elseif ($user?->isEnseignant()) {

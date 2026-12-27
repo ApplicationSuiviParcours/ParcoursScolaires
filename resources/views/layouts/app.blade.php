@@ -51,6 +51,8 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    {{-- Pages de connexion et application : pas dans les moteurs de recherche --}}
+    <meta name="robots" content="noindex, nofollow">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>{{ $titrePage ? $titrePage . ' · ' : '' }}{{ config('app.name', 'GEST\'PARC') }}</title>
