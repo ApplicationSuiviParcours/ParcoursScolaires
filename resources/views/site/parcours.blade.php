@@ -4,37 +4,36 @@
 
 @php
     $etapes = [
-        ['eleves', __('L\'élève arrive'), __('Son dossier est créé avec un matricule unique. Les écoles qu\'il a fréquentées avant sont notées, avec leurs classes et leurs résultats.')],
-        ['notes', __('Chaque année est enregistrée'), __('Sa classe, ses notes, ses bulletins et ses absences restent rattachés à l\'année scolaire, sans jamais être écrasés par l\'année suivante.')],
-        ['document', __('La fin d\'année est décidée'), __('L\'école enregistre la décision : admis, redouble, orienté, transféré ou exclu. Elle prépare la réinscription de l\'année suivante.')],
-        ['parcours', __('Le parcours se construit'), __('Année après année, GEST’PARC assemble l\'histoire complète de l\'élève, du premier jour jusqu\'à son départ.')],
+        ['eleves', __('L\'élève arrive'), __('Un dossier avec matricule unique et ses écoles précédentes.')],
+        ['notes', __('Chaque année est gardée'), __('Classe, notes, bulletins et absences, sans rien écraser.')],
+        ['document', __('La fin d\'année est décidée'), __('Admis, redouble, orienté, transféré ou exclu.')],
+        ['parcours', __('Le parcours se construit'), __('L\'histoire complète, du premier jour au départ.')],
     ];
     $usages = [
-        ['ecole', __('Pour la direction'), __('Voir en un coup d\'œil les redoublements, les moyennes de chaque année et l\'évolution d\'un élève avant un conseil de classe ou une décision d\'orientation.')],
-        ['document', __('Pour le secrétariat'), __('Imprimer un certificat de scolarité ou un livret de parcours en quelques secondes, sans fouiller les archives.')],
-        ['utilisateurs', __('Pour les familles'), __('Consulter le parcours de l\'enfant et télécharger ses certificats directement dans l\'application mobile.')],
+        ['ecole', __('La direction'), __('Voit l\'évolution d\'un élève avant un conseil de classe.')],
+        ['document', __('Le secrétariat'), __('Imprime un certificat ou un livret en quelques secondes.')],
+        ['utilisateurs', __('Les familles'), __('Consultent le parcours et les certificats sur le mobile.')],
     ];
 @endphp
 
 @section('contenu')
     <x-site.entete-page :titre="__('L\'histoire de chaque élève, du premier jour au départ.')"
-        :texte="__('La plupart des logiciels gèrent l\'année en cours. GEST’PARC garde aussi tout ce qui s\'est passé avant : c\'est ce qui permet de suivre un élève, et pas seulement de le noter.')">
+        :texte="__('GEST’PARC garde l\'année en cours, et aussi toutes celles d\'avant.')">
         <a href="{{ route('site.demo') }}" class="{{ \App\Support\Site::BOUTON }}">{{ __('Demander une démo') }} <x-site.icone nom="fleche" class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" /></a>
     </x-site.entete-page>
 
-    {{-- Les étapes, reliées par une ligne qui se remplit au défilement --}}
+    {{-- Les étapes, côte à côte, reliées par une ligne --}}
     <section class="py-20 lg:py-24">
-        <div class="mx-auto grid max-w-7xl gap-14 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
-            <h2 data-reveal class="{{ \App\Support\Site::TITRE }} lg:sticky lg:top-32 lg:self-start">{{ __('Comment le parcours se construit.') }}</h2>
-            <ol data-scroll class="relative space-y-12 pl-16">
-                <span aria-hidden="true" class="absolute bottom-0 left-5 top-0 w-px bg-gray-200 dark:bg-white/10"></span>
-                <span aria-hidden="true" class="ligne-parcours absolute bottom-0 left-5 top-0 w-px bg-primary-600"></span>
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <x-site.titre-section :titre="__('Comment le parcours se construit.')" />
+            <ol class="relative mt-16 grid gap-12 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
+                <span aria-hidden="true" class="absolute left-[12.5%] right-[12.5%] top-6 hidden h-px bg-gray-200 dark:bg-white/10 lg:block"></span>
                 @foreach ($etapes as $i => [$icone, $titre, $texte])
-                    <li data-reveal class="relative">
-                        <span class="absolute -left-16 top-0 flex h-10 w-10 items-center justify-center bg-gray-950 text-white dark:bg-white dark:text-gray-950"><x-site.icone :nom="$icone" class="h-5 w-5" /></span>
-                        <p class="text-sm font-medium text-gray-400">{{ __('Étape :n', ['n' => $i + 1]) }}</p>
-                        <h3 class="mt-1 text-xl font-semibold tracking-tight">{{ $titre }}</h3>
-                        <p class="mt-3 leading-relaxed text-gray-600 dark:text-gray-400">{{ $texte }}</p>
+                    <li data-reveal class="relative text-center">
+                        <span class="relative mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-white text-primary-600 ring-1 ring-gray-200 dark:bg-[#07090d] dark:text-primary-400 dark:ring-white/15"><x-site.icone :nom="$icone" class="h-5 w-5" /></span>
+                        <p class="mt-5 text-xs font-medium text-gray-400">{{ __('Étape :n', ['n' => $i + 1]) }}</p>
+                        <h3 class="mt-1 text-lg font-semibold tracking-tight">{{ $titre }}</h3>
+                        <p class="mx-auto mt-2 max-w-[16rem] text-sm text-gray-600 dark:text-gray-400">{{ $texte }}</p>
                     </li>
                 @endforeach
             </ol>
@@ -43,16 +42,14 @@
 
     {{-- Le livret --}}
     <section class="bg-[#0b0f17] py-20 text-white lg:py-24">
-        <div class="mx-auto grid max-w-7xl items-center gap-14 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
-            <div>
-                <h2 data-reveal class="{{ \App\Support\Site::TITRE }}">{{ __('Le livret de parcours.') }}</h2>
-                <p data-reveal class="mt-5 max-w-lg text-lg leading-relaxed text-white/70">{{ __('Un document PDF qui résume toute la scolarité de l\'élève, prêt à imprimer ou à remettre à la famille.') }}</p>
-                <ul data-reveal class="mt-8 grid gap-3 sm:grid-cols-2">
-                    @foreach ([__('Identité de l\'élève et matricule'), __('Chaque année : classe, moyenne et rang'), __('Décision de fin d\'année'), __('Nombre de redoublements'), __('Écoles fréquentées avant l\'arrivée'), __('Logo et coordonnées de votre école')] as $point)
-                        <li class="flex gap-2.5 text-sm text-white/85"><x-site.icone nom="coche" class="mt-0.5 h-4 w-4 flex-shrink-0 text-primary-300" /><span>{{ $point }}</span></li>
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <x-site.titre-section sombre :titre="__('Le livret de parcours.')" :texte="__('Toute la scolarité en un PDF, prêt à imprimer.')" />
+            <div class="mt-14 grid items-center gap-12 lg:grid-cols-2">
+                <ul data-reveal class="mx-auto grid w-full max-w-md gap-4">
+                    @foreach ([['eleves', __('Identité et matricule')], ['notes', __('Classe, moyenne et rang de chaque année')], ['verifie', __('Décision de fin d\'année')], ['parcours', __('Nombre de redoublements')], ['ecole', __('Écoles fréquentées avant')], ['document', __('Logo et coordonnées de l\'école')]] as [$icone, $point])
+                        <li class="flex items-center gap-3 text-white/85"><x-site.icone :nom="$icone" class="h-5 w-5 flex-shrink-0 text-primary-300" /><span>{{ $point }}</span></li>
                     @endforeach
                 </ul>
-            </div>
             {{-- Aperçu du livret (exemple fictif) --}}
             <div aria-hidden="true" data-reveal class="mx-auto w-full max-w-md bg-white p-7 text-gray-900">
                 <div class="flex items-start justify-between border-b border-gray-200 pb-4">
@@ -73,19 +70,20 @@
                 </table>
                 <p class="mt-4 text-xs text-gray-500">{{ __('Redoublements : 0') }}</p>
             </div>
+            </div>
         </div>
     </section>
 
     {{-- À qui ça sert --}}
     <section class="py-20 lg:py-24">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <h2 data-reveal class="{{ \App\Support\Site::TITRE }}">{{ __('À qui ça sert.') }}</h2>
-            <div class="mt-12 grid gap-10 md:grid-cols-3">
+            <x-site.titre-section :titre="__('À qui ça sert.')" />
+            <div class="mt-14 grid gap-12 md:grid-cols-3">
                 @foreach ($usages as [$icone, $titre, $texte])
-                    <article data-reveal class="border-t border-gray-200 pt-6 dark:border-white/10">
-                        <x-site.icone :nom="$icone" class="h-6 w-6 text-primary-600 dark:text-primary-400" />
-                        <h3 class="mt-4 text-xl font-semibold tracking-tight">{{ $titre }}</h3>
-                        <p class="mt-2 text-sm leading-relaxed text-gray-600 dark:text-gray-400">{{ $texte }}</p>
+                    <article data-reveal class="text-center">
+                        <x-site.icone :nom="$icone" class="mx-auto h-7 w-7 text-primary-600 dark:text-primary-400" />
+                        <h3 class="mt-4 text-lg font-semibold tracking-tight">{{ $titre }}</h3>
+                        <p class="mx-auto mt-2 max-w-xs text-sm text-gray-600 dark:text-gray-400">{{ $texte }}</p>
                     </article>
                 @endforeach
             </div>

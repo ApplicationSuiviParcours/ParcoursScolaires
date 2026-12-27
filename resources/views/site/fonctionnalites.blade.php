@@ -12,7 +12,7 @@
             __('Listes de classe et fiches élèves en PDF ou Excel'),
         ]],
         ['notes', 'notes', __('Notes et bulletins'), __('De la saisie des notes au bulletin imprimé, sans recopier.'), [
-            __('Évaluations par classe et par matière : devoir, contrôle, interrogation, examen…'),
+            __('Devoirs, contrôles, interrogations et examens'),
             __('Saisie rapide en tableau ou import d\'un fichier Excel'),
             __('Moyennes par matière avec coefficients, moyenne générale et rang'),
             __('Bulletins par trimestre ou par semestre, prêts à imprimer'),
@@ -30,12 +30,12 @@
             __('Export en PDF pour l\'affichage'),
         ]],
         ['finances', 'finances', __('Paiements et frais de scolarité'), __('Chaque franc encaissé est suivi, chaque retard est visible.'), [
-            __('Types de frais et tarifs pour toute l\'école, un niveau ou une classe'),
+            __('Frais par école, par niveau ou par classe'),
             __('Paiement en plusieurs tranches avec dates limites'),
             __('Reçu pour chaque paiement'),
             __('Liste des retards et relance des familles par e-mail'),
-            __('Journal de caisse exportable, tableau de bord des encaissements'),
-            __('Bulletin ou réinscription bloqués en cas d\'impayé, si l\'école le décide'),
+            __('Journal de caisse et tableau des encaissements'),
+            __('Blocage du bulletin en cas d\'impayé, si l\'école le veut'),
         ]],
         ['cours', 'cours', __('Cours en ligne'), __('Les cours restent accessibles même quand l\'élève est absent.'), [
             __('Les enseignants publient leurs cours en PDF, par chapitre'),
@@ -44,12 +44,12 @@
             __('L\'enseignant voit quels élèves ont ouvert le cours'),
         ]],
         ['message', 'messages', __('Messages et notifications'), __('Informer les bonnes personnes en quelques secondes.'), [
-            __('Messages à tous les parents, à tous les enseignants, à une classe ou à une personne'),
+            __('Messages aux parents, aux enseignants, à une classe ou à une personne'),
             __('Notifications dans l\'application mobile'),
             __('Historique des messages envoyés'),
         ]],
         ['parcours', 'parcours', __('Parcours scolaire'), __('L\'histoire de l\'élève, gardée d\'année en année.'), [
-            __('Décisions de fin d\'année : admis, redouble, orienté, transféré, exclu'),
+            __('Décisions : admis, redouble, orienté, transféré, exclu'),
             __('Livret de parcours et certificats de scolarité en PDF'),
             __('Écoles fréquentées avant l\'arrivée de l\'élève'),
         ]],
@@ -70,7 +70,7 @@
 
 @section('contenu')
     <x-site.entete-page :titre="__('Tout pour gérer l\'école, au même endroit.')"
-        :texte="__('Les modules de GEST’PARC partagent les mêmes données. Un élève inscrit une fois se retrouve dans les classes, les notes, les absences, les paiements et son parcours.')">
+        :texte="__('Tous les modules partagent les mêmes données. Un élève inscrit une fois se retrouve partout.')">
         <a href="{{ route('site.demo') }}" class="{{ \App\Support\Site::BOUTON }}">{{ __('Demander une démo') }} <x-site.icone nom="fleche" class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" /></a>
     </x-site.entete-page>
 
@@ -89,15 +89,15 @@
             @foreach ($modules as $i => [$icone, $ancre, $titre, $resume, $points])
                 <section id="{{ $ancre }}"
                          x-init="new IntersectionObserver(e => e[0].isIntersecting && (actif = '{{ $ancre }}'), { rootMargin: '-45% 0px -50% 0px' }).observe($el)"
-                         class="grid scroll-mt-28 gap-8 py-12 md:grid-cols-[1fr_1.3fr]">
+                         class="grid scroll-mt-28 gap-8 py-14 md:grid-cols-[1fr_1.4fr]">
                     <div>
-                        <x-site.icone :nom="$icone" class="h-6 w-6 text-primary-600 dark:text-primary-400" />
-                        <h2 data-reveal class="mt-4 text-2xl font-semibold tracking-tight sm:text-[1.75rem]">{{ $titre }}</h2>
-                        <p data-reveal class="mt-3 text-gray-600 dark:text-gray-300">{{ $resume }}</p>
+                        <x-site.icone :nom="$icone" class="h-7 w-7 text-primary-600 dark:text-primary-400" />
+                        <h2 data-reveal class="mt-4 text-2xl font-semibold tracking-tight">{{ $titre }}</h2>
+                        <p data-reveal class="mt-2 text-gray-600 dark:text-gray-300">{{ $resume }}</p>
                     </div>
-                    <ul data-reveal="fade" class="grid content-start gap-px bg-gray-200 dark:bg-white/10 sm:grid-cols-2">
+                    <ul data-reveal="fade" class="grid content-start gap-x-8 gap-y-4 sm:grid-cols-2">
                         @foreach ($points as $point)
-                            <li class="flex gap-3 bg-white p-5 text-sm dark:bg-[#07090d]"><x-site.icone nom="coche" class="mt-0.5 h-5 w-5 flex-shrink-0 text-primary-600 dark:text-primary-400" /><span>{{ $point }}</span></li>
+                            <li class="flex gap-3 text-sm"><x-site.icone nom="coche-rond" class="mt-px h-5 w-5 flex-shrink-0 text-primary-600 dark:text-primary-400" /><span>{{ $point }}</span></li>
                         @endforeach
                     </ul>
                 </section>

@@ -19,7 +19,7 @@
                 <h2 data-reveal class="mt-12 font-semibold">{{ __('Pendant la démonstration') }}</h2>
                 <ul data-reveal class="mt-4 space-y-3 text-sm">
                     @foreach ([__('Nous vous montrons l\'application en direct, sur ordinateur et sur mobile'), __('Nous regardons comment l\'adapter à votre organisation'), __('Nous répondons à vos questions sur la sécurité et les tarifs'), __('Nous préparons avec vous la mise en place')] as $point)
-                        <li class="flex gap-3"><x-site.icone nom="coche" class="mt-0.5 h-5 w-5 flex-shrink-0 text-primary-600 dark:text-primary-400" /><span>{{ $point }}</span></li>
+                        <li class="flex gap-3"><x-site.icone nom="coche-rond" class="mt-px h-5 w-5 flex-shrink-0 text-primary-600 dark:text-primary-400" /><span>{{ $point }}</span></li>
                     @endforeach
                 </ul>
 

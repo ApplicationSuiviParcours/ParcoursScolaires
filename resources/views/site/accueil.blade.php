@@ -270,16 +270,9 @@
 
     {{-- ============ QUESTIONS ============ --}}
     <section class="border-t border-gray-100 bg-gray-50 py-20 dark:border-white/10 dark:bg-white/[0.02] lg:py-24">
-        <div class="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-[1fr_1.6fr] lg:px-8">
-            <div>
-                <h2 data-reveal class="{{ $H2 }}">{{ __('Questions fréquentes') }}</h2>
-                @if ($wa = \App\Support\Site::whatsapp())
-                    <a data-reveal href="{{ $wa }}" target="_blank" rel="noopener" class="group mt-6 inline-flex items-center gap-2 text-sm font-semibold">
-                        <x-site.icone nom="message" class="h-4 w-4 text-primary-600 dark:text-primary-400" />{{ __('Une autre question ? Écrivez-nous') }}
-                    </a>
-                @endif
-            </div>
-            <div x-data="{ ouverte: null }" class="border-t border-gray-300 dark:border-white/15">
+        <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+            <x-site.titre-section :titre="__('Questions fréquentes')" />
+            <div x-data="{ ouverte: null }" class="mt-12 border-t border-gray-300 dark:border-white/15">
                 @foreach ($questions as $i => [$question, $reponse])
                     <div class="border-b border-gray-300 dark:border-white/15">
                         <h3>
@@ -295,6 +288,11 @@
                     </div>
                 @endforeach
             </div>
+            @if ($wa = \App\Support\Site::whatsapp())
+                <p data-reveal class="mt-8 text-center text-sm text-gray-600 dark:text-gray-400">{{ __('Une autre question ?') }}
+                    <a href="{{ $wa }}" target="_blank" rel="noopener" class="group inline-flex items-center gap-1.5 font-semibold text-gray-950 dark:text-white">{{ __('Écrivez-nous') }} <x-site.icone nom="fleche" class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" /></a>
+                </p>
+            @endif
         </div>
     </section>
 
