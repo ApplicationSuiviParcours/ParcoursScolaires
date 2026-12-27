@@ -56,11 +56,8 @@
 
         <div class="relative mx-auto grid min-h-[calc(100svh-5rem)] max-w-7xl items-center gap-16 px-4 pb-16 pt-10 sm:px-6 lg:grid-cols-12 lg:gap-8 lg:px-8 lg:pb-24">
             <div class="lg:col-span-7">
-                <p data-reveal class="inline-flex items-center gap-2 text-sm font-medium text-primary-700 dark:text-primary-300">
-                    <x-site.icone nom="bouclier" class="h-4 w-4" />{{ __('Gestion scolaire et parcours des élèves') }}
-                </p>
 
-                <h1 data-split class="mt-5 text-[clamp(2.7rem,6.4vw,5.6rem)] font-semibold leading-[.98] tracking-[-0.035em]">
+                <h1 data-split class="text-[clamp(2.7rem,6.4vw,5.6rem)] font-semibold leading-[.98] tracking-[-0.035em]">
                     {{ __('Toute l\'école') }}<br>
                     {{ __('dans une seule') }}<br>
                     <span class="inline-flex items-end gap-[.25em]">
