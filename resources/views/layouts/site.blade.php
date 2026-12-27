@@ -207,15 +207,6 @@
                         <li><a href="{{ route('site.conditions') }}" class="{{ $lienPied }}">{{ __('Conditions d\'utilisation') }}</a></li>
                     </ul>
                 </div>
-
-                {{-- Bandeau démo, sous les liens --}}
-                <div class="flex flex-col gap-4 border-t border-white/10 pt-8 sm:col-span-3 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                        <p class="font-display text-lg font-semibold">{{ __('Prêt à équiper votre école ?') }}</p>
-                        <p class="mt-1 text-sm text-white/60">{{ __('Une démonstration gratuite, en direct.') }}</p>
-                    </div>
-                    <a href="{{ route('site.demo') }}" class="group inline-flex flex-shrink-0 items-center justify-center gap-2 bg-[#F2BA22] px-5 py-3 text-sm font-semibold text-[#1a1230] transition hover:bg-[#ffcd45]">{{ __('Demander une démo') }} <x-site.icone nom="fleche" class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" /></a>
-                </div>
             </div>
         </div>
 
