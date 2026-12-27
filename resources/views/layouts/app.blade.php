@@ -76,7 +76,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="min-h-screen bg-gray-100 font-sans text-gray-900 antialiased dark:bg-[#0a0d12] dark:text-gray-100">
+<body class="titres-manrope min-h-screen bg-gray-100 font-sans text-gray-900 antialiased dark:bg-[#0a0d12] dark:text-gray-100">
 
 <div x-data="{ menuOuvert: false, confirmOpen: false }" @keydown.escape.window="menuOuvert = false" @resize.window="if (window.innerWidth >= 1024) menuOuvert = false">
 

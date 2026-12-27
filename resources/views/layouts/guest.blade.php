@@ -15,7 +15,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="min-h-screen font-sans text-gray-900 antialiased dark:text-gray-100">
+<body class="titres-manrope min-h-screen font-sans text-gray-900 antialiased dark:text-gray-100">
     {{-- Fond : dégradé de la couleur de l'école et grands cercles doux --}}
     <div class="relative flex min-h-screen flex-col overflow-hidden bg-gradient-to-br from-primary-600 via-primary-500 to-primary-300 dark:from-primary-950 dark:via-[#0d1320] dark:to-[#0a0d12]">
         <div aria-hidden="true" class="pointer-events-none absolute -left-32 bottom-[-10rem] h-[28rem] w-[28rem] rounded-full bg-white/10 dark:bg-primary-500/10"></div>

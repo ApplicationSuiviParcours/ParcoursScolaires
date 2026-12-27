@@ -134,3 +134,6 @@
 
 /* Titres du site de présentation en Manrope (le texte courant reste en Inter) */
 .site :is(h1, h2, h3, h4) { font-family: Manrope, Inter, ui-sans-serif, system-ui, sans-serif; }
+
+/* Application web : titres et grands chiffres en Manrope, le reste en Inter */
+.titres-manrope :is(h1, h2, h3, h4, .text-2xl, .text-3xl, .text-4xl) { font-family: Manrope, Inter, ui-sans-serif, system-ui, sans-serif; }
