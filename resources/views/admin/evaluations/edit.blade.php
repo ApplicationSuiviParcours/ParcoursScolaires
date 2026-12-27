@@ -1,176 +1,127 @@
 @extends('layouts.app')
 
 @section('title', 'Modifier l\'évaluation')
+@section('sous-titre', $evaluation->nom)
+@section('actions')
+    <x-ui.bouton genre="secondaire" icone="retour" :href="route('admin.evaluations.show', $evaluation)">Retour à la fiche</x-ui.bouton>
+@endsection
+
+@php
+    $champ = \App\Support\Ui::CHAMP;
+    $erreur = fn ($nom) => $errors->has($nom) ? ' border-red-400 focus:border-red-500 focus:ring-red-500' : '';
+    $etiquette = 'mb-1 block text-sm font-medium text-gray-700 dark:text-gray-200';
+@endphp
 
 @section('content')
-<div class="container-fluid">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1>Modifier l'évaluation</h1>
-        <a href="{{ route('admin.evaluations.index') }}" class="btn btn-secondary">
-            <i class="fas fa-arrow-left"></i> Retour à la liste
-        </a>
-    </div>
-
+<div class="mx-auto max-w-3xl">
     @if($errors->any())
-        <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            <ul class="mb-0">
-                @foreach($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
+        <x-ui.alerte type="erreur" titre="Le formulaire contient des erreurs" class="mb-4">
+            <ul class="list-disc pl-5">
+                @foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach
             </ul>
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
+        </x-ui.alerte>
     @endif
 
-    <div class="card">
-        <div class="card-body">
-            <form method="POST" action="{{ route('admin.evaluations.update', $evaluation) }}">
-                @csrf
-                @method('PUT')
-                
-                <div class="row mb-3">
-                    <div class="col-md-6">
-                        <label for="classe_id" class="form-label">Classe *</label>
-                        <select class="form-select @error('classe_id') is-invalid @enderror" 
-                                id="classe_id" name="classe_id" required>
-                            <option value="">Sélectionner une classe</option>
-                            @foreach($classes as $classe)
-                                <option value="{{ $classe->id }}" {{ old('classe_id', $evaluation->classe_id) == $classe->id ? 'selected' : '' }}>
-                                    {{ $classe->nom_complet }}
-                                </option>
-                            @endforeach
-                        </select>
-                        @error('classe_id')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
-                    
-                    <div class="col-md-6">
-                        <label for="matiere_id" class="form-label">Matière *</label>
-                        <select class="form-select @error('matiere_id') is-invalid @enderror" 
-                                id="matiere_id" name="matiere_id" required>
-                            <option value="">Sélectionner une matière</option>
-                            @foreach($matieres as $matiere)
-                                <option value="{{ $matiere->id }}" {{ old('matiere_id', $evaluation->matiere_id) == $matiere->id ? 'selected' : '' }}>
-                                    {{ $matiere->nom }}
-                                </option>
-                            @endforeach
-                        </select>
-                        @error('matiere_id')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
+    <x-ui.carte titre="Informations de l'évaluation" sous-titre="Les champs marqués * sont obligatoires">
+        <form method="POST" action="{{ route('admin.evaluations.update', $evaluation) }}" class="space-y-5">
+            @csrf
+            @method('PUT')
+
+            <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                    <label for="classe_id" class="{{ $etiquette }}">Classe <span class="text-red-500">*</span></label>
+                    <select id="classe_id" name="classe_id" required class="{{ $champ . $erreur('classe_id') }}">
+                        <option value="">Sélectionner une classe</option>
+                        @foreach($classes as $classe)
+                            <option value="{{ $classe->id }}" @selected(old('classe_id', $evaluation->classe_id) == $classe->id)>{{ $classe->nom_complet }}</option>
+                        @endforeach
+                    </select>
+                    @error('classe_id')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
                 </div>
 
-                <div class="row mb-3">
-                    <div class="col-md-6">
-                        <label for="annee_scolaire_id" class="form-label">Année scolaire *</label>
-                        <select class="form-select @error('annee_scolaire_id') is-invalid @enderror" 
-                                id="annee_scolaire_id" name="annee_scolaire_id" required>
-                            <option value="">Sélectionner une année scolaire</option>
-                            @foreach($anneeScolaires as $annee)
-                                <option value="{{ $annee->id }}" {{ old('annee_scolaire_id', $evaluation->annee_scolaire_id) == $annee->id ? 'selected' : '' }}>
-                                    {{ $annee->annee }}
-                                </option>
-                            @endforeach
-                        </select>
-                        @error('annee_scolaire_id')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
-                    
-                    <div class="col-md-6">
-                        <label for="type" class="form-label">Type *</label>
-                        <select class="form-select @error('type') is-invalid @enderror" 
-                                id="type" name="type" required>
-                            <option value="">Sélectionner un type</option>
-                            @foreach(App\Models\Evaluation::getTypesForAdmin() as $key => $label)
-                                <option value="{{ $key }}" {{ old('type', $evaluation->type) == $key ? 'selected' : '' }}>
-                                    {{ $label }}
-                                </option>
-                            @endforeach
-                        </select>
-                        @error('type')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
+                <div>
+                    <label for="matiere_id" class="{{ $etiquette }}">Matière <span class="text-red-500">*</span></label>
+                    <select id="matiere_id" name="matiere_id" required class="{{ $champ . $erreur('matiere_id') }}">
+                        <option value="">Sélectionner une matière</option>
+                        @foreach($matieres as $matiere)
+                            <option value="{{ $matiere->id }}" @selected(old('matiere_id', $evaluation->matiere_id) == $matiere->id)>{{ $matiere->nom }}</option>
+                        @endforeach
+                    </select>
+                    @error('matiere_id')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
                 </div>
 
-                <div class="row mb-3">
-                    <div class="col-md-6">
-                        <label for="nom" class="form-label">Nom de l'évaluation *</label>
-                        <input type="text" class="form-control @error('nom') is-invalid @enderror" 
-                               id="nom" name="nom" value="{{ old('nom', $evaluation->nom) }}" required>
-                        @error('nom')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
-                    
-                    <div class="col-md-6">
-                        <label for="date_evaluation" class="form-label">Date de l'évaluation *</label>
-                        <input type="date" class="form-control @error('date_evaluation') is-invalid @enderror" 
-                               id="date_evaluation" name="date_evaluation" 
-                               value="{{ old('date_evaluation', $evaluation->date_evaluation->format('Y-m-d')) }}" required>
-                        @error('date_evaluation')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
+                <div>
+                    <label for="annee_scolaire_id" class="{{ $etiquette }}">Année scolaire <span class="text-red-500">*</span></label>
+                    <select id="annee_scolaire_id" name="annee_scolaire_id" required class="{{ $champ . $erreur('annee_scolaire_id') }}">
+                        <option value="">Sélectionner une année scolaire</option>
+                        @foreach($anneeScolaires as $annee)
+                            <option value="{{ $annee->id }}" @selected(old('annee_scolaire_id', $evaluation->annee_scolaire_id) == $annee->id)>{{ $annee->annee }}</option>
+                        @endforeach
+                    </select>
+                    @error('annee_scolaire_id')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
                 </div>
 
-                <div class="row mb-3">
-                    <div class="col-md-6">
-                        <label for="coefficient" class="form-label">Coefficient *</label>
-                        <input type="number" class="form-control @error('coefficient') is-invalid @enderror" 
-                               id="coefficient" name="coefficient" 
-                               value="{{ old('coefficient', $evaluation->coefficient) }}" 
-                               min="1" step="0.5" required>
-                        @error('coefficient')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
-                    
-                    <div class="col-md-6">
-                        <label for="bareme" class="form-label">Barème *</label>
-                        <input type="number" class="form-control @error('bareme') is-invalid @enderror" 
-                               id="bareme" name="bareme" 
-                               value="{{ old('bareme', $evaluation->bareme) }}" 
-                               min="0" step="0.5" required>
-                        @error('bareme')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
+                <div>
+                    <label for="type" class="{{ $etiquette }}">Type <span class="text-red-500">*</span></label>
+                    <select id="type" name="type" required class="{{ $champ . $erreur('type') }}">
+                        <option value="">Sélectionner un type</option>
+                        @foreach(App\Models\Evaluation::getTypesForAdmin() as $key => $label)
+                            <option value="{{ $key }}" @selected(old('type', $evaluation->type) == $key)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                    @error('type')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
                 </div>
 
-                <div class="row mb-3">
-                    <div class="col-md-6">
-                        <label for="periode" class="form-label">Période</label>
-                        <select class="form-select @error('periode') is-invalid @enderror" id="periode" name="periode">
-                            <option value="">Sélectionner une période</option>
-                            @foreach(\App\Models\Etablissement::courant()->periodes() as $p)
-                                <option value="{{ $p }}" @selected((old('periode', $evaluation->periode)) == $p)>{{ $p }}</option>
-                            @endforeach
-                        </select>
-                        @error('periode')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
+                <div>
+                    <label for="nom" class="{{ $etiquette }}">Nom de l'évaluation <span class="text-red-500">*</span></label>
+                    <input type="text" id="nom" name="nom" value="{{ old('nom', $evaluation->nom) }}" required class="{{ $champ . $erreur('nom') }}">
+                    @error('nom')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
                 </div>
 
-                <div class="mb-3">
-                    <label for="description" class="form-label">Description</label>
-                    <textarea class="form-control @error('description') is-invalid @enderror" 
-                              id="description" name="description" rows="3">{{ old('description', $evaluation->description) }}</textarea>
-                    @error('description')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
+                <div>
+                    <label for="date_evaluation" class="{{ $etiquette }}">Date de l'évaluation <span class="text-red-500">*</span></label>
+                    <input type="date" id="date_evaluation" name="date_evaluation" required
+                           value="{{ old('date_evaluation', $evaluation->date_evaluation->format('Y-m-d')) }}" class="{{ $champ . $erreur('date_evaluation') }}">
+                    @error('date_evaluation')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
                 </div>
 
-                <div class="d-flex justify-content-end gap-2">
-                    <a href="{{ route('admin.evaluations.index') }}" class="btn btn-secondary">Annuler</a>
-                    <button type="submit" class="btn btn-primary">Mettre à jour</button>
+                <div>
+                    <label for="coefficient" class="{{ $etiquette }}">Coefficient <span class="text-red-500">*</span></label>
+                    <input type="number" id="coefficient" name="coefficient" min="1" step="0.5" required
+                           value="{{ old('coefficient', $evaluation->coefficient) }}" class="{{ $champ . $erreur('coefficient') }}">
+                    @error('coefficient')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
                 </div>
-            </form>
-        </div>
-    </div>
+
+                <div>
+                    <label for="bareme" class="{{ $etiquette }}">Barème <span class="text-red-500">*</span></label>
+                    <input type="number" id="bareme" name="bareme" min="0" step="0.5" required
+                           value="{{ old('bareme', $evaluation->bareme) }}" class="{{ $champ . $erreur('bareme') }}">
+                    @error('bareme')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
+                </div>
+
+                <div>
+                    <label for="periode" class="{{ $etiquette }}">Période</label>
+                    <select id="periode" name="periode" class="{{ $champ . $erreur('periode') }}">
+                        <option value="">Sélectionner une période</option>
+                        @foreach(\App\Models\Etablissement::courant()->periodes() as $p)
+                            <option value="{{ $p }}" @selected(old('periode', $evaluation->periode) == $p)>{{ $p }}</option>
+                        @endforeach
+                    </select>
+                    @error('periode')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
+                </div>
+            </div>
+
+            <div>
+                <label for="description" class="{{ $etiquette }}">Description</label>
+                <textarea id="description" name="description" rows="3" class="{{ $champ . $erreur('description') }}">{{ old('description', $evaluation->description) }}</textarea>
+                @error('description')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
+            </div>
+
+            <div class="flex flex-col-reverse gap-2 border-t border-gray-100 pt-5 dark:border-white/10 sm:flex-row sm:justify-end">
+                <x-ui.bouton genre="secondaire" :href="route('admin.evaluations.index')">Annuler</x-ui.bouton>
+                <x-ui.bouton type="submit">Enregistrer les modifications</x-ui.bouton>
+            </div>
+        </form>
+    </x-ui.carte>
 </div>
 @endsection

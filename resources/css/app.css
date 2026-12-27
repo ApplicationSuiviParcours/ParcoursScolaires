@@ -17,3 +17,8 @@
 
 /* Éléments masqués tant qu'Alpine n'est pas prêt */
 [x-cloak] { display: none !important; }
+
+/* Les zones qui défilent retiennent leurs textes cachés (sr-only) : sinon ils élargissent la page sur téléphone */
+@layer base {
+    .overflow-x-auto, .overflow-auto { position: relative; }
+}

@@ -364,10 +364,6 @@
 
 @push('styles')
 <style>
-    /* Animation pour les cartes */
-    .transform {
-        transition-property: transform, box-shadow;
-    }
     
     /* Style pour les boutons radio personnalisés */
     input[type="radio"]:checked + div {
@@ -415,11 +411,6 @@
         visibility: visible;
     }
     
-    /* Animation pour les messages d'erreur */
-    .text-red-600 {
-        animation: slideIn 0.3s ease-out;
-    }
-    
     @keyframes slideIn {
         from {
             transform: translateY(-10px);
@@ -429,16 +420,6 @@
             transform: translateY(0);
             opacity: 1;
         }
-    }
-    
-    /* Style pour les bordures de focus */
-    .focus\:border-indigo-400:focus {
-        border-color: #818cf8;
-    }
-    
-    .focus\:ring-2:focus {
-        outline: none;
-        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
     }
 </style>
 @endpush

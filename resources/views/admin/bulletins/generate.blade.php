@@ -292,22 +292,9 @@
     @keyframes float-3 { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(8px, 8px) scale(1.1); } }
     @keyframes float-4 { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-12px, -8px); } }
     
-    .animate-float-1 { animation: float-1 8s ease-in-out infinite; }
-    .animate-float-2 { animation: float-2 10s ease-in-out infinite; }
-    .animate-float-3 { animation: float-3 12s ease-in-out infinite; }
-    .animate-float-4 { animation: float-4 9s ease-in-out infinite; }
-    
     @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes fadeInRight { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: translateX(0); } }
-    
-    .animate-fade-in-up { animation: fadeInUp 0.8s ease-out forwards; }
-    .animate-fade-in-right { animation: fadeInRight 0.8s ease-out forwards; }
     .animation-delay-200 { animation-delay: 200ms; opacity: 0; }
-
-    /* Prévention du zoom sur les inputs iOS */
-    input[type="date"], select {
-        font-size: 16px;
-    }
 </style>
 @endpush
 

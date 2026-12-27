@@ -47,7 +47,7 @@
                     </div>
                     <div>
                         <h3 class="text-2xl font-extrabold text-transparent bg-clip-text bg-blue-900">
-                            Saisir une nouvelle note
+                            Informations de la note
                         </h3>
                         <p class="text-gray-500 text-sm mt-1 font-medium">Sélectionnez une évaluation pour commencer à noter vos élèves.</p>
                     </div>

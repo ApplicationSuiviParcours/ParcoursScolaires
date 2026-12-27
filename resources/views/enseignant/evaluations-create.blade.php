@@ -101,7 +101,7 @@
                         </div>
                     </div>
                     <div class="flex gap-4 mt-6">
-                        <button type="submit" class="flex-1 px-6 py-3 bg-green-600 text-white font-semibold rounded-xl hover:bg-green-700 transition-colors">
+                        <button type="submit" class="flex-1 px-6 py-3 bg-primary-600 text-white font-semibold rounded-full hover:bg-primary-700 transition-colors">
                             Créer l'évaluation
                         </button>
                         <a href="{{ route('enseignant.evaluations.index') }}" class="px-6 py-3 bg-gray-100 text-gray-700 font-semibold rounded-xl hover:bg-gray-200 transition-colors">

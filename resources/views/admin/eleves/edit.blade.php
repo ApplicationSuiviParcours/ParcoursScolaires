@@ -44,16 +44,6 @@
             </div>
         @endif
 
-        <!-- En-tête -->
-        <div class="mb-4 md:mb-6">
-            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1 mb-2">
-                <h3 class="text-base md:text-lg font-medium text-gray-700 dark:text-gray-200">Modification élève</h3>
-                <span class="text-[10px] md:text-sm text-gray-500">Formulaire de modification</span>
-            </div>
-            <div class="w-full bg-gray-200 h-0.5">
-                <div class="bg-blue-900 h-0.5 w-full"></div>
-            </div>
-        </div>
 
         <!-- AJOUT : Message d'information important -->
         <div class="mb-4 md:mb-6 p-3 md:p-4 bg-blue-50 border border-blue-200 rounded-lg">

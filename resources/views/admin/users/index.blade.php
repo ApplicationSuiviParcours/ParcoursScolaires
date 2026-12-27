@@ -491,20 +491,6 @@
 
 @push('styles')
 <style>
-    * {
-        max-width: 100%;
-        box-sizing: border-box;
-    }
-    
-    body, html {
-        overflow-x: hidden;
-        width: 100%;
-        position: relative;
-    }
-    
-    .overflow-x-hidden {
-        overflow-x: hidden !important;
-    }
 
     @keyframes fade-in-down {
         0% {
@@ -525,34 +511,6 @@
         100% {
             opacity: 1;
             transform: translateY(0);
-        }
-    }
-
-    .animate-fade-in-down {
-        animation: fade-in-down 0.6s ease-out;
-    }
-
-    .animate-fade-in-up {
-        animation: fade-in-up 0.6s ease-out;
-        animation-fill-mode: both;
-    }
-
-    /* Tableau responsive - permet de scroller horizontalement si nécessaire */
-    @media (max-width: 768px) {
-        .overflow-x-auto {
-            overflow-x: auto;
-            -webkit-overflow-scrolling: touch;
-        }
-        
-        table {
-            min-width: 700px;
-        }
-    }
-    
-    /* Pour les très petits écrans */
-    @media (max-width: 640px) {
-        table {
-            min-width: 650px;
         }
     }
 </style>

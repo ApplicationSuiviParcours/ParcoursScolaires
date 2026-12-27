@@ -7,7 +7,6 @@
     <div class="max-w-4xl mx-auto">
         <!-- En-tête avec titre - Responsive -->
         <div class="mb-4 sm:mb-5 md:mb-6">
-            <h1 class="text-xl sm:text-2xl md:text-3xl font-bold text-gray-800 dark:text-white">Mon Profil</h1>
             <p class="text-sm sm:text-base text-gray-600 mt-1">Gérez vos informations personnelles</p>
         </div>
         
@@ -45,7 +44,7 @@
                         <h2 class="text-xl sm:text-2xl font-bold text-gray-900">{{ $user->name }}</h2>
                         <p class="text-gray-500 text-sm sm:text-base break-all">{{ $user->email }}</p>
                         <p class="text-xs sm:text-sm text-gray-500 mt-1">
-                            Membre depuis {{ $user->created_at->format('d F Y') }}
+                            Membre depuis {{ $user->created_at->translatedFormat('d F Y') }}
                         </p>
                     </div>
                 </div>
@@ -125,7 +124,7 @@
                     </a>
 
                     <a href="{{ route('profile.password') }}" 
-                       class="inline-flex items-center justify-center px-4 sm:px-5 md:px-6 py-2 sm:py-2.5 md:py-3 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition duration-200 shadow-md hover:shadow-lg text-sm sm:text-base">
+                       class="inline-flex items-center justify-center px-4 sm:px-5 py-2 sm:py-2.5 border border-gray-300 bg-white text-gray-700 shadow-sm hover:bg-gray-50 dark:border-white/15 dark:bg-white/5 dark:text-gray-200 dark:hover:bg-white/10 font-medium rounded-full transition-colors text-sm">
                         <svg class="w-4 h-4 sm:w-5 sm:h-5 mr-1.5 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                         </svg>
@@ -133,7 +132,7 @@
                     </a>
 
                     <a href="{{ route('dashboard') }}" 
-                       class="inline-flex items-center justify-center px-4 sm:px-5 md:px-6 py-2 sm:py-2.5 md:py-3 bg-gray-600 text-white font-medium rounded-lg hover:bg-gray-700 transition duration-200 shadow-md hover:shadow-lg text-sm sm:text-base">
+                       class="inline-flex items-center justify-center px-4 sm:px-5 py-2 sm:py-2.5 border border-gray-300 bg-white text-gray-700 shadow-sm hover:bg-gray-50 dark:border-white/15 dark:bg-white/5 dark:text-gray-200 dark:hover:bg-white/10 font-medium rounded-full transition-colors text-sm">
                         <svg class="w-4 h-4 sm:w-5 sm:h-5 mr-1.5 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
                         </svg>
@@ -189,7 +188,7 @@
                         Annuler
                     </button>
                     <button type="submit"
-                            class="px-3 sm:px-4 py-1.5 sm:py-2 bg-red-600 text-white rounded-md hover:bg-red-700 transition text-sm sm:text-base">
+                            class="px-3 sm:px-4 py-1.5 sm:py-2 bg-primary-600 text-white rounded-md hover:bg-primary-700 transition text-sm sm:text-base">
                         Confirmer la suppression
                     </button>
                 </div>
@@ -219,68 +218,6 @@
 @endpush
 
 @push('styles')
-<style>
-    /* Styles pour éviter le débordement horizontal */
-    * {
-        max-width: 100%;
-        box-sizing: border-box;
-    }
-    
-    body, html {
-        overflow-x: hidden;
-        width: 100%;
-        position: relative;
-    }
-    
-    .container {
-        overflow-x: hidden;
-    }
-    
-    /* Ajustement pour les très petits écrans */
-    @media (max-width: 480px) {
-        .container {
-            padding-left: 0.75rem !important;
-            padding-right: 0.75rem !important;
-        }
-        
-        /* Ajuster les tailles de police sur mobile */
-        .text-sm {
-            font-size: 0.75rem;
-        }
-        
-        /* Réduire les paddings */
-        .px-4 {
-            padding-left: 0.75rem;
-            padding-right: 0.75rem;
-        }
-        
-        .py-8 {
-            padding-top: 1rem;
-            padding-bottom: 1rem;
-        }
-    }
-    
-    /* Transition fluide pour les boutons */
-    a, button {
-        transition: all 0.2s ease;
-    }
-    
-    /* Amélioration de la lisibilité sur mobile */
-    @media (max-width: 640px) {
-        .max-w-4xl {
-            width: 100%;
-        }
-        
-        /* Ajuster les titres */
-        h1, h2 {
-            line-height: 1.3;
-        }
-        
-        /* Ajuster les cartes de statistiques */
-        .bg-gray-50 {
-            padding: 0.75rem;
-        }
-    }
-</style>
+
 @endpush
 @endsection

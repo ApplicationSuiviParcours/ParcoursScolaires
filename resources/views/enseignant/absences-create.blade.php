@@ -19,7 +19,7 @@
                         </svg>
                     </a>
                     <div>
-                        <h3 class="text-2xl font-bold text-gray-900">Nouvelle absence</h3>
+                        <h3 class="text-2xl font-bold text-gray-900">Élève et horaire</h3>
                         <p class="mt-1 text-gray-500">Enregistrer une absence pour un élève</p>
                     </div>
                 </div>
@@ -185,7 +185,7 @@
                             Annuler
                         </a>
                         <button type="submit" 
-                                class="flex items-center px-6 py-2 text-white transition-colors bg-red-600 rounded-lg hover:bg-red-700">
+                                class="flex items-center px-6 py-2 text-white transition-colors bg-primary-600 rounded-full hover:bg-primary-700">
                             <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path>
                             </svg>

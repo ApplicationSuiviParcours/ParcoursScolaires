@@ -10,7 +10,6 @@
         <div class="rounded-3xl p-6 mb-8 border-b border-gray-100 bg-white">
             <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
                 <div>
-                    <h1 class="text-2xl font-bold text-gray-900">Calendrier des absences</h1>
                     <p class="text-gray-500 mt-1">{{ \Carbon\Carbon::createFromDate($annee, $mois, 1)->translatedFormat('F Y') }}</p>
                 </div>
                 <div class="flex gap-3">

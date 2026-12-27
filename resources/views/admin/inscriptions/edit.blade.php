@@ -657,9 +657,6 @@
 
     @push('styles')
         <style>
-            .animate-spin {
-                animation: spin 1s linear infinite;
-            }
 
             @keyframes spin {
                 from {
@@ -685,26 +682,6 @@
                     opacity: 1;
                     transform: translateY(0);
                 }
-            }
-
-            select option {
-                padding: 0.5rem;
-            }
-
-            /* Animation pour les boutons */
-            button,
-            a {
-                transition: all 0.2s ease-in-out;
-            }
-
-            /* Style pour les champs de formulaire */
-            input[type="date"]::-webkit-calendar-picker-indicator {
-                opacity: 0.5;
-                transition: opacity 0.2s;
-            }
-
-            input[type="date"]::-webkit-calendar-picker-indicator:hover {
-                opacity: 1;
             }
         </style>
     @endpush

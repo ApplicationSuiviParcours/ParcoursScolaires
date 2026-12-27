@@ -7,7 +7,6 @@
     <div class="max-w-3xl mx-auto">
         <!-- En-tête - Responsive -->
         <div class="mb-4 sm:mb-5 md:mb-6">
-            <h1 class="text-xl sm:text-2xl md:text-3xl font-bold text-gray-800 dark:text-white">Changer mon mot de passe</h1>
             <p class="text-sm sm:text-base text-gray-600 mt-1">Modifiez votre mot de passe pour sécuriser votre compte</p>
         </div>
 
@@ -176,21 +175,6 @@
 
 @push('styles')
 <style>
-    /* Styles pour éviter le débordement horizontal */
-    * {
-        max-width: 100%;
-        box-sizing: border-box;
-    }
-    
-    body, html {
-        overflow-x: hidden;
-        width: 100%;
-        position: relative;
-    }
-    
-    .container {
-        overflow-x: hidden;
-    }
     
     /* Transition fluide pour la barre de force */
     #passwordStrength {
@@ -199,52 +183,10 @@
     
     /* Ajustement pour les très petits écrans */
     @media (max-width: 480px) {
-        .container {
-            padding-left: 0.75rem !important;
-            padding-right: 0.75rem !important;
-        }
-        
-        /* Ajuster les tailles de police sur mobile */
-        .text-sm {
-            font-size: 0.75rem;
-        }
-        
-        /* Réduire les paddings */
-        .px-4 {
-            padding-left: 0.75rem;
-            padding-right: 0.75rem;
-        }
-        
-        .py-8 {
-            padding-top: 1rem;
-            padding-bottom: 1rem;
-        }
         
         /* Ajuster les listes */
         .list-inside {
             padding-left: 0.5rem;
-        }
-    }
-    
-    /* Effet de focus amélioré */
-    input:focus {
-        outline: none;
-        box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
-    }
-    
-    /* Amélioration de la lisibilité sur mobile */
-    @media (max-width: 640px) {
-        .max-w-3xl {
-            width: 100%;
-        }
-        
-        .space-y-6 {
-            margin-top: 1rem;
-        }
-        
-        /* Ajuster les titres */
-        h1 {
-            line-height: 1.3;
         }
     }
 </style>

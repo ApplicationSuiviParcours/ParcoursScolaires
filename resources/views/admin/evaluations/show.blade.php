@@ -35,7 +35,7 @@
                     Retour à la liste
                 </a>
                 <a href="{{ route('admin.evaluations.edit', $evaluation) }}"
-                   class="group inline-flex items-center px-4 py-2 sm:px-6 sm:py-3 bg-yellow-100 text-yellow-700 font-medium rounded-xl hover:bg-yellow-200 hover:shadow-md transform hover:-translate-y-1 transition-all duration-300 text-sm">
+                   class="group inline-flex items-center px-4 py-2 sm:px-5 sm:py-2.5 bg-primary-600 hover:bg-primary-700 text-white font-medium rounded-full shadow-sm transition-colors text-sm">
                     <svg class="w-4 h-4 sm:w-5 sm:h-5 mr-1.5 sm:mr-2 flex-shrink-0 group-hover:rotate-45 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
                     </svg>
@@ -278,7 +278,7 @@
                     <!-- Sur mobile : grille 2 colonnes pour les boutons. Sur lg : colonne unique -->
                     <div class="p-4 sm:p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
                         <a href="{{ route('admin.evaluations.edit', $evaluation) }}"
-                           class="w-full inline-flex items-center justify-center px-5 py-3 bg-yellow-100 text-yellow-700 font-medium rounded-xl hover:bg-yellow-200 hover:shadow-md transform hover:-translate-y-1 transition-all duration-300 text-sm">
+                           class="w-full inline-flex items-center justify-center px-5 py-2.5 border border-gray-300 bg-white text-gray-700 shadow-sm hover:bg-gray-50 dark:border-white/15 dark:bg-white/5 dark:text-gray-200 dark:hover:bg-white/10 font-medium rounded-full transition-colors text-sm">
                             <svg class="w-5 h-5 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
                             </svg>
@@ -286,7 +286,7 @@
                         </a>
 
                         <a href="{{ route('admin.evaluations.duplicate', $evaluation) }}"
-                           class="w-full inline-flex items-center justify-center px-5 py-3 bg-green-100 text-green-700 font-medium rounded-xl hover:bg-green-200 hover:shadow-md transform hover:-translate-y-1 transition-all duration-300 text-sm"
+                           class="w-full inline-flex items-center justify-center px-5 py-2.5 border border-gray-300 bg-white text-gray-700 shadow-sm hover:bg-gray-50 dark:border-white/15 dark:bg-white/5 dark:text-gray-200 dark:hover:bg-white/10 font-medium rounded-full transition-colors text-sm"
                            onclick="return confirm('Créer une copie de cette évaluation ?')">
                             <svg class="w-5 h-5 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
@@ -296,7 +296,7 @@
 
                         @if($evaluation->notes()->count() > 0)
                             <a href="{{ route('admin.evaluations.export', $evaluation) }}"
-                               class="w-full inline-flex items-center justify-center px-5 py-3 bg-blue-100 text-blue-900 font-medium rounded-xl hover:bg-purple-200 hover:shadow-md transform hover:-translate-y-1 transition-all duration-300 text-sm">
+                               class="w-full inline-flex items-center justify-center px-5 py-2.5 border border-gray-300 bg-white text-gray-700 shadow-sm hover:bg-gray-50 dark:border-white/15 dark:bg-white/5 dark:text-gray-200 dark:hover:bg-white/10 font-medium rounded-full transition-colors text-sm">
                                 <svg class="w-5 h-5 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                                 </svg>
@@ -308,7 +308,7 @@
                             @csrf
                             @method('DELETE')
                             <button type="submit"
-                                    class="w-full inline-flex items-center justify-center px-5 py-3 bg-red-100 text-red-700 font-medium rounded-xl hover:bg-red-200 hover:shadow-md transform hover:-translate-y-1 transition-all duration-300 text-sm"
+                                    class="w-full inline-flex items-center justify-center px-5 py-2.5 border border-red-200 bg-white text-red-700 hover:bg-red-50 dark:border-red-500/30 dark:bg-transparent dark:text-red-300 font-medium rounded-full transition-colors text-sm"
                                     onclick="return confirm('Êtes-vous sûr de vouloir supprimer cette évaluation ? Cette action est irréversible.')">
                                 <svg class="w-5 h-5 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>

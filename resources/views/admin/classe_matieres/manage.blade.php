@@ -217,7 +217,7 @@
                         </div>
 
                         <div class="flex items-end">
-                            <button type="submit" class="w-full px-4 sm:px-6 py-2 sm:py-2.5 bg-teal-600 hover:bg-teal-700 text-white font-semibold rounded-lg sm:rounded-xl transition-all duration-300 text-sm">
+                            <button type="submit" class="w-full px-4 sm:px-6 py-2 sm:py-2.5 bg-primary-600 hover:bg-primary-700 text-white font-semibold rounded-full transition-all duration-300 text-sm">
                                 Ajouter
                             </button>
                         </div>

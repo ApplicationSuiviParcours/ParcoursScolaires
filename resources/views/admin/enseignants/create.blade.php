@@ -437,14 +437,6 @@
         }
     }
 
-    .animate-slideDown {
-        animation: slideDown 0.3s ease-out;
-    }
-
-    input:focus, select:focus, textarea:focus {
-        outline: none;
-    }
-
     ::placeholder {
         color: #9ca3af;
         font-size: 0.875rem;

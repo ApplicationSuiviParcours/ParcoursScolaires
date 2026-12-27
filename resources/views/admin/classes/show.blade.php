@@ -90,7 +90,7 @@
                     <!-- Boutons d'action -->
                     <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 md:gap-3">
                         <a href="{{ route('admin.classes.pdf', $classe) }}"
-                           class="w-full sm:w-auto inline-flex items-center justify-center px-4 py-2 md:py-2.5 bg-red-500 hover:bg-red-600 text-white rounded-lg md:rounded-xl transition-all text-xs font-medium shadow-sm group">
+                           class="w-full sm:w-auto inline-flex items-center justify-center px-4 py-2 md:py-2.5 bg-primary-600 hover:bg-primary-700 text-white rounded-full transition-all text-xs font-medium shadow-sm group">
                             <svg class="w-4 h-4 md:w-5 md:h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3M3 17V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"></path>
                             </svg>

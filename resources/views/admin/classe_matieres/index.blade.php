@@ -326,19 +326,11 @@
         to { opacity: 1; transform: translateY(0); }
     }
     
-    .animate-fade-in-up { animation: fadeInUp 0.6s ease-out forwards; }
-    .animate-fade-in-down { animation: fadeInDown 0.5s ease-out forwards; }
-    
     /* Float animations */
     @keyframes float-1 { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(10px, -10px); } }
     @keyframes float-2 { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-15px, 5px); } }
     @keyframes float-3 { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(8px, 8px); } }
     @keyframes float-4 { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-12px, -8px); } }
-    
-    .animate-float-1 { animation: float-1 8s ease-in-out infinite; }
-    .animate-float-2 { animation: float-2 10s ease-in-out infinite; }
-    .animate-float-3 { animation: float-3 12s ease-in-out infinite; }
-    .animate-float-4 { animation: float-4 9s ease-in-out infinite; }
 </style>
 @endpush
 

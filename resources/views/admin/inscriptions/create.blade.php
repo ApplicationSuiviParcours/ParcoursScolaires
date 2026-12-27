@@ -850,17 +850,6 @@
     @push('styles')
         <link href="{{ asset('vendor/tom-select-2.2.2/tom-select.css') }}" rel="stylesheet">
         <style>
-            .transition-all {
-                transition: all 0.3s ease-in-out;
-            }
-
-            select option {
-                padding: 0.5rem;
-            }
-
-            .ring-green-500 {
-                --tw-ring-color: #10b981;
-            }
 
             /* Animation pour le message d'alerte */
             #eligibility-message {
@@ -888,28 +877,6 @@
                 to {
                     transform: rotate(360deg);
                 }
-            }
-
-            .animate-spin {
-                animation: spin 1s linear infinite;
-            }
-
-            /* Style pour les champs de formulaire */
-            input[type="date"]::-webkit-calendar-picker-indicator {
-                opacity: 0.5;
-                transition: opacity 0.2s;
-            }
-
-            input[type="date"]::-webkit-calendar-picker-indicator:hover {
-                opacity: 1;
-            }
-
-            /* Focus styles */
-            input:focus,
-            select:focus,
-            textarea:focus {
-                outline: none;
-                box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
             }
         </style>
     @endpush

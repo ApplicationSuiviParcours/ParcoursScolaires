@@ -190,7 +190,7 @@
                     @csrf
                     @method('PUT')
                     <button type="submit" onclick="return confirm('Voulez-vous justifier cette absence ?')"
-                            class="px-4 py-2 text-white transition-colors bg-green-600 rounded-lg hover:bg-green-700">
+                            class="px-4 py-2 text-white transition-colors bg-primary-600 rounded-full hover:bg-primary-700">
                         Justifier
                     </button>
                 </form>

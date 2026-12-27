@@ -627,22 +627,6 @@
             }
         }
 
-        .animate-float-1 {
-            animation: float-1 8s ease-in-out infinite;
-        }
-
-        .animate-float-2 {
-            animation: float-2 10s ease-in-out infinite;
-        }
-
-        .animate-float-3 {
-            animation: float-3 12s ease-in-out infinite;
-        }
-
-        .animate-float-4 {
-            animation: float-4 9s ease-in-out infinite;
-        }
-
         @keyframes fadeInUp {
             from {
                 opacity: 0;
@@ -667,26 +651,9 @@
             }
         }
 
-        .animate-fade-in-up {
-            animation: fadeInUp 0.8s ease-out forwards;
-        }
-
-        .animate-fade-in-right {
-            animation: fadeInRight 0.8s ease-out forwards;
-        }
-
         .animation-delay-200 {
             animation-delay: 200ms;
             opacity: 0;
-        }
-
-        .animate-bounce-slow {
-            animation: bounce 3s infinite;
-        }
-
-        /* Amélioration pour le scroll horizontal sur mobile */
-        .overflow-x-auto {
-            -webkit-overflow-scrolling: touch;
         }
 
         /* Style pour l'impression */

@@ -653,21 +653,6 @@
 
 @push('styles')
     <style>
-        /* Styles pour éviter le débordement horizontal */
-        * {
-            max-width: 100%;
-            box-sizing: border-box;
-        }
-        
-        body, html {
-            overflow-x: hidden;
-            width: 100%;
-            position: relative;
-        }
-        
-        .overflow-x-hidden {
-            overflow-x: hidden !important;
-        }
         
         @keyframes float-1 {
             0%, 100% { transform: translate(0, 0) rotate(0deg); }
@@ -704,13 +689,6 @@
             60% { transform: translate(-10px, 10px); }
         }
 
-        .animate-float-1 { animation: float-1 12s ease-in-out infinite; }
-        .animate-float-2 { animation: float-2 15s ease-in-out infinite; }
-        .animate-float-3 { animation: float-3 10s ease-in-out infinite; }
-        .animate-float-4 { animation: float-4 14s ease-in-out infinite; }
-        .animate-float-5 { animation: float-5 13s ease-in-out infinite; }
-        .animate-float-6 { animation: float-6 11s ease-in-out infinite; }
-
         @keyframes fadeInUp {
             from { opacity: 0; transform: translateY(20px); }
             to { opacity: 1; transform: translateY(0); }
@@ -725,37 +703,12 @@
             from { width: 0%; }
             to { width: 75%; }
         }
-
-        .animate-fade-in-up { animation: fadeInUp 0.8s ease-out forwards; }
-        .animate-fade-in-right { animation: fadeInRight 0.8s ease-out forwards; }
-        .animate-progress { animation: progress 1.5s ease-out forwards; }
         .animation-delay-200 { animation-delay: 200ms; opacity: 0; }
 
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 10px; }
         ::-webkit-scrollbar-thumb { background: #c7d2fe; border-radius: 10px; }
         ::-webkit-scrollbar-thumb:hover { background: #818cf8; }
-
-        /* Ajustement pour les très petits écrans */
-        @media (max-width: 480px) {
-            .container {
-                padding-left: 0.75rem !important;
-                padding-right: 0.75rem !important;
-            }
-            
-            .py-8 {
-                padding-top: 0.75rem;
-                padding-bottom: 0.75rem;
-            }
-            
-            .text-sm {
-                font-size: 0.65rem;
-            }
-            
-            .text-xs {
-                font-size: 0.55rem;
-            }
-        }
     </style>
 @endpush
 

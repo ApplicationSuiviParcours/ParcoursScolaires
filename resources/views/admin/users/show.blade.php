@@ -567,34 +567,10 @@
 
 @push('styles')
 <style>
-    /* Styles pour éviter le débordement horizontal */
-    * {
-        max-width: 100%;
-        box-sizing: border-box;
-    }
-    
-    body, html {
-        overflow-x: hidden;
-        width: 100%;
-        position: relative;
-    }
-    
-    .overflow-x-hidden {
-        overflow-x: hidden !important;
-    }
     
     @keyframes fade-in {
         0% { opacity: 0; }
         100% { opacity: 1; }
-    }
-    
-    .animate-fade-in {
-        animation: fade-in 0.6s ease-out;
-    }
-
-    /* Animation pour les cartes */
-    .bg-gradient-to-r {
-        transition: all 0.3s ease;
     }
 
     /* Style pour les badges */
@@ -640,31 +616,6 @@
         }
         50% {
             opacity: 0.7;
-        }
-    }
-
-    .animate-pulse-new {
-        animation: pulse-new 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-    }
-    
-    /* Ajustement pour les très petits écrans */
-    @media (max-width: 480px) {
-        .max-w-5xl {
-            padding-left: 0.75rem !important;
-            padding-right: 0.75rem !important;
-        }
-        
-        .py-12 {
-            padding-top: 1rem;
-            padding-bottom: 1rem;
-        }
-        
-        .text-sm {
-            font-size: 0.7rem;
-        }
-        
-        .text-xs {
-            font-size: 0.6rem;
         }
     }
 </style>

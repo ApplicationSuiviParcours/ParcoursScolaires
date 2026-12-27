@@ -32,61 +32,12 @@
         
         <!-- Header Section -->
 
-        <!-- Stats Cards -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-6">
-            <!-- Total Notes -->
-            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex items-center justify-between hover:shadow-md transition-shadow">
-                <div>
-                    <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Total notes</p>
-                    <p class="text-3xl font-black text-gray-900">{{ $totalNotes ?? 0 }}</p>
-                </div>
-                <div class="bg-blue-50 text-blue-500 rounded-2xl p-4 shadow-inner">
-                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
-                    </svg>
-                </div>
-            </div>
-
-            <!-- Moyenne -->
-            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex items-center justify-between hover:shadow-md transition-shadow">
-                <div>
-                    <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Moyenne Globale</p>
-                    <p class="text-3xl font-black {{ ($moyenneGenerale ?? 0) >= 10 ? 'text-emerald-600' : 'text-red-600' }}">
-                        {{ number_format((float)($moyenneGenerale ?? 0), 2) }}<span class="text-lg text-gray-400 font-bold">/20</span>
-                    </p>
-                </div>
-                <div class="bg-emerald-50 text-emerald-500 rounded-2xl p-4 shadow-inner">
-                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
-                    </svg>
-                </div>
-            </div>
-
-            <!-- Classes -->
-            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex items-center justify-between hover:shadow-md transition-shadow">
-                <div>
-                    <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Classes engagées</p>
-                    <p class="text-3xl font-black text-gray-900">{{ $classesCount ?? 0 }}</p>
-                </div>
-                <div class="bg-purple-50 text-purple-500 rounded-2xl p-4 shadow-inner">
-                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
-                    </svg>
-                </div>
-            </div>
-
-            <!-- Evaluations -->
-            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex items-center justify-between hover:shadow-md transition-shadow">
-                <div>
-                    <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Évaluations</p>
-                    <p class="text-3xl font-black text-gray-900">{{ $evaluationsCount ?? 0 }}</p>
-                </div>
-                <div class="bg-orange-50 text-orange-500 rounded-2xl p-4 shadow-inner">
-                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
-                    </svg>
-                </div>
-            </div>
+        <!-- Chiffres -->
+        <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+            <x-ui.stat accent libelle="Notes saisies" :valeur="$totalNotes ?? 0" />
+            <x-ui.stat libelle="Moyenne globale" :valeur="number_format((float) ($moyenneGenerale ?? 0), 2, ',', ' ') . ' / 20'" :aide="($moyenneGenerale ?? 0) >= 10 ? 'Au-dessus de la moyenne' : 'Sous la moyenne'" :ton="($moyenneGenerale ?? 0) >= 10 ? 'bon' : 'alerte'" />
+            <x-ui.stat libelle="Classes" :valeur="$classesCount ?? 0" />
+            <x-ui.stat libelle="Évaluations" :valeur="$evaluationsCount ?? 0" />
         </div>
 
         <!-- Filtres Section -->
@@ -147,7 +98,7 @@
                     Réinitialiser
                 </button>
                 <button onclick="appliquerFiltres()"
-                    class="px-5 py-2.5 text-sm font-bold bg-emerald-600 text-white rounded-xl shadow-md hover:bg-emerald-700 transition-colors">
+                    class="px-5 py-2.5 text-sm font-bold bg-primary-600 text-white rounded-full shadow-sm hover:bg-primary-700 transition-colors">
                     Filtrer les résultats
                 </button>
             </div>
@@ -269,7 +220,7 @@
                                         <p class="text-xl font-bold text-gray-900 mb-2">Aucune note enregistrée</p>
                                         <p class="text-gray-500 max-w-sm mx-auto mb-6">Il semble que vous n'ayez pas encore évalué d'élèves ou que la recherche ne donne aucun résultat.</p>
                                         <a href="{{ route('enseignant.notes.create') }}"
-                                            class="inline-flex items-center px-6 py-3 bg-emerald-600 text-white font-bold rounded-xl shadow-lg hover:bg-emerald-700 transition-colors">
+                                            class="inline-flex items-center px-6 py-3 bg-primary-600 text-white font-bold rounded-full shadow-sm hover:bg-primary-700 transition-colors">
                                             <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
                                             </svg>

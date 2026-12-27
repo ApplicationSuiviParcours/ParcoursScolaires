@@ -301,59 +301,10 @@
 
 @push('styles')
 <style>
-    /* Styles pour éviter le débordement horizontal */
-    * {
-        max-width: 100%;
-        box-sizing: border-box;
-    }
-    
-    body, html {
-        overflow-x: hidden;
-        width: 100%;
-        position: relative;
-    }
-    
-    .overflow-x-hidden {
-        overflow-x: hidden !important;
-    }
     
     @keyframes slideDown { 
         from { opacity: 0; transform: translateY(-5px); } 
         to { opacity: 1; transform: translateY(0); } 
-    }
-    .animate-slideDown { animation: slideDown 0.3s ease-out; }
-    
-    /* Ajustement pour les très petits écrans */
-    @media (max-width: 480px) {
-        .container {
-            padding-left: 0.75rem !important;
-            padding-right: 0.75rem !important;
-        }
-        
-        .py-8 {
-            padding-top: 0.75rem;
-            padding-bottom: 0.75rem;
-        }
-        
-        .text-sm {
-            font-size: 0.65rem;
-        }
-        
-        .text-xs {
-            font-size: 0.55rem;
-        }
-    }
-    
-    /* Tableau responsive */
-    @media (max-width: 640px) {
-        .overflow-x-auto {
-            overflow-x: auto;
-            -webkit-overflow-scrolling: touch;
-        }
-        
-        table {
-            min-width: 600px;
-        }
     }
 </style>
 @endpush

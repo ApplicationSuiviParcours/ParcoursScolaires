@@ -279,26 +279,6 @@
 
 @push('styles')
 <style>
-    /* Styles pour éviter le débordement horizontal */
-    * {
-        max-width: 100%;
-        box-sizing: border-box;
-    }
-    
-    body, html {
-        overflow-x: hidden;
-        width: 100%;
-        position: relative;
-    }
-    
-    .overflow-x-hidden {
-        overflow-x: hidden !important;
-    }
-    
-    /* Animation pour les champs de formulaire */
-    input, select, textarea, button, a {
-        transition: all 0.3s ease;
-    }
 
     /* Style pour l'aperçu de l'image */
     #preview {
@@ -311,46 +291,6 @@
 
     #preview:hover img {
         transform: scale(1.05);
-    }
-
-    /* Animation pour les checkboxes */
-    input[type="checkbox"] {
-        cursor: pointer;
-        transition: all 0.2s ease;
-    }
-
-    input[type="checkbox"]:checked {
-        transform: scale(1.1);
-    }
-
-    /* Animation pour les labels des rôles */
-    .grid label {
-        transition: all 0.3s ease;
-    }
-
-    .grid label:hover {
-        transform: translateY(-2px);
-    }
-    
-    /* Ajustement pour les très petits écrans */
-    @media (max-width: 480px) {
-        .max-w-3xl {
-            padding-left: 0.75rem !important;
-            padding-right: 0.75rem !important;
-        }
-        
-        .py-12 {
-            padding-top: 1rem;
-            padding-bottom: 1rem;
-        }
-        
-        .text-sm {
-            font-size: 0.75rem;
-        }
-        
-        .text-xs {
-            font-size: 0.65rem;
-        }
     }
 </style>
 @endpush

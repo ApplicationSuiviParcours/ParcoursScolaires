@@ -103,7 +103,7 @@
                         </svg>
                     </div>
                     <div>
-                        <h2 class="text-xl md:text-2xl font-bold text-gray-900 mb-1">Modifier la note</h2>
+                        <h2 class="text-xl md:text-2xl font-bold text-gray-900 mb-1">Informations de la note</h2>
                         <p class="text-gray-500 text-xs md:text-sm">Modifiez les informations ci-dessous</p>
                     </div>
                 </div>
@@ -302,12 +302,7 @@
 @endsection
 
 @push('styles')
-<style>
-    /* Prévention du zoom sur les inputs iOS */
-    input[type="number"], textarea {
-        font-size: 16px;
-    }
-</style>
+
 @endpush
 
 @push('scripts')

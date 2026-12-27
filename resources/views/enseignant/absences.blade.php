@@ -65,7 +65,7 @@
                 </div>
             </div>
             <div class="flex justify-end mt-3 sm:mt-4">
-                <button onclick="appliquerFiltres()" class="px-3 py-1.5 sm:px-4 sm:py-2 text-sm sm:text-base bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors">
+                <button onclick="appliquerFiltres()" class="px-3 py-1.5 sm:px-4 sm:py-2 text-sm sm:text-base bg-primary-600 text-white rounded-full hover:bg-primary-700 transition-colors">
                     Appliquer les filtres
                 </button>
             </div>
@@ -265,7 +265,7 @@
                                 <p class="text-sm sm:text-lg">Aucune absence trouvée</p>
                                 <p class="text-xs sm:text-sm mt-1 sm:mt-2">Commencez par enregistrer une absence</p>
                                 <a href="{{ route('enseignant.absences.create') }}" 
-                                   class="mt-3 sm:mt-4 inline-flex items-center px-3 py-1.5 sm:px-4 sm:py-2 text-sm sm:text-base bg-red-600 text-white rounded-lg hover:bg-red-700">
+                                   class="mt-3 sm:mt-4 inline-flex items-center px-3 py-1.5 sm:px-4 sm:py-2 text-sm sm:text-base bg-primary-600 text-white rounded-full hover:bg-primary-700">
                                     <svg class="w-4 h-4 sm:w-5 sm:h-5 mr-1 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
                                     </svg>
@@ -314,7 +314,7 @@
                     Annuler
                 </button>
                 <button type="submit" 
-                        class="px-3 py-1.5 sm:px-4 sm:py-2 text-sm sm:text-base bg-green-600 text-white rounded-lg hover:bg-green-700">
+                        class="px-3 py-1.5 sm:px-4 sm:py-2 text-sm sm:text-base bg-primary-600 text-white rounded-full hover:bg-primary-700">
                     Justifier
                 </button>
             </div>
@@ -463,58 +463,6 @@ document.addEventListener('DOMContentLoaded', function() {
         transform: translateY(0);
         opacity: 1;
     }
-}
-
-/* Prévention du défilement horizontal */
-* {
-    max-width: 100%;
-    box-sizing: border-box;
-}
-
-/* Mobile optimizations */
-@media (max-width: 640px) {
-    .overflow-x-auto {
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: thin;
-    }
-    
-    /* Ajustement des paddings pour mobile */
-    td, th {
-        padding-left: 0.5rem !important;
-        padding-right: 0.5rem !important;
-    }
-}
-
-/* Custom scrollbar */
-.overflow-x-auto::-webkit-scrollbar {
-    height: 4px;
-}
-
-.overflow-x-auto::-webkit-scrollbar-track {
-    background: #f1f1f1;
-    border-radius: 10px;
-}
-
-.overflow-x-auto::-webkit-scrollbar-thumb {
-    background: #cbd5e1;
-    border-radius: 10px;
-}
-
-.overflow-x-auto::-webkit-scrollbar-thumb:hover {
-    background: #94a3b8;
-}
-
-/* Table styling */
-table {
-    min-width: 800px;
-}
-
-.whitespace-nowrap {
-    white-space: nowrap;
-}
-
-.min-w-\[120px\] {
-    min-width: 120px;
 }
 </style>
 @endsection

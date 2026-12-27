@@ -474,19 +474,12 @@
     @keyframes float-2 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(-15px,5px)} }
     @keyframes float-3 { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(8px,8px) scale(1.1)} }
     @keyframes float-4 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(-12px,-8px)} }
-    .animate-float-1{animation:float-1 8s ease-in-out infinite}
-    .animate-float-2{animation:float-2 10s ease-in-out infinite}
-    .animate-float-3{animation:float-3 12s ease-in-out infinite}
-    .animate-float-4{animation:float-4 9s ease-in-out infinite}
 
     @keyframes fadeInUp   { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
     @keyframes fadeInRight{ from{opacity:0;transform:translateX(-20px)} to{opacity:1;transform:translateX(0)} }
-    .animate-fade-in-up   { animation: fadeInUp    0.8s ease-out forwards; }
-    .animate-fade-in-right{ animation: fadeInRight 0.8s ease-out forwards; }
     .animation-delay-200  { animation-delay: 200ms; opacity: 0; }
 
     .status-badge { transition: all 0.3s ease; }
-    *:focus { outline: none; }
 
     ::-webkit-scrollbar       { width:8px; height:8px; }
     ::-webkit-scrollbar-track { background:#f1f1f1; border-radius:10px; }
@@ -501,12 +494,6 @@
     #deleteButton:not(:disabled):hover {
         transform: scale(1.05);
         box-shadow: 0 20px 25px -5px rgba(220,38,38,.2), 0 10px 10px -5px rgba(220,38,38,.1);
-    }
-
-    .group:hover input:not(:focus):not(:disabled),
-    .group:hover select:not(:focus):not(:disabled),
-    .group:hover textarea:not(:focus):not(:disabled) {
-        border-color: #fcd34d;
     }
 </style>
 @endpush

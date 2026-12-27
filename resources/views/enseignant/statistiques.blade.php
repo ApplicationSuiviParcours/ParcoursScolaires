@@ -69,8 +69,8 @@
 
         <div class="mt-6 flex flex-wrap gap-4">
             <a href="{{ route('enseignant.evaluations.index') }}" class="inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">Mes évaluations</a>
-            <a href="{{ route('enseignant.notes.index') }}" class="px-4 py-2 bg-green-600 text-white rounded-xl hover:bg-green-700">Mes notes</a>
-            <a href="{{ route('enseignant.absences.statistiques') }}" class="px-4 py-2 bg-red-600 text-white rounded-xl hover:bg-red-700">Absences</a>
+            <a href="{{ route('enseignant.notes.index') }}" class="px-4 py-2 bg-primary-600 text-white rounded-full hover:bg-primary-700">Mes notes</a>
+            <a href="{{ route('enseignant.absences.statistiques') }}" class="px-4 py-2 bg-primary-600 text-white rounded-full hover:bg-primary-700">Absences</a>
         </div>
     </div>
 </div>

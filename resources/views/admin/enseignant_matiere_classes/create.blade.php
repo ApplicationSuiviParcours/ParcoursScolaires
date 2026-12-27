@@ -317,12 +317,7 @@
 @endsection
 
 @push('styles')
-<style>
-    /* Prévention du zoom sur les inputs iOS */
-    input, select, textarea {
-        font-size: 16px;
-    }
-</style>
+
 @endpush
 
 @push('scripts')

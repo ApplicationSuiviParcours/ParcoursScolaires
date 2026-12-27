@@ -480,10 +480,6 @@ function filterTable() {
 
 /* Optimisations pour desktop */
 @media (min-width: 1280px) {
-    .max-w-7xl {
-        max-width: 1280px;
-    }
-    
     #evaluationsTable td, 
     #evaluationsTable th {
         padding-left: 1.5rem;
@@ -500,15 +496,5 @@ function filterTable() {
     }
 }
 
-/* Style des badges */
-.rounded-full {
-    white-space: nowrap;
-    display: inline-block;
-}
-
-/* Hover effects */
-.transition-colors {
-    transition: color 0.2s ease;
-}
 </style>
 @endsection

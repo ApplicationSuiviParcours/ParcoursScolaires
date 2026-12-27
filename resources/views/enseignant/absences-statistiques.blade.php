@@ -8,7 +8,6 @@
 
         {{-- En-tête --}}
         <div class="rounded-3xl p-8 mb-8 border-b border-gray-100 bg-white">
-            <h1 class="text-2xl font-bold text-gray-900">Statistiques des absences</h1>
             <p class="text-gray-500 mt-1">Vue d'ensemble de l'assiduité de vos élèves</p>
         </div>
 
@@ -120,7 +119,7 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
             </svg>
             <p class="text-gray-500 text-lg">Aucune donnée d'absence disponible.</p>
-            <a href="{{ route('enseignant.absences.create') }}" class="mt-4 inline-block px-4 py-2 bg-red-600 text-white rounded-xl hover:bg-red-700">
+            <a href="{{ route('enseignant.absences.create') }}" class="mt-4 inline-block px-4 py-2 bg-primary-600 text-white rounded-full hover:bg-primary-700">
                 Enregistrer une absence
             </a>
         </div>

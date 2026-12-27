@@ -35,7 +35,7 @@
                         <tr x-show="masquer === {{ $c->id }}" x-cloak class="bg-gray-50"><td colspan="6" class="px-4 py-3">
                             <form method="POST" action="{{ route('admin.cours.masquer', $c) }}" class="flex flex-col sm:flex-row gap-2">@csrf @method('PATCH')
                                 <input name="motif" required minlength="5" maxlength="255" aria-label="Motif" placeholder="Motif, envoyé à l'enseignant" class="{{ $champ }} flex-1">
-                                <button class="px-4 py-2.5 text-sm font-semibold bg-red-700 text-white rounded-lg hover:bg-red-800">Masquer ce cours</button>
+                                <button class="px-4 py-2.5 text-sm font-semibold bg-primary-600 text-white rounded-full hover:bg-primary-700">Masquer ce cours</button>
                             </form>
                         </td></tr>
                     @endif

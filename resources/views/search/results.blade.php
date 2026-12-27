@@ -8,7 +8,6 @@
     <div class="">
         <!-- En-tête - Responsive -->
         <div class="mb-4 sm:mb-6 md:mb-8">
-            <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">Résultats de recherche</h1>
             <p class="mt-1 sm:mt-2 text-sm sm:text-base text-gray-600 break-words">
                 Recherche pour : "<strong class="break-all">{{ $query }}</strong>"
             </p>
@@ -173,94 +172,5 @@
 @endsection
 
 @push('styles')
-<style>
-    /* Styles pour éviter le débordement horizontal */
-    * {
-        max-width: 100%;
-        box-sizing: border-box;
-    }
-    
-    body, html {
-        overflow-x: hidden;
-        width: 100%;
-        position: relative;
-    }
-    
-    .overflow-x-hidden {
-        overflow-x: hidden !important;
-    }
-    
-    /* Ajustement pour les très petits écrans */
-    @media (max-width: 480px) {
-        .max-w-7xl {
-            padding-left: 0.75rem !important;
-            padding-right: 0.75rem !important;
-        }
-        
-        /* Ajuster les tailles de police */
-        .text-sm {
-            font-size: 0.75rem;
-        }
-        
-        .text-xs {
-            font-size: 0.65rem;
-        }
-        
-        /* Réduire les paddings */
-        .py-12 {
-            padding-top: 1rem;
-            padding-bottom: 1rem;
-        }
-        
-        .px-6 {
-            padding-left: 0.75rem;
-            padding-right: 0.75rem;
-        }
-        
-        .py-4 {
-            padding-top: 0.75rem;
-            padding-bottom: 0.75rem;
-        }
-    }
-    
-    /* Amélioration de la lisibilité sur mobile */
-    @media (max-width: 640px) {
-        /* Espacements réduits */
-        .space-y-8 {
-            margin-top: 1rem;
-        }
-        
-        /* Ajuster les conteneurs */
-        .rounded-xl {
-            border-radius: 0.75rem;
-        }
-        
-        /* Gérer les textes longs */
-        .break-words {
-            word-break: break-word;
-        }
-        
-        .break-all {
-            word-break: break-all;
-        }
-        
-        /* Améliorer la troncature */
-        .truncate {
-            max-width: 100%;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-    }
-    
-    /* Transition fluide pour les liens */
-    a, button {
-        transition: all 0.2s ease;
-    }
-    
-    /* Effet hover amélioré */
-    .hover\:bg-gray-50:hover {
-        background-color: rgba(249, 250, 251, 0.8);
-    }
-</style>
+
 @endpush

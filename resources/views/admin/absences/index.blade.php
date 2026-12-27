@@ -413,7 +413,7 @@
             <div class="bg-gray-50 px-4 md:px-6 py-3 md:py-4 flex flex-row-reverse gap-3">
                 <button type="button" 
                         onclick="submitJustify()"
-                        class="w-full sm:w-auto inline-flex justify-center rounded-xl border border-transparent shadow-sm px-6 py-2.5 md:py-3 bg-green-600 text-base font-semibold text-white hover:bg-green-700 sm:text-sm transition-all duration-300 transform hover:scale-105 text-sm">
+                        class="w-full sm:w-auto inline-flex justify-center rounded-full border border-transparent shadow-sm px-6 py-2.5 md:py-3 bg-primary-600 text-base font-semibold text-white hover:bg-primary-700 sm:text-sm transition-all duration-300 transform hover:scale-105 text-sm">
                     Justifier
                 </button>
                 <button type="button" 
@@ -435,30 +435,15 @@
     @keyframes float-3 { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(8px, 8px) scale(1.1); } }
     @keyframes float-4 { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-12px, -8px); } }
     
-    .animate-float-1 { animation: float-1 8s ease-in-out infinite; }
-    .animate-float-2 { animation: float-2 10s ease-in-out infinite; }
-    .animate-float-3 { animation: float-3 12s ease-in-out infinite; }
-    .animate-float-4 { animation: float-4 9s ease-in-out infinite; }
-    
     @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes fadeInRight { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: translateX(0); } }
     @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
-    
-    .animate-fade-in-up { animation: fadeInUp 0.8s ease-out forwards; }
-    .animate-fade-in-right { animation: fadeInRight 0.8s ease-out forwards; }
-    .animate-fade-in-down { animation: fadeInDown 0.5s ease-out forwards; }
     .animation-delay-200 { animation-delay: 200ms; opacity: 0; }
-
-    tbody tr { transition: all 0.3s ease; }
-    tbody tr:hover { background-color: rgba(249, 115, 22, 0.05); }
 
     .pagination { display: flex; gap: 0.25rem; flex-wrap: wrap; justify-content: center; }
     .pagination .page-item .page-link { padding: 0.4rem 0.75rem; border-radius: 0.5rem; border: 1px solid #e5e7eb; color: #4b5563; font-size: 0.75rem; transition: all 0.3s ease; }
     .pagination .page-item.active .page-link { background: linear-gradient(to right, #f97316, #ef4444); color: white; border-color: transparent; }
     .pagination .page-item .page-link:hover { border-color: #f97316; transform: scale(1.05); }
-
-    /* Prévention du zoom sur les inputs iOS */
-    input, select, textarea { font-size: 16px; }
 </style>
 @endpush
 

@@ -513,34 +513,10 @@
 
 @push('styles')
 <style>
-    /* Styles pour éviter le débordement horizontal */
-    * {
-        max-width: 100%;
-        box-sizing: border-box;
-    }
-    
-    body, html {
-        overflow-x: hidden;
-        width: 100%;
-        position: relative;
-    }
-    
-    .overflow-x-hidden {
-        overflow-x: hidden !important;
-    }
     
     @keyframes fade-in {
         0% { opacity: 0; transform: translateY(-10px); }
         100% { opacity: 1; transform: translateY(0); }
-    }
-    
-    .animate-fade-in {
-        animation: fade-in 0.6s ease-out;
-    }
-
-    /* Animation pour les champs de formulaire */
-    input, select, textarea, button, a {
-        transition: all 0.3s ease;
     }
 
     /* Style pour l'aperçu de l'image */
@@ -556,49 +532,6 @@
 
     #preview:hover img {
         transform: scale(1.1);
-    }
-
-    /* Animation pour les checkboxes */
-    input[type="checkbox"] {
-        cursor: pointer;
-        transition: all 0.2s ease;
-    }
-
-    input[type="checkbox"]:checked {
-        transform: scale(1.1);
-    }
-
-    /* Animation pour les labels des rôles */
-    .grid label {
-        transition: all 0.3s ease;
-        position: relative;
-        overflow: hidden;
-    }
-
-    .grid label:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
-    }
-    
-    /* Ajustement pour les très petits écrans */
-    @media (max-width: 480px) {
-        .max-w-4xl {
-            padding-left: 0.75rem !important;
-            padding-right: 0.75rem !important;
-        }
-        
-        .py-12 {
-            padding-top: 1rem;
-            padding-bottom: 1rem;
-        }
-        
-        .text-sm {
-            font-size: 0.7rem;
-        }
-        
-        .text-xs {
-            font-size: 0.6rem;
-        }
     }
 </style>
 @endpush

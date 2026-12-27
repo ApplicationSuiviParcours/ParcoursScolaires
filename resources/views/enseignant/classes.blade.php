@@ -154,84 +154,12 @@
 </div>
 
 <style>
-/* Prévention du défilement horizontal */
-* {
-    max-width: 100%;
-    box-sizing: border-box;
-}
-
-/* Break words for very long text */
-.break-words {
-    word-break: break-word;
-    overflow-wrap: break-word;
-    hyphens: auto;
-}
-
-/* Smooth transitions */
-.transition-all {
-    transition-property: all;
-    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-    transition-duration: 150ms;
-}
-
-/* Mobile optimizations */
-@media (max-width: 640px) {
-    .container-padding {
-        padding-left: 1rem;
-        padding-right: 1rem;
-    }
-    
-    /* Better touch targets for mobile */
-    a, button {
-        min-height: 44px;
-        display: inline-flex;
-        align-items: center;
-    }
-}
 
 /* Tablet optimizations */
 @media (min-width: 641px) and (max-width: 1024px) {
     .tablet-padding {
         padding-left: 1.5rem;
         padding-right: 1.5rem;
-    }
-}
-
-/* Ensure table doesn't overflow */
-.overflow-x-auto {
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: thin;
-}
-
-/* Custom scrollbar for better UX */
-.overflow-x-auto::-webkit-scrollbar {
-    height: 6px;
-}
-
-.overflow-x-auto::-webkit-scrollbar-track {
-    background: #f1f1f1;
-    border-radius: 10px;
-}
-
-.overflow-x-auto::-webkit-scrollbar-thumb {
-    background: #888;
-    border-radius: 10px;
-}
-
-.overflow-x-auto::-webkit-scrollbar-thumb:hover {
-    background: #555;
-}
-
-/* Responsive table cells */
-@media (max-width: 640px) {
-    table tbody tr td {
-        padding-top: 0.75rem;
-        padding-bottom: 0.75rem;
-    }
-    
-    /* Better spacing for action buttons on mobile */
-    .flex-col.sm\:flex-row {
-        gap: 0.5rem;
     }
 }
 </style>

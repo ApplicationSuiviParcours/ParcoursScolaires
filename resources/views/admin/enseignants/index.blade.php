@@ -418,14 +418,6 @@
 
 @push('styles')
 <style>
-    /* Styles modernes et animations */
-    .group-hover\:rotate-180 {
-        transition: transform 0.5s ease-in-out;
-    }
-    
-    .group:hover .group-hover\:rotate-180 {
-        transform: rotate(180deg);
-    }
     
     @keyframes pulse {
         0%, 100% {
@@ -436,17 +428,6 @@
             opacity: 0.8;
             transform: scale(1.1);
         }
-    }
-    
-    .animate-pulse {
-        animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-    }
-    
-    /* Amélioration des transitions */
-    .transition-all {
-        transition-property: all;
-        transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-        transition-duration: 300ms;
     }
     
     /* Style personnalisé pour la pagination */
@@ -464,21 +445,6 @@
     
     .page-item.disabled .page-link {
         @apply text-gray-400 cursor-not-allowed hover:bg-transparent hover:border-gray-200 hover:text-gray-400;
-    }
-    
-    /* Style pour les inputs */
-    input, select {
-        transition: all 0.2s ease;
-    }
-    
-    input:focus, select:focus {
-        outline: none;
-        box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
-    }
-    
-    /* Animation pour les boutons d'action */
-    .bg-blue-50, .bg-amber-50, .bg-red-50 {
-        transition: all 0.2s ease;
     }
     
     /* Tooltips personnalisés */
@@ -501,18 +467,6 @@
         white-space: nowrap;
         z-index: 10;
         margin-bottom: 5px;
-    }
-    
-    /* Style pour les cartes de statistiques */
-    .group:hover .w-12 {
-        transform: scale(1.1) rotate(5deg);
-    }
-    
-    /* Responsive design amélioré */
-    @media (max-width: 768px) {
-        .group:hover .opacity-100 {
-            opacity: 1 !important;
-        }
     }
     
     /* Effet de vague pour les boutons */
@@ -555,10 +509,6 @@
             opacity: 1;
             transform: translateX(0);
         }
-    }
-    
-    .group-hover\:opacity-100 {
-        animation: fadeIn 0.3s ease-out;
     }
     
     /* Style pour les boutons d'action - TOUJOURS VISIBLES */

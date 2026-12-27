@@ -103,7 +103,7 @@
                         </svg>
                     </div>
                     <div class="text-center sm:text-left">
-                        <h2 class="text-xl sm:text-2xl font-bold text-gray-900 mb-1">Modifier l'année scolaire</h2>
+                        <h2 class="text-xl sm:text-2xl font-bold text-gray-900 mb-1">Informations de l'année</h2>
                         <p class="text-gray-500 text-xs sm:text-sm">Modifiez les informations de l'année scolaire</p>
                     </div>
                 </div>

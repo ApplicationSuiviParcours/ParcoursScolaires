@@ -11,7 +11,7 @@
     <p class="text-sm text-gray-700 dark:text-gray-300">{{ $eleve->matricule }}, {{ $inscription?->classe?->nom ?? 'non inscrit cette année' }}, {{ $annee->nom }}</p>
 
     @if(session('recu'))
-        <a href="{{ route('finances.paiements.recu', session('recu')) }}" target="_blank" class="inline-block px-4 py-2.5 bg-green-700 text-white text-sm font-semibold rounded-lg hover:bg-green-800">Ouvrir le reçu à imprimer</a>
+        <a href="{{ route('finances.paiements.recu', session('recu')) }}" target="_blank" class="inline-block px-4 py-2.5 bg-primary-600 text-white text-sm font-semibold rounded-full hover:bg-primary-700">Ouvrir le reçu à imprimer</a>
     @endif
 
     @include('finances._chiffres', ['chiffres' => array_filter([
@@ -81,7 +81,7 @@
                                 <form x-show="annuler === {{ $p->id }}" x-cloak method="POST" action="{{ route('finances.paiements.annuler', $p) }}" class="mt-2 flex flex-col sm:flex-row gap-2">
                                     @csrf @method('PATCH')
                                     <input name="motif" required minlength="5" maxlength="255" aria-label="Motif de l'annulation" placeholder="Motif de l'annulation" class="{{ $champ }}">
-                                    <button class="px-4 py-2.5 text-sm font-semibold bg-red-700 text-white rounded-lg hover:bg-red-800 whitespace-nowrap">Confirmer l'annulation</button>
+                                    <button class="px-4 py-2.5 text-sm font-semibold bg-primary-600 text-white rounded-full hover:bg-primary-700 whitespace-nowrap">Confirmer l'annulation</button>
                                 </form>
                             @endif
                         </li>

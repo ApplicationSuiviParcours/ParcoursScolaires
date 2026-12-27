@@ -265,9 +265,6 @@
         font-size: 0.75rem; color: #374151;
     }
     .pagination .active .page-link { background: #4f46e5; color: white; border-color: #4f46e5; }
-
-    /* Empêche le débordement du texte */
-    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 </style>
 @endpush
 

@@ -127,7 +127,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
                     </svg>
                     <p>Aucune note saisie pour cette évaluation.</p>
-                    <a href="{{ route('enseignant.notes.create') }}" class="mt-4 inline-block px-4 py-2 bg-green-600 text-white rounded-xl hover:bg-green-700">
+                    <a href="{{ route('enseignant.notes.create') }}" class="mt-4 inline-block px-4 py-2 bg-primary-600 text-white rounded-full hover:bg-primary-700">
                         Saisir les notes
                     </a>
                 </div>

@@ -73,7 +73,7 @@
                         </svg>
                     </div>
                     <div>
-                        <h2 class="text-2xl font-bold text-gray-900 mb-1">Importer des notes</h2>
+                        <h2 class="text-2xl font-bold text-gray-900 mb-1">Fichier à importer</h2>
                         <p class="text-gray-500 text-sm">Sélectionnez un fichier Excel ou CSV</p>
                     </div>
                 </div>
