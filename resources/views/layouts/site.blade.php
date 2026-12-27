@@ -61,9 +61,8 @@
             x-effect="document.documentElement.classList.toggle('overflow-hidden', menu)"
             class="fixed inset-x-0 top-0 z-50 border-b border-transparent">
         <div class="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-            <a href="{{ route('site.accueil') }}" class="group flex items-center gap-2.5" aria-label="GEST'PARC, {{ __('accueil') }}">
-                <img src="{{ asset('image_icon/android-icon-144x144.png') }}" alt="" width="36" height="36" class="h-9 w-9 rounded-lg object-contain transition duration-500 group-hover:rotate-[-8deg] group-hover:scale-110">
-                <span class="font-display text-xl font-bold tracking-tight">GEST'PARC<span class="text-primary-600 dark:text-primary-400">.</span></span>
+            <a href="{{ route('site.accueil') }}" class="group flex items-center" aria-label="GEST'PARC, {{ __('accueil') }}">
+                <x-site.logo />
             </a>
             <div class="flex items-center gap-2 whitespace-nowrap sm:gap-3">
                 @include('layouts.partials.choix-theme', ['carre' => true])
@@ -129,9 +128,8 @@
     <footer class="relative overflow-hidden border-t border-gray-100 bg-gray-50 dark:border-white/10 dark:bg-white/[0.02]">
         <div class="mx-auto grid max-w-7xl gap-10 px-4 pb-10 pt-16 sm:px-6 md:grid-cols-4 lg:px-8">
             <div>
-                <a href="{{ route('site.accueil') }}" class="flex items-center gap-2.5">
-                    <img src="{{ asset('image_icon/android-icon-144x144.png') }}" alt="" width="32" height="32" class="h-8 w-8 rounded-lg object-contain">
-                    <span class="font-bold">GEST'PARC</span>
+                <a href="{{ route('site.accueil') }}" class="group inline-flex" aria-label="GEST'PARC, {{ __('accueil') }}">
+                    <x-site.logo petit />
                 </a>
                 <p class="mt-3 text-sm text-gray-600 dark:text-gray-400">{{ __('La gestion de l\'école et le parcours de chaque élève, au même endroit.') }}</p>
             </div>
@@ -166,11 +164,11 @@
 
         {{-- Grand nom de la marque, révélé en bas de page --}}
         <div aria-hidden="true" class="mx-auto max-w-7xl select-none px-4 sm:px-6 lg:px-8">
-            <p data-reveal class="font-display whitespace-nowrap text-center text-[17vw] font-bold leading-[.8] tracking-tighter text-transparent [-webkit-text-stroke:1px_rgb(var(--p-300))] dark:[-webkit-text-stroke:1px_rgb(var(--p-700))] lg:text-[13.5rem]">GEST'PARC</p>
+            <p data-reveal class="font-display whitespace-nowrap text-center text-[17vw] font-bold leading-[.8] tracking-tighter text-transparent [-webkit-text-stroke:1px_rgb(var(--p-300))] dark:[-webkit-text-stroke:1px_rgb(var(--p-700))] lg:text-[13.5rem]">GEST’PARC</p>
         </div>
 
         <div class="border-t border-gray-200 dark:border-white/10">
-            <p class="mx-auto max-w-7xl px-4 py-6 text-sm text-gray-500 dark:text-gray-400 sm:px-6 lg:px-8">&copy; {{ date('Y') }} GEST'PARC. {{ __('Tous droits réservés.') }}</p>
+            <p class="mx-auto max-w-7xl px-4 py-6 text-sm text-gray-500 dark:text-gray-400 sm:px-6 lg:px-8">&copy; {{ date('Y') }} GEST’PARC. {{ __('Tous droits réservés.') }}</p>
         </div>
     </footer>
 
