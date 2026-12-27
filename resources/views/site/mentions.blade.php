@@ -10,7 +10,7 @@
             <dt>{{ __('Forme juridique') }}</dt><dd>{{ $v('forme_juridique') }}</dd>
             <dt>{{ __('Immatriculation') }}</dt><dd>{{ $v('immatriculation') }}</dd>
             <dt>{{ __('Adresse') }}</dt><dd>{{ $v('adresse') }}</dd>
-            <dt>{{ __('Contact') }}</dt><dd>{{ collect([config('site.email'), config('site.telephone')])->filter()->implode(' · ') ?: __('[à compléter]') }}</dd>
+            <dt>{{ __('Contact') }}</dt><dd>{{ collect([config('site.email')])->concat(array_column(\App\Support\Site::telephones(), 'affiche'))->filter()->implode(' · ') ?: __('[à compléter]') }}</dd>
             <dt>{{ __('Responsable de la publication') }}</dt><dd>{{ $v('responsable_publication') }}</dd>
         </dl>
 

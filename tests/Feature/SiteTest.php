@@ -54,10 +54,19 @@ class SiteTest extends TestCase
 
     public function test_contact_affiche_seulement_s_il_est_renseigne(): void
     {
-        $this->get(route('site.demo'))->assertDontSee('wa.me', false)->assertDontSee('mailto:', false);
+        config(['site.email' => null, 'site.telephone' => null, 'site.whatsapp' => null]);
+        $this->get(route('site.demo'))->assertDontSee('wa.me', false)->assertDontSee('mailto:', false)->assertDontSee('tel:', false);
 
         config(['site.email' => 'contact@gestparc.test', 'site.whatsapp' => '+242 06 111 22 33']);
         $this->get(route('site.demo'))->assertSee('mailto:contact@gestparc.test', false)->assertSee('https://wa.me/242061112233', false);
+
+        // Plusieurs numéros, saisis sans indicatif : affichés et appelables depuis l'étranger
+        config(['site.telephone' => '06 705 4207 / 067746860', 'site.whatsapp' => '067746860']);
+        $this->get(route('site.accueil'))
+            ->assertSee('href="tel:+242067054207"', false)->assertSee('+242 06 705 42 07')
+            ->assertSee('href="tel:+242067746860"', false)->assertSee('+242 06 774 68 60')
+            ->assertSee('https://wa.me/242067746860', false);
+        $this->get(route('site.mentions'))->assertSee('+242 06 705 42 07 · +242 06 774 68 60');
     }
 
     public function test_tarifs_avec_ou_sans_formule(): void
@@ -91,6 +100,7 @@ class SiteTest extends TestCase
     public function test_demande_sans_adresse_de_contact_reste_enregistree(): void
     {
         Mail::fake();
+        config(['site.email' => null]);
 
         $this->post(route('site.demo.envoyer'), $this->demande())->assertRedirect(route('site.demo'));
 

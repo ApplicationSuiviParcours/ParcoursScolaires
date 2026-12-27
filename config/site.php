@@ -7,8 +7,11 @@
 return [
     // Contact commercial
     'email' => env('SITE_EMAIL'),
+    // Un ou plusieurs numéros séparés par « / », par exemple « 06 705 4207 / 067746860 »
     'telephone' => env('SITE_TELEPHONE'),
-    // Numéro WhatsApp au format international sans + ni espaces, par exemple 242060000000
+    // Indicatif ajouté aux numéros saisis sans indicatif (Congo : 242)
+    'indicatif' => env('SITE_INDICATIF', '242'),
+    // Numéro WhatsApp, local ou international
     'whatsapp' => env('SITE_WHATSAPP'),
     'adresse' => env('SITE_ADRESSE'),
 

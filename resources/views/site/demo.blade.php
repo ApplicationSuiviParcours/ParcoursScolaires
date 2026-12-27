@@ -5,7 +5,8 @@
 @php
     $champ = \App\Support\Ui::CHAMP;
     $libelle = 'block text-sm font-medium text-gray-700 dark:text-gray-300';
-    $whatsapp = config('site.whatsapp') ? 'https://wa.me/' . preg_replace('/\D/', '', config('site.whatsapp')) : null;
+    $whatsapp = \App\Support\Site::whatsapp();
+    $telephones = \App\Support\Site::telephones();
 @endphp
 
 @section('contenu')
@@ -24,11 +25,11 @@
                     @endforeach
                 </ul>
 
-                @if (config('site.email') || config('site.telephone') || $whatsapp)
+                @if (config('site.email') || $telephones || $whatsapp)
                     <h2 class="mt-10 font-semibold">{{ __('Vous préférez nous écrire directement ?') }}</h2>
                     <ul class="mt-4 space-y-2 text-sm">
                         @if (config('site.email'))<li><a href="mailto:{{ config('site.email') }}" class="text-primary-700 hover:underline dark:text-primary-300">{{ config('site.email') }}</a></li>@endif
-                        @if (config('site.telephone'))<li><a href="tel:{{ preg_replace('/[^0-9+]/', '', config('site.telephone')) }}" class="text-primary-700 hover:underline dark:text-primary-300">{{ config('site.telephone') }}</a></li>@endif
+                        @foreach ($telephones as $tel)<li><a href="tel:{{ $tel['lien'] }}" class="text-primary-700 hover:underline dark:text-primary-300">{{ $tel['affiche'] }}</a></li>@endforeach
                         @if ($whatsapp)<li><a href="{{ $whatsapp }}" target="_blank" rel="noopener" class="text-primary-700 hover:underline dark:text-primary-300">{{ __('Écrire sur WhatsApp') }}</a></li>@endif
                     </ul>
                 @endif

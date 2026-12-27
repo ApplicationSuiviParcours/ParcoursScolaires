@@ -9,7 +9,7 @@
         ['site.tarifs', __('Tarifs')],
         ['site.securite', __('Sécurité')],
     ];
-    $whatsapp = config('site.whatsapp') ? 'https://wa.me/' . preg_replace('/\D/', '', config('site.whatsapp')) : null;
+    $whatsapp = \App\Support\Site::whatsapp();
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth">
@@ -102,7 +102,7 @@
                 <ul class="mt-3 space-y-2 text-sm text-gray-600 dark:text-gray-400">
                     <li><a href="{{ route('site.demo') }}" class="hover:text-gray-900 dark:hover:text-white">{{ __('Demander une démo') }}</a></li>
                     @if (config('site.email'))<li><a href="mailto:{{ config('site.email') }}" class="hover:text-gray-900 dark:hover:text-white">{{ config('site.email') }}</a></li>@endif
-                    @if (config('site.telephone'))<li><a href="tel:{{ preg_replace('/[^0-9+]/', '', config('site.telephone')) }}" class="hover:text-gray-900 dark:hover:text-white">{{ config('site.telephone') }}</a></li>@endif
+                    @foreach (\App\Support\Site::telephones() as $tel)<li><a href="tel:{{ $tel['lien'] }}" class="whitespace-nowrap hover:text-gray-900 dark:hover:text-white">{{ $tel['affiche'] }}</a></li>@endforeach
                     @if ($whatsapp)<li><a href="{{ $whatsapp }}" target="_blank" rel="noopener" class="hover:text-gray-900 dark:hover:text-white">WhatsApp</a></li>@endif
                     @if (config('site.adresse'))<li>{{ config('site.adresse') }}</li>@endif
                 </ul>
