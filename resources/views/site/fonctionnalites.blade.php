@@ -59,7 +59,7 @@
             __('Cours, parcours et certificats'),
             __('Un parent retrouve tous ses enfants dans le même compte'),
         ]],
-        ['reglages', 'reglages', __('Réglages de l\'école'), __('GEST\'PARC suit votre organisation.'), [
+        ['reglages', 'reglages', __('Réglages de l\'école'), __('GEST’PARC suit votre organisation.'), [
             __('Trimestres ou semestres, note maximale et note de passage'),
             __('Monnaie, logo, couleur et coordonnées de l\'école'),
             __('Comptes du personnel : administrateurs, comptables, enseignants'),
@@ -69,8 +69,8 @@
 @endphp
 
 @section('contenu')
-    <x-site.entete-page :surtitre="__('Fonctionnalités')" :titre="__('Tout pour gérer l\'école, au même endroit.')"
-        :texte="__('Les modules de GEST\'PARC partagent les mêmes données. Un élève inscrit une fois se retrouve dans les classes, les notes, les absences, les paiements et son parcours.')">
+    <x-site.entete-page :titre="__('Tout pour gérer l\'école, au même endroit.')"
+        :texte="__('Les modules de GEST’PARC partagent les mêmes données. Un élève inscrit une fois se retrouve dans les classes, les notes, les absences, les paiements et son parcours.')">
         <a href="{{ route('site.demo') }}" class="{{ \App\Support\Site::BOUTON }}">{{ __('Demander une démo') }} <x-site.icone nom="fleche" class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" /></a>
     </x-site.entete-page>
 
@@ -89,18 +89,15 @@
             @foreach ($modules as $i => [$icone, $ancre, $titre, $resume, $points])
                 <section id="{{ $ancre }}"
                          x-init="new IntersectionObserver(e => e[0].isIntersecting && (actif = '{{ $ancre }}'), { rootMargin: '-45% 0px -50% 0px' }).observe($el)"
-                         class="grid scroll-mt-28 gap-8 py-14 md:grid-cols-[1fr_1.3fr]">
+                         class="grid scroll-mt-28 gap-8 py-12 md:grid-cols-[1fr_1.3fr]">
                     <div>
-                        <div data-reveal class="flex items-center gap-4">
-                            <span class="text-sm font-medium tabular-nums text-gray-400">{{ str_pad($i + 1, 2, '0', STR_PAD_LEFT) }}</span>
-                            <span class="flex h-11 w-11 items-center justify-center bg-primary-600 text-white"><x-site.icone :nom="$icone" /></span>
-                        </div>
-                        <h2 data-split class="mt-6 text-3xl font-semibold leading-[1.05] tracking-tight sm:text-4xl">{{ $titre }}</h2>
-                        <p data-reveal class="mt-4 text-gray-600 dark:text-gray-300">{{ $resume }}</p>
+                        <x-site.icone :nom="$icone" class="h-6 w-6 text-primary-600 dark:text-primary-400" />
+                        <h2 data-reveal class="mt-4 text-2xl font-semibold tracking-tight sm:text-[1.75rem]">{{ $titre }}</h2>
+                        <p data-reveal class="mt-3 text-gray-600 dark:text-gray-300">{{ $resume }}</p>
                     </div>
-                    <ul data-stagger="80" class="grid content-start gap-px bg-gray-200 dark:bg-white/10 sm:grid-cols-2">
+                    <ul data-reveal="fade" class="grid content-start gap-px bg-gray-200 dark:bg-white/10 sm:grid-cols-2">
                         @foreach ($points as $point)
-                            <li data-reveal data-spotlight class="flex gap-3 bg-white p-5 text-sm dark:bg-[#07090d]"><x-site.icone nom="coche" class="mt-0.5 h-5 w-5 flex-shrink-0 text-primary-600 dark:text-primary-400" /><span>{{ $point }}</span></li>
+                            <li class="flex gap-3 bg-white p-5 text-sm dark:bg-[#07090d]"><x-site.icone nom="coche" class="mt-0.5 h-5 w-5 flex-shrink-0 text-primary-600 dark:text-primary-400" /><span>{{ $point }}</span></li>
                         @endforeach
                     </ul>
                 </section>

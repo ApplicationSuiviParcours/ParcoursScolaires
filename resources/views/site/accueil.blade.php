@@ -5,10 +5,10 @@
     $B = \App\Support\Site::BOUTON;
     $BC = \App\Support\Site::BOUTON_CONTOUR;
     // Titres de section : une seule taille pour toute la page
-    $H2 = 'text-3xl font-semibold leading-tight tracking-tight sm:text-4xl sm:leading-[1.15] lg:text-[2.75rem]';
+    $H2 = \App\Support\Site::TITRE;
     $avantages = [__('Bulletins calculés automatiquement'), __('Parents prévenus des absences et des bulletins'), __('Données sauvegardées chaque jour')];
     // Extrait de bulletin (exemple fictif) : la moyenne est bien la moyenne pondérée des lignes
-    $bulletin = [[__('Français'), 4, '14,50'], [__('Mathématiques'), 4, '12,75'], [__('Anglais'), 2, '15,00'], [__('Sciences de la vie et de la Terre'), 2, '13,25']];
+    $bulletin = [[__('Français'), 4, '14,50'], [__('Mathématiques'), 4, '12,75'], [__('Anglais'), 2, '15,00'], [__('Histoire-géo'), 2, '13,25']];
     $modules = [
         ['finances', __('Paiements'), __('Échéances, reçus, retards et relances.')],
         ['absences', __('Absences'), __('Appel par classe, justification par les parents.')],
@@ -20,7 +20,7 @@
         ['reglages', __('Réglages de l\'école'), __('Trimestres ou semestres, note sur 10, 20 ou 100, monnaie.')],
     ];
     $questions = [
-        [__('Faut-il installer quelque chose ?'), __('Non. Le personnel utilise GEST\'PARC dans un navigateur, sur ordinateur, tablette ou téléphone. Les élèves et les parents utilisent l\'application mobile.')],
+        [__('Faut-il installer quelque chose ?'), __('Non. Le personnel utilise GEST’PARC dans un navigateur, sur ordinateur, tablette ou téléphone. Les élèves et les parents utilisent l\'application mobile.')],
         [__('Chaque école voit-elle les données des autres ?'), __('Non. Chaque école a son propre espace : ses élèves, ses notes et ses paiements ne sont visibles que par son personnel et ses familles.')],
         [__('Nos règles de notation sont différentes. Est-ce un problème ?'), __('Non. Chaque école choisit trimestres ou semestres, la note maximale et la note de passage. Les moyennes et les bulletins suivent ces réglages.')],
         [__('Comment se passe la mise en place ?'), __('Après la démonstration, votre école reçoit son espace avec son logo et sa couleur. Nous vous guidons pour saisir l\'année, les classes, les matières, les enseignants et les élèves, puis le personnel et les familles reçoivent leurs accès.')],
@@ -99,7 +99,7 @@
 
             <div class="mt-12 grid gap-4 lg:grid-cols-5">
                 {{-- Notes et bulletins, avec un extrait de bulletin --}}
-                <article data-reveal class="bg-white p-7 ring-1 ring-gray-200 dark:bg-gray-900 dark:ring-white/10 lg:col-span-3">
+                <article data-reveal class="bg-white p-5 ring-1 ring-gray-200 dark:bg-gray-900 dark:ring-white/10 sm:p-7 lg:col-span-3">
                     <div class="flex items-center gap-3">
                         <x-site.icone nom="notes" class="h-5 w-5 text-primary-600 dark:text-primary-400" />
                         <h3 class="text-xl font-semibold">{{ __('Notes et bulletins') }}</h3>
@@ -108,7 +108,7 @@
 
                     <div aria-hidden="true" class="mt-6 border border-gray-200 text-sm dark:border-white/10">
                         <div class="flex items-center justify-between border-b border-gray-200 bg-gray-50 px-4 py-2.5 dark:border-white/10 dark:bg-white/[0.03]">
-                            <span class="font-semibold">{{ __('Bulletin du 1er trimestre') }}</span>
+                            <span class="font-semibold">{{ __('1er trimestre') }}</span>
                             <span class="text-xs text-gray-500">{{ __('3e A · exemple fictif') }}</span>
                         </div>
                         <table class="w-full">
@@ -119,21 +119,21 @@
                                 @endforeach
                             </tbody>
                         </table>
-                        <div class="flex items-center justify-between border-t border-gray-200 px-4 py-3 dark:border-white/10">
+                        <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-gray-200 px-4 py-3 dark:border-white/10">
                             <span class="font-semibold">{{ __('Moyenne générale') }}</span>
                             <span class="tabular-nums"><span class="font-display text-lg font-semibold">13,79</span> <span class="text-gray-500">/ 20 · {{ __('5e sur 38') }}</span></span>
                         </div>
                     </div>
                 </article>
 
-                <div class="grid gap-px bg-gray-200 ring-1 ring-gray-200 dark:bg-white/10 dark:ring-white/10 sm:grid-cols-2 lg:col-span-2">
+                <div class="grid grid-cols-2 gap-px bg-gray-200 ring-1 ring-gray-200 dark:bg-white/10 dark:ring-white/10 lg:col-span-2">
                     @foreach ($modules as [$icone, $titre, $texte])
-                        <div data-reveal="fade" class="bg-white p-5 dark:bg-gray-900">
+                        <div data-reveal="fade" class="bg-white p-4 dark:bg-gray-900 sm:p-5">
                             <div class="flex items-center gap-2.5">
                                 <x-site.icone :nom="$icone" class="h-4 w-4 flex-shrink-0 text-primary-600 dark:text-primary-400" />
                                 <h3 class="font-semibold">{{ $titre }}</h3>
                             </div>
-                            <p class="mt-1.5 text-sm text-gray-600 dark:text-gray-400">{{ $texte }}</p>
+                            <p class="mt-1.5 text-xs text-gray-600 dark:text-gray-400 sm:text-sm">{{ $texte }}</p>
                         </div>
                     @endforeach
                 </div>
@@ -170,15 +170,20 @@
 
     {{-- ============ FAMILLES : APPLICATION MOBILE ============ --}}
     <section class="py-20 lg:py-24">
-        <div class="mx-auto grid max-w-7xl items-center gap-14 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
-            <div aria-hidden="true" data-reveal class="relative order-2 mx-auto lg:order-1">
-                <div class="absolute inset-x-[-2.5rem] inset-y-14 bg-primary-50 dark:bg-primary-500/10"></div>
-                <div class="relative w-[260px]"><x-site.telephone><x-site.ecran-parent /></x-site.telephone></div>
+        <div class="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:px-8">
+            {{-- Le téléphone sort d'un bloc de couleur, coupé par le bas --}}
+            <div aria-hidden="true" data-reveal class="order-2 flex h-[470px] justify-center overflow-hidden bg-primary-50 px-6 pt-12 dark:bg-primary-500/10 sm:h-[560px] lg:order-1">
+                <div class="w-[260px] flex-shrink-0"><x-site.telephone><x-site.ecran-parent /></x-site.telephone></div>
             </div>
             <div class="order-1 lg:order-2">
                 <h2 data-reveal class="{{ $H2 }}">{{ __('Les familles suivent tout, en temps réel.') }}</h2>
-                <p data-reveal class="mt-5 max-w-lg text-lg leading-relaxed text-gray-600 dark:text-gray-300">{{ __('Notes, bulletins, absences, emploi du temps, paiements et parcours, sur l’application mobile. Un parent qui a plusieurs enfants les retrouve tous dans le même compte.') }}</p>
-                <a data-reveal href="{{ route('application-mobile') }}" class="{{ $B }} mt-8">{{ __('Obtenir l\'application') }} <x-site.icone nom="fleche" class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" /></a>
+                <p data-reveal class="mt-5 max-w-lg text-lg leading-relaxed text-gray-600 dark:text-gray-300">{{ __('Les parents et les élèves ont leur application. Un parent qui a plusieurs enfants les retrouve tous dans le même compte.') }}</p>
+                <ul data-reveal class="mt-7 grid gap-3 text-gray-700 dark:text-gray-300 sm:grid-cols-2">
+                    @foreach ([__('Notes et moyennes'), __('Bulletins en PDF'), __('Absences à justifier'), __('Paiements et reçus'), __('Emploi du temps'), __('Notifications de l’école')] as $point)
+                        <li class="flex items-center gap-2.5"><x-site.icone nom="coche" class="h-4 w-4 flex-shrink-0 text-primary-600 dark:text-primary-400" />{{ $point }}</li>
+                    @endforeach
+                </ul>
+                <a data-reveal href="{{ route('application-mobile') }}" class="{{ $B }} mt-9">{{ __('Obtenir l\'application') }} <x-site.icone nom="fleche" class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" /></a>
             </div>
         </div>
     </section>

@@ -8,7 +8,6 @@
  *   data-echelle="760"                       écran dessiné sur 760 px, réduit à la place disponible
  *   data-scroll                              reçoit --p de 0 à 1 pendant qu'il traverse l'écran
  *   data-scroll="entree"                     --p de 0 à 1 pendant qu'il entre dans l'écran
- *   data-spotlight                           lumière qui suit la souris (--mx, --my)
  *   data-entete                              en-tête toujours visible : classe « defile » (fond) dès qu'on descend
  *   data-progression                         barre de lecture de la page
  *
@@ -94,16 +93,6 @@ function demarrer() {
     window.addEventListener('resize', demander, { passive: true });
     mettreAJour();
 
-    // Lumière qui suit la souris
-    if (!reduit && window.matchMedia('(hover: hover)').matches) {
-        document.querySelectorAll('[data-spotlight]').forEach((e) => {
-            e.addEventListener('pointermove', (ev) => {
-                const r = e.getBoundingClientRect();
-                e.style.setProperty('--mx', `${ev.clientX - r.left}px`);
-                e.style.setProperty('--my', `${ev.clientY - r.top}px`);
-            });
-        });
-    }
 }
 
 if (document.readyState === 'loading') {

@@ -5,14 +5,14 @@
 
 @section('contenu')
     <x-site.page-legale :titre="__('Politique de confidentialité')" mis-a-jour="27/12/2026">
-        <p>{{ __('Cette page explique quelles données personnelles GEST\'PARC utilise, pourquoi, et quels sont vos droits. Elle concerne deux situations : votre visite sur ce site, et l\'utilisation de l\'application GEST\'PARC par une école.') }}</p>
+        <p>{{ __('Cette page explique quelles données personnelles GEST’PARC utilise, pourquoi, et quels sont vos droits. Elle concerne deux situations : votre visite sur ce site, et l\'utilisation de l\'application GEST’PARC par une école.') }}</p>
 
         <h2>{{ __('1. Votre visite sur ce site') }}</h2>
         <p><strong>{{ __('Demande de démonstration.') }}</strong> {{ __('Quand vous remplissez le formulaire, nous recevons votre nom, votre fonction, votre établissement, votre pays, votre ville, l\'effectif de l\'école, votre téléphone, votre e-mail et votre message. Ces informations servent uniquement à vous recontacter au sujet de votre demande. Elles sont gardées au plus trois ans après notre dernier échange, puis supprimées.') }}</p>
         <p><strong>{{ __('Cookies.') }}</strong> {{ __('Le site utilise seulement les cookies nécessaires à son fonctionnement : la session et la protection des formulaires. Le choix du thème clair ou sombre est gardé dans votre navigateur. Il n\'y a ni publicité, ni outil de mesure d\'audience, ni cookie de réseau social.') }}</p>
 
-        <h2>{{ __('2. L\'utilisation de GEST\'PARC par une école') }}</h2>
-        <p><strong>{{ __('Qui est responsable ?') }}</strong> {{ __('L\'école qui utilise GEST\'PARC est responsable des données de ses élèves, de leurs parents et de son personnel. GEST\'PARC traite ces données pour son compte, uniquement pour fournir le service.') }}</p>
+        <h2>{{ __('2. L\'utilisation de GEST’PARC par une école') }}</h2>
+        <p><strong>{{ __('Qui est responsable ?') }}</strong> {{ __('L\'école qui utilise GEST’PARC est responsable des données de ses élèves, de leurs parents et de son personnel. GEST’PARC traite ces données pour son compte, uniquement pour fournir le service.') }}</p>
         <p><strong>{{ __('Quelles données ?') }}</strong> {{ __('Selon ce que l\'école enregistre :') }}</p>
         <ul>
             <li>{{ __('identité et coordonnées des élèves, des parents et du personnel ;') }}</li>
@@ -20,11 +20,11 @@
             <li>{{ __('frais de scolarité et paiements ;') }}</li>
             <li>{{ __('comptes de connexion et journal des actions importantes.') }}</li>
         </ul>
-        <p><strong>{{ __('Qui y a accès ?') }}</strong> {{ __('Seulement les personnes autorisées par l\'école, selon leur rôle : un parent voit ses propres enfants, un enseignant ses classes. L\'équipe GEST\'PARC n\'y accède que pour l\'assistance ou la maintenance. Les données ne sont jamais vendues ni utilisées pour de la publicité.') }}</p>
+        <p><strong>{{ __('Qui y a accès ?') }}</strong> {{ __('Seulement les personnes autorisées par l\'école, selon leur rôle : un parent voit ses propres enfants, un enseignant ses classes. L\'équipe GEST’PARC n\'y accède que pour l\'assistance ou la maintenance. Les données ne sont jamais vendues ni utilisées pour de la publicité.') }}</p>
         @if (config('site.lieu_donnees'))
             <p><strong>{{ __('Où sont-elles stockées ?') }}</strong> {{ __('Les données sont hébergées :lieu.', ['lieu' => config('site.lieu_donnees')]) }}</p>
         @endif
-        <p><strong>{{ __('Combien de temps ?') }}</strong> {{ __('Tant que l\'école utilise GEST\'PARC. Quand elle arrête, elle peut exporter ses données ; elles sont ensuite supprimées selon ce qui est prévu avec elle.') }}</p>
+        <p><strong>{{ __('Combien de temps ?') }}</strong> {{ __('Tant que l\'école utilise GEST’PARC. Quand elle arrête, elle peut exporter ses données ; elles sont ensuite supprimées selon ce qui est prévu avec elle.') }}</p>
 
         <h2>{{ __('3. Sécurité') }}</h2>
         <p>{{ __('Espaces séparés pour chaque école, accès par rôle, mots de passe protégés, connexion chiffrée et sauvegarde chaque nuit. Le détail est sur la page') }} <a href="{{ route('site.securite') }}">{{ __('Sécurité') }}</a>.</p>

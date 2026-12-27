@@ -18,7 +18,7 @@
         <p>{{ $v('hebergeur') }}</p>
 
         <h2>{{ __('Propriété intellectuelle') }}</h2>
-        <p>{{ __('Le nom GEST\'PARC, le logo, les textes, les images et le logiciel sont protégés. Toute reproduction sans autorisation écrite de l\'éditeur est interdite.') }}</p>
+        <p>{{ __('Le nom GEST’PARC, le logo, les textes, les images et le logiciel sont protégés. Toute reproduction sans autorisation écrite de l\'éditeur est interdite.') }}</p>
 
         <h2>{{ __('Données personnelles') }}</h2>
         <p>{{ __('Le traitement des données personnelles est décrit dans la') }} <a href="{{ route('site.confidentialite') }}">{{ __('politique de confidentialité') }}</a>.</p>

@@ -1,7 +1,7 @@
 {{-- Site de présentation public. Chaque page donne @section('titre') et @section('description'). --}}
 @php
     $titre = trim($__env->yieldContent('titre'));
-    $titreComplet = $titre ? $titre . ' · GEST\'PARC' : 'GEST\'PARC · ' . __('Gestion scolaire et parcours des élèves');
+    $titreComplet = $titre ? $titre . ' · GEST’PARC' : 'GEST’PARC · ' . __('Gestion scolaire et parcours des élèves');
     $description = trim($__env->yieldContent('description')) ?: __('Logiciel de gestion scolaire en ligne : inscriptions, notes, bulletins, absences, paiements et suivi du parcours de chaque élève, avec une application mobile pour les familles.');
     $liens = [
         ['site.fonctionnalites', __('Fonctionnalités')],

@@ -10,19 +10,16 @@
 @endphp
 
 @section('contenu')
-    <section class="relative overflow-hidden">
-        <div aria-hidden="true" class="quadrillage absolute inset-0"></div>
-        <div aria-hidden="true" data-reveal="panneau" class="absolute inset-y-0 right-0 hidden w-[45%] lg:block"><span class="block h-full w-full bg-primary-100 dark:bg-primary-500/10"></span></div>
-        <div class="relative mx-auto grid max-w-7xl gap-12 px-4 pb-24 pt-36 sm:px-6 lg:grid-cols-[1fr_1.25fr] lg:px-8 lg:pt-40">
+    <section class="bg-gray-50 dark:bg-white/[0.02]">
+        <div class="mx-auto grid max-w-7xl gap-12 px-4 pb-20 pt-32 sm:px-6 lg:grid-cols-[1fr_1.25fr] lg:px-8 lg:pt-36">
             <div>
-                <p data-reveal class="text-sm font-medium uppercase tracking-[0.2em] text-primary-700 dark:text-primary-300">{{ __('Démonstration gratuite') }}</p>
-                <h1 data-split class="mt-5 text-[clamp(2.4rem,4.6vw,4rem)] font-semibold leading-[1.02] tracking-[-0.03em]">{{ __('Voyons ensemble ce que GEST\'PARC peut faire pour votre école') }}</h1>
-                <p data-reveal data-delai="400" class="mt-6 text-lg text-gray-600 dark:text-gray-300">{{ __('Laissez vos coordonnées : nous vous recontactons pour fixer un moment.') }}</p>
+                <h1 data-reveal class="font-display text-[clamp(2.1rem,3.8vw,3.1rem)] font-semibold leading-[1.1] tracking-[-0.025em]">{{ __('Voyons ensemble ce que GEST’PARC peut faire pour votre école') }}</h1>
+                <p data-reveal data-delai="120" class="mt-5 text-lg text-gray-600 dark:text-gray-300">{{ __('Laissez vos coordonnées : nous vous recontactons pour fixer un moment. La démonstration est gratuite.') }}</p>
 
                 <h2 data-reveal class="mt-12 font-semibold">{{ __('Pendant la démonstration') }}</h2>
-                <ul data-stagger="90" class="mt-4 space-y-3 text-sm">
+                <ul data-reveal class="mt-4 space-y-3 text-sm">
                     @foreach ([__('Nous vous montrons l\'application en direct, sur ordinateur et sur mobile'), __('Nous regardons comment l\'adapter à votre organisation'), __('Nous répondons à vos questions sur la sécurité et les tarifs'), __('Nous préparons avec vous la mise en place')] as $point)
-                        <li data-reveal class="flex gap-3"><x-site.icone nom="coche" class="mt-0.5 h-5 w-5 flex-shrink-0 text-primary-600 dark:text-primary-400" /><span>{{ $point }}</span></li>
+                        <li class="flex gap-3"><x-site.icone nom="coche" class="mt-0.5 h-5 w-5 flex-shrink-0 text-primary-600 dark:text-primary-400" /><span>{{ $point }}</span></li>
                     @endforeach
                 </ul>
 
@@ -36,7 +33,7 @@
                 @endif
             </div>
 
-            <div data-reveal="right" data-delai="300" class="relative border border-gray-200 bg-white p-6 shadow-[0_40px_80px_-40px_rgb(15_23_42/.35)] dark:border-white/10 dark:bg-gray-900 sm:p-10">
+            <div data-reveal data-delai="150" class="border border-gray-200 bg-white p-6 dark:border-white/10 dark:bg-gray-900 sm:p-10">
                 @if (session('demande_envoyee'))
                     <div role="status" class="py-10 text-center">
                         <span class="mx-auto flex h-14 w-14 items-center justify-center bg-green-100 text-green-700 dark:bg-green-500/15 dark:text-green-400"><x-site.icone nom="coche" class="h-7 w-7" /></span>
@@ -95,7 +92,7 @@
                         <div>
                             <label class="flex gap-3 text-sm text-gray-600 dark:text-gray-400">
                                 <input type="checkbox" name="accord" value="1" @checked(old('accord')) class="mt-0.5 h-4 w-4 flex-shrink-0 rounded-none border-gray-300 text-primary-600 focus:ring-primary-500">
-                                <span>{{ __('J\'accepte d\'être recontacté par GEST\'PARC au sujet de ma demande.') }} <a href="{{ route('site.confidentialite') }}" class="text-primary-700 hover:underline dark:text-primary-300">{{ __('Confidentialité') }}</a></span>
+                                <span>{{ __('J\'accepte d\'être recontacté par GEST’PARC au sujet de ma demande.') }} <a href="{{ route('site.confidentialite') }}" class="text-primary-700 hover:underline dark:text-primary-300">{{ __('Confidentialité') }}</a></span>
                             </label>
                             @error('accord')<p class="mt-1.5 text-sm text-red-600">{{ $message }}</p>@enderror
                         </div>

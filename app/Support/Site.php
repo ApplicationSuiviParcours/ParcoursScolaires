@@ -8,6 +8,9 @@ class Site
     /** Boutons du site : angles droits, comme les pages de connexion. */
     public const BOUTON = 'group inline-flex items-center justify-center gap-2 bg-gray-950 px-6 py-3.5 text-sm font-semibold text-white transition duration-300 hover:bg-primary-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-white dark:text-gray-950 dark:hover:bg-primary-300';
 
+    /** Titre de section : une seule taille pour tout le site */
+    public const TITRE = 'text-3xl font-semibold leading-tight tracking-tight sm:text-4xl sm:leading-[1.15] lg:text-[2.75rem]';
+
     public const BOUTON_CONTOUR = 'group inline-flex items-center justify-center gap-2 border border-gray-300 px-6 py-3.5 text-sm font-semibold text-gray-900 transition duration-300 hover:border-gray-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-white/20 dark:text-white dark:hover:border-white';
 
 
