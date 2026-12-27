@@ -25,6 +25,7 @@ class SiteController extends Controller
         'site.mentions' => '/mentions-legales',
         'site.confidentialite' => '/confidentialite',
         'site.conditions' => '/conditions-utilisation',
+        'application-mobile' => '/application-mobile',
     ];
 
     public function tarifs()

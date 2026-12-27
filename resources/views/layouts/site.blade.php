@@ -12,7 +12,7 @@
     $icones = ['site.fonctionnalites' => 'ecole', 'site.parcours' => 'parcours', 'site.tarifs' => 'finances', 'site.securite' => 'bouclier'];
     // Nom de la page ouverte, affiché à côté du logo (rien sur l'accueil)
     $pageActuelle = collect($liens)->first(fn ($l) => request()->routeIs($l[0]))[1]
-        ?? (request()->routeIs('site.demo') ? __('Démo') : (request()->routeIs('site.mentions', 'site.confidentialite', 'site.conditions') ? __('Informations légales') : null));
+        ?? (request()->routeIs('site.demo') ? __('Démo') : (request()->routeIs('application-mobile') ? __('Application mobile') : (request()->routeIs('site.mentions', 'site.confidentialite', 'site.conditions') ? __('Informations légales') : null)));
     // Phrase courte sous chaque lien du menu
     $resumes = [
         'site.fonctionnalites' => __('Inscriptions, notes, bulletins, absences et paiements.'),

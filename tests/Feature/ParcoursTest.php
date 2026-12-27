@@ -208,7 +208,7 @@ class ParcoursTest extends TestCase
             $this->actingAs($compte)->get('/dashboard')->assertRedirect(route('application-mobile'));
             $this->assertGuest();
         }
-        $this->get(route('application-mobile'))->assertOk()->assertSee("utilisez l'application mobile");
+        $this->get(route('application-mobile'))->assertOk()->assertSee('La scolarité dans votre poche')->assertSee("utilisez l'application mobile");
 
         // Le personnel garde le site
         $this->actingAs($this->admin)->get(route('admin.eleves.parcours', $this->eleve))->assertOk()->assertSee('Félicitations');

@@ -467,7 +467,7 @@ Route::middleware(['auth', 'role:administrateur'])->group(function () {
 // ============================================
 // ÉLÈVES ET PARENTS : application mobile seulement (voir ReserverWebAuPersonnel)
 // ============================================
-Route::view('/application-mobile', 'auth.application-mobile')->name('application-mobile');
+Route::view('/application-mobile', 'site.application')->name('application-mobile');
 
 // Recherche globale : réservée à l'administration (données de tous les élèves)
 Route::middleware(['auth', 'role:administrateur'])->group(function () {
