@@ -26,8 +26,5 @@
         <div class="pt-2"><button type="submit" class="{{ \App\Support\Ui::BOUTON_ACCES }}">Se connecter</button></div>
     </form>
 
-    <div class="mt-8 space-y-1.5 text-center text-sm text-gray-400">
-        <p>Après 3 essais manqués, l'accès est bloqué 5 minutes.</p>
-        <p>Vous êtes enseignant ? <a href="{{ route('login.enseignant') }}" class="font-semibold text-primary-600 hover:underline dark:text-primary-400">Espace enseignant</a></p>
-    </div>
+    <p class="mt-8 text-center text-sm text-gray-400">Après 3 essais manqués, l'accès est bloqué 5 minutes.</p>
 </x-guest-layout>

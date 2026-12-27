@@ -34,10 +34,10 @@
 
                 <div class="relative px-6 py-10 sm:px-14 sm:py-12">
                     {{-- Logo et nom, en tête du formulaire --}}
-                    <a href="/" class="mb-6 flex flex-col items-center gap-2">
+                    <div class="mb-6 flex select-none flex-col items-center gap-2">
                         <img src="{{ asset('image_icon/android-icon-144x144.png') }}" alt="" class="h-16 w-16 rounded-2xl bg-white object-contain p-1 shadow-md shadow-primary-900/10 dark:bg-white/10">
                         <span class="text-base font-bold tracking-tight text-gray-900 dark:text-white">GEST'PARC</span>
-                    </a>
+                    </div>
                     {{ $slot }}
                 </div>
             </div>
