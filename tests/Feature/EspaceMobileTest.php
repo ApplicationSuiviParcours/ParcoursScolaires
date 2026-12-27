@@ -44,7 +44,14 @@ class EspaceMobileTest extends TestCase
         $eleve = $this->compte('eleve', 'eleve@ecole.test');
         Eleve::create($this->identite('A') + ['matricule' => 'ELV-1', 'date_inscription' => '2026-10-01', 'user_id' => $eleve->id]);
 
-        $this->post('/login', ['credential' => 'ENS-1', 'password' => 'password', 'role' => 'user'])->assertRedirect('/dashboard');
+        // Sur le site : adresse e-mail seulement ; le matricule est refusé
+        $this->post('/login', ['credential' => 'ENS-1', 'password' => 'password', 'role' => 'user'])->assertSessionHasErrors('credential');
+        $this->assertGuest();
+        $this->post('/login', ['credential' => 'ENS-1', 'password' => 'password', 'role' => 'enseignant'])->assertSessionHasErrors('credential');
+        $this->assertGuest();
+        $this->post('/login', ['credential' => 'eleve@ecole.test', 'password' => 'password', 'role' => 'enseignant'])->assertSessionHasErrors('credential');
+        $this->assertGuest();
+        $this->post('/login', ['credential' => 'prof@ecole.test', 'password' => 'password', 'role' => 'enseignant'])->assertRedirect('/dashboard');
         $this->assertAuthenticatedAs($prof);
         $this->get('/dashboard')->assertRedirect(route('enseignant.dashboard'));
         $this->post('/logout');
@@ -52,6 +59,8 @@ class EspaceMobileTest extends TestCase
         $this->post('/login', ['credential' => 'ELV-1', 'password' => 'password', 'role' => 'user'])->assertSessionHasErrors('credential');
         $this->assertGuest();
         $this->postJson('/api/login', ['credential' => 'ELV-1', 'password' => 'password'])->assertOk()->assertJsonStructure(['token']);
+        // L'application mobile garde le matricule pour l'enseignant
+        $this->postJson('/api/login', ['credential' => 'ENS-1', 'password' => 'password'])->assertOk()->assertJsonStructure(['token']);
     }
 
     public function test_mot_de_passe_oublie_depuis_l_application(): void

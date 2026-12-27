@@ -276,10 +276,16 @@ class User extends Authenticatable
      */
     public function signalerMotDePasseProvisoire(string $motDePasse, ?string $identifiant = null): void
     {
+        $identifiant ??= $this->matriculeDeConnexion() ?? $this->email;
+        // L'enseignant se connecte au site avec son e-mail, à l'application avec son matricule
+        if ($this->hasRole('enseignant') && $this->email && $identifiant !== $this->email) {
+            $identifiant = "{$this->email} (site) · {$identifiant} (application)";
+        }
+
         $liste = request()->attributes->get('mots_de_passe', []);
         $liste[] = [
             'nom' => $this->name,
-            'identifiant' => $identifiant ?? $this->matriculeDeConnexion() ?? $this->email,
+            'identifiant' => $identifiant,
             'mot_de_passe' => $motDePasse,
         ];
 

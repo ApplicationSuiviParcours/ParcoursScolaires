@@ -279,4 +279,22 @@ class EtablissementTest extends TestCase
         $this->expectException(\LogicException::class);
         $this->b['etablissement']->delete();
     }
+    public function test_l_adresse_e_mail_de_l_enseignant_est_obligatoire_et_sert_a_se_connecter(): void
+    {
+        $a = $this->a;
+        $prof = $a['enseignant'];
+        $this->actingAs($a['admin']);
+
+        $champs = ['user_id' => $prof->user_id, 'nom' => $prof->nom, 'prenom' => $prof->prenom, 'genre' => 'm', 'date_naissance' => '1990-01-01', 'lieu_naissance' => 'X', 'adresse' => 'Y'];
+        $this->put(route('admin.enseignants.update', $prof), $champs)->assertSessionHasErrors('email');
+        // Une adresse déjà prise par un autre compte est refusée
+        $this->put(route('admin.enseignants.update', $prof), $champs + ['email' => $a['admin']->email])->assertSessionHasErrors('email');
+
+        $this->put(route('admin.enseignants.update', $prof), $champs + ['email' => 'nouvelle@prof.test'])->assertSessionHasNoErrors();
+        $this->assertSame('nouvelle@prof.test', $prof->user->fresh()->email);
+
+        $this->post('/logout');
+        $this->post('/login', ['credential' => 'nouvelle@prof.test', 'password' => 'password', 'role' => 'enseignant'])->assertRedirect('/dashboard');
+        $this->assertAuthenticatedAs($prof->user);
+    }
 }

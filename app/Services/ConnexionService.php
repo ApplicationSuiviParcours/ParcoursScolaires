@@ -15,21 +15,29 @@ class ConnexionService
 
     /**
      * Retourne l'utilisateur si l'identifiant ET le mot de passe sont corrects, sinon null.
-     * Identifiant : email pour un administrateur, matricule pour les autres profils.
+     * Identifiant : email pour un administrateur, et pour un enseignant sur le site (role « enseignant ») ;
+     * matricule pour les autres profils (application mobile).
      */
     public function verifier(?string $role, string $identifiant, string $motDePasse): ?User
     {
-        $user = $role === 'administrateur'
-            ? User::query()->where('email', $identifiant)
-                ->whereHas('roles', fn ($q) => $q->whereIn('name', self::ROLES_PAR_EMAIL))
-                ->first()
-            : $this->parMatricule($identifiant);
+        $user = match ($role) {
+            'administrateur' => $this->parEmail($identifiant, self::ROLES_PAR_EMAIL),
+            'enseignant' => $this->parEmail($identifiant, ['enseignant']),
+            default => $this->parMatricule($identifiant),
+        };
 
         if (!$user || !Hash::check($motDePasse, $user->password)) {
             return null;
         }
 
         return $user;
+    }
+
+    private function parEmail(string $email, array $roles): ?User
+    {
+        return User::query()->where('email', $email)
+            ->whereHas('roles', fn ($q) => $q->whereIn('name', $roles))
+            ->first();
     }
 
     private function parMatricule(string $matricule): ?User

@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use App\Mail\CompteUtilisateurCree;
 
 
@@ -77,7 +78,8 @@ class EnseignantAdminController extends Controller
             'date_naissance' => 'required|date',
             'lieu_naissance' => 'required|string|max:255',
             'telephone' => ['nullable', 'regex:/^[0-9\s\+\-]{6,20}$/'],
-            'email' => 'nullable|email|max:255|unique:enseignants,email',
+            // Obligatoire : l'enseignant se connecte au site avec son adresse e-mail
+            'email' => ['required', 'email', 'max:255', 'unique:enseignants,email', Rule::unique('users', 'email')],
             'adresse' => 'required|string',
             'specialite' => 'nullable|string|max:255',
             'photo' => 'nullable|image|max:2048',
@@ -96,11 +98,7 @@ class EnseignantAdminController extends Controller
 
             // ✅ AUTOMATIQUE: Création d'un compte utilisateur pour l'enseignant si non fourni
             if (!$request->filled('user_id')) {
-                $email = $request->email ?? strtolower($request->prenom . '.' . $request->nom . '@enseignant.scolaireparcours.com');
-                
-                if (User::where('email', $email)->exists()) {
-                    $email = strtolower($request->prenom . '.' . $request->nom . '_' . rand(100, 999) . '@enseignant.scolaireparcours.com');
-                }
+                $email = $validated['email'];
 
                 $motDePasse = User::genererMotDePasseProvisoire();
 
@@ -187,7 +185,7 @@ class EnseignantAdminController extends Controller
             'date_naissance' => 'required|date',
             'lieu_naissance' => 'required|string|max:255',
             'telephone' => ['nullable', 'regex:/^[0-9\s\+\-]{6,20}$/'],
-            'email' => 'nullable|email|max:255|unique:enseignants,email,' . $enseignant->id,
+            'email' => ['required', 'email', 'max:255', Rule::unique('enseignants', 'email')->ignore($enseignant->id), Rule::unique('users', 'email')->ignore($enseignant->user_id)],
             'adresse' => 'required|string',
             'specialite' => 'nullable|string|max:255',
             'photo' => 'nullable|image|max:2048',
@@ -205,6 +203,11 @@ class EnseignantAdminController extends Controller
         }
 
         $enseignant->update($validated);
+
+        // L'adresse e-mail sert à se connecter : le compte suit la fiche
+        if ($enseignant->user && $enseignant->user->email !== $enseignant->email) {
+            $enseignant->user->forceFill(['email' => $enseignant->email])->save();
+        }
 
         return redirect()->route('admin.enseignants.show', $enseignant)
             ->with('success', 'Enseignant mis à jour avec succès.');

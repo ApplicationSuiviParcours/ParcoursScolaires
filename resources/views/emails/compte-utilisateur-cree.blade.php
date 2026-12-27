@@ -87,7 +87,7 @@
 
         {{-- Credentials : toujours afficher email + mot de passe --}}
         <div class="credentials-box">
-            <h3>Connectez-vous avec votre matricule</h3>
+            <h3>Vos identifiants de connexion</h3>
             <div class="cred-item">
                 <span class="cred-label">Email</span>
                 <span class="cred-value">{{ $email }}</span>

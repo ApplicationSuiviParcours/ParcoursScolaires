@@ -365,7 +365,7 @@
                             <!-- Email -->
                             <div>
                                 <label for="email" class="block text-sm font-medium text-gray-700 mb-1">
-                                    Email
+                                    Email <span class="text-red-500">*</span> <span class="font-normal text-gray-500">(sert à se connecter au site)</span>
                                 </label>
                                 <div class="relative group">
                                     <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -378,6 +378,7 @@
                                     </div>
                                     <input type="email" name="email" id="email"
                                         value="{{ old('email', $enseignant->email) }}"
+                                        required
                                         class="block w-full pl-10 pr-3 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-400 focus:ring-2 focus:ring-blue-200 transition-all duration-200 @error('email') border-red-400 @enderror">
                                 </div>
                                 @error('email')

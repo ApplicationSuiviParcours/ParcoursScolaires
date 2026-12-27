@@ -32,12 +32,14 @@ class LoginController extends Controller
     public function login(Request $request, ConnexionService $connexion)
     {
         $estAdmin = $request->input('role') === 'administrateur';
+        // Sur le site, administrateurs et enseignants se connectent avec leur adresse e-mail
+        $parEmail = in_array($request->input('role'), ['administrateur', 'enseignant'], true);
 
         $request->validate([
-            'credential' => $estAdmin ? 'required|email' : 'required|string',
+            'credential' => $parEmail ? 'required|email' : 'required|string',
             'password' => 'required|string',
         ], [
-            'credential.required' => $estAdmin ? 'L\'adresse email est requise.' : 'Le matricule est requis.',
+            'credential.required' => $parEmail ? 'L\'adresse e-mail est requise.' : 'Le matricule est requis.',
             'credential.email' => 'Veuillez entrer une adresse email valide.',
             'password.required' => 'Le mot de passe est requis.',
         ]);
@@ -58,9 +60,11 @@ class LoginController extends Controller
         if (!$user) {
             $this->incrementLoginAttempts($request);
 
-            return $this->echec($request, $estAdmin
-                ? 'Les identifiants fournis ne correspondent pas à nos enregistrements.'
-                : 'Matricule ou mot de passe incorrect.');
+            return $this->echec($request, match (true) {
+                $estAdmin => 'Les identifiants fournis ne correspondent pas à nos enregistrements.',
+                $parEmail => 'Adresse e-mail ou mot de passe incorrect.',
+                default => 'Matricule ou mot de passe incorrect.',
+            });
         }
 
         if (!$user->is_active) {
@@ -69,6 +73,13 @@ class LoginController extends Controller
 
         if ($user->etablissementDesactive()) {
             return $this->echec($request, User::MESSAGE_ETABLISSEMENT_DESACTIVE);
+        }
+
+        // Sur le site, l'enseignant utilise son adresse e-mail ; le matricule reste pour l'application mobile.
+        if (! $parEmail && $user->hasRole('enseignant')) {
+            $this->incrementLoginAttempts($request);
+
+            return $this->echec($request, 'Sur le site, connectez-vous avec votre adresse e-mail.');
         }
 
         // Le site est réservé au personnel ; l'élève et le parent se connectent dans l'application mobile.

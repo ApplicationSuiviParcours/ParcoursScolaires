@@ -1,7 +1,7 @@
 <x-guest-layout>
     @include('layouts.partials.entete-invite', [
         'titre' => 'Connexion',
-        'texte' => 'Enseignants : saisissez votre matricule et votre mot de passe.',
+        'texte' => 'Enseignants : saisissez votre adresse e-mail et votre mot de passe.',
         'icone' => 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z',
     ])
 
@@ -11,12 +11,12 @@
 
     <form method="POST" action="{{ route('login') }}" class="space-y-5">
         @csrf
-        <input type="hidden" name="role" value="user">
+        <input type="hidden" name="role" value="enseignant">
 
         <div>
-            <label for="credential" class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-200">Matricule</label>
-            <input id="credential" type="text" name="credential" value="{{ old('credential') }}" required autofocus autocomplete="username"
-                   placeholder="Ex. : ENS2026M0001" class="{{ \App\Support\Ui::CHAMP }} font-medium tracking-wide">
+            <label for="credential" class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-200">Adresse e-mail</label>
+            <input id="credential" type="email" name="credential" value="{{ old('credential') }}" required autofocus autocomplete="email"
+                   placeholder="nom@ecole.cg" class="{{ \App\Support\Ui::CHAMP }}">
             <x-input-error :messages="$errors->get('credential')" class="mt-1 text-xs" />
         </div>
 
