@@ -184,7 +184,7 @@ class PlateformeTest extends TestCase
         $this->actingAs($this->admin)->get('/admin/dashboard')->assertOk()->assertDontSee('92%')->assertDontSee('87%')->assertDontSee('au-dessus de la moyenne');
 
         app(EtablissementCourant::class)->pour($this->principal, fn () => AnneeScolaire::create(['nom' => 'A', 'date_debut' => '2026-10-01', 'date_fin' => '2027-06-30', 'active' => true]));
-        $this->get('/admin/dashboard')->assertOk()->assertSee('0 absence(s)')->assertDontSee('au-dessus de la moyenne');
+        $this->get('/admin/dashboard')->assertOk()->assertSee('Aucune absence ce mois')->assertSee('Pas encore de notes cette année');
     }
 
     public function test_desactiver_puis_reactiver(): void

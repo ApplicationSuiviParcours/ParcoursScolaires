@@ -27,6 +27,17 @@
         $titrePage = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($enTete), ENT_QUOTES)));
     }
 
+    // Pages refaites : explication et boutons donnés directement par la page
+    $sousTitreSection = trim(html_entity_decode($__env->yieldContent('sous-titre'), ENT_QUOTES));
+    $actionsSection = trim($__env->yieldContent('actions'));
+    if (! $aDesBoutons && ($sousTitreSection !== '' || $actionsSection !== '')) {
+        $entete ??= ['fil' => [], 'sousTitre' => null, 'actions' => []];
+        $entete['sousTitre'] = $sousTitreSection !== '' ? $sousTitreSection : $entete['sousTitre'];
+        if ($actionsSection !== '') {
+            $entete['actions'][] = $actionsSection;
+        }
+    }
+
     $ecole = \App\Models\Etablissement::courant();
     $nomEcole = $user?->estSuperAdmin() ? 'Plateforme' : ($ecole->nom ?: config('app.name'));
     $logoEcole = ! $user?->estSuperAdmin() && $ecole->logo ? route('etablissement.logo', ['v' => substr(md5((string) $ecole->updated_at), 0, 8)]) : null;
@@ -63,7 +74,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="min-h-screen bg-gray-50 font-sans text-gray-900 antialiased dark:bg-[#0d1117] dark:text-gray-100">
+<body class="min-h-screen bg-gray-100 font-sans text-gray-900 antialiased dark:bg-[#0a0d12] dark:text-gray-100">
 
 <div x-data="{ menuOuvert: false, confirmOpen: false }" @keydown.escape.window="menuOuvert = false" @resize.window="if (window.innerWidth >= 1024) menuOuvert = false">
 
@@ -71,18 +82,18 @@
     <div x-show="menuOuvert" x-cloak class="fixed inset-0 z-40 bg-gray-900/50 lg:hidden" @click="menuOuvert = false" aria-hidden="true"></div>
 
     {{-- ===== Menu de gauche ===== --}}
-    <aside class="fixed inset-y-0 left-0 z-50 flex w-72 -translate-x-full flex-col border-r border-gray-200 bg-white transition-transform duration-200 dark:border-white/10 dark:bg-[#11161d] lg:w-64 lg:translate-x-0"
+    <aside class="fixed inset-y-0 left-0 z-50 flex w-72 -translate-x-full flex-col bg-white transition-transform duration-200 dark:bg-[#11161d] lg:inset-y-3 lg:left-3 lg:w-64 lg:translate-x-0 lg:rounded-2xl lg:border lg:border-gray-200/70 lg:shadow-sm dark:lg:border-white/10"
            :class="menuOuvert && 'translate-x-0'" aria-label="Navigation">
 
         {{-- École --}}
-        <div class="flex h-16 flex-shrink-0 items-center gap-3 border-b border-gray-200 px-4 dark:border-white/10">
+        <div class="flex flex-shrink-0 items-center gap-3 px-5 pb-4 pt-5">
             @if($logoEcole)
-                <img src="{{ $logoEcole }}" alt="" class="h-9 w-9 flex-shrink-0 rounded-lg object-contain">
+                <img src="{{ $logoEcole }}" alt="" class="h-10 w-10 flex-shrink-0 rounded-xl object-contain">
             @else
-                <span class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-primary-600 text-sm font-bold text-white" aria-hidden="true">{{ mb_strtoupper(mb_substr($initialesEcole, 0, 3)) }}</span>
+                <span class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-primary-600 text-sm font-bold text-white" aria-hidden="true">{{ mb_strtoupper(mb_substr($initialesEcole, 0, 3)) }}</span>
             @endif
             <div class="min-w-0 flex-1">
-                <p class="truncate text-sm font-semibold leading-tight text-gray-900 dark:text-white" title="{{ $nomEcole }}">{{ $nomEcole }}</p>
+                <p class="line-clamp-2 text-sm font-semibold leading-tight text-gray-900 dark:text-white" title="{{ $nomEcole }}">{{ $nomEcole }}</p>
                 <p class="truncate text-xs text-gray-500 dark:text-gray-400">GEST'PARC</p>
             </div>
             <button type="button" @click="menuOuvert = false" class="rounded-lg p-1.5 text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-white/10 lg:hidden" aria-label="Fermer le menu">
@@ -92,35 +103,26 @@
 
         @include('layouts.partials.menu')
 
-        {{-- Compte --}}
-        <div class="flex-shrink-0 border-t border-gray-200 p-3 dark:border-white/10">
-            <div class="flex items-center gap-3 rounded-lg px-2 py-2">
-                @if($user?->photo)
-                    <img src="{{ Storage::url($user->photo) }}" alt="" class="h-9 w-9 flex-shrink-0 rounded-full object-cover">
-                @else
-                    <span class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-primary-100 text-sm font-semibold text-primary-700 dark:bg-primary-500/20 dark:text-primary-200" aria-hidden="true">{{ $initiale }}</span>
-                @endif
-                <div class="min-w-0 flex-1">
-                    <p class="truncate text-sm font-medium text-gray-900 dark:text-white">{{ $user->name ?? 'Utilisateur' }}</p>
-                    <p class="truncate text-xs text-gray-500 dark:text-gray-400">{{ $infoRole }}</p>
+        {{-- Application mobile des élèves et des parents --}}
+        @if(config('app.application_mobile') && ($user?->isAdmin() || $user?->isEnseignant()))
+            <div class="flex-shrink-0 p-3">
+                <div class="relative overflow-hidden rounded-xl bg-gradient-to-br from-primary-700 to-primary-950 p-4 text-white">
+                    <svg class="absolute -right-6 -top-6 h-24 w-24 text-white/10" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12"/></svg>
+                    <p class="relative text-sm font-semibold">Application mobile</p>
+                    <p class="relative mt-1 text-xs text-white/80">Élèves et parents y suivent notes, absences et paiements.</p>
+                    <a href="{{ config('app.application_mobile') }}" target="_blank" rel="noopener" class="relative mt-3 flex w-full items-center justify-center rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-primary-800 hover:bg-white/90">Obtenir le lien</a>
                 </div>
-                <form id="logout-form" method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <button type="button" @click="confirmOpen = true" title="Se déconnecter"
-                            class="rounded-lg p-2 text-gray-500 hover:bg-red-50 hover:text-red-600 dark:text-gray-400 dark:hover:bg-red-500/10 dark:hover:text-red-400">
-                        <span class="sr-only">Se déconnecter</span>
-                        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
-                    </button>
-                </form>
             </div>
-        </div>
+        @endif
+        <form id="logout-form" method="POST" action="{{ route('logout') }}" class="hidden">@csrf</form>
     </aside>
 
     {{-- ===== Partie principale ===== --}}
-    <div class="flex min-h-screen flex-col lg:pl-64">
+    <div class="flex min-h-screen flex-col lg:pl-[17.5rem]">
 
         {{-- Barre du haut --}}
-        <header class="sticky top-0 z-30 flex h-16 flex-shrink-0 items-center gap-3 border-b border-gray-200 bg-white/90 px-4 backdrop-blur dark:border-white/10 dark:bg-[#0d1117]/90 sm:px-6 lg:px-8">
+        <div class="sticky top-0 z-30 bg-gray-100 dark:bg-[#0a0d12] lg:pr-3 lg:pt-3">
+        <header class="flex h-16 flex-shrink-0 items-center gap-3 border-b border-gray-200/70 bg-white px-4 dark:border-white/10 dark:bg-[#11161d] sm:px-6 lg:rounded-2xl lg:border lg:shadow-sm">
             <button type="button" @click="menuOuvert = true" class="-ml-1 rounded-lg p-2 text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/10 lg:hidden" aria-label="Ouvrir le menu">
                 <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
             </button>
@@ -139,7 +141,7 @@
                         <label for="recherche-globale" class="sr-only">Rechercher</label>
                         <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                         <input id="recherche-globale" type="search" name="q" value="{{ request('q') }}" placeholder="Rechercher un élève, une classe…"
-                               class="w-56 rounded-lg border border-gray-200 bg-gray-50 py-2 pl-9 pr-3 text-sm text-gray-900 placeholder:text-gray-400 focus:border-primary-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500/20 dark:border-white/10 dark:bg-white/5 dark:text-gray-100 lg:w-72">
+                               class="w-56 rounded-full border border-gray-200 bg-gray-50 py-2 pl-9 pr-3 text-sm text-gray-900 placeholder:text-gray-400 focus:border-primary-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500/20 dark:border-white/10 dark:bg-white/5 dark:text-gray-100 lg:w-72">
                     </form>
                 @endif
 
@@ -152,7 +154,7 @@
                 @endphp
                 <div class="relative" x-data="{ open: false }" @keydown.escape.window="open = false">
                     <button type="button" @click="open = !open" :aria-expanded="open.toString()" title="Notifications"
-                            class="relative rounded-lg p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/10 dark:hover:text-gray-200">
+                            class="relative rounded-full border border-gray-200 p-2 text-gray-500 hover:bg-gray-100 dark:border-white/10 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/10 dark:hover:text-gray-200">
                         <span class="sr-only">Notifications</span>
                         <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
                         <span id="notificationBadge" class="absolute right-1 top-1 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-semibold text-white ring-2 ring-white dark:ring-[#0d1117] {{ $notificationCount > 0 ? '' : 'hidden' }}">{{ $notificationCount > 99 ? '99+' : $notificationCount }}</span>
@@ -192,13 +194,17 @@
 
                 {{-- Compte --}}
                 <div class="relative" x-data="{ open: false }" @keydown.escape.window="open = false">
-                    <button type="button" @click="open = !open" :aria-expanded="open.toString()" aria-haspopup="true" class="flex items-center gap-2 rounded-lg p-1 hover:bg-gray-100 dark:hover:bg-white/10">
+                    <button type="button" @click="open = !open" :aria-expanded="open.toString()" aria-haspopup="true" class="ml-1 flex items-center gap-3 rounded-full p-1 pr-2 hover:bg-gray-100 dark:hover:bg-white/10">
                         <span class="sr-only">Mon compte</span>
                         @if($user?->photo)
-                            <img src="{{ Storage::url($user->photo) }}" alt="" class="h-8 w-8 rounded-full object-cover">
+                            <img src="{{ Storage::url($user->photo) }}" alt="" class="h-9 w-9 rounded-full object-cover">
                         @else
-                            <span class="flex h-8 w-8 items-center justify-center rounded-full bg-primary-600 text-sm font-semibold text-white" aria-hidden="true">{{ $initiale }}</span>
+                            <span class="flex h-9 w-9 items-center justify-center rounded-full bg-primary-600 text-sm font-semibold text-white" aria-hidden="true">{{ $initiale }}</span>
                         @endif
+                        <span class="hidden min-w-0 text-left lg:block" aria-hidden="true">
+                            <span class="block max-w-[10rem] truncate text-sm font-semibold text-gray-900 dark:text-white">{{ $user->name ?? 'Utilisateur' }}</span>
+                            <span class="block max-w-[10rem] truncate text-xs text-gray-500 dark:text-gray-400">{{ $infoRole }}</span>
+                        </span>
                         <svg class="hidden h-4 w-4 text-gray-400 sm:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
                     </button>
                     <div x-show="open" x-cloak @click.outside="open = false" role="menu"
@@ -219,18 +225,19 @@
                 </div>
             </div>
         </header>
+        </div>
 
         <main id="contenu" class="flex-1">
             {{-- En-tête de la page : fil d'Ariane, titre, explication et boutons --}}
             @if($aDesBoutons)
-                <div class="px-4 pt-6 sm:px-6 lg:px-8">{!! $enTete !!}</div>
+                <div class="px-4 pt-6 sm:px-6 lg:pl-1 lg:pr-4">{!! $enTete !!}</div>
             @elseif($estBandeau && ! $entete)
                 {!! $enTete !!}
             @else
                 @include('layouts.partials.barre-page', ['entete' => $entete ?? ['fil' => [], 'sousTitre' => null, 'actions' => []], 'titrePage' => $titrePage])
             @endif
 
-            <div class="px-4 py-6 sm:px-6 lg:px-8">
+            <div class="px-4 py-6 sm:px-6 lg:pl-1 lg:pr-4">
                 @include('partials.mots-de-passe-provisoires')
                 @include('plateforme._bandeau')
 
@@ -257,7 +264,7 @@
             </div>
         </main>
 
-        <footer class="border-t border-gray-200 px-4 py-4 text-xs text-gray-500 dark:border-white/10 dark:text-gray-400 sm:px-6 lg:px-8">
+        <footer class="px-4 py-4 text-xs text-gray-500 dark:text-gray-400 sm:px-6 lg:pl-1 lg:pr-4">
             © {{ now()->year }} GEST'PARC
         </footer>
     </div>

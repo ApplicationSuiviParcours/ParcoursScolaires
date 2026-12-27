@@ -1,6 +1,6 @@
 {{-- En-tête standard de chaque page : fil d'Ariane, titre, explication, boutons à droite --}}
 @if($titrePage || $entete['fil'] || $entete['sousTitre'] || $entete['actions'])
-<div class="px-4 pt-6 sm:px-6 lg:px-8">
+<div class="px-4 pt-6 sm:px-6 lg:pl-1 lg:pr-4">
     @if(count($entete['fil']) > 1)
         <nav aria-label="Fil d'Ariane" class="mb-2">
             <ol class="flex flex-wrap items-center gap-1.5 text-sm text-gray-500 dark:text-gray-400">
@@ -22,7 +22,7 @@
     <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div class="min-w-0">
             @if($titrePage)
-                <h1 class="text-2xl font-semibold tracking-tight text-gray-900 dark:text-white">{{ $titrePage }}</h1>
+                <h1 class="text-3xl font-semibold tracking-tight text-gray-900 dark:text-white">{{ $titrePage }}</h1>
             @endif
             @if($entete['sousTitre'])
                 <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">{{ $entete['sousTitre'] }}</p>

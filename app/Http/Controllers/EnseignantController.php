@@ -49,40 +49,12 @@ class EnseignantController extends Controller
                 ->with('error', 'Aucun profil enseignant associé à votre compte. Veuillez contacter l\'administrateur.');
         }
 
-        $classesCount = EnseignantMatiereClasse::query()->where('enseignant_id', $enseignant->id)
-            ->distinct('classe_id')
-            ->count('classe_id');
-
-        $evaluationsCount = Evaluation::query()->where('enseignant_id', $enseignant->id)->count();
-
-        $evaluationsAVenir = Evaluation::query()->where('enseignant_id', $enseignant->id)
-            ->where('date_evaluation', '>=', now())
-            ->count();
-
         $classeIds = EnseignantMatiereClasse::query()->where('enseignant_id', $enseignant->id)
-            ->distinct('classe_id')
-            ->pluck('classe_id');
+            ->distinct()->pluck('classe_id');
 
-        $eleveIds = Inscription::query()->whereIn('classe_id', $classeIds)
-            ->whereIn('statut', ['inscrit', 'active', '1', 1, true])
-            ->pluck('eleve_id');
+        $eleveIds = Inscription::query()->whereIn('classe_id', $classeIds)->actives()->pluck('eleve_id');
 
-        $absencesCount = Absence::query()->whereIn('eleve_id', $eleveIds)
-            ->whereDate('date_absence', now()->toDateString())
-            ->count();
-
-        $dernieresEvaluations = Evaluation::query()->where('enseignant_id', $enseignant->id)
-            ->with(['classe', 'matiere'])
-            ->orderBy('date_evaluation', 'desc')
-            ->limit(5)
-            ->get();
-
-        $dernieresNotes = Note::query()
-            ->whereHas('evaluation', fn ($q) => $q->where('enseignant_id', $enseignant->id))
-            ->with(['eleve', 'evaluation.matiere'])
-            ->latest('updated_at')
-            ->limit(4)
-            ->get();
+        $mesEvaluations = Evaluation::query()->where('enseignant_id', $enseignant->id);
 
         $emploiDuTemps = EmploiDuTemps::query()->where('enseignant_id', $enseignant->id)
             ->whereHas('anneeScolaire', fn ($q) => $q->where('active', true))
@@ -91,16 +63,24 @@ class EnseignantController extends Controller
             ->orderBy('heure_debut')
             ->get();
 
-        return view('enseignant.dashboard', compact(
-            'enseignant',
-            'dernieresNotes',
-            'emploiDuTemps',
-            'classesCount',
-            'evaluationsCount',
-            'evaluationsAVenir',
-            'absencesCount',
-            'dernieresEvaluations'
-        ));
+        return view('enseignant.dashboard', [
+            'enseignant' => $enseignant,
+            'classesCount' => $classeIds->count(),
+            'elevesCount' => $eleveIds->unique()->count(),
+            'evaluationsAVenir' => (clone $mesEvaluations)->upcoming()->with(['classe:id,nom', 'matiere:id,nom'])->orderBy('date_evaluation')->limit(5)->get(),
+            'evaluationsAVenirCount' => (clone $mesEvaluations)->upcoming()->count(),
+            // Évaluations déjà passées où aucune note n'a encore été saisie
+            'notesASaisir' => (clone $mesEvaluations)->whereDate('date_evaluation', '<', today())->doesntHave('notes')
+                ->with(['classe:id,nom', 'matiere:id,nom'])->orderByDesc('date_evaluation')->limit(5)->get(),
+            'notesASaisirCount' => (clone $mesEvaluations)->whereDate('date_evaluation', '<', today())->doesntHave('notes')->count(),
+            'absencesCount' => Absence::query()->whereIn('eleve_id', $eleveIds)->whereDate('date_absence', today())->count(),
+            'dernieresNotes' => Note::query()
+                ->whereHas('evaluation', fn ($q) => $q->where('enseignant_id', $enseignant->id))
+                ->with(['eleve', 'evaluation.matiere'])
+                ->latest('updated_at')->limit(5)->get(),
+            'emploiDuTemps' => $emploiDuTemps,
+            'coursDuJour' => $emploiDuTemps->where('jour', now()->dayOfWeekIso)->values(),
+        ]);
     }
 
     /**

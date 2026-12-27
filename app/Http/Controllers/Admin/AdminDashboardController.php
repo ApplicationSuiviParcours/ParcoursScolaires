@@ -3,190 +3,98 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Eleve;
-use App\Models\Enseignant;
-use App\Models\Classe;
-use App\Models\Matiere;
-use App\Models\Note;
-use App\Models\Inscription;
-use App\Models\Bulletin;
 use App\Models\Absence;
 use App\Models\AnneeScolaire;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+use App\Models\Bulletin;
+use App\Models\Classe;
+use App\Models\Enseignant;
+use App\Models\Evaluation;
+use App\Models\FraisEleve;
+use App\Models\Inscription;
+use App\Models\Note;
+use App\Models\Paiement;
+use App\Services\BilanFinancier;
+use Carbon\CarbonImmutable;
+use Illuminate\View\View;
 
+/**
+ * Tableau de bord de l'administrateur : l'essentiel de l'école en un coup d'œil,
+ * et ce qui attend une action.
+ */
 class AdminDashboardController extends Controller
 {
-    /**
-     * Affiche le tableau de bord admin avec statistiques et graphiques
-     */
-    public function stats()
+    public function stats(BilanFinancier $bilan): View
     {
-        // Récupérer l'année scolaire active
-        $activeYear = AnneeScolaire::active()->first() ?? AnneeScolaire::latest()->first();
-        
-        if (!$activeYear) {
-            // Fallback si aucune année n'existe du tout
-            return view('admin.dashboard-stats', [
-                'stats' => ['totalEleves' => 0, 'totalEnseignants' => 0, 'totalClasses' => 0, 'totalMatieres' => 0],
-                'inscriptionsByMonth' => ['labels' => [], 'data' => []],
-                'studentsByClass' => ['labels' => [], 'data' => []],
-                'gradesByTrimester' => ['labels' => [], 'data' => []],
-                'absencesByMonth' => ['labels' => [], 'data' => []],
-                'activeYear' => null
-            ]);
+        $annee = AnneeScolaire::active()->first() ?? AnneeScolaire::latest()->first();
+
+        if (! $annee) {
+            return view('admin.dashboard-stats', ['annee' => null]);
         }
 
-        // Données pour les cartes de statistiques
-        $stats = [
-            'totalEleves' => Inscription::where('annee_scolaire_id', $activeYear->id)->distinct('eleve_id')->count(),
-            'totalEnseignants' => Enseignant::whereHas('enseignantMatiereClasses', fn($q) => $q->where('annee_scolaire_id', $activeYear->id))->distinct()->count() ?: Enseignant::count(),
-            'totalClasses' => Classe::where('annee_scolaire_id', $activeYear->id)->count(),
-            'totalMatieres' => Matiere::count(), // Les matières sont généralement globales, mais on pourrait filtrer par celles enseignées cette année
-        ];
+        $eleves = Inscription::where('annee_scolaire_id', $annee->id)->distinct()->count('eleve_id');
+        $debutMois = today()->startOfMonth();
 
-        // Inscriptions par mois (filtrées par année scolaire)
-        $inscriptionsByMonth = $this->getInscriptionsByMonth($activeYear);
-        
-        // Élèves par classe (filtrés par année scolaire)
-        $studentsByClass = $this->getStudentsByClass($activeYear);
-        
-        // Moyennes par trimestre (filtrées par année scolaire)
-        $gradesByTrimester = $this->getGradesByTrimester($activeYear);
-        
-        // Absences par mois (filtrées par année scolaire)
-        $absencesByMonth = $this->getAbsencesByMonth($activeYear);
+        $absences = Absence::where('annee_scolaire_id', $annee->id);
+        $nonJustifiees = (clone $absences)->where('justifiee', false)->count();
 
-        // Inscriptions récentes
-        $recentInscriptions = Inscription::where('annee_scolaire_id', $activeYear->id)
-            ->with(['eleve', 'classe'])
-            ->latest()
-            ->limit(5)
-            ->get();
+        $notes = Note::statistiquesSur20(Note::query()->whereHas('evaluation', fn ($q) => $q->where('annee_scolaire_id', $annee->id)));
 
-        // Évaluations à venir
-        $upcomingEvaluations = \App\Models\Evaluation::where('annee_scolaire_id', $activeYear->id)
-            ->upcoming()
-            ->with(['classe', 'matiere'])
-            ->orderBy('date_evaluation', 'asc')
-            ->limit(5)
-            ->get();
+        $evaluationsSansNotes = Evaluation::where('annee_scolaire_id', $annee->id)
+            ->whereDate('date_evaluation', '<', today())->doesntHave('notes')->count();
+        $bulletinsAPublier = Bulletin::where('annee_scolaire_id', $annee->id)->where('status', '!=', 'publie')->count();
+        $elevesEnRetard = FraisEleve::query()->enRetard()->where('annee_scolaire_id', $annee->id)->distinct()->count('eleve_id');
 
-        $notes = Note::statistiquesSur20(Note::query()->whereHas('evaluation', fn ($q) => $q->where('annee_scolaire_id', $activeYear->id)));
-        $totalAbsences = Absence::where('annee_scolaire_id', $activeYear->id)->count();
-
-        return view('admin.dashboard-stats', compact(
-            'notes',
-            'totalAbsences',
-            'stats',
-            'inscriptionsByMonth',
-            'studentsByClass',
-            'gradesByTrimester',
-            'absencesByMonth',
-            'recentInscriptions',
-            'upcomingEvaluations',
-            'activeYear'
-        ));
+        return view('admin.dashboard-stats', [
+            'annee' => $annee,
+            'eleves' => $eleves,
+            'nouveauxMois' => Inscription::where('annee_scolaire_id', $annee->id)->whereDate('date_inscription', '>=', $debutMois)->count(),
+            'enseignants' => Enseignant::whereHas('enseignantMatiereClasses', fn ($q) => $q->where('annee_scolaire_id', $annee->id))->count() ?: Enseignant::count(),
+            'classes' => Classe::where('annee_scolaire_id', $annee->id)->count(),
+            'finances' => $bilan->annee($annee->id),
+            'elevesEnRetard' => $elevesEnRetard,
+            'absencesMois' => (clone $absences)->whereDate('date_absence', '>=', $debutMois)->count(),
+            'nonJustifiees' => $nonJustifiees,
+            'notes' => $notes,
+            'presenceSemaine' => $this->presenceSemaine($annee->id, $eleves),
+            'effectifs' => Classe::where('annee_scolaire_id', $annee->id)
+                ->withCount(['inscriptions' => fn ($q) => $q->where('annee_scolaire_id', $annee->id)])
+                ->orderByDesc('inscriptions_count')->limit(6)->get(['id', 'nom']),
+            'evaluations' => Evaluation::where('annee_scolaire_id', $annee->id)->upcoming()
+                ->with(['classe:id,nom', 'matiere:id,nom'])->orderBy('date_evaluation')->limit(5)->get(),
+            'inscriptions' => Inscription::where('annee_scolaire_id', $annee->id)->with(['eleve', 'classe:id,nom'])->latest()->limit(5)->get(),
+            'paiements' => Paiement::query()->valides()->with('eleve')->latest('id')->limit(5)->get(),
+            'aFaire' => array_values(array_filter([
+                ['Absences à justifier', $nonJustifiees, route('admin.absences.index')],
+                ['Élèves en retard de paiement', $elevesEnRetard, route('finances.retards')],
+                ['Évaluations passées sans notes', $evaluationsSansNotes, route('admin.evaluations.index')],
+                ['Bulletins pas encore publiés', $bulletinsAPublier, route('admin.bulletins.index')],
+            ], fn ($ligne) => $ligne[1] > 0)),
+        ]);
     }
 
     /**
-     * Obtenir les inscriptions par mois
+     * Part des élèves présents chaque jour de la semaine en cours (du lundi au samedi).
+     * Les jours à venir restent vides.
+     *
+     * @return array<string, int|null>
      */
-    private function getInscriptionsByMonth($activeYear)
+    private function presenceSemaine(int $anneeId, int $eleves): array
     {
-        $months = [];
-        $data = [];
-        
-        // On remonte sur les 10 derniers mois ou la période de l'année scolaire
-        for ($i = 9; $i >= 0; $i--) {
-            $date = now()->subMonths($i);
-            $monthName = $date->translatedFormat('M');
-            $year = $date->format('Y');
-            $months[] = $monthName . ' ' . $year;
-            
-            $count = Inscription::where('annee_scolaire_id', $activeYear->id)
-                ->whereYear('date_inscription', $date->year)
-                ->whereMonth('date_inscription', $date->month)
-                ->count();
-            $data[] = $count;
+        $lundi = CarbonImmutable::today()->startOfWeek();
+        $absents = Absence::where('annee_scolaire_id', $anneeId)
+            ->whereBetween('date_absence', [$lundi->toDateString(), $lundi->addDays(5)->endOfDay()->toDateTimeString()])
+            ->get(['eleve_id', 'date_absence'])
+            ->groupBy(fn ($a) => $a->date_absence->toDateString())
+            ->map(fn ($jour) => $jour->pluck('eleve_id')->unique()->count());
+
+        $semaine = [];
+        foreach (['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'] as $i => $jour) {
+            $date = $lundi->addDays($i);
+            $semaine[$jour] = $date->isAfter(today()) || $eleves === 0
+                ? null
+                : (int) round(100 * ($eleves - min($eleves, $absents[$date->toDateString()] ?? 0)) / $eleves);
         }
-        
-        return [
-            'labels' => $months,
-            'data' => $data
-        ];
-    }
 
-    /**
-     * Obtenir les élèves par classe
-     */
-    private function getStudentsByClass($activeYear)
-    {
-        $classes = Classe::where('annee_scolaire_id', $activeYear->id)
-            ->withCount(['inscriptions' => function($query) use ($activeYear) {
-                $query->where('annee_scolaire_id', $activeYear->id);
-            }])->get();
-        
-        return [
-            'labels' => $classes->pluck('nom')->toArray(),
-            'data' => $classes->pluck('inscriptions_count')->toArray()
-        ];
+        return $semaine;
     }
-
-    /**
-     * Obtenir les moyennes par trimestre
-     */
-    private function getGradesByTrimester($activeYear)
-    {
-        $bulletins = Bulletin::where('annee_scolaire_id', $activeYear->id)
-            ->select('periode')
-            ->selectRaw('AVG(moyenne_generale) as avg_grade')
-            ->groupBy('periode')
-            ->get();
-        
-        $labels = [];
-        $data = [];
-        
-        // Ordre des trimestres
-        $trimesterOrder = \App\Models\Etablissement::courant()->periodes();
-        
-        foreach ($trimesterOrder as $trimester) {
-            $bulletin = $bulletins->firstWhere('periode', $trimester);
-            $labels[] = $trimester;
-            $data[] = $bulletin ? round($bulletin->avg_grade, 2) : 0;
-        }
-        
-        return [
-            'labels' => $labels,
-            'data' => $data
-        ];
-    }
-
-    /**
-     * Obtenir les absences par mois
-     */
-    private function getAbsencesByMonth($activeYear)
-    {
-        $months = [];
-        $data = [];
-        
-        for ($i = 9; $i >= 0; $i--) {
-            $date = now()->subMonths($i);
-            $monthName = $date->translatedFormat('M');
-            $year = $date->format('Y');
-            $months[] = $monthName . ' ' . $year;
-            
-            $count = Absence::where('annee_scolaire_id', $activeYear->id)
-                ->whereYear('date_absence', $date->year)
-                ->whereMonth('date_absence', $date->month)
-                ->count();
-            $data[] = $count;
-        }
-        
-        return [
-            'labels' => $months,
-            'data' => $data
-        ];
-    }
-
 }
