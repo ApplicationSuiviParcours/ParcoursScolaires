@@ -23,8 +23,5 @@
         <div class="pt-2"><button type="submit" class="{{ \App\Support\Ui::BOUTON_ACCES }}">Se connecter</button></div>
     </form>
 
-    <div class="mt-8 space-y-1.5 text-center text-sm text-gray-400">
-        <p>Première connexion ? Demandez votre mot de passe provisoire à l'établissement.</p>
-        <p>Élève ou parent ? <a href="{{ route('application-mobile') }}" class="font-semibold text-primary-600 hover:underline dark:text-primary-400">Application mobile</a></p>
-    </div>
+    <p class="mt-8 text-center text-sm text-gray-400">Première connexion ? Demandez votre mot de passe provisoire à l'établissement.</p>
 </x-guest-layout>
