@@ -55,7 +55,7 @@
                     <select id="annee_scolaire_id" name="annee_scolaire_id" required class="{{ $champ . $erreur('annee_scolaire_id') }}">
                         <option value="">Sélectionner une année scolaire</option>
                         @foreach($anneeScolaires as $annee)
-                            <option value="{{ $annee->id }}" @selected(old('annee_scolaire_id', $evaluation->annee_scolaire_id) == $annee->id)>{{ $annee->annee }}</option>
+                            <option value="{{ $annee->id }}" @selected(old('annee_scolaire_id', $evaluation->annee_scolaire_id) == $annee->id)>{{ $annee->nom }}</option>
                         @endforeach
                     </select>
                     @error('annee_scolaire_id')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
@@ -66,7 +66,7 @@
                     <select id="type" name="type" required class="{{ $champ . $erreur('type') }}">
                         <option value="">Sélectionner un type</option>
                         @foreach(App\Models\Evaluation::getTypesForAdmin() as $key => $label)
-                            <option value="{{ $key }}" @selected(old('type', $evaluation->type) == $key)>{{ $label }}</option>
+                            <option value="{{ $key }}" @selected(\Illuminate\Support\Str::lower(\Illuminate\Support\Str::ascii(old('type', $evaluation->type))) === $key)>{{ $label }}</option>
                         @endforeach
                     </select>
                     @error('type')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
