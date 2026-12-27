@@ -189,7 +189,7 @@
                 </div>
 
                 {{-- Bandeau démo, sous les liens --}}
-                <div class="flex flex-col gap-4 border border-white/10 bg-white/[0.04] p-6 sm:col-span-3 sm:flex-row sm:items-center sm:justify-between">
+                <div class="flex flex-col gap-4 border-t border-white/10 pt-8 sm:col-span-3 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <p class="font-display text-lg font-semibold">{{ __('Prêt à équiper votre école ?') }}</p>
                         <p class="mt-1 text-sm text-white/60">{{ __('Une démonstration gratuite, en direct.') }}</p>
