@@ -37,7 +37,7 @@
                                 {{ $formule->max_eleves ? __('Jusqu\'à :n élèves', ['n' => number_format($formule->max_eleves, 0, ',', "\u{00A0}")]) : __('Élèves sans limite') }}
                             </p>
                             <p class="mt-12">
-                                <span class="text-5xl font-semibold tracking-tight">{{ \App\Models\Abonnement::prix($formule->prix) }}</span>
+                                <span class="font-display text-5xl font-semibold tracking-tight">{{ \App\Models\Abonnement::prix($formule->prix) }}</span>
                                 <span class="mt-2 block text-sm {{ $miseEnAvant ? 'text-white/60 dark:text-gray-500' : 'text-gray-500 dark:text-gray-400' }}">/ {{ $formule->duree_mois === 12 ? __('an') : trans_choice(':n mois|:n mois', $formule->duree_mois, ['n' => $formule->duree_mois]) }}</span>
                             </p>
                             <a href="{{ route('site.demo') }}" class="{{ $miseEnAvant ? 'group inline-flex items-center justify-center gap-2 bg-white px-6 py-3.5 text-sm font-semibold text-gray-950 transition hover:bg-primary-200 dark:bg-gray-950 dark:text-white' : \App\Support\Site::BOUTON_CONTOUR }} mt-12 w-full">{{ __('Demander une démo') }}</a>

@@ -82,7 +82,7 @@
                 <dl data-stagger="120" class="mt-12 grid max-w-xl grid-cols-3 gap-6">
                     @foreach ([['8', __('modules, de l\'inscription au diplôme')], ['4', __('espaces : direction, comptabilité, enseignants, familles')], ['2', __('façons d\'y accéder : le site et l\'application mobile')]] as [$chiffre, $texte])
                         <div data-reveal data-delai="850" class="flex flex-col gap-2 border-l border-gray-300 pl-4 dark:border-white/15">
-                            <dt class="text-4xl font-semibold tracking-tight sm:text-5xl">{{ $chiffre }}</dt>
+                            <dt class="font-display text-4xl font-semibold tracking-tight sm:text-5xl">{{ $chiffre }}</dt>
                             <dd class="text-xs leading-snug text-gray-500 dark:text-gray-400 sm:text-sm">{{ $texte }}</dd>
                         </div>
                     @endforeach
@@ -211,7 +211,7 @@
                     <li data-reveal="left" class="relative">
                         <span aria-hidden="true" class="absolute -left-12 top-5 flex h-7 w-7 items-center justify-center rounded-full border border-primary-300 bg-[#0b0f17]"><span class="h-2 w-2 rounded-full {{ $decision === __('Redouble') ? 'bg-amber-400' : 'bg-primary-300' }}"></span></span>
                         <div class="grid grid-cols-[auto_1fr_auto] items-center gap-6 border border-white/10 bg-white/[0.04] p-6 backdrop-blur transition hover:border-white/25">
-                            <span class="text-4xl font-semibold tracking-tight">{{ $classe }}</span>
+                            <span class="font-display text-4xl font-semibold tracking-tight">{{ $classe }}</span>
                             <span><span class="block text-sm text-white/50">{{ $annee }}</span><span class="block text-lg font-medium">{{ $moyenne }} / 20</span></span>
                             <span class="text-sm font-medium {{ $decision === __('Redouble') ? 'text-amber-300' : 'text-emerald-300' }}">{{ $decision }}</span>
                         </div>

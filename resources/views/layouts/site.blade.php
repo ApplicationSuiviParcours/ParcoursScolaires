@@ -47,7 +47,7 @@
     @stack('tete')
 </head>
 
-<body class="overflow-x-hidden bg-white font-sans text-gray-900 antialiased selection:bg-primary-200 selection:text-primary-950 dark:bg-[#07090d] dark:text-gray-100">
+<body class="site overflow-x-hidden bg-white font-sans text-gray-900 antialiased selection:bg-primary-200 selection:text-primary-950 dark:bg-[#07090d] dark:text-gray-100">
     <a href="#contenu" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:shadow">{{ __('Aller au contenu') }}</a>
 
     <header data-entete x-data="{ menu: false }" @keydown.escape.window="menu = false" :class="menu && 'defile'"
@@ -56,7 +56,7 @@
             <div class="flex items-center gap-12">
                 <a href="{{ route('site.accueil') }}" class="group flex items-center gap-2.5" aria-label="GEST'PARC, {{ __('accueil') }}">
                     <img src="{{ asset('image_icon/android-icon-144x144.png') }}" alt="" width="36" height="36" class="h-9 w-9 rounded-lg object-contain transition duration-500 group-hover:rotate-[-8deg] group-hover:scale-110">
-                    <span class="text-xl font-bold tracking-tight">GEST'PARC<span class="text-primary-600 dark:text-primary-400">.</span></span>
+                    <span class="font-display text-xl font-bold tracking-tight">GEST'PARC<span class="text-primary-600 dark:text-primary-400">.</span></span>
                 </a>
                 <nav class="hidden items-center gap-8 text-sm font-medium text-gray-700 dark:text-gray-300 lg:flex" aria-label="{{ __('Menu principal') }}">
                     @foreach ($liens as [$route, $libelle])
@@ -136,7 +136,7 @@
 
         {{-- Grand nom de la marque, révélé en bas de page --}}
         <div aria-hidden="true" class="mx-auto max-w-7xl select-none px-4 sm:px-6 lg:px-8">
-            <p data-reveal class="whitespace-nowrap text-center text-[17vw] font-bold leading-[.8] tracking-tighter text-transparent [-webkit-text-stroke:1px_rgb(var(--p-300))] dark:[-webkit-text-stroke:1px_rgb(var(--p-700))] lg:text-[13.5rem]">GEST'PARC</p>
+            <p data-reveal class="font-display whitespace-nowrap text-center text-[17vw] font-bold leading-[.8] tracking-tighter text-transparent [-webkit-text-stroke:1px_rgb(var(--p-300))] dark:[-webkit-text-stroke:1px_rgb(var(--p-700))] lg:text-[13.5rem]">GEST'PARC</p>
         </div>
 
         <div class="border-t border-gray-200 dark:border-white/10">

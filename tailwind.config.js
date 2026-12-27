@@ -27,7 +27,7 @@ export default {
         extend: {
             fontFamily: {
                 sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-                display: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+                display: ['Manrope', 'Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
             },
             // Style sobre : pas de graisse au-delà du gras, pas de texte trop fin.
             fontWeight: { light: '400', extrabold: '700', black: '700' },
