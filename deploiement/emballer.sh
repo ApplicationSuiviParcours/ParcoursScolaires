@@ -13,7 +13,7 @@ cp -a "$RACINE/node_modules/." node_modules 2>/dev/null || npm ci --silent
 npx vite build >"$T/vite.log" 2>&1 || { cat "$T/vite.log"; exit 1; }
 composer install --no-interaction --no-progress --quiet --no-dev --optimize-autoloader --no-scripts
 # Rien de tout cela ne sert au site : outils de développement, notes internes, vidéos de présentation.
-rm -rf node_modules tests docs public/Videos public/screenshot*.png stubs package*.json vite.config.js postcss.config.js tailwind.config.js phpunit.xml \
+rm -rf node_modules tests docs scripts public/Videos public/screenshot*.png stubs package*.json vite.config.js postcss.config.js tailwind.config.js phpunit.xml \
     ./*.ps1 ./*.bat TODO*.md MAIL_FIX.md API_TESTING_GUIDE.md TEST_API_EXACT_POSTMAN.json fix_*.php replace_*.php test_*.php .editorconfig .gitattributes .vscode
 rm -f bootstrap/cache/*.php .env
 cd "$T"
