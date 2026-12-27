@@ -16,7 +16,7 @@
     $questions = [
         [__('Y a-t-il des frais cachés ?'), __('Non. Le prix de la formule comprend tous les modules, l\'application mobile et les mises à jour.')],
         [__('Que se passe-t-il si notre effectif augmente ?'), __('Vous passez à la formule supérieure au renouvellement. Vos données restent les mêmes.')],
-        [__('Que se passe-t-il à la fin de l\'abonnement ?'), __('Rien n\'est effacé. Après une période de grâce de :jours jours, l\'école passe en lecture seule : tout reste consultable et exportable jusqu\'au renouvellement.', ['jours' => config('abonnement.tolerance_jours')])],
+        [__('Que se passe-t-il à la fin de l\'abonnement ?'), __('Rien n\'est effacé. Après une période de grâce de :jours jours, l\'école passe en lecture seule : tout reste consultable et exportable pendant :mois mois.', ['jours' => config('abonnement.tolerance_jours'), 'mois' => config('abonnement.conservation_mois')])],
         [__('Comment payer l\'abonnement ?'), __('Les modalités de paiement sont précisées avec votre devis, selon votre pays.')],
     ];
 @endphp

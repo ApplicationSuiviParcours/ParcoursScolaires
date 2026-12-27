@@ -28,7 +28,7 @@
         @if (config('site.lieu_donnees'))
             <p><strong>{{ __('Où sont-elles stockées ?') }}</strong> {{ __('Les données sont hébergées :lieu.', ['lieu' => config('site.lieu_donnees')]) }}</p>
         @endif
-        <p><strong>{{ __('Combien de temps ?') }}</strong> {{ __('Tant que l\'école utilise GEST’PARC. Quand elle arrête, elle peut exporter ses données ; elles sont ensuite supprimées selon ce qui est prévu avec elle.') }}</p>
+        <p><strong>{{ __('Combien de temps ?') }}</strong> {{ __('Tant que l\'école utilise GEST’PARC, puis :mois mois après la fin de son abonnement. Pendant ce délai, elle peut tout consulter et exporter. Ensuite, les données peuvent être supprimées définitivement, après avoir prévenu l\'école.', ['mois' => config('abonnement.conservation_mois')]) }}</p>
 
         <h2>{{ __('L\'application mobile') }}</h2>
         <p>{{ __('L\'application affiche les données que l\'école a enregistrées pour l\'élève ou le parent connecté. Sur le téléphone, elle garde seulement de quoi rester connecté (dans l\'espace protégé du téléphone), le choix du thème et, si vous le demandez, votre identifiant. Elle ne contient ni publicité, ni outil de mesure d\'audience, ni outil de suivi.') }}</p>
