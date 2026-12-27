@@ -65,11 +65,10 @@
                     {{ __('Demander une démo') }}
                     <x-site.icone nom="fleche" class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
                 </a>
-                {{-- Bouton menu : ouvre les liens de navigation, sur ordinateur comme sur téléphone --}}
+                {{-- Bouton menu (icône seule) : ouvre les liens de navigation, sur ordinateur comme sur téléphone --}}
                 <button type="button" @click="menu = !menu" :aria-expanded="menu.toString()" aria-controls="menu-site"
-                        class="group inline-flex items-center gap-2.5 border border-gray-300 p-2 text-sm font-semibold text-gray-800 transition hover:border-gray-950 dark:border-white/15 dark:text-gray-200 dark:hover:border-white sm:px-4">
-                    <span class="hidden sm:inline" x-text="menu ? @js(__('Fermer')) : @js(__('Menu'))">{{ __('Menu') }}</span>
-                    <span class="sr-only sm:hidden">{{ __('Menu') }}</span>
+                        class="inline-flex items-center p-2 text-gray-800 transition hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-white/10">
+                    <span class="sr-only" x-text="menu ? @js(__('Fermer le menu')) : @js(__('Ouvrir le menu'))">{{ __('Ouvrir le menu') }}</span>
                     <span aria-hidden="true" class="relative block h-5 w-5">
                         <span class="absolute left-0.5 right-0.5 top-[5px] h-0.5 bg-current transition duration-300" :class="menu && 'top-[9px] rotate-45'"></span>
                         <span class="absolute left-0.5 right-0.5 top-[9px] h-0.5 bg-current transition duration-300" :class="menu && 'opacity-0'"></span>
