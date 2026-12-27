@@ -10,21 +10,21 @@
 
 
         {{-- Info évaluation --}}
-        <div class="bg-blue-900 rounded-2xl p-6 mb-6 shadow-lg">
-            <h1 class="text-2xl font-bold text-white">Saisie rapide des notes</h1>
-            <p class="text-purple-200 mt-1">{{ $evaluation->nom }} — {{ $evaluation->classe->nom_complet ?? $evaluation->classe->nom }}</p>
+        <div class="rounded-2xl p-6 mb-6 border border-gray-200 bg-white shadow-sm">
+            <h1 class="text-2xl font-bold text-gray-900">Saisie rapide des notes</h1>
+            <p class="text-gray-500 mt-1">{{ $evaluation->nom }} — {{ $evaluation->classe->nom_complet ?? $evaluation->classe->nom }}</p>
             <div class="flex flex-wrap gap-4 mt-3 text-sm">
-                <span class="bg-white/20 text-white px-3 py-1 rounded-full">{{ $evaluation->matiere->nom }}</span>
-                <span class="bg-white/20 text-white px-3 py-1 rounded-full">Barème : {{ $evaluation->bareme ?? 20 }}</span>
-                <span class="bg-white/20 text-white px-3 py-1 rounded-full">Coeff. {{ $evaluation->coefficient }}</span>
-                <span class="bg-white/20 text-white px-3 py-1 rounded-full">{{ $evaluation->periode }}</span>
+                <span class="bg-primary-50 text-primary-700 px-3 py-1 rounded-full">{{ $evaluation->matiere->nom }}</span>
+                <span class="bg-primary-50 text-primary-700 px-3 py-1 rounded-full">Barème : {{ $evaluation->bareme ?? 20 }}</span>
+                <span class="bg-primary-50 text-primary-700 px-3 py-1 rounded-full">Coeff. {{ $evaluation->coefficient }}</span>
+                <span class="bg-primary-50 text-primary-700 px-3 py-1 rounded-full">{{ $evaluation->periode }}</span>
             </div>
         </div>
 
         <div class="bg-white shadow-lg rounded-2xl overflow-hidden">
-            <div class="p-6 bg-blue-900 flex items-center justify-between">
-                <h3 class="text-lg font-bold text-white">{{ $eleves->count() }} élève(s)</h3>
-                <a href="{{ route('enseignant.evaluations.show', $evaluation->id) }}" class="text-white/80 hover:text-white text-sm">← Retour</a>
+            <div class="p-6 flex items-center justify-between border-b border-gray-100 bg-white">
+                <h3 class="text-lg font-bold text-gray-900">{{ $eleves->count() }} élève(s)</h3>
+                <a href="{{ route('enseignant.evaluations.show', $evaluation->id) }}" class="text-gray-900 hover:text-gray-900 text-sm">← Retour</a>
             </div>
 
             <form method="POST" action="{{ route('enseignant.notes.quick.store', $evaluation->id) }}">

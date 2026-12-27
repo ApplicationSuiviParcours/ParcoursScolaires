@@ -45,16 +45,6 @@
             </div>
         @endif
 
-        <!-- En-tête avec progression -->
-        <div class="mb-4 md:mb-6">
-            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1 mb-2">
-                <h3 class="text-base md:text-lg font-medium text-gray-700 dark:text-gray-200">Nouvel élève</h3>
-                <span class="text-[10px] md:text-sm text-gray-500">Formulaire d'inscription</span>
-            </div>
-            <div class="w-full bg-gray-200 h-0.5">
-                <div class="bg-blue-900 h-0.5 w-full"></div>
-            </div>
-        </div>
 
         <!-- AJOUT : Message d'information important -->
         <div class="mb-4 md:mb-6 p-3 md:p-4 bg-blue-50 border border-blue-200 rounded-lg">
@@ -76,16 +66,16 @@
         <!-- Formulaire principal -->
         <div class="bg-white shadow-lg overflow-hidden border border-gray-200 rounded-lg md:rounded-xl">
             <!-- En-tête du formulaire -->
-            <div class="bg-blue-900 px-4 md:px-6 py-3 md:py-4">
+            <div class="px-4 md:px-6 py-3 md:py-4 border-b border-gray-100 bg-white">
                 <div class="flex items-center">
                     <div class="bg-blue-800 p-1.5 md:p-2 rounded-lg">
-                        <svg class="w-5 h-5 md:w-6 md:h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="w-5 h-5 md:w-6 md:h-6 text-gray-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path>
                         </svg>
                     </div>
                     <div class="ml-3 md:ml-4">
-                        <h3 class="text-base md:text-lg font-bold text-white">Inscription</h3>
-                        <p class="text-indigo-200 text-[10px] md:text-sm">Champs * obligatoires</p>
+                        <h3 class="text-base md:text-lg font-bold text-gray-900">Inscription</h3>
+                        <p class="text-gray-500 text-[10px] md:text-sm">Champs * obligatoires</p>
                     </div>
                 </div>
             </div>

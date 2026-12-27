@@ -105,16 +105,16 @@
     <div class="bg-white rounded-2xl sm:rounded-3xl shadow-xl overflow-hidden mb-6 sm:mb-8 transition-all duration-500 hover:shadow-2xl">
 
         {{-- En-tête du formulaire --}}
-        <div class="bg-blue-900 px-5 sm:px-8 py-5 sm:py-6">
+        <div class="px-5 sm:px-8 py-5 sm:py-6 border-b border-gray-100 bg-white">
             <div class="flex items-start sm:items-center gap-4">
-                <div class="w-12 h-12 sm:w-14 sm:h-14 bg-white/20 backdrop-blur-lg rounded-xl sm:rounded-2xl flex items-center justify-center flex-shrink-0">
-                    <svg class="w-6 h-6 sm:w-7 sm:h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div class="w-12 h-12 sm:w-14 sm:h-14 bg-primary-50 text-primary-700 dark:bg-primary-500/15 dark:text-primary-300 rounded-xl sm:rounded-2xl flex items-center justify-center flex-shrink-0">
+                    <svg class="w-6 h-6 sm:w-7 sm:h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
                     </svg>
                 </div>
                 <div>
-                    <h2 class="text-xl sm:text-2xl font-bold text-white mb-0.5 sm:mb-1">Formulaire de modification</h2>
-                    <p class="text-amber-100 text-xs sm:text-sm">Modifiez les informations de réinscription de l'élève</p>
+                    <h2 class="text-xl sm:text-2xl font-bold text-gray-900 mb-0.5 sm:mb-1">Formulaire de modification</h2>
+                    <p class="text-gray-500 text-xs sm:text-sm">Modifiez les informations de réinscription de l'élève</p>
                 </div>
             </div>
         </div>

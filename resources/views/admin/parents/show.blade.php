@@ -62,7 +62,7 @@
                 <div
                     class="flex flex-col sm:flex-row justify-center lg:justify-end space-y-3 sm:space-y-0 sm:space-x-3 animate-fade-in-right">
                     <a href="{{ route('admin.parents.edit', $parent) }}"
-                        class="group relative inline-flex items-center justify-center px-4 py-2.5 bg-yellow-500 hover:bg-yellow-600 text-blue-900 font-medium rounded-xl transition-all duration-300 transform hover:scale-105 hover:shadow-xl overflow-hidden">
+                        class="group relative overflow-hidden inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                         <span
                             class="absolute inset-0 bg-white opacity-0 group-hover:opacity-20 transition-opacity duration-300"></span>
                         <svg class="w-5 h-5 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -143,8 +143,8 @@
         <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 md:gap-8 mb-8">
             <!-- Carte Photo/Identité -->
             <div class="bg-white rounded-3xl shadow-xl hover:shadow-2xl transition-all duration-500 overflow-hidden">
-                <div class="bg-blue-900 px-4 md:px-6 py-4">
-                    <h3 class="text-lg font-semibold text-white">Identité</h3>
+                <div class="px-4 md:px-6 py-4 border-b border-gray-100 bg-white">
+                    <h3 class="text-lg font-semibold text-gray-900">Identité</h3>
                 </div>
                 <div class="p-4 md:p-6">
                     <div class="relative inline-block mb-6 w-full flex justify-center">
@@ -200,8 +200,8 @@
 
             <!-- Carte Coordonnées -->
             <div class="bg-white rounded-3xl shadow-xl hover:shadow-2xl transition-all duration-500 overflow-hidden">
-                <div class="bg-blue-900 px-4 md:px-6 py-4">
-                    <h3 class="text-lg font-semibold text-white">Coordonnées</h3>
+                <div class="px-4 md:px-6 py-4 border-b border-gray-100 bg-white">
+                    <h3 class="text-lg font-semibold text-gray-900">Coordonnées</h3>
                 </div>
                 <div class="p-4 md:p-6 space-y-4">
                     @if($parent->telephone)
@@ -291,8 +291,8 @@
             <!-- Carte Compte Utilisateur -->
             <div
                 class="bg-white rounded-3xl shadow-xl hover:shadow-2xl transition-all duration-500 overflow-hidden md:col-span-2 xl:col-span-1">
-                <div class="bg-blue-900 px-4 md:px-6 py-4">
-                    <h3 class="text-lg font-semibold text-white">Compte utilisateur</h3>
+                <div class="px-4 md:px-6 py-4 border-b border-gray-100 bg-white">
+                    <h3 class="text-lg font-semibold text-gray-900">Compte utilisateur</h3>
                 </div>
                 <div class="p-4 md:p-6">
                     @if($parent->user)
@@ -366,22 +366,22 @@
 
         <!-- Liste des enfants -->
         <div class="bg-white rounded-3xl shadow-xl overflow-hidden mb-8">
-            <div class="bg-blue-900 px-4 md:px-8 py-5">
+            <div class="px-4 md:px-8 py-5 border-b border-gray-100 bg-white">
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between">
                     <div class="flex items-center mb-3 sm:mb-0">
                         <div
-                            class="w-10 h-10 md:w-12 md:h-12 bg-white/20 backdrop-blur-lg rounded-xl flex items-center justify-center mr-4">
-                            <svg class="w-5 h-5 md:w-6 md:h-6 text-white" fill="none" stroke="currentColor"
+                            class="w-10 h-10 md:w-12 md:h-12 bg-primary-50 text-primary-700 dark:bg-primary-500/15 dark:text-primary-300 rounded-xl flex items-center justify-center mr-4">
+                            <svg class="w-5 h-5 md:w-6 md:h-6" fill="none" stroke="currentColor"
                                 viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z">
                                 </path>
                             </svg>
                         </div>
-                        <h2 class="text-lg md:text-xl font-bold text-white">Enfants associés</h2>
+                        <h2 class="text-lg md:text-xl font-bold text-gray-900">Enfants associés</h2>
                     </div>
                     <span
-                        class="px-4 py-2 bg-white/20 backdrop-blur-lg text-white rounded-xl text-sm font-medium self-start sm:self-auto">
+                        class="px-4 py-2 bg-primary-50 text-primary-700 dark:bg-primary-500/15 dark:text-primary-300 text-gray-900 rounded-xl text-sm font-medium self-start sm:self-auto">
                         {{ $parent->enfants_count }} enfant(s)
                     </span>
                 </div>
@@ -477,16 +477,16 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
             @if($parent->notes)
                 <div class="bg-white rounded-3xl shadow-xl overflow-hidden hover:shadow-2xl transition-all duration-300">
-                    <div class="bg-blue-900 px-4 md:px-6 py-4">
+                    <div class="px-4 md:px-6 py-4 border-b border-gray-100 bg-white">
                         <div class="flex items-center">
-                            <div class="w-8 h-8 bg-white/20 rounded-lg flex items-center justify-center mr-3">
-                                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <div class="w-8 h-8 bg-primary-50 text-primary-700 rounded-lg flex items-center justify-center mr-3">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                         d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z">
                                     </path>
                                 </svg>
                             </div>
-                            <h3 class="text-lg font-semibold text-white">Notes internes</h3>
+                            <h3 class="text-lg font-semibold text-gray-900">Notes internes</h3>
                         </div>
                     </div>
                     <div class="p-4 md:p-6">
@@ -506,10 +506,10 @@
 
             <div
                 class="bg-white rounded-3xl shadow-xl overflow-hidden {{ !$parent->notes ? 'md:col-span-2' : '' }} hover:shadow-2xl transition-all duration-300">
-                <div class="bg-blue-900 px-4 md:px-6 py-4">
+                <div class="px-4 md:px-6 py-4 border-b border-gray-100 bg-white">
                     <div class="flex items-center">
-                        <div class="w-8 h-8 bg-white/20 rounded-lg flex items-center justify-center mr-3">
-                            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <div class="w-8 h-8 bg-primary-50 text-primary-700 rounded-lg flex items-center justify-center mr-3">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z">
                                 </path>
@@ -517,7 +517,7 @@
                                     d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
                             </svg>
                         </div>
-                        <h3 class="text-lg font-semibold text-white">Informations système</h3>
+                        <h3 class="text-lg font-semibold text-gray-900">Informations système</h3>
                     </div>
                 </div>
                 <div class="p-4 md:p-6">

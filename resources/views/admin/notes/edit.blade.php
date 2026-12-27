@@ -95,16 +95,16 @@
     <div class="max-w-3xl mx-auto">
         <!-- Formulaire -->
         <div class="bg-white rounded-2xl md:rounded-3xl shadow-xl overflow-hidden">
-            <div class="bg-blue-900 px-4 md:px-8 py-4 md:py-6">
+            <div class="px-4 md:px-8 py-4 md:py-6 border-b border-gray-100 bg-white">
                 <div class="flex items-center">
-                    <div class="w-12 h-12 md:w-14 md:h-14 bg-white/20 backdrop-blur-lg rounded-xl md:rounded-2xl flex items-center justify-center mr-4 md:mr-5 flex-shrink-0">
-                        <svg class="w-6 h-6 md:w-7 md:h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div class="w-12 h-12 md:w-14 md:h-14 bg-primary-50 text-primary-700 dark:bg-primary-500/15 dark:text-primary-300 rounded-xl md:rounded-2xl flex items-center justify-center mr-4 md:mr-5 flex-shrink-0">
+                        <svg class="w-6 h-6 md:w-7 md:h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
                         </svg>
                     </div>
                     <div>
-                        <h2 class="text-xl md:text-2xl font-bold text-white mb-1">Modifier la note</h2>
-                        <p class="text-amber-100 text-xs md:text-sm">Modifiez les informations ci-dessous</p>
+                        <h2 class="text-xl md:text-2xl font-bold text-gray-900 mb-1">Modifier la note</h2>
+                        <p class="text-gray-500 text-xs md:text-sm">Modifiez les informations ci-dessous</p>
                     </div>
                 </div>
             </div>

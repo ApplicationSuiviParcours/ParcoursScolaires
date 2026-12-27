@@ -6,8 +6,8 @@
 <div class="">
     <div class="mx-auto max-w-5xl">
 
-        <div class="bg-blue-900 rounded-3xl p-6 mb-6 shadow-2xl">
-            <h1 class="text-xl font-bold text-white font-mono">Debug — Bulletin #{{ $bulletin->id }}</h1>
+        <div class="rounded-3xl p-6 mb-6 border-b border-gray-100 bg-white">
+            <h1 class="text-xl font-bold text-gray-900 font-mono">Debug — Bulletin #{{ $bulletin->id }}</h1>
             <p class="text-gray-400 mt-1">Vue de débogage pour vérifier les données du bulletin</p>
         </div>
 

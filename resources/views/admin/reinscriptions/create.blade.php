@@ -3,7 +3,7 @@
 @section('title', 'Nouvelle réinscription')
 
 @section('header')
-<div class="relative overflow-hidden bg-blue-900 py-10 sm:py-12 no-print">
+<div class="relative overflow-hidden py-10 sm:py-12 no-print border-b border-gray-100 bg-white">
     <!-- Éléments décoratifs animés -->
     <div class="absolute inset-0 opacity-10">
         <div class="absolute -top-24 -right-24 w-64 sm:w-96 h-64 sm:h-96 bg-white rounded-full mix-blend-overlay filter blur-3xl animate-pulse"></div>
@@ -26,7 +26,7 @@
                     <ol class="inline-flex items-center space-x-1 md:space-x-3 flex-wrap">
                         <li class="inline-flex items-center">
                             <a href="{{ route('admin.reinscriptions.index') }}"
-                               class="inline-flex items-center text-xs sm:text-sm font-medium text-emerald-200 hover:text-white transition-colors duration-300">
+                               class="inline-flex items-center text-xs sm:text-sm font-medium text-emerald-200 hover:text-gray-900 transition-colors duration-300">
                                 <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1.5 sm:mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
                                 </svg>
@@ -38,12 +38,12 @@
                                 <svg class="w-5 h-5 text-emerald-300 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
                                     <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/>
                                 </svg>
-                                <span class="ml-1 text-xs sm:text-sm font-medium text-white md:ml-2">Nouvelle réinscription</span>
+                                <span class="ml-1 text-xs sm:text-sm font-medium text-gray-900 md:ml-2">Nouvelle réinscription</span>
                             </div>
                         </li>
                     </ol>
                 </nav>
-                <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-2 animate-fade-in-up">
+                <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-2 animate-fade-in-up">
                     Nouvelle réinscription
                 </h1>
                 <p class="text-emerald-200 text-sm sm:text-base md:text-lg animate-fade-in-up animation-delay-200">
@@ -53,9 +53,9 @@
             <div class="flex justify-center md:justify-end animate-fade-in-right">
                 <a href="{{ route('admin.reinscriptions.index') }}"
                    class="group relative inline-flex items-center px-4 sm:px-5 py-2 sm:py-2.5
-                          bg-white/10 backdrop-blur-lg hover:bg-white/20 text-white font-medium
+                          bg-primary-50 text-primary-700 backdrop-blur-lg hover:bg-primary-50 text-primary-700 font-medium
                           rounded-xl transition-all duration-300 transform hover:scale-105
-                          border border-white/20 text-sm">
+                          border border-primary-100 text-sm">
                     <svg class="w-4 h-4 sm:w-5 sm:h-5 mr-1.5 sm:mr-2 flex-shrink-0 transform group-hover:-translate-x-1 transition-transform duration-300"
                          fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
@@ -82,21 +82,21 @@
     <div class="bg-white rounded-2xl sm:rounded-3xl shadow-xl overflow-hidden transition-all duration-500 hover:shadow-2xl">
 
         {{-- En-tête du formulaire --}}
-        <div class="relative bg-blue-900 px-5 sm:px-8 py-5 sm:py-6">
+        <div class="relative px-5 sm:px-8 py-5 sm:py-6 border-b border-gray-100 bg-white">
             <div class="flex items-start sm:items-center gap-4">
-                <div class="w-12 h-12 sm:w-14 sm:h-14 bg-white/20 backdrop-blur-lg rounded-xl sm:rounded-2xl flex items-center justify-center flex-shrink-0">
-                    <svg class="w-6 h-6 sm:w-7 sm:h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div class="w-12 h-12 sm:w-14 sm:h-14 bg-primary-50 text-primary-700 dark:bg-primary-500/15 dark:text-primary-300 rounded-xl sm:rounded-2xl flex items-center justify-center flex-shrink-0">
+                    <svg class="w-6 h-6 sm:w-7 sm:h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
                     </svg>
                 </div>
                 <div class="min-w-0">
-                    <h2 class="text-xl sm:text-2xl font-bold text-white mb-0.5 sm:mb-1">Formulaire de création</h2>
-                    <p class="text-emerald-100 text-xs sm:text-sm">Remplissez les informations ci-dessous pour créer une nouvelle réinscription</p>
+                    <h2 class="text-xl sm:text-2xl font-bold text-gray-900 mb-0.5 sm:mb-1">Formulaire de création</h2>
+                    <p class="text-gray-500 text-xs sm:text-sm">Remplissez les informations ci-dessous pour créer une nouvelle réinscription</p>
                 </div>
             </div>
             {{-- Badge info — caché sur xs, visible sur sm+ --}}
             <div class="hidden sm:block absolute top-3 right-4">
-                <span class="inline-flex items-center px-3 sm:px-4 py-1.5 sm:py-2 bg-white/20 backdrop-blur-lg text-white text-xs sm:text-sm font-medium rounded-xl">
+                <span class="inline-flex items-center px-3 sm:px-4 py-1.5 sm:py-2 bg-primary-50 text-primary-700 dark:bg-primary-500/15 dark:text-primary-300 text-gray-900 text-xs sm:text-sm font-medium rounded-xl">
                     <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                     </svg>
@@ -104,7 +104,7 @@
                 </span>
             </div>
             {{-- Version mobile du badge --}}
-            <p class="sm:hidden mt-3 text-xs text-emerald-200">* Champs obligatoires</p>
+            <p class="sm:hidden mt-3 text-xs text-gray-500">* Champs obligatoires</p>
         </div>
 
         {{-- Corps du formulaire --}}

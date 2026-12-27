@@ -98,8 +98,8 @@
                         @endphp
                         
                         <div class="bg-white/80 backdrop-blur-lg rounded-2xl shadow-xl overflow-hidden border border-white/20 transform hover:scale-[1.02] transition-transform duration-300 flex flex-col h-full">
-                            <div class="bg-blue-900 px-4 py-3 flex-shrink-0">
-                                <h3 class="text-white font-bold text-center text-lg">{{ $jourFr }}</h3>
+                            <div class="px-4 py-3 flex-shrink-0 border-b border-gray-100 bg-white">
+                                <h3 class="text-gray-900 font-bold text-center text-lg">{{ $jourFr }}</h3>
                             </div>
                             
                             <div class="p-4 flex-1 space-y-4">

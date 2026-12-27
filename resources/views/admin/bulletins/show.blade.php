@@ -59,7 +59,7 @@
                     </button>
                 </form>
                 <a href="{{ route('admin.bulletins.edit', $bulletin) }}"
-                   class="group relative inline-flex items-center justify-center px-4 py-2.5 md:px-5 bg-yellow-500 hover:bg-yellow-600 text-blue-900 font-medium rounded-xl transition-all duration-300 transform hover:scale-105 hover:shadow-xl overflow-hidden text-sm">
+                   class="group relative md:px-5 overflow-hidden inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                     <span class="absolute inset-0 bg-white opacity-0 group-hover:opacity-20 transition-opacity duration-300"></span>
                     <svg class="w-5 h-5 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
@@ -67,7 +67,7 @@
                     <span class="hidden sm:inline">Modifier</span>
                 </a>
                 <a href="{{ route('admin.bulletins.print', $bulletin) }}"
-                   class="group relative inline-flex items-center justify-center px-4 py-2.5 md:px-5 bg-green-500 hover:bg-green-600 text-white font-medium rounded-xl transition-all duration-300 transform hover:scale-105 hover:shadow-xl overflow-hidden text-sm"
+                   class="group relative inline-flex items-center justify-center px-4 py-2.5 md:px-5 bg-primary-600 hover:bg-primary-700 text-white font-medium rounded-xl transition-all duration-300 transform hover:scale-105 hover:shadow-xl overflow-hidden text-sm"
                    target="_blank">
                     <span class="absolute inset-0 bg-white opacity-0 group-hover:opacity-20 transition-opacity duration-300"></span>
                     <svg class="w-5 h-5 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -102,8 +102,8 @@
     <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 md:gap-8 mb-8">
         <!-- Carte Élève -->
         <div class="bg-white rounded-2xl md:rounded-3xl shadow-xl overflow-hidden">
-            <div class="bg-blue-900 px-4 md:px-6 py-4">
-                <h3 class="text-lg font-semibold text-white">Élève</h3>
+            <div class="px-4 md:px-6 py-4 border-b border-gray-100 bg-white">
+                <h3 class="text-lg font-semibold text-gray-900">Élève</h3>
             </div>
             <div class="p-4 md:p-6">
                 <div class="flex flex-col sm:flex-row items-center text-center sm:text-left">
@@ -121,8 +121,8 @@
 
         <!-- Carte Classe & Année -->
         <div class="bg-white rounded-2xl md:rounded-3xl shadow-xl overflow-hidden">
-            <div class="bg-blue-900 px-4 md:px-6 py-4">
-                <h3 class="text-lg font-semibold text-white">Classe & Année</h3>
+            <div class="px-4 md:px-6 py-4 border-b border-gray-100 bg-white">
+                <h3 class="text-lg font-semibold text-gray-900">Classe & Année</h3>
             </div>
             <div class="p-4 md:p-6">
                 <div class="space-y-3">
@@ -168,8 +168,8 @@
 
         <!-- Carte Résultats -->
         <div class="bg-white rounded-2xl md:rounded-3xl shadow-xl overflow-hidden md:col-span-2 xl:col-span-1">
-            <div class="bg-blue-900 px-4 md:px-6 py-4">
-                <h3 class="text-lg font-semibold text-white">Résultats</h3>
+            <div class="px-4 md:px-6 py-4 border-b border-gray-100 bg-white">
+                <h3 class="text-lg font-semibold text-gray-900">Résultats</h3>
             </div>
             <div class="p-4 md:p-6">
                 <div class="text-center mb-4">
@@ -208,17 +208,17 @@
 
     <!-- Tableau des notes par matière -->
     <div class="bg-white rounded-2xl md:rounded-3xl shadow-xl overflow-hidden mb-8">
-        <div class="bg-blue-900 px-4 md:px-8 py-4 md:py-5">
+        <div class="px-4 md:px-8 py-4 md:py-5 border-b border-gray-100 bg-white">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div class="flex items-center">
-                    <div class="w-10 h-10 md:w-12 md:h-12 bg-white/10 backdrop-blur-lg rounded-lg md:rounded-xl flex items-center justify-center mr-3 md:mr-4 flex-shrink-0">
-                        <svg class="w-5 h-5 md:w-6 md:h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div class="w-10 h-10 md:w-12 md:h-12 bg-primary-50 text-primary-700 dark:bg-primary-500/15 dark:text-primary-300 rounded-lg md:rounded-xl flex items-center justify-center mr-3 md:mr-4 flex-shrink-0">
+                        <svg class="w-5 h-5 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
                         </svg>
                     </div>
-                    <h2 class="text-lg md:text-xl font-bold text-white">Détail des notes</h2>
+                    <h2 class="text-lg md:text-xl font-bold text-gray-900">Détail des notes</h2>
                 </div>
-                <span class="px-3 md:px-4 py-2 bg-white/10 backdrop-blur-lg text-white rounded-lg md:rounded-xl text-xs md:text-sm font-medium self-start sm:self-auto">
+                <span class="px-3 md:px-4 py-2 bg-primary-50 text-primary-700 dark:bg-primary-500/15 dark:text-primary-300 text-gray-900 rounded-lg md:rounded-xl text-xs md:text-sm font-medium self-start sm:self-auto">
                     {{ count($notesParMatiere) }} matière(s)
                 </span>
             </div>
@@ -317,14 +317,14 @@
     <!-- Appréciation -->
     @if($bulletin->appreciation)
     <div class="bg-white rounded-2xl md:rounded-3xl shadow-xl overflow-hidden mb-8">
-        <div class="bg-blue-900 px-4 md:px-8 py-4 md:py-5">
+        <div class="px-4 md:px-8 py-4 md:py-5 border-b border-gray-100 bg-white">
             <div class="flex items-center">
-                <div class="w-10 h-10 md:w-12 md:h-12 bg-white/20 backdrop-blur-lg rounded-lg md:rounded-xl flex items-center justify-center mr-3 md:mr-4 flex-shrink-0">
-                    <svg class="w-5 h-5 md:w-6 md:h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div class="w-10 h-10 md:w-12 md:h-12 bg-primary-50 text-primary-700 dark:bg-primary-500/15 dark:text-primary-300 rounded-lg md:rounded-xl flex items-center justify-center mr-3 md:mr-4 flex-shrink-0">
+                    <svg class="w-5 h-5 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"></path>
                     </svg>
                 </div>
-                <h2 class="text-lg md:text-xl font-bold text-white">Appréciation</h2>
+                <h2 class="text-lg md:text-xl font-bold text-gray-900">Appréciation</h2>
             </div>
         </div>
         <div class="p-4 md:p-8">
@@ -335,8 +335,8 @@
 
     <!-- Informations système -->
     <div class="bg-white rounded-2xl md:rounded-3xl shadow-xl overflow-hidden">
-        <div class="bg-blue-900 px-4 md:px-6 py-4">
-            <h3 class="text-base md:text-lg font-semibold text-white">Informations système</h3>
+        <div class="px-4 md:px-6 py-4 border-b border-gray-100 bg-white">
+            <h3 class="text-base md:text-lg font-semibold text-gray-900">Informations système</h3>
         </div>
         <div class="p-4 md:p-6">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs md:text-sm">

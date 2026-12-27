@@ -4,34 +4,34 @@
 @section('title', 'Modifier la relation Élève-Parent')
 
 @section('header')
-    <div class="relative bg-blue-900 py-6">
+    <div class="relative py-6 border-b border-gray-100 bg-white">
         <div class="absolute inset-0 bg-black opacity-10"></div>
         <div class="container mx-auto px-6 relative">
             <div class="flex flex-col md:flex-row md:items-center md:justify-between">
                 <div class="flex items-center space-x-4">
-                    <div class="p-3 bg-white/20 rounded-2xl backdrop-filter backdrop-blur-lg">
-                        <i class="fas fa-edit text-2xl text-white"></i>
+                    <div class="p-3 bg-primary-50 text-primary-700 rounded-2xl backdrop-filter backdrop-blur-lg">
+                        <i class="fas fa-edit text-2xl text-gray-900"></i>
                     </div>
                     <div>
-                        <h1 class="text-2xl font-bold text-white">Modifier la relation #{{ $eleveParent->id }}</h1>
+                        <h1 class="text-2xl font-bold text-gray-900">Modifier la relation #{{ $eleveParent->id }}</h1>
                         <p class="text-amber-100 text-sm mt-1">Modifiez les informations de la relation élève-parent</p>
                     </div>
                 </div>
                 <nav class="mt-4 md:mt-0">
                     <ol class="flex items-center space-x-2 text-sm">
                         <li>
-                            <a href="{{ route('dashboard') }}" class="text-amber-200 hover:text-white transition-colors duration-200">
+                            <a href="{{ route('dashboard') }}" class="text-amber-200 hover:text-gray-900 transition-colors duration-200">
                                 <i class="fas fa-home mr-1"></i>Dashboard
                             </a>
                         </li>
                         <li class="text-amber-300">/</li>
                         <li>
-                            <a href="{{ route('admin.eleve-parents.index') }}" class="text-amber-200 hover:text-white transition-colors duration-200">
+                            <a href="{{ route('admin.eleve-parents.index') }}" class="text-amber-200 hover:text-gray-900 transition-colors duration-200">
                                 <i class="fas fa-handshake mr-1"></i>Relations
                             </a>
                         </li>
                         <li class="text-amber-300">/</li>
-                        <li class="text-white font-medium">Modifier #{{ $eleveParent->id }}</li>
+                        <li class="text-gray-900 font-medium">Modifier #{{ $eleveParent->id }}</li>
                     </ol>
                 </nav>
             </div>
@@ -127,12 +127,12 @@
 
         <!-- Formulaire de modification -->
         <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
-            <div class="bg-blue-900 px-6 py-4">
+            <div class="px-6 py-4 border-b border-gray-100 bg-white">
                 <div class="flex items-center">
-                    <div class="p-2 bg-white/20 rounded-lg">
-                        <i class="fas fa-pen text-white text-xl"></i>
+                    <div class="p-2 bg-primary-50 text-primary-700 rounded-lg">
+                        <i class="fas fa-pen text-gray-900 text-xl"></i>
                     </div>
-                    <h3 class="text-lg font-semibold text-white ml-3">Modifier les informations</h3>
+                    <h3 class="text-lg font-semibold text-gray-900 ml-3">Modifier les informations</h3>
                 </div>
             </div>
 

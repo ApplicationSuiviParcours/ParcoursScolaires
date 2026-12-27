@@ -4,11 +4,11 @@
 
 
 @section('header')
-        <div class="p-4 sm:p-6 mb-6 sm:mb-8 shadow-lg bg-blue-900 rounded-lg sm:rounded-xl">
+        <div class="p-4 sm:p-6 mb-6 sm:mb-8 rounded-lg sm:rounded-xl border-b border-gray-100 bg-white">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
-                    <h1 class="text-xl sm:text-2xl font-bold text-white">Mes Évaluations</h1>
-                    <p class="mt-0.5 sm:mt-1 text-blue-100 text-sm sm:text-base">Gérer et créer mes évaluations</p>
+                    <h1 class="text-xl sm:text-2xl font-bold text-gray-900">Mes Évaluations</h1>
+                    <p class="mt-0.5 sm:mt-1 text-gray-500 text-sm sm:text-base">Gérer et créer mes évaluations</p>
                 </div>
                 <div class="flex items-center justify-between sm:justify-end gap-3 sm:gap-4">
                     <button onclick="openCreateModal()" class="flex items-center px-3 py-1.5 sm:px-4 sm:py-2 text-sm sm:text-base font-semibold text-blue-900 transition-colors bg-white rounded-lg hover:bg-blue-50">
@@ -18,8 +18,8 @@
                         Nouvelle évaluation
                     </button>
                     <div class="hidden md:block">
-                        <div class="p-2 sm:p-3 md:p-4 rounded-full bg-white/20">
-                            <svg class="w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 lg:w-12 lg:h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <div class="p-2 sm:p-3 md:p-4 rounded-full bg-primary-50 text-primary-700">
+                            <svg class="w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 lg:w-12 lg:h-12 text-gray-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
                             </svg>
                         </div>

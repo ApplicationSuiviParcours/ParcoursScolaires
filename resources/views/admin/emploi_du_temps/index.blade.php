@@ -29,7 +29,7 @@
                     Par enseignant
                 </a>
                 <a href="{{ route('admin.emploi_du_temps.create') }}"
-                   class="inline-flex items-center px-4 py-2 sm:px-6 sm:py-3 bg-yellow-500 text-blue-900 font-bold font-medium rounded-xl shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all duration-300 text-sm">
+                   class="sm:px-6 sm:py-3 hover:-translate-y-1 inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                     <svg class="w-4 h-4 sm:w-5 sm:h-5 mr-1.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
                     </svg>

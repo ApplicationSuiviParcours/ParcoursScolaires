@@ -52,8 +52,8 @@
 
         <!-- Carte principale -->
         <div class="bg-white/80 backdrop-blur-lg rounded-2xl shadow-xl overflow-hidden border border-white/20 animate__animated animate__fadeInUp">
-            <div class="bg-blue-900 px-6 py-4">
-                <h2 class="text-xl font-semibold text-white flex items-center">
+            <div class="px-6 py-4 border-b border-gray-100 bg-white">
+                <h2 class="text-xl font-semibold text-gray-900 flex items-center">
                     <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                     </svg>

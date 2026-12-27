@@ -6,7 +6,7 @@
 
 @section('content')
 <div class="space-y-6">
-    <a href="{{ route('plateforme.etablissements.index') }}" class="inline-block text-sm font-medium text-blue-900 dark:text-blue-200 hover:underline">← Tous les établissements</a>
+    <a href="{{ route('plateforme.etablissements.index') }}" class="inline-block text-sm font-medium text-blue-900 dark:text-gray-500 hover:underline">← Tous les établissements</a>
 
     <section class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 sm:p-6">
         <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">

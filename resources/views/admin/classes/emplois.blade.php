@@ -8,13 +8,13 @@
 <div class="">
     <div class="">
 
-        <div class="bg-blue-900 rounded-3xl p-6 mb-8 shadow-2xl">
+        <div class="rounded-3xl p-6 mb-8 border-b border-gray-100 bg-white">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
-                    <h1 class="text-2xl font-bold text-white">
+                    <h1 class="text-2xl font-bold text-gray-900">
                         Emploi du temps — {{ $classe->nom_complet ?? $classe->nom }}
                     </h1>
-                    <p class="text-purple-200 mt-1">{{ $emplois->count() }} créneaux configurés</p>
+                    <p class="text-gray-500 mt-1">{{ $emplois->count() }} créneaux configurés</p>
                 </div>
                 <div class="flex gap-3">
                     <a href="{{ route('admin.emploi_du_temps.create') }}"
@@ -22,7 +22,7 @@
                         + Ajouter un créneau
                     </a>
                     <a href="{{ route('admin.classes.show', $classe) }}"
-                        class="px-4 py-2 bg-white/20 text-white rounded-xl hover:bg-white/30 transition-colors">
+                        class="px-4 py-2 bg-primary-50 text-primary-700 rounded-xl hover:bg-primary-50 text-primary-700 transition-colors">
                         ← Retour
                     </a>
                 </div>

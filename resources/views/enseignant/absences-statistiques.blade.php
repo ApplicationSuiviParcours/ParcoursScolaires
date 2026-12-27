@@ -7,16 +7,16 @@
     <div class="">
 
         {{-- En-tête --}}
-        <div class="bg-blue-900 rounded-3xl p-8 mb-8 shadow-2xl">
-            <h1 class="text-2xl font-bold text-white">Statistiques des absences</h1>
-            <p class="text-red-200 mt-1">Vue d'ensemble de l'assiduité de vos élèves</p>
+        <div class="rounded-3xl p-8 mb-8 border-b border-gray-100 bg-white">
+            <h1 class="text-2xl font-bold text-gray-900">Statistiques des absences</h1>
+            <p class="text-gray-500 mt-1">Vue d'ensemble de l'assiduité de vos élèves</p>
         </div>
 
         {{-- Statistiques par classe --}}
         @if(!empty($statsParClasse))
         <div class="bg-white shadow-lg rounded-2xl overflow-hidden mb-6">
-            <div class="p-6 bg-blue-900">
-                <h3 class="text-lg font-bold text-white">Par classe</h3>
+            <div class="p-6 border-b border-gray-100 bg-white">
+                <h3 class="text-lg font-bold text-gray-900">Par classe</h3>
             </div>
             <div class="p-6 overflow-x-auto">
                 <table class="min-w-full divide-y divide-gray-200">
@@ -61,8 +61,8 @@
         {{-- Top élèves absents --}}
         @if($topElevesAbsents->count() > 0)
         <div class="bg-white shadow-lg rounded-2xl overflow-hidden mb-6">
-            <div class="p-6 bg-blue-900">
-                <h3 class="text-lg font-bold text-white">Top 5 — Élèves les plus absents</h3>
+            <div class="p-6 border-b border-gray-100 bg-white">
+                <h3 class="text-lg font-bold text-gray-900">Top 5 — Élèves les plus absents</h3>
             </div>
             <div class="p-6">
                 <div class="space-y-4">
@@ -88,8 +88,8 @@
         {{-- Statistiques par mois --}}
         @if($statsParMois->count() > 0)
         <div class="bg-white shadow-lg rounded-2xl overflow-hidden">
-            <div class="p-6 bg-blue-900">
-                <h3 class="text-lg font-bold text-white">Par mois (12 derniers mois)</h3>
+            <div class="p-6 border-b border-gray-100 bg-white">
+                <h3 class="text-lg font-bold text-gray-900">Par mois (12 derniers mois)</h3>
             </div>
             <div class="p-6 overflow-x-auto">
                 <table class="min-w-full divide-y divide-gray-200">

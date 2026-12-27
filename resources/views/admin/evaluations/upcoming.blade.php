@@ -6,14 +6,14 @@
 <div class="">
     <div class="mx-auto max-w-5xl">
 
-        <div class="bg-blue-900 rounded-3xl p-6 mb-8 shadow-2xl">
+        <div class="rounded-3xl p-6 mb-8 border-b border-gray-100 bg-white">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
-                    <h1 class="text-2xl font-bold text-white">Évaluations à venir</h1>
-                    <p class="text-green-200 mt-1">{{ $evaluations->total() }} évaluation(s) planifiée(s)</p>
+                    <h1 class="text-2xl font-bold text-gray-900">Évaluations à venir</h1>
+                    <p class="text-gray-500 mt-1">{{ $evaluations->total() }} évaluation(s) planifiée(s)</p>
                 </div>
                 <div class="flex gap-3">
-                    <a href="{{ route('admin.evaluations.past') }}" class="px-4 py-2 bg-white/20 text-white rounded-xl hover:bg-white/30 transition-colors">
+                    <a href="{{ route('admin.evaluations.past') }}" class="px-4 py-2 bg-primary-50 text-primary-700 rounded-xl hover:bg-primary-50 text-primary-700 transition-colors">
                         Évaluations passées →
                     </a>
                     <a href="{{ route('admin.evaluations.index') }}" class="px-4 py-2 bg-white text-green-700 font-semibold rounded-xl hover:bg-green-50 transition-colors">

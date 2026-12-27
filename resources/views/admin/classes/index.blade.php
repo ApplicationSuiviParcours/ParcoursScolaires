@@ -5,7 +5,7 @@
 
 
 @section('header')
-            <div class="bg-blue-900 rounded-xl md:rounded-2xl shadow-2xl mb-6 md:mb-8 overflow-hidden relative group">
+            <div class="rounded-xl md:rounded-2xl mb-6 md:mb-8 overflow-hidden relative group border-b border-gray-100 bg-white">
                 <div class="absolute inset-0 bg-gradient-to-r from-white/10 to-transparent"></div>
 
                 <div class="relative px-4 sm:px-6 md:px-8 py-4 md:py-6">
@@ -13,15 +13,15 @@
                         <!-- Ligne 1: Titre et Info -->
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                             <div class="flex items-center space-x-3 md:space-x-4">
-                                <div class="bg-white/20 p-2 md:p-3 rounded-lg md:rounded-xl backdrop-blur-sm flex-shrink-0">
-                                    <svg class="w-6 h-6 md:w-8 md:h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <div class="bg-primary-50 text-primary-700 p-2 md:p-3 rounded-lg md:rounded-xl backdrop-blur-sm flex-shrink-0">
+                                    <svg class="w-6 h-6 md:w-8 md:h-8 text-gray-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
                                     </svg>
                                 </div>
                                 <div class="min-w-0"> {{-- min-w-0 permet au texte de wrap correctement --}}
-                                    <h1 class="text-xl sm:text-2xl font-bold text-white truncate">Liste des Classes</h1>
+                                    <h1 class="text-xl sm:text-2xl font-bold text-gray-900 truncate">Liste des Classes</h1>
                                     @if(isset($anneeScolaire) && $anneeScolaire)
-                                        <p class="text-blue-100 flex items-center text-xs sm:text-sm mt-1">
+                                        <p class="text-gray-500 flex items-center text-xs sm:text-sm mt-1">
                                             <svg class="w-3 h-3 sm:w-4 sm:h-4 mr-1 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
                                             </svg>
@@ -35,7 +35,7 @@
                         <!-- Ligne 2: Boutons d'action -->
                         <div class="flex flex-col sm:flex-row gap-2 sm:gap-3 sm:justify-end">
                             <a href="{{ route('admin.classes.exports.pdf', request()->query()) }}"
-                               class="w-full sm:w-auto inline-flex items-center justify-center px-4 py-2.5 bg-red-500 rounded-lg text-xs font-semibold text-white hover:bg-red-600 transition shadow-sm">
+                               class="w-full sm:w-auto inline-flex items-center justify-center px-4 py-2.5 bg-red-500 rounded-lg text-xs font-semibold text-gray-900 hover:bg-red-600 transition shadow-sm">
                                 <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3M3 17V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"></path>
                                 </svg>
@@ -43,7 +43,7 @@
                             </a>
 
                             <a href="{{ route('admin.classes.exports.excel', request()->query()) }}"
-                               class="w-full sm:w-auto inline-flex items-center justify-center px-4 py-2.5 bg-emerald-500 rounded-lg text-xs font-semibold text-white hover:bg-emerald-600 transition shadow-sm">
+                               class="w-full sm:w-auto inline-flex items-center justify-center px-4 py-2.5 bg-emerald-500 rounded-lg text-xs font-semibold text-gray-900 hover:bg-emerald-600 transition shadow-sm">
                                 <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                                 </svg>
@@ -51,7 +51,7 @@
                             </a>
 
                             <a href="{{ route('admin.classes.create') }}"
-                               class="w-full sm:w-auto inline-flex items-center justify-center px-4 py-2.5 bg-yellow-500 rounded-lg text-xs font-semibold text-blue-900 hover:bg-blue-50 transition shadow-sm">
+                               class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                                 <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
                                 </svg>

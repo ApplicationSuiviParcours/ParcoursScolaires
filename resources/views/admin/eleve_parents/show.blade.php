@@ -5,7 +5,7 @@
 
 @section('header')
     {{-- Header avec animation de fond subtile --}}
-    <div class="relative bg-blue-900 py-4 md:py-6 overflow-hidden">
+    <div class="relative py-4 md:py-6 overflow-hidden border-b border-gray-100 bg-white">
         <div class="absolute inset-0 bg-black opacity-10"></div>
         {{-- Effet de lumière animé en arrière-plan (subtil) --}}
         <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white to-transparent opacity-5 transform -skew-x-12 translate-x-full animate-shimmer"></div>
@@ -13,23 +13,23 @@
         <div class="container mx-auto px-4 md:px-6 relative">
             <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
                 <div class="flex items-center space-x-3 md:space-x-4 group">
-                    <div class="p-2 md:p-3 bg-white/20 rounded-xl md:rounded-2xl backdrop-filter backdrop-blur-lg transition-transform duration-300 group-hover:scale-110">
-                        <i class="fas fa-handshake text-lg md:text-2xl text-white transition-transform duration-300 group-hover:rotate-12"></i>
+                    <div class="p-2 md:p-3 bg-primary-50 text-primary-700 rounded-xl md:rounded-2xl backdrop-filter backdrop-blur-lg transition-transform duration-300 group-hover:scale-110">
+                        <i class="fas fa-handshake text-lg md:text-2xl text-gray-900 transition-transform duration-300 group-hover:rotate-12"></i>
                     </div>
                     <div>
-                        <h1 class="text-lg md:text-2xl font-bold text-white transition-colors duration-300">
+                        <h1 class="text-lg md:text-2xl font-bold text-gray-900 transition-colors duration-300">
                             Relation #{{ $eleveParent->id }}
                         </h1>
-                        <p class="text-blue-100 text-[10px] md:text-sm mt-0.5">Détails de la relation</p>
+                        <p class="text-gray-500 text-[10px] md:text-sm mt-0.5">Détails de la relation</p>
                     </div>
                 </div>
                 <nav class="mt-2 md:mt-0">
                     <ol class="flex items-center space-x-1 md:space-x-2 text-[10px] md:text-sm">
-                        <li><a href="{{ route('dashboard') }}" class="text-indigo-200 hover:text-white transition-colors duration-200 flex items-center"><i class="fas fa-home mr-1"></i>Dashboard</a></li>
-                        <li class="text-indigo-300">/</li>
-                        <li><a href="{{ route('admin.eleve-parents.index') }}" class="text-indigo-200 hover:text-white transition-colors duration-200">Relations</a></li>
-                        <li class="text-indigo-300">/</li>
-                        <li class="text-white font-medium">Détails</li>
+                        <li><a href="{{ route('dashboard') }}" class="text-gray-500 hover:text-gray-900 transition-colors duration-200 flex items-center"><i class="fas fa-home mr-1"></i>Dashboard</a></li>
+                        <li class="text-gray-500">/</li>
+                        <li><a href="{{ route('admin.eleve-parents.index') }}" class="text-gray-500 hover:text-gray-900 transition-colors duration-200">Relations</a></li>
+                        <li class="text-gray-500">/</li>
+                        <li class="text-gray-900 font-medium">Détails</li>
                     </ol>
                 </nav>
             </div>
@@ -56,7 +56,7 @@
                 </div>
                 <div class="flex flex-col sm:flex-row items-stretch gap-2 w-full md:w-auto">
                     <a href="{{ route('admin.eleve-parents.edit', $eleveParent) }}" 
-                       class="flex-1 text-center px-4 py-2.5 bg-amber-600 text-white text-xs md:text-sm font-medium rounded-lg md:rounded-xl hover:bg-amber-700 transition-all duration-300 transform hover:scale-105 hover:shadow-lg active:scale-95 flex items-center justify-center gap-2">
+                       class="flex-1 text-center md:text-sm md:rounded-xl inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                         <i class="fas fa-edit transition-transform duration-300 group-hover:rotate-12"></i>
                         <span>Modifier</span>
                     </a>
@@ -146,12 +146,12 @@
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8">
             <!-- Carte Élève -->
             <div class="bg-white rounded-xl md:rounded-2xl shadow-lg overflow-hidden group transition-all duration-500 hover:shadow-2xl">
-                <div class="bg-blue-900 px-4 py-3 transition-all duration-300 group-hover:from-indigo-700 group-hover:to-indigo-800">
+                <div class="px-4 py-3 transition-all duration-300 group-hover:from-indigo-700 group-hover:to-indigo-800 border-b border-gray-100 bg-white">
                     <div class="flex items-center">
-                        <div class="p-1.5 md:p-2 bg-white/20 rounded-lg backdrop-blur-sm">
-                            <i class="fas fa-child text-white text-sm md:text-xl transition-transform duration-300 group-hover:animate-bounce"></i>
+                        <div class="p-1.5 md:p-2 bg-primary-50 text-primary-700 rounded-lg backdrop-blur-sm">
+                            <i class="fas fa-child text-gray-900 text-sm md:text-xl transition-transform duration-300 group-hover:animate-bounce"></i>
                         </div>
-                        <h3 class="text-sm md:text-lg font-semibold text-white ml-2 md:ml-3">Informations de l'élève</h3>
+                        <h3 class="text-sm md:text-lg font-semibold text-gray-900 ml-2 md:ml-3">Informations de l'élève</h3>
                     </div>
                 </div>
                 <div class="p-4 md:p-6">
@@ -203,12 +203,12 @@
 
             <!-- Carte Parent -->
             <div class="bg-white rounded-xl md:rounded-2xl shadow-lg overflow-hidden group transition-all duration-500 hover:shadow-2xl">
-                <div class="bg-blue-900 px-4 py-3 transition-all duration-300 group-hover:from-green-700 group-hover:to-green-800">
+                <div class="px-4 py-3 transition-all duration-300 group-hover:from-green-700 group-hover:to-green-800 border-b border-gray-100 bg-white">
                     <div class="flex items-center">
-                        <div class="p-1.5 md:p-2 bg-white/20 rounded-lg backdrop-blur-sm">
-                            <i class="fas fa-user-tie text-white text-sm md:text-xl transition-transform duration-300 group-hover:animate-bounce"></i>
+                        <div class="p-1.5 md:p-2 bg-primary-50 text-primary-700 rounded-lg backdrop-blur-sm">
+                            <i class="fas fa-user-tie text-gray-900 text-sm md:text-xl transition-transform duration-300 group-hover:animate-bounce"></i>
                         </div>
-                        <h3 class="text-sm md:text-lg font-semibold text-white ml-2 md:ml-3">Informations du parent</h3>
+                        <h3 class="text-sm md:text-lg font-semibold text-gray-900 ml-2 md:ml-3">Informations du parent</h3>
                     </div>
                 </div>
                 <div class="p-4 md:p-6">
@@ -274,10 +274,10 @@
 
         <!-- Timeline -->
         <div class="bg-white rounded-xl md:rounded-2xl shadow-lg mt-6 md:mt-8 overflow-hidden transition-shadow duration-300 hover:shadow-xl">
-            <div class="bg-blue-900 px-4 py-3">
+            <div class="px-4 py-3 border-b border-gray-100 bg-white">
                 <div class="flex items-center">
-                    <div class="p-1.5 md:p-2 bg-white/20 rounded-lg"><i class="fas fa-history text-white text-sm md:text-xl"></i></div>
-                    <h3 class="text-sm md:text-lg font-semibold text-white ml-2 md:ml-3">Historique</h3>
+                    <div class="p-1.5 md:p-2 bg-primary-50 text-primary-700 rounded-lg"><i class="fas fa-history text-gray-900 text-sm md:text-xl"></i></div>
+                    <h3 class="text-sm md:text-lg font-semibold text-gray-900 ml-2 md:ml-3">Historique</h3>
                 </div>
             </div>
             <div class="p-4 md:p-6">
@@ -336,10 +336,10 @@
 
         <!-- Zone de danger -->
         <div class="bg-white rounded-xl md:rounded-2xl shadow-lg mt-6 md:mt-8 overflow-hidden border-2 border-red-100 hover:border-red-200 transition-colors duration-300">
-            <div class="bg-blue-900 px-4 py-3">
+            <div class="px-4 py-3 border-b border-gray-100 bg-white">
                 <div class="flex items-center">
-                    <div class="p-1.5 md:p-2 bg-white/20 rounded-lg"><i class="fas fa-exclamation-triangle text-white text-sm md:text-xl"></i></div>
-                    <h3 class="text-sm md:text-lg font-semibold text-white ml-2 md:ml-3">Zone de danger</h3>
+                    <div class="p-1.5 md:p-2 bg-primary-50 text-primary-700 rounded-lg"><i class="fas fa-exclamation-triangle text-gray-900 text-sm md:text-xl"></i></div>
+                    <h3 class="text-sm md:text-lg font-semibold text-gray-900 ml-2 md:ml-3">Zone de danger</h3>
                 </div>
             </div>
             <div class="p-4 md:p-6">

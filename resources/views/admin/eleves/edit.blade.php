@@ -75,16 +75,16 @@
         <!-- Formulaire principal -->
         <div class="bg-white shadow-lg overflow-hidden border border-gray-200 rounded-lg md:rounded-xl">
             <!-- En-tête du formulaire -->
-            <div class="bg-blue-900 px-4 md:px-6 py-3 md:py-4">
+            <div class="px-4 md:px-6 py-3 md:py-4 border-b border-gray-100 bg-white">
                 <div class="flex items-center">
                     <div class="bg-blue-800 p-1.5 md:p-2 rounded-lg">
-                        <svg class="w-5 h-5 md:w-6 md:h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="w-5 h-5 md:w-6 md:h-6 text-gray-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
                         </svg>
                     </div>
                     <div class="ml-3 md:ml-4">
-                        <h3 class="text-base md:text-lg font-bold text-white">Modifier l'élève</h3>
-                        <p class="text-indigo-200 text-[10px] md:text-sm">{{ $eleve->nom }} {{ $eleve->prenom }} - <span class="font-mono">{{ $eleve->matricule }}</span></p>
+                        <h3 class="text-base md:text-lg font-bold text-gray-900">Modifier l'élève</h3>
+                        <p class="text-gray-500 text-[10px] md:text-sm">{{ $eleve->nom }} {{ $eleve->prenom }} - <span class="font-mono">{{ $eleve->matricule }}</span></p>
                     </div>
                 </div>
             </div>

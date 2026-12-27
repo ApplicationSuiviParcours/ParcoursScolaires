@@ -4,10 +4,10 @@
 
 
 @section('header')
-        <div class="bg-blue-900 rounded-lg sm:rounded-xl shadow-lg mb-6 sm:mb-8 p-4 sm:p-6">
+        <div class="rounded-lg sm:rounded-xl mb-6 sm:mb-8 p-4 sm:p-6 border-b border-gray-100 bg-white">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
-                    <h1 class="text-xl sm:text-2xl font-bold text-white">Gestion des Absences</h1>
+                    <h1 class="text-xl sm:text-2xl font-bold text-gray-900">Gestion des Absences</h1>
                     <p class="text-red-100 text-sm sm:text-base mt-0.5 sm:mt-1">Suivre, créer et gérer les absences</p>
                 </div>
                 <div class="flex items-center justify-between sm:justify-end gap-3 sm:gap-4">
@@ -19,8 +19,8 @@
                         Nouvelle absence
                     </a>
                     <div class="hidden md:block">
-                        <div class="bg-white/20 rounded-full p-2 sm:p-3 md:p-4">
-                            <svg class="w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 lg:w-12 lg:h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <div class="bg-primary-50 text-primary-700 rounded-full p-2 sm:p-3 md:p-4">
+                            <svg class="w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 lg:w-12 lg:h-12 text-gray-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
                             </svg>
                         </div>

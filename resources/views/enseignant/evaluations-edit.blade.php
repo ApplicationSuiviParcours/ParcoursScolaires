@@ -15,14 +15,14 @@
     <div class="max-w-4xl mx-auto">
         <div class="bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-100">
             <!-- Header -->
-            <div class="px-8 py-6 bg-blue-900">
-                <h3 class="text-2xl font-bold text-white flex items-center">
-                    <svg class="w-6 h-6 mr-3 text-indigo-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="px-8 py-6 border-b border-gray-100 bg-white">
+                <h3 class="text-2xl font-bold text-gray-900 flex items-center">
+                    <svg class="w-6 h-6 mr-3 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
                     </svg>
                     Modification : {{ $evaluation->nom }}
                 </h3>
-                <p class="mt-2 text-blue-100 text-sm">Veuillez modifier les champs ci-dessous pour mettre à jour cette évaluation.</p>
+                <p class="mt-2 text-gray-500 text-sm">Veuillez modifier les champs ci-dessous pour mettre à jour cette évaluation.</p>
             </div>
 
             <!-- Formulary -->

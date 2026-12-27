@@ -62,7 +62,7 @@
                             <div class="ml-3 md:ml-4">
                                 <h3 class="text-base md:text-xl font-bold text-white">{{ $eleve->nom }} {{ $eleve->prenom }}</h3>
                                 <div class="flex flex-wrap items-center mt-1 gap-1 md:gap-2">
-                                    <span class="text-indigo-200 text-[10px] md:text-sm">Matricule :</span>
+                                    <span class="text-gray-500 text-[10px] md:text-sm">Matricule :</span>
                                     <span class="px-1.5 md:px-2 py-0.5 bg-blue-800 text-white text-[10px] md:text-xs font-mono font-medium rounded">{{ $eleve->matricule }}</span>
                                     <span class="px-1.5 md:px-2 py-0.5 rounded-full text-[10px] md:text-xs font-medium {{ $eleve->statut ? 'bg-green-500 text-white' : 'bg-red-500 text-white' }}">
                                         {{ $eleve->statut ? 'Actif' : 'Inactif' }}
@@ -73,7 +73,7 @@
 
                         <div class="flex flex-wrap gap-2">
                             <a href="{{ route('admin.eleves.edit', $eleve) }}" 
-                               class="w-full sm:w-auto inline-flex items-center justify-center px-3 md:px-4 py-1.5 md:py-2 bg-yellow-500 text-blue-900 hover:bg-blue-50 text-xs md:text-sm font-medium rounded-lg transition-colors">
+                               class="w-full sm:w-auto md:px-4 md:py-2 md:text-sm inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                                 <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
                                 </svg>

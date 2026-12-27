@@ -36,15 +36,15 @@
 
         <div class="bg-white rounded-lg shadow-md overflow-hidden">
             <!-- En-tête du profil avec avatar - Responsive -->
-            <div class="bg-blue-900 px-4 sm:px-5 md:px-6 py-5 sm:py-6 md:py-8">
+            <div class="px-4 sm:px-5 md:px-6 py-5 sm:py-6 md:py-8 border-b border-gray-100 bg-white">
                 <div class="flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left">
                     <div class="w-20 h-20 sm:w-24 sm:h-24 bg-white rounded-full flex items-center justify-center text-2xl sm:text-3xl font-bold text-yellow-600 shadow-lg flex-shrink-0">
                         {{ mb_substr($user->name, 0, 1) }}
                     </div>
                     <div class="sm:ml-6 mt-3 sm:mt-0">
-                        <h2 class="text-xl sm:text-2xl font-bold text-white">{{ $user->name }}</h2>
-                        <p class="text-purple-100 text-sm sm:text-base break-all">{{ $user->email }}</p>
-                        <p class="text-xs sm:text-sm text-purple-200 mt-1">
+                        <h2 class="text-xl sm:text-2xl font-bold text-gray-900">{{ $user->name }}</h2>
+                        <p class="text-gray-500 text-sm sm:text-base break-all">{{ $user->email }}</p>
+                        <p class="text-xs sm:text-sm text-gray-500 mt-1">
                             Membre depuis {{ $user->created_at->format('d F Y') }}
                         </p>
                     </div>

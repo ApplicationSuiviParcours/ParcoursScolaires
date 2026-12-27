@@ -10,22 +10,22 @@
 <div class="">
     <div class="max-w-3xl mx-auto">
         <!-- Header avec bouton retour -->
-        <div class="p-6 mb-8 shadow-lg bg-blue-900 rounded-xl">
+        <div class="p-6 mb-8 rounded-xl border-b border-gray-100 bg-white">
             <div class="flex items-center justify-between">
                 <div class="flex items-center">
-                    <a href="{{ route('enseignant.absences.index') }}" class="mr-4 text-white hover:text-red-100">
+                    <a href="{{ route('enseignant.absences.index') }}" class="mr-4 text-gray-900 hover:text-gray-500">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
                         </svg>
                     </a>
                     <div>
-                        <h3 class="text-2xl font-bold text-white">Nouvelle absence</h3>
-                        <p class="mt-1 text-red-100">Enregistrer une absence pour un élève</p>
+                        <h3 class="text-2xl font-bold text-gray-900">Nouvelle absence</h3>
+                        <p class="mt-1 text-gray-500">Enregistrer une absence pour un élève</p>
                     </div>
                 </div>
                 <div class="hidden md:block">
-                    <div class="p-3 rounded-full bg-white/20">
-                        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div class="p-3 rounded-full bg-primary-50 text-primary-700">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path>
                         </svg>
                     </div>

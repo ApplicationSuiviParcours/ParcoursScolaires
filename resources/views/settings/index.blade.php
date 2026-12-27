@@ -4,19 +4,19 @@
 
 
 @section('header')
-        <div class="relative overflow-hidden mb-8 rounded-2xl bg-blue-900 shadow-xl group">
+        <div class="relative overflow-hidden mb-8 rounded-2xl group border-b border-gray-100 bg-white">
             <div class="absolute inset-0 opacity-20">
                 <div class="absolute w-96 h-96 bg-white rounded-full -top-48 -right-48 blur-3xl animate-pulse-slow"></div>
             </div>
             
             <div class="relative p-6 sm:p-8">
                 <div class="flex items-center space-x-4 sm:space-x-6">
-                    <div class="flex items-center justify-center w-16 h-16 sm:w-20 sm:h-20 bg-white/20 border-2 border-white/30 rounded-2xl backdrop-blur-sm shadow-xl transition-transform group-hover:scale-105">
-                        <svg class="w-8 h-8 sm:w-10 sm:h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                    <div class="flex items-center justify-center w-16 h-16 sm:w-20 sm:h-20 bg-primary-50 text-primary-700 border-2 border-primary-100 rounded-2xl backdrop-blur-sm shadow-xl transition-transform group-hover:scale-105">
+                        <svg class="w-8 h-8 sm:w-10 sm:h-10 text-gray-900" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
                     </div>
                     <div>
-                        <h1 class="text-2xl sm:text-3xl font-bold text-white drop-shadow-lg">Gérer vos paramètres</h1>
-                        <p class="text-blue-100 mt-1 text-sm sm:text-base">Configurez votre compte, vos préférences et la sécurité</p>
+                        <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 drop-shadow-lg">Gérer vos paramètres</h1>
+                        <p class="text-gray-500 mt-1 text-sm sm:text-base">Configurez votre compte, vos préférences et la sécurité</p>
                     </div>
                 </div>
             </div>

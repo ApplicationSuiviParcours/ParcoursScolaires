@@ -57,7 +57,7 @@
                                         ID: {{ $classe->id }}
                                     </span>
                                 </div>
-                                <div class="flex flex-wrap items-center gap-2 md:gap-4 text-blue-100 text-xs md:text-sm">
+                                <div class="flex flex-wrap items-center gap-2 md:gap-4 text-gray-500 text-xs md:text-sm">
                                     <span class="flex items-center">
                                         <svg class="w-3 h-3 md:w-4 md:h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
@@ -98,7 +98,7 @@
                         </a>
 
                         <a href="{{ route('admin.classes.edit', $classe) }}"
-                           class="w-full sm:w-auto inline-flex items-center justify-center px-4 py-2 md:py-2.5 bg-amber-600 hover:bg-amber-700 text-white rounded-lg md:rounded-xl transition-all text-xs font-medium shadow-sm group">
+                           class="w-full sm:w-auto md:py-2.5 md:rounded-xl group inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                             <svg class="w-4 h-4 md:w-5 md:h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
                             </svg>

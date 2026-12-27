@@ -11,28 +11,28 @@
         <div class="max-w-4xl mx-auto">
 
             <!-- Header moderne avec dégradé -->
-            <div class="bg-blue-900 rounded-2xl shadow-2xl mb-8 overflow-hidden relative group">
+            <div class="rounded-2xl mb-8 overflow-hidden relative group border-b border-gray-100 bg-white">
                 <div class="absolute inset-0 bg-gradient-to-r from-white/10 to-transparent"></div>
                 <div
-                    class="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -translate-y-32 translate-x-32 group-hover:translate-y-0 group-hover:translate-x-0 transition-transform duration-700">
+                    class="absolute top-0 right-0 w-64 h-64 bg-primary-50 text-primary-700 rounded-full -translate-y-32 translate-x-32 group-hover:translate-y-0 group-hover:translate-x-0 transition-transform duration-700">
                 </div>
                 <div
-                    class="absolute bottom-0 left-0 w-48 h-48 bg-white/5 rounded-full translate-y-24 -translate-x-24 group-hover:translate-y-0 group-hover:translate-x-0 transition-transform duration-700">
+                    class="absolute bottom-0 left-0 w-48 h-48 bg-gray-100 rounded-full translate-y-24 -translate-x-24 group-hover:translate-y-0 group-hover:translate-x-0 transition-transform duration-700">
                 </div>
 
                 <div class="relative px-8 py-6">
                     <div class="flex items-center space-x-4">
                         <div
-                            class="bg-white/20 p-3 rounded-xl backdrop-blur-sm group-hover:scale-110 transition-transform duration-300">
-                            <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            class="bg-primary-50 text-primary-700 p-3 rounded-xl backdrop-blur-sm group-hover:scale-110 transition-transform duration-300">
+                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z">
                                 </path>
                             </svg>
                         </div>
                         <div>
-                            <h3 class="text-2xl font-bold text-white">Modifier un enseignant</h3>
-                            <p class="text-blue-100 text-sm mt-1">{{ $enseignant->prenom }} {{ $enseignant->nom }}</p>
+                            <h3 class="text-2xl font-bold text-gray-900">Modifier un enseignant</h3>
+                            <p class="text-gray-500 text-sm mt-1">{{ $enseignant->prenom }} {{ $enseignant->nom }}</p>
                         </div>
                     </div>
                 </div>

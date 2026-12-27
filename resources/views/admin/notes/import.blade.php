@@ -3,7 +3,7 @@
 @section('title', 'Importer des notes')
 
 @section('header')
-<div class="relative overflow-hidden bg-blue-900 py-12">
+<div class="relative overflow-hidden py-12 border-b border-gray-100 bg-white">
     <!-- Éléments décoratifs animés -->
     <div class="absolute inset-0 opacity-10">
         <div class="absolute -top-24 -right-24 w-96 h-96 bg-white rounded-full mix-blend-overlay filter blur-3xl animate-pulse"></div>
@@ -24,7 +24,7 @@
                 <nav class="flex mb-4" aria-label="Breadcrumb">
                     <ol class="inline-flex items-center space-x-1 md:space-x-3">
                         <li class="inline-flex items-center">
-                            <a href="{{ route('admin.notes.index') }}" class="inline-flex items-center text-sm font-medium text-purple-200 hover:text-white transition-colors duration-300">
+                            <a href="{{ route('admin.notes.index') }}" class="inline-flex items-center text-sm font-medium text-gray-500 hover:text-gray-900 transition-colors duration-300">
                                 <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
                                 </svg>
@@ -33,18 +33,18 @@
                         </li>
                         <li aria-current="page">
                             <div class="flex items-center">
-                                <svg class="w-6 h-6 text-purple-300" fill="currentColor" viewBox="0 0 20 20">
+                                <svg class="w-6 h-6 text-gray-500" fill="currentColor" viewBox="0 0 20 20">
                                     <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
                                 </svg>
-                                <span class="ml-1 text-sm font-medium text-white md:ml-2">Importer des notes</span>
+                                <span class="ml-1 text-sm font-medium text-gray-900 md:ml-2">Importer des notes</span>
                             </div>
                         </li>
                     </ol>
                 </nav>
-                <h1 class="text-3xl md:text-4xl font-bold text-white mb-2 animate-fade-in-up">
+                <h1 class="text-3xl md:text-4xl font-bold text-gray-900 mb-2 animate-fade-in-up">
                     Importer des notes
                 </h1>
-                <p class="text-purple-200 text-base md:text-lg animate-fade-in-up animation-delay-200">
+                <p class="text-gray-500 text-base md:text-lg animate-fade-in-up animation-delay-200">
                     Importez des notes depuis un fichier Excel ou CSV
                 </p>
             </div>
@@ -65,16 +65,16 @@
     <div class="max-w-3xl mx-auto">
         <!-- Formulaire d'import -->
         <div class="bg-white rounded-3xl shadow-xl overflow-hidden mb-8">
-            <div class="bg-blue-900 px-8 py-6">
+            <div class="px-8 py-6 border-b border-gray-100 bg-white">
                 <div class="flex items-center">
-                    <div class="w-14 h-14 bg-white/20 backdrop-blur-lg rounded-2xl flex items-center justify-center mr-5">
-                        <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div class="w-14 h-14 bg-primary-50 text-primary-700 dark:bg-primary-500/15 dark:text-primary-300 rounded-2xl flex items-center justify-center mr-5">
+                        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0l-4 4m4-4v12"></path>
                         </svg>
                     </div>
                     <div>
-                        <h2 class="text-2xl font-bold text-white mb-1">Importer des notes</h2>
-                        <p class="text-purple-100 text-sm">Sélectionnez un fichier Excel ou CSV</p>
+                        <h2 class="text-2xl font-bold text-gray-900 mb-1">Importer des notes</h2>
+                        <p class="text-gray-500 text-sm">Sélectionnez un fichier Excel ou CSV</p>
                     </div>
                 </div>
             </div>
@@ -201,15 +201,15 @@ matricule,note,observation
 
         <!-- Modèle de fichier -->
         <div class="bg-white rounded-3xl shadow-xl overflow-hidden">
-            <div class="bg-blue-900 px-8 py-5">
+            <div class="px-8 py-5 border-b border-gray-100 bg-white">
                 <div class="flex items-center justify-between">
                     <div class="flex items-center">
-                        <div class="w-12 h-12 bg-white/10 backdrop-blur-lg rounded-xl flex items-center justify-center mr-4">
-                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <div class="w-12 h-12 bg-primary-50 text-primary-700 dark:bg-primary-500/15 dark:text-primary-300 rounded-xl flex items-center justify-center mr-4">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                             </svg>
                         </div>
-                        <h2 class="text-xl font-bold text-white">Télécharger un modèle</h2>
+                        <h2 class="text-xl font-bold text-gray-900">Télécharger un modèle</h2>
                     </div>
                 </div>
             </div>
@@ -222,7 +222,7 @@ matricule,note,observation
                             <option value="{{ $evaluation->id }}">{{ $evaluation->classe->nom ?? '?' }} · {{ $evaluation->matiere->nom ?? '?' }} · {{ $evaluation->nom }} ({{ $evaluation->date_formatted }})</option>
                         @endforeach
                     </select>
-                    <button type="submit" class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-xl">Modèle Excel (.xlsx)</button>
+                    <button type="submit" class="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-xl">Modèle Excel (.xlsx)</button>
                 </form>
             </div>
         </div>

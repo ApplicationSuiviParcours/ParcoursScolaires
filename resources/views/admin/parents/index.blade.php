@@ -3,7 +3,7 @@
 @section('title', 'Parents')
 
 @section('header')
-<div class="relative overflow-hidden bg-blue-900 py-10 sm:py-12">
+<div class="relative overflow-hidden py-10 sm:py-12 border-b border-gray-100 bg-white">
     <!-- Éléments décoratifs animés -->
     <div class="absolute inset-0 opacity-10">
         <div class="absolute -top-24 -right-24 w-64 sm:w-96 h-64 sm:h-96 bg-white rounded-full mix-blend-overlay filter blur-3xl animate-pulse"></div>
@@ -21,19 +21,19 @@
     <div class="container mx-auto px-4 sm:px-6 relative z-10">
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-5">
             <div class="text-center md:text-left">
-                <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-2 animate-fade-in-up">
+                <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-2 animate-fade-in-up">
                     Gestion des parents
                 </h1>
-                <p class="text-purple-200 text-sm sm:text-base md:text-lg animate-fade-in-up animation-delay-200">
+                <p class="text-gray-500 text-sm sm:text-base md:text-lg animate-fade-in-up animation-delay-200">
                     Gérez les parents et tuteurs des élèves
                 </p>
             </div>
             <div class="flex justify-center md:justify-end animate-fade-in-right">
                 <a href="{{ route('admin.parents.create') }}"
                    class="group relative inline-flex items-center px-4 sm:px-6 py-2.5 sm:py-3
-                          bg-white/20 backdrop-blur-lg hover:bg-white/30 text-white font-semibold
+                          bg-primary-50 text-primary-700 backdrop-blur-lg hover:bg-primary-50 text-primary-700 font-semibold
                           rounded-xl transition-all duration-300 transform hover:scale-105
-                          border border-white/30 text-sm sm:text-base">
+                          border border-primary-100 text-sm sm:text-base">
                     <svg class="w-4 h-4 sm:w-5 sm:h-5 mr-1.5 sm:mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
                     </svg>
@@ -329,7 +329,7 @@
                                     </div>
                                     @if(!request()->anyFilled(['search','statut','genre','enfants','profession']))
                                         <a href="{{ route('admin.parents.create') }}"
-                                           class="px-5 py-2.5 bg-yellow-500 text-blue-900 font-bold hover:from-purple-700 hover:to-indigo-700 font-semibold rounded-xl transition-all duration-300 transform hover:scale-105 text-sm inline-flex items-center gap-2">
+                                           class="inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
                                             Ajouter un parent
                                         </a>
@@ -473,7 +473,7 @@
                         </div>
                         @if(!request()->anyFilled(['search','statut','genre','enfants','profession']))
                             <a href="{{ route('admin.parents.create') }}"
-                               class="inline-flex items-center gap-2 px-5 py-2.5 bg-yellow-500 text-blue-900 font-bold font-semibold rounded-xl text-sm transition-all duration-300">
+                               class="inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
                                 Ajouter un parent
                             </a>

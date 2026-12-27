@@ -4,13 +4,13 @@
 
 
 @section('header')
-        <div class="bg-blue-900 rounded-3xl shadow-xl p-8 relative overflow-hidden">
+        <div class="rounded-3xl p-8 relative overflow-hidden border-b border-gray-100 bg-white">
             <!-- Decorative Background Element -->
             <div class="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-white opacity-10 rounded-full blur-3xl"></div>
             
             <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6 relative z-10">
                 <div>
-                    <h1 class="text-3xl font-extrabold text-white mb-2">Historique des Notes</h1>
+                    <h1 class="text-3xl font-extrabold text-gray-900 mb-2">Historique des Notes</h1>
                     <p class="text-emerald-100 text-base font-medium">Consultez, modifiez et gérez l'ensemble des notes de vos évaluations.</p>
                 </div>
                 <div class="flex items-center gap-4">

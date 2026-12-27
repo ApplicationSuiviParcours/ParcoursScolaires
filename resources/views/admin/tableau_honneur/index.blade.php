@@ -3,7 +3,7 @@
 @section('title', 'Tableau d’honneur')
 
 @section('header')
-    <div class="relative overflow-hidden bg-blue-900 py-8 md:py-12">
+    <div class="relative overflow-hidden py-8 md:py-12 border-b border-gray-100 bg-white">
         <div class="absolute inset-0 opacity-10">
             <div class="absolute -top-24 -right-24 w-96 h-96 bg-white rounded-full mix-blend-overlay filter blur-3xl animate-pulse"></div>
             <div class="absolute -bottom-24 -left-24 w-96 h-96 bg-indigo-300 rounded-full mix-blend-overlay filter blur-3xl animate-pulse delay-1000"></div>
@@ -12,15 +12,15 @@
         <div class="container mx-auto px-4 relative z-10">
             <div class="flex flex-col md:flex-row md:items-center md:justify-between">
                 <div class="text-center md:text-left mb-6 md:mb-0">
-                    <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-2 animate-fade-in-up">
+                    <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-2 animate-fade-in-up">
                         Tableau d’honneur par niveau
                     </h1>
-                    <p class="text-indigo-200 text-sm md:text-base animate-fade-in-up animation-delay-200">
+                    <p class="text-gray-500 text-sm md:text-base animate-fade-in-up animation-delay-200">
                         Classement des élèves par rang (période)
                     </p>
                 </div>
                 <div class="flex justify-center md:justify-end">
-                    <a href="{{ route('admin.bulletins.index') }}" class="group relative inline-flex items-center justify-center px-4 py-2.5 md:px-5 bg-white/10 backdrop-blur-lg hover:bg-white/20 text-white font-medium rounded-xl transition-all duration-300 text-sm">
+                    <a href="{{ route('admin.bulletins.index') }}" class="group relative inline-flex items-center justify-center px-4 py-2.5 md:px-5 bg-primary-50 text-primary-700 backdrop-blur-lg hover:bg-primary-50 text-primary-700 font-medium rounded-xl transition-all duration-300 text-sm">
                         <svg class="w-5 h-5 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
                         </svg>
@@ -36,16 +36,16 @@
     <div class="">
 
         <div class="bg-white rounded-2xl md:rounded-3xl shadow-xl overflow-hidden mb-6 md:mb-8">
-            <div class="bg-blue-900 px-4 md:px-8 py-4 md:py-6">
+            <div class="px-4 md:px-8 py-4 md:py-6 border-b border-gray-100 bg-white">
                 <div class="flex items-center">
-                    <div class="w-12 h-12 md:w-14 md:h-14 bg-white/20 backdrop-blur-lg rounded-xl md:rounded-2xl flex items-center justify-center mr-4 md:mr-5 flex-shrink-0">
-                        <svg class="w-6 h-6 md:w-7 md:h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div class="w-12 h-12 md:w-14 md:h-14 bg-primary-50 text-primary-700 dark:bg-primary-500/15 dark:text-primary-300 rounded-xl md:rounded-2xl flex items-center justify-center mr-4 md:mr-5 flex-shrink-0">
+                        <svg class="w-6 h-6 md:w-7 md:h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v12m6-6H6"/>
                         </svg>
                     </div>
                     <div>
-                        <h2 class="text-xl md:text-2xl font-bold text-white mb-1">Sélection</h2>
-                        <p class="text-indigo-100 text-xs md:text-sm">Choisissez classe, année scolaire et période</p>
+                        <h2 class="text-xl md:text-2xl font-bold text-gray-900 mb-1">Sélection</h2>
+                        <p class="text-gray-500 text-xs md:text-sm">Choisissez classe, année scolaire et période</p>
                     </div>
                 </div>
             </div>
@@ -110,7 +110,7 @@
                             </div>
 
                             <div class="w-full md:w-auto">
-                                <a href="{{ route('admin.tableau_honneur.print', request()->query()) }}" target="_blank" class="w-full md:w-auto inline-flex justify-center px-6 py-2.5 md:py-3 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-xl transition-all duration-300 text-sm">
+                                <a href="{{ route('admin.tableau_honneur.print', request()->query()) }}" target="_blank" class="w-full md:w-auto inline-flex justify-center px-6 py-2.5 md:py-3 bg-primary-600 hover:bg-primary-700 text-white font-semibold rounded-xl transition-all duration-300 text-sm">
                                     Imprimer
                                 </a>
                             </div>
@@ -143,13 +143,13 @@
 
         @if($classeId && $anneeScolaireId)
             <div class="bg-white rounded-2xl md:rounded-3xl shadow-xl overflow-hidden">
-                <div class="px-4 md:px-8 py-4 md:py-5 bg-blue-900">
+                <div class="px-4 md:px-8 py-4 md:py-5 border-b border-gray-100 bg-white">
                     <div class="flex items-center justify-between">
                         <div>
-                            <h3 class="text-lg md:text-xl font-bold text-white">Résultats</h3>
-                            <p class="text-indigo-100 text-xs md:text-sm">Classement par rang - {{ $periode }}</p>
+                            <h3 class="text-lg md:text-xl font-bold text-gray-900">Résultats</h3>
+                            <p class="text-gray-500 text-xs md:text-sm">Classement par rang - {{ $periode }}</p>
                         </div>
-                        <span class="px-3 py-1 bg-white/10 text-white rounded-lg text-xs font-medium">
+                        <span class="px-3 py-1 bg-primary-50 text-primary-700 rounded-lg text-xs font-medium">
                             {{ $tableau->count() }} élève(s)
                         </span>
                     </div>

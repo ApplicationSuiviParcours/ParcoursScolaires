@@ -3,7 +3,7 @@
 @section('title', 'Nouveau parent')
 
 @section('header')
-<div class="relative overflow-hidden bg-blue-900 py-10 sm:py-12">
+<div class="relative overflow-hidden py-10 sm:py-12 border-b border-gray-100 bg-white">
     <!-- Éléments décoratifs animés -->
     <div class="absolute inset-0 opacity-10">
         <div class="absolute -top-24 -right-24 w-64 sm:w-96 h-64 sm:h-96 bg-white rounded-full mix-blend-overlay filter blur-3xl animate-pulse"></div>
@@ -26,7 +26,7 @@
                     <ol class="inline-flex items-center space-x-1 md:space-x-3">
                         <li class="inline-flex items-center">
                             <a href="{{ route('admin.parents.index') }}"
-                               class="inline-flex items-center text-xs sm:text-sm font-medium text-emerald-200 hover:text-white transition-colors duration-300">
+                               class="inline-flex items-center text-xs sm:text-sm font-medium text-emerald-200 hover:text-gray-900 transition-colors duration-300">
                                 <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1.5 sm:mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
                                 </svg>
@@ -38,12 +38,12 @@
                                 <svg class="w-4 h-4 sm:w-5 sm:h-5 text-emerald-300 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
                                     <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/>
                                 </svg>
-                                <span class="ml-1 text-xs sm:text-sm font-medium text-white md:ml-2">Nouveau parent</span>
+                                <span class="ml-1 text-xs sm:text-sm font-medium text-gray-900 md:ml-2">Nouveau parent</span>
                             </div>
                         </li>
                     </ol>
                 </nav>
-                <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-2 animate-fade-in-up">
+                <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-2 animate-fade-in-up">
                     Nouveau parent
                 </h1>
                 <p class="text-emerald-200 text-sm sm:text-base md:text-lg animate-fade-in-up animation-delay-200">
@@ -70,23 +70,23 @@
         <div class="bg-white rounded-2xl sm:rounded-3xl shadow-xl overflow-hidden">
 
             {{-- En-tête du formulaire --}}
-            <div class="bg-blue-900 px-5 sm:px-8 py-5 sm:py-6">
+            <div class="px-5 sm:px-8 py-5 sm:py-6 border-b border-gray-100 bg-white">
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                     <div class="flex items-start sm:items-center gap-3 sm:gap-5">
-                        <div class="w-12 h-12 sm:w-14 sm:h-14 bg-white/20 backdrop-blur-lg rounded-xl sm:rounded-2xl flex items-center justify-center flex-shrink-0">
-                            <svg class="w-6 h-6 sm:w-7 sm:h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <div class="w-12 h-12 sm:w-14 sm:h-14 bg-primary-50 text-primary-700 dark:bg-primary-500/15 dark:text-primary-300 rounded-xl sm:rounded-2xl flex items-center justify-center flex-shrink-0">
+                            <svg class="w-6 h-6 sm:w-7 sm:h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
                             </svg>
                         </div>
                         <div>
-                            <h2 class="text-xl sm:text-2xl font-bold text-white mb-0.5">Informations du parent</h2>
-                            <p class="text-emerald-100 text-xs sm:text-sm">* Champs obligatoires</p>
+                            <h2 class="text-xl sm:text-2xl font-bold text-gray-900 mb-0.5">Informations du parent</h2>
+                            <p class="text-gray-500 text-xs sm:text-sm">* Champs obligatoires</p>
                         </div>
                     </div>
                     <!-- Barre de progression -->
                     <div class="flex items-center gap-3 sm:flex-col sm:items-end sm:gap-1">
-                        <span class="text-white/80 text-xs sm:text-sm whitespace-nowrap">Complétion</span>
-                        <div class="flex-1 sm:flex-none sm:w-32 h-2 bg-white/20 rounded-full overflow-hidden">
+                        <span class="text-gray-900 text-xs sm:text-sm whitespace-nowrap">Complétion</span>
+                        <div class="flex-1 sm:flex-none sm:w-32 h-2 bg-primary-50 text-primary-700 rounded-full overflow-hidden">
                             <div class="bg-white h-2 rounded-full transition-all duration-500" style="width: 0%" id="progressBar"></div>
                         </div>
                     </div>

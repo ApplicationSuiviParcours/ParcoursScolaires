@@ -5,28 +5,28 @@
 
 @section('header')
     {{-- Header Responsive --}}
-    <div class="relative bg-blue-900 py-3 sm:py-4 md:py-6 overflow-x-hidden">
+    <div class="relative py-3 sm:py-4 md:py-6 overflow-x-hidden border-b border-gray-100 bg-white">
         <div class="absolute inset-0 bg-black opacity-10"></div>
         <div class="container mx-auto px-3 sm:px-4 md:px-6 relative">
             <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-1.5 sm:gap-2">
                 <div class="flex items-center space-x-2 sm:space-x-3 md:space-x-4">
-                    <div class="p-1.5 sm:p-2 md:p-3 bg-white/20 rounded-lg sm:rounded-xl md:rounded-2xl backdrop-filter backdrop-blur-lg">
-                        <i class="fas fa-handshake text-sm sm:text-base md:text-lg lg:text-2xl text-white"></i>
+                    <div class="p-1.5 sm:p-2 md:p-3 bg-primary-50 text-primary-700 rounded-lg sm:rounded-xl md:rounded-2xl backdrop-filter backdrop-blur-lg">
+                        <i class="fas fa-handshake text-sm sm:text-base md:text-lg lg:text-2xl text-gray-900"></i>
                     </div>
                     <div>
-                        <h1 class="text-base sm:text-lg md:text-xl lg:text-2xl font-bold text-white">Relations Élèves-Parents</h1>
-                        <p class="text-blue-100 text-[9px] sm:text-[10px] md:text-xs lg:text-sm mt-0.5">Gérez les liens entre élèves et parents</p>
+                        <h1 class="text-base sm:text-lg md:text-xl lg:text-2xl font-bold text-gray-900">Relations Élèves-Parents</h1>
+                        <p class="text-gray-500 text-[9px] sm:text-[10px] md:text-xs lg:text-sm mt-0.5">Gérez les liens entre élèves et parents</p>
                     </div>
                 </div>
                 <nav class="mt-1 md:mt-0">
                     <ol class="flex items-center space-x-1 sm:space-x-2 text-[8px] sm:text-[9px] md:text-xs lg:text-sm">
                         <li>
-                            <a href="{{ route('dashboard') }}" class="text-indigo-200 hover:text-white transition-colors duration-200">
+                            <a href="{{ route('dashboard') }}" class="text-gray-500 hover:text-gray-900 transition-colors duration-200">
                                 <i class="fas fa-home mr-0.5 sm:mr-1"></i>Dashboard
                             </a>
                         </li>
-                        <li class="text-indigo-300">/</li>
-                        <li class="text-white font-medium">Relations</li>
+                        <li class="text-gray-500">/</li>
+                        <li class="text-gray-900 font-medium">Relations</li>
                     </ol>
                 </nav>
             </div>
@@ -264,9 +264,9 @@
             <div class="fixed inset-0 bg-black opacity-50" id="modalBackdrop"></div>
             
             <div class="relative bg-white rounded-lg sm:rounded-xl md:rounded-2xl shadow-xl w-full max-w-md sm:max-w-lg mx-auto z-10 overflow-hidden">
-                <div class="bg-blue-900 px-3 sm:px-4 py-2 sm:py-2.5 md:py-3 flex justify-between items-center">
-                    <h3 class="text-xs sm:text-sm md:text-base font-semibold text-white">Nouveau message</h3>
-                    <button type="button" class="text-white hover:text-indigo-200 close-modal">
+                <div class="px-3 sm:px-4 py-2 sm:py-2.5 md:py-3 flex justify-between items-center border-b border-gray-100 bg-white">
+                    <h3 class="text-xs sm:text-sm md:text-base font-semibold text-gray-900">Nouveau message</h3>
+                    <button type="button" class="text-gray-900 hover:text-gray-500 close-modal">
                         <i class="fas fa-times text-[10px] sm:text-xs"></i>
                     </button>
                 </div>

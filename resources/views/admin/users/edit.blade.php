@@ -25,7 +25,7 @@
 
             <div class="bg-white rounded-xl sm:rounded-2xl shadow-lg border border-gray-100 overflow-hidden hover:shadow-xl transition-shadow duration-300">
                 <!-- En-tête avec photo et informations - Responsive -->
-                <div class="px-4 sm:px-5 md:px-6 py-4 sm:py-5 bg-blue-900 text-white">
+                <div class="px-4 sm:px-5 md:px-6 py-4 sm:py-5 border-b border-gray-100 bg-white">
                     <div class="flex flex-col sm:flex-row items-center sm:items-start gap-3 sm:gap-4">
                         <!-- Photo de profil -->
                         <div class="relative group flex-shrink-0">
@@ -33,7 +33,7 @@
                                 @if($user->photo)
                                     <img src="{{ $user->photo_url }}" alt="{{ $user->name }}" class="h-full w-full object-cover">
                                 @else
-                                    <div class="h-full w-full bg-blue-900 flex items-center justify-center text-white font-bold text-xl sm:text-2xl">
+                                    <div class="h-full w-full bg-blue-900 flex items-center justify-center text-gray-900 font-bold text-xl sm:text-2xl">
                                         {{ $user->initials }}
                                     </div>
                                 @endif
@@ -45,7 +45,7 @@
                             
                             <!-- Indicateur de modification de photo -->
                             <div class="absolute -top-1 -right-1 bg-yellow-400 rounded-full p-0.5 sm:p-1 opacity-0 group-hover:opacity-100 transition-opacity duration-300" title="Modifier la photo">
-                                <svg class="w-2.5 h-2.5 sm:w-3 sm:h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <svg class="w-2.5 h-2.5 sm:w-3 sm:h-3 text-gray-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
                                 </svg>
@@ -55,15 +55,15 @@
                         <div class="flex-1 text-center sm:text-left min-w-0">
                             <h4 class="text-base sm:text-lg md:text-xl font-bold flex flex-wrap items-center justify-center sm:justify-start gap-1.5 sm:gap-2">
                                 Modifier l'utilisateur
-                                <span class="text-[10px] sm:text-xs bg-white/20 backdrop-blur-sm px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-full">ID: #{{ $user->id }}</span>
+                                <span class="text-[10px] sm:text-xs bg-primary-50 text-primary-700 backdrop-blur-sm px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-full">ID: #{{ $user->id }}</span>
                             </h4>
-                            <p class="text-blue-100 flex flex-wrap items-center justify-center sm:justify-start gap-1.5 sm:gap-2 mt-1 text-xs sm:text-sm">
+                            <p class="text-gray-500 flex flex-wrap items-center justify-center sm:justify-start gap-1.5 sm:gap-2 mt-1 text-xs sm:text-sm">
                                 <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
                                 </svg>
                                 <span class="truncate">{{ $user->email }}</span>
                                 @if($user->email_verified_at)
-                                    <span class="text-[9px] sm:text-xs bg-green-500 text-white px-1.5 py-0.5 rounded-full">Vérifié</span>
+                                    <span class="text-[9px] sm:text-xs bg-green-500 text-gray-900 px-1.5 py-0.5 rounded-full">Vérifié</span>
                                 @else
                                     <span class="text-[9px] sm:text-xs bg-yellow-500 text-blue-900 font-bold px-1.5 py-0.5 rounded-full">Non vérifié</span>
                                 @endif
@@ -71,8 +71,8 @@
                         </div>
                         
                         <!-- Bouton retour rapide - Masqué sur mobile -->
-                        <a href="{{ route('admin.users.show', $user) }}" class="hidden sm:block p-1.5 sm:p-2 bg-white/20 hover:bg-white/30 rounded-lg transition-colors" title="Voir les détails">
-                            <svg class="w-4 h-4 sm:w-5 sm:h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <a href="{{ route('admin.users.show', $user) }}" class="hidden sm:block p-1.5 sm:p-2 bg-primary-50 text-primary-700 hover:bg-primary-50 text-primary-700 rounded-lg transition-colors" title="Voir les détails">
+                            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
                             </svg>
@@ -80,7 +80,7 @@
                     </div>
                     
                     <!-- Indicateur de progression -->
-                    <div class="mt-2 sm:mt-3 flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-xs text-blue-100">
+                    <div class="mt-2 sm:mt-3 flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-xs text-gray-500">
                         <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                         </svg>

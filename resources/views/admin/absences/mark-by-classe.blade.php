@@ -3,7 +3,7 @@
 @section('title', 'Présences rapides')
 
 @section('header')
-    <div class="relative overflow-hidden bg-blue-900 py-8 md:py-12">
+    <div class="relative overflow-hidden py-8 md:py-12 border-b border-gray-100 bg-white">
         <div class="absolute inset-0 opacity-10">
             <div class="absolute -top-24 -right-24 w-96 h-96 bg-white rounded-full mix-blend-overlay filter blur-3xl animate-pulse"></div>
             <div class="absolute -bottom-24 -left-24 w-96 h-96 bg-red-300 rounded-full mix-blend-overlay filter blur-3xl animate-pulse delay-1000"></div>
@@ -12,7 +12,7 @@
         <div class="container mx-auto px-4 relative z-10">
             <div class="flex flex-col md:flex-row md:items-center md:justify-between">
                 <div class="text-center md:text-left mb-6 md:mb-0">
-                    <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-2 animate-fade-in-up">
+                    <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-2 animate-fade-in-up">
                         Saisie rapide des présences
                     </h1>
                     <p class="text-red-100 text-sm md:text-base animate-fade-in-up animation-delay-200">
@@ -40,8 +40,8 @@
     @endif
 
     <div class="bg-white rounded-2xl md:rounded-3xl shadow-xl overflow-hidden mb-6 md:mb-8">
-        <div class="bg-blue-900 px-4 md:px-8 py-4 md:py-6">
-            <h2 class="text-xl md:text-2xl font-bold text-white">Paramètres</h2>
+        <div class="px-4 md:px-8 py-4 md:py-6 border-b border-gray-100 bg-white">
+            <h2 class="text-xl md:text-2xl font-bold text-gray-900">Paramètres</h2>
         </div>
 
         <div class="p-4 md:p-8">
@@ -111,7 +111,7 @@
                         Charger la liste
                     </button>
                     @if($classeId && $anneeScolaireId)
-                        <a href="{{ route('admin.presences_rapides.print', request()->query()) }}" target="_blank" class="flex-1 px-6 py-2.5 md:py-3 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-xl transition-all duration-300 text-sm text-center">
+                        <a href="{{ route('admin.presences_rapides.print', request()->query()) }}" target="_blank" class="flex-1 px-6 py-2.5 md:py-3 bg-primary-600 hover:bg-primary-700 text-white font-semibold rounded-xl transition-all duration-300 text-sm text-center">
                             Imprimer la liste des présences
                         </a>
                     @endif
@@ -170,13 +170,13 @@
     @if($classeId && $anneeScolaireId)
 
         <div class="bg-white rounded-2xl md:rounded-3xl shadow-xl overflow-hidden">
-            <div class="px-4 md:px-8 py-4 md:py-5 bg-blue-900">
+            <div class="px-4 md:px-8 py-4 md:py-5 border-b border-gray-100 bg-white">
                 <div class="flex items-center justify-between">
                     <div>
-                        <h3 class="text-lg md:text-xl font-bold text-white">Liste des élèves</h3>
-                        <p class="text-indigo-100 text-xs md:text-sm">Cochez les absents</p>
+                        <h3 class="text-lg md:text-xl font-bold text-gray-900">Liste des élèves</h3>
+                        <p class="text-gray-500 text-xs md:text-sm">Cochez les absents</p>
                     </div>
-                    <span class="px-3 py-1 bg-white/10 text-white rounded-lg text-xs font-medium">{{ $eleves->count() }} élève(s)</span>
+                    <span class="px-3 py-1 bg-primary-50 text-primary-700 rounded-lg text-xs font-medium">{{ $eleves->count() }} élève(s)</span>
                 </div>
             </div>
 

@@ -35,18 +35,18 @@
                 <!-- Formulaire principal -->
                 <div class="lg:col-span-2">
                     <div class="bg-white rounded-xl shadow-lg overflow-hidden border border-gray-200">
-                        <div class="bg-blue-900 px-6 py-5">
+                        <div class="px-6 py-5 border-b border-gray-100 bg-white">
                             <div class="flex items-center">
-                                <div class="p-2 bg-white/20 rounded-lg backdrop-filter backdrop-blur-lg mr-4">
-                                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <div class="p-2 bg-primary-50 text-primary-700 rounded-lg backdrop-filter backdrop-blur-lg mr-4">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                             d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z">
                                         </path>
                                     </svg>
                                 </div>
                                 <div>
-                                    <h3 class="text-xl font-bold text-white">Modification de l'inscription</h3>
-                                    <p class="text-yellow-100 text-sm">Modifiez les informations de l'inscription</p>
+                                    <h3 class="text-xl font-bold text-gray-900">Modification de l'inscription</h3>
+                                    <p class="text-gray-500 text-sm">Modifiez les informations de l'inscription</p>
                                 </div>
                             </div>
                         </div>

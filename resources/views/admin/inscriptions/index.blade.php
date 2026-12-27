@@ -47,21 +47,21 @@
 
             <!-- En-tête avec filtres -->
             <div class="bg-white rounded-xl shadow-lg mb-6 overflow-hidden border border-gray-200">
-                <div class="bg-blue-900 px-4 sm:px-6 py-4">
+                <div class="px-4 sm:px-6 py-4 border-b border-gray-100 bg-white">
                     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                         <div class="flex items-center space-x-3">
-                            <div class="p-2 bg-white/20 rounded-lg backdrop-filter backdrop-blur-lg">
-                                <svg class="w-5 h-5 sm:w-6 sm:h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <div class="p-2 bg-primary-50 text-primary-700 rounded-lg backdrop-filter backdrop-blur-lg">
+                                <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                                 </svg>
                             </div>
                             <div>
-                                <h3 class="text-xl sm:text-2xl font-bold text-white">Liste des inscriptions</h3>
-                                <p class="text-green-100 text-xs sm:text-sm hidden sm:block">Gérez toutes les inscriptions des élèves</p>
+                                <h3 class="text-xl sm:text-2xl font-bold text-gray-900">Liste des inscriptions</h3>
+                                <p class="text-gray-500 text-xs sm:text-sm hidden sm:block">Gérez toutes les inscriptions des élèves</p>
                             </div>
                         </div>
                         <div class="flex gap-2 justify-end">
-                            <button onclick="resetFilters()" class="inline-flex items-center px-3 sm:px-4 py-2 bg-white/20 hover:bg-white/30 text-white rounded-lg transition duration-200 text-xs sm:text-sm font-medium">
+                            <button onclick="resetFilters()" class="inline-flex items-center px-3 sm:px-4 py-2 bg-primary-50 text-primary-700 hover:bg-primary-50 text-primary-700 rounded-lg transition duration-200 text-xs sm:text-sm font-medium">
                                 <svg class="w-4 h-4 mr-1 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
                                 </svg>
@@ -133,7 +133,7 @@
                         </div>
 
                         <div class="flex items-end gap-2">
-                            <button type="submit" class="flex-1 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg transition duration-200 font-medium text-xs sm:text-sm">
+                            <button type="submit" class="flex-1 px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg transition duration-200 font-medium text-xs sm:text-sm">
                                 Filtrer
                             </button>
                             <a href="{{ route('admin.inscriptions.index') }}" class="px-3 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg transition duration-200 text-xs sm:text-sm">
@@ -257,7 +257,7 @@
                                                 <button onclick="resetFilters()" class="px-6 py-3 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg text-sm font-medium">
                                                     Réinitialiser
                                                 </button>
-                                                <a href="{{ route('admin.inscriptions.create') }}" class="px-6 py-3 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm font-medium shadow-lg">
+                                                <a href="{{ route('admin.inscriptions.create') }}" class="px-6 py-3 bg-primary-600 hover:bg-primary-700 text-white rounded-lg text-sm font-medium shadow-lg">
                                                     Nouvelle inscription
                                                 </a>
                                             </div>

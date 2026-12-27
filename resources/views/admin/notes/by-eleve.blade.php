@@ -9,19 +9,19 @@
     <div class="mx-auto max-w-5xl">
 
         {{-- En-tête élève --}}
-        <div class="bg-blue-900 rounded-3xl p-6 mb-8 shadow-2xl">
+        <div class="rounded-3xl p-6 mb-8 border-b border-gray-100 bg-white">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div class="flex items-center gap-4">
-                    <div class="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center text-3xl font-bold text-white">
+                    <div class="w-16 h-16 bg-primary-50 text-primary-700 rounded-2xl flex items-center justify-center text-3xl font-bold text-gray-900">
                         {{ mb_strtoupper(mb_substr($eleve->prenom, 0, 1)) }}{{ mb_strtoupper(mb_substr($eleve->nom, 0, 1)) }}
                     </div>
                     <div>
-                        <h1 class="text-2xl font-bold text-white">Notes de {{ $eleve->prenom }} {{ $eleve->nom }}</h1>
-                        <p class="text-blue-200 mt-1">{{ $eleve->matricule ?? 'N/A' }}</p>
+                        <h1 class="text-2xl font-bold text-gray-900">Notes de {{ $eleve->prenom }} {{ $eleve->nom }}</h1>
+                        <p class="text-gray-500 mt-1">{{ $eleve->matricule ?? 'N/A' }}</p>
                     </div>
                 </div>
                 <a href="{{ route('admin.eleves.show', $eleve) }}"
-                    class="px-4 py-2 bg-white/20 text-white rounded-xl hover:bg-white/30 transition-colors self-start sm:self-center">
+                    class="px-4 py-2 bg-primary-50 text-primary-700 rounded-xl hover:bg-primary-50 text-primary-700 transition-colors self-start sm:self-center">
                     ← Retour à la fiche
                 </a>
             </div>
@@ -104,9 +104,9 @@
         @if($notes->count() > 0)
             @foreach($notes as $matiere => $notesMatiere)
             <div class="bg-white shadow-lg rounded-2xl overflow-hidden mb-6">
-                <div class="p-4 bg-blue-900">
-                    <h3 class="font-bold text-white">{{ $matiere }}</h3>
-                    <p class="text-blue-200 text-sm">
+                <div class="p-4 border-b border-gray-100 bg-white">
+                    <h3 class="font-bold text-gray-900">{{ $matiere }}</h3>
+                    <p class="text-gray-500 text-sm">
                         Moyenne : {{ number_format(app(\App\Services\CalculBulletinService::class)->moyenneMatiere($notesMatiere), 2) }}/20 ·
                         {{ $notesMatiere->count() }} note(s)
                     </p>

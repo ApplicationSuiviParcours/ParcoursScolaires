@@ -3,7 +3,7 @@
 @section('title', 'Matières par classe')
 
 @section('header')
-<div class="relative overflow-hidden bg-blue-900 py-8 md:py-12">
+<div class="relative overflow-hidden py-8 md:py-12 border-b border-gray-100 bg-white">
     <!-- Éléments décoratifs animés -->
     <div class="absolute inset-0 opacity-10">
         <div class="absolute -top-24 -right-24 w-96 h-96 bg-white rounded-full mix-blend-overlay filter blur-3xl animate-pulse"></div>
@@ -21,16 +21,16 @@
     <div class="container mx-auto px-4 relative z-10">
         <div class="flex flex-col md:flex-row md:items-center md:justify-between">
             <div class="text-center md:text-left">
-                <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-2 animate-fade-in-up">
+                <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-2 animate-fade-in-up">
                     Matières par classe
                 </h1>
-                <p class="text-indigo-200 text-sm sm:text-base md:text-lg animate-fade-in-up animation-delay-200">
+                <p class="text-gray-500 text-sm sm:text-base md:text-lg animate-fade-in-up animation-delay-200">
                     Gérez les matières assignées à chaque classe
                 </p>
             </div>
             <div class="mt-6 md:mt-0 flex justify-center md:justify-end animate-fade-in-right">
                 <a href="{{ route('admin.classe_matieres.manage') }}" 
-                   class="group relative inline-flex items-center px-5 sm:px-6 py-2.5 sm:py-3 bg-green-500 hover:bg-green-600 text-white text-sm sm:text-base font-semibold rounded-xl transition-all duration-300 transform hover:scale-105 hover:shadow-xl overflow-hidden">
+                   class="group relative inline-flex items-center px-5 sm:px-6 py-2.5 sm:py-3 bg-primary-600 hover:bg-primary-700 text-white text-sm sm:text-base font-semibold rounded-xl transition-all duration-300 transform hover:scale-105 hover:shadow-xl overflow-hidden">
                     <span class="absolute inset-0 bg-white opacity-0 group-hover:opacity-20 transition-opacity duration-300"></span>
                     <svg class="w-4 h-4 sm:w-5 sm:h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>

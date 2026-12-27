@@ -10,23 +10,23 @@
     <div class="">
         <div class="max-w-3xl mx-auto">
             <!-- Header avec bouton retour -->
-            <div class="p-6 mb-8 shadow-lg bg-blue-900 rounded-xl">
+            <div class="p-6 mb-8 rounded-xl border-b border-gray-100 bg-white">
                 <div class="flex items-center justify-between">
                     <div class="flex items-center">
-                        <a href="{{ route('enseignant.absences.index') }}" class="mr-4 text-white hover:text-yellow-100">
+                        <a href="{{ route('enseignant.absences.index') }}" class="mr-4 text-gray-900 hover:text-gray-500">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
                             </svg>
                         </a>
                         <div>
-                            <h3 class="text-2xl font-bold text-white">Modifier l'absence</h3>
-                            <p class="mt-1 text-yellow-100">Mettre à jour les informations</p>
+                            <h3 class="text-2xl font-bold text-gray-900">Modifier l'absence</h3>
+                            <p class="mt-1 text-gray-500">Mettre à jour les informations</p>
                         </div>
                     </div>
                     <div class="hidden md:block">
-                        <div class="p-3 rounded-full bg-white/20">
-                            <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <div class="p-3 rounded-full bg-primary-50 text-primary-700">
+                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z">
                                 </path>
@@ -192,7 +192,7 @@
                                 Annuler
                             </a>
                             <button type="submit"
-                                class="flex items-center px-6 py-2 text-white transition-colors bg-yellow-600 rounded-lg hover:bg-yellow-700">
+                                class="inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                                 <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                         d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15">

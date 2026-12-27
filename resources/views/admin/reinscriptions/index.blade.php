@@ -1,9 +1,12 @@
 ﻿@extends('layouts.app')
 
 @section('title', 'Réinscriptions')
+@section('actions')
+    <x-ui.bouton icone="plus" :href="route('admin.inscriptions.create', ['is_new_eleve' => 0])">Nouvelle réinscription</x-ui.bouton>
+@endsection
 
 @section('header')
-    <div class="relative overflow-hidden bg-blue-900 py-6 sm:py-10 md:py-16 overflow-x-hidden">
+    <div class="relative overflow-hidden py-6 sm:py-10 md:py-16 overflow-x-hidden border-b border-gray-100 bg-white">
         <!-- Arrière-plan animé -->
         <div class="absolute inset-0 opacity-10">
             <div
@@ -25,19 +28,19 @@
         <div class="container mx-auto px-3 sm:px-4 md:px-6 relative z-10">
             <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 sm:gap-4 md:gap-6">
                 <div class="text-center md:text-left">
-                    <h1 class="text-xl sm:text-sm md:text-sm lg:text-5xl font-bold text-white mb-2 sm:p-3 md:p-3 sm:mb-3 md:mb-4 animate-fade-in-up">
+                    <h1 class="text-xl sm:text-sm md:text-sm lg:text-5xl font-bold text-gray-900 mb-2 sm:p-3 md:p-3 sm:mb-3 md:mb-4 animate-fade-in-up">
                         Gestion des réinscriptions
                     </h1>
                     <p
-                         class="text-indigo-200 text-xs sm:text-sm md:text-base lg:text-lg xl:text-xl max-w-2xl mx-auto md:mx-0 animate-fade-in-up animation-delay-200">
+                         class="text-gray-500 text-xs sm:text-sm md:text-base lg:text-lg xl:text-xl max-w-2xl mx-auto md:mx-0 animate-fade-in-up animation-delay-200">
                         Gérez efficacement les réinscriptions des élèves 
                     </p>
                 </div>
                 {{-- <div class="flex justify-center md:justify-end animate-fade-in-right">
-                    <div class="bg-white/10 backdrop-blur-lg rounded-xl sm:rounded-2xl p-2 sm:p-3 md:p-4 border border-white/20">
+                    <div class="bg-primary-50 text-primary-700 backdrop-blur-lg rounded-xl sm:rounded-2xl p-2 sm:p-3 md:p-4 border border-primary-100">
                         <div class="flex items-center flex-columns space-x-2 sm:space-x-3">
                             <div class="w-2 h-2 sm:w-2.5 sm:h-2.5 md:w-3 md:h-3 bg-green-400 rounded-full animate-pulse flex-shrink-0"></div>
-                            <span class="text-white font-medium text-xs sm:text-sm md:text-base">{{ now()->format('d/m/Y') }}</span>
+                            <span class="text-gray-900 font-medium text-xs sm:text-sm md:text-base">{{ now()->format('d/m/Y') }}</span>
                         </div>
                     </div>
                 </div> --}}
@@ -218,9 +221,7 @@
                             Réinitialiser
                         </a>
                         <button type="submit"
-                            class="group inline-flex items-center justify-center px-4 sm:px-5 md:px-6 lg:px-8 py-1.5 sm:py-2 md:py-2.5 lg:py-3
-                                       bg-yellow-500 text-blue-900 font-bold hover:from-indigo-700 hover:to-purple-700
-                                       font-medium rounded-lg sm:rounded-xl transition-all duration-300 transform hover:scale-105 hover:shadow-xl text-xs sm:text-sm">
+                            class="group sm:px-5 md:px-6 lg:px-8 sm:py-2 md:py-2.5 lg:py-3 sm:rounded-xl sm:text-sm inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                             <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 md:w-5 md:h-5 mr-1.5 group-hover:animate-bounce flex-shrink-0" fill="none"
                                 stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -231,32 +232,6 @@
                     </div>
                 </form>
             </div>
-        </div>
-
-        {{-- ── BOUTON FLOTTANT ─────────────────────────────────────────── --}}
-        <div class="fixed bottom-4 sm:bottom-6 md:bottom-8 right-3 sm:right-4 md:right-6 lg:right-8 z-50">
-            <a href="{{ route('admin.inscriptions.create', ['is_new_eleve' => 0]) }}"
-                class="group relative flex items-center justify-center w-11 h-11 sm:w-12 sm:h-12 md:w-14 md:h-14 lg:w-16 lg:h-16
-                      bg-blue-900 hover:from-indigo-700 hover:to-purple-700
-                      text-white rounded-full shadow-2xl transition-all duration-500 transform hover:scale-110 hover:rotate-90" x-data="{ tooltip: false }"
-                @mouseenter="tooltip = true" @mouseleave="tooltip = false">
-                <svg class="w-5 h-5 sm:w-6 sm:h-6 md:w-7 md:h-7 lg:w-8 lg:h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-                </svg>
-                <!-- Tooltip (caché sur mobile, visible sur desktop) -->
-                <div x-show="tooltip" x-transition:enter="transition-all duration-300 ease-out"
-                    x-transition:enter-start="opacity-0 transform -translate-x-2"
-                    x-transition:enter-end="opacity-100 transform translate-x-0"
-                    x-transition:leave="transition-all duration-200 ease-in"
-                    x-transition:leave-start="opacity-100 transform translate-x-0"
-                    x-transition:leave-end="opacity-0 transform -translate-x-2"
-                    class="hidden sm:block absolute right-full mr-2 sm:mr-3 md:mr-4 whitespace-nowrap bg-gray-900 text-white px-2 sm:px-3 md:px-4 py-1 sm:py-1.5 md:py-2 rounded-lg sm:rounded-xl text-[10px] sm:text-xs md:text-sm font-medium">
-                    Nouvelle réinscription
-                    <div
-                        class="absolute top-1/2 right-0 transform translate-x-1/2 -translate-y-1/2 rotate-45 w-1.5 h-1.5 sm:w-2 sm:h-2 bg-gray-900">
-                    </div>
-                </div>
-            </a>
         </div>
 
         {{-- ── TABLEAU / CARTES ──────────────────────────────────────────── --}}

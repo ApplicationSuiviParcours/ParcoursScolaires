@@ -23,42 +23,20 @@
             </div>
         @endif
 
-        <!-- En-tête avec progression -->
-        <div class="mb-4 md:mb-6">
-            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-3 gap-2">
-                <div class="flex items-center space-x-2 md:space-x-3">
-                    <div class="bg-blue-900 p-1.5 md:p-2 rounded-lg shadow-md">
-                        <svg class="w-5 h-5 md:w-6 md:h-6 text-yellow-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
-                        </svg>
-                    </div>
-                    <div>
-                        <h3 class="text-base md:text-lg font-semibold text-gray-800 dark:text-gray-200">Modification de la classe</h3>
-                        <p class="text-xs md:text-sm text-gray-500 hidden sm:block">Modifiez les informations ci-dessous</p>
-                    </div>
-                </div>
-                <span class="inline-flex items-center px-2.5 py-0.5 md:px-3 md:py-1 bg-amber-100 text-amber-800 text-[10px] md:text-xs font-medium rounded-full">
-                    {{ $classe->nom_complet }}
-                </span>
-            </div>
-            <div class="w-full h-1 bg-gray-200 rounded-full overflow-hidden">
-                <div class="bg-blue-900 h-1 w-full rounded-full"></div>
-            </div>
-        </div>
 
         <!-- Formulaire principal -->
         <div class="bg-white rounded-xl md:rounded-2xl shadow-xl overflow-hidden border border-gray-100">
             <!-- En-tête du formulaire -->
-            <div class="bg-blue-900 px-4 md:px-6 py-4 md:py-5">
+            <div class="px-4 md:px-6 py-4 md:py-5 border-b border-gray-100 bg-white">
                 <div class="flex items-center">
-                    <div class="bg-white/20 p-1.5 md:p-2.5 rounded-lg backdrop-blur-sm">
-                        <svg class="w-5 h-5 md:w-6 md:h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div class="bg-primary-50 text-primary-700 p-1.5 md:p-2.5 rounded-lg backdrop-blur-sm">
+                        <svg class="w-5 h-5 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
                         </svg>
                     </div>
                     <div class="ml-3 md:ml-4">
-                        <h3 class="text-base md:text-lg font-bold text-white">Modifier la classe</h3>
-                        <p class="text-amber-200 text-xs md:text-sm hidden sm:block">{{ $classe->nom_complet }}</p>
+                        <h3 class="text-base md:text-lg font-bold text-gray-900">Modifier la classe</h3>
+                        <p class="text-gray-500 text-xs md:text-sm hidden sm:block">{{ $classe->nom_complet }}</p>
                     </div>
                 </div>
             </div>

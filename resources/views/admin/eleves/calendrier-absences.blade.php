@@ -7,11 +7,11 @@
     <div class="mx-auto max-w-5xl">
 
         {{-- Navigation --}}
-        <div class="bg-blue-900 rounded-3xl p-6 mb-8 shadow-2xl">
+        <div class="rounded-3xl p-6 mb-8 border-b border-gray-100 bg-white">
             <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div>
-                    <h1 class="text-2xl font-bold text-white">Calendrier des absences</h1>
-                    <p class="text-red-200 mt-1">{{ $eleve->prenom }} {{ $eleve->nom }} — {{ \Carbon\Carbon::createFromDate($annee, $mois, 1)->translatedFormat('F Y') }}</p>
+                    <h1 class="text-2xl font-bold text-gray-900">Calendrier des absences</h1>
+                    <p class="text-gray-500 mt-1">{{ $eleve->prenom }} {{ $eleve->nom }} — {{ \Carbon\Carbon::createFromDate($annee, $mois, 1)->translatedFormat('F Y') }}</p>
                 </div>
                 <div class="flex gap-3">
                     @php
@@ -19,11 +19,11 @@
                         $nextDate = \Carbon\Carbon::createFromDate($annee, $mois, 1)->addMonth();
                     @endphp
                     <a href="{{ route('admin.eleves.calendrier-absences', ['eleve' => $eleve->id, 'mois' => $prevDate->month, 'annee' => $prevDate->year]) }}"
-                        class="px-4 py-2 bg-white/20 text-white rounded-xl hover:bg-white/30">← Précédent</a>
+                        class="px-4 py-2 bg-primary-50 text-primary-700 rounded-xl hover:bg-primary-50 text-primary-700">← Précédent</a>
                     <a href="{{ route('admin.eleves.calendrier-absences', ['eleve' => $eleve->id, 'mois' => now()->month, 'annee' => now()->year]) }}"
                         class="px-4 py-2 bg-white text-red-700 font-semibold rounded-xl hover:bg-red-50">Ce mois</a>
                     <a href="{{ route('admin.eleves.calendrier-absences', ['eleve' => $eleve->id, 'mois' => $nextDate->month, 'annee' => $nextDate->year]) }}"
-                        class="px-4 py-2 bg-white/20 text-white rounded-xl hover:bg-white/30">Suivant →</a>
+                        class="px-4 py-2 bg-primary-50 text-primary-700 rounded-xl hover:bg-primary-50 text-primary-700">Suivant →</a>
                 </div>
             </div>
         </div>
@@ -83,8 +83,8 @@
 
         {{-- Liste des absences du mois --}}
         <div class="bg-white shadow-lg rounded-2xl overflow-hidden">
-            <div class="p-6 bg-blue-900">
-                <h3 class="text-lg font-bold text-white">{{ $absences->count() }} absence(s) ce mois</h3>
+            <div class="p-6 border-b border-gray-100 bg-white">
+                <h3 class="text-lg font-bold text-gray-900">{{ $absences->count() }} absence(s) ce mois</h3>
             </div>
             <div class="p-6">
                 @if($absences->count() > 0)

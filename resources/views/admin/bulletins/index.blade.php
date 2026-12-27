@@ -3,7 +3,7 @@
 @section('title', 'Bulletins')
 
 @section('header')
-<div class="relative overflow-hidden bg-blue-900 py-8 md:py-12">
+<div class="relative overflow-hidden py-8 md:py-12 border-b border-gray-100 bg-white">
     <!-- Éléments décoratifs animés -->
     <div class="absolute inset-0 opacity-10">
         <div class="absolute -top-24 -right-24 w-96 h-96 bg-white rounded-full mix-blend-overlay filter blur-3xl animate-pulse"></div>
@@ -21,16 +21,16 @@
     <div class="container mx-auto px-4 relative z-10">
         <div class="flex flex-col md:flex-row md:items-center md:justify-between">
             <div class="text-center md:text-left mb-6 md:mb-0">
-                <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-2 animate-fade-in-up">
+                <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-2 animate-fade-in-up">
                     Gestion des bulletins
                 </h1>
-                <p class="text-purple-200 text-sm md:text-base animate-fade-in-up animation-delay-200">
+                <p class="text-gray-500 text-sm md:text-base animate-fade-in-up animation-delay-200">
                     Consultez et gérez les bulletins scolaires des élèves
                 </p>
             </div>
             <div class="flex justify-center md:justify-end animate-fade-in-right">
                 <a href="{{ route('admin.bulletins.generate') }}" 
-                   class="group relative inline-flex items-center justify-center px-5 py-2.5 md:px-6 md:py-3 bg-green-500 hover:bg-green-600 text-white font-semibold rounded-xl transition-all duration-300 transform hover:scale-105 hover:shadow-xl overflow-hidden text-sm md:text-base w-full sm:w-auto">
+                   class="group relative inline-flex items-center justify-center px-5 py-2.5 md:px-6 md:py-3 bg-primary-600 hover:bg-primary-700 text-white font-semibold rounded-xl transition-all duration-300 transform hover:scale-105 hover:shadow-xl overflow-hidden text-sm md:text-base w-full sm:w-auto">
                     <span class="absolute inset-0 bg-white opacity-0 group-hover:opacity-20 transition-opacity duration-300"></span>
                     <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
@@ -223,7 +223,7 @@
                 @endforeach
             </select>
             <div class="flex gap-2">
-                <button type="submit" name="action" value="publier" class="flex-1 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-medium">Publier</button>
+                <button type="submit" name="action" value="publier" class="flex-1 px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-xl text-sm font-medium">Publier</button>
                 <button type="submit" name="action" value="depublier" class="flex-1 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl text-sm font-medium">Dépublier</button>
             </div>
         </div>

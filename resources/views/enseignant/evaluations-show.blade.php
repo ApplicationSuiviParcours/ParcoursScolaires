@@ -15,10 +15,10 @@
     <div class="space-y-6">
         <!-- Header Section -->
         <div class="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden">
-            <div class="bg-blue-900 px-6 py-8 sm:px-8 text-white flex justify-between items-center">
+            <div class="px-6 py-8 sm:px-8 flex justify-between items-center border-b border-gray-100 bg-white">
                 <div>
                     <h3 class="text-2xl font-bold">{{ $evaluation->nom }}</h3>
-                    <p class="mt-2 text-blue-100 flex items-center space-x-4">
+                    <p class="mt-2 text-gray-500 flex items-center space-x-4">
                         <span><svg class="inline w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253"></path></svg> {{ optional($evaluation->matiere)->nom }}</span>
                         <span><svg class="inline w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg> {{ optional($evaluation->classe)->nom }}</span>
                         <span><svg class="inline w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg> {{ \Carbon\Carbon::parse($evaluation->date_evaluation)->format('d/m/Y') }}</span>
@@ -26,7 +26,7 @@
                 </div>
                 <div class="flex flex-col items-center">
                     <span class="text-3xl font-black">{{ $evaluation->coefficient }}</span>
-                    <span class="text-xs uppercase tracking-widest text-indigo-200">Coefficient</span>
+                    <span class="text-xs uppercase tracking-widest text-gray-500">Coefficient</span>
                 </div>
             </div>
             

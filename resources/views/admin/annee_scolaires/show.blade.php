@@ -3,7 +3,7 @@
 @section('title', 'Détails de l\'année scolaire')
 
 @section('header')
-<div class="relative overflow-hidden bg-blue-900 py-8 md:py-12">
+<div class="relative overflow-hidden py-8 md:py-12 border-b border-gray-100 bg-white">
     <!-- Éléments décoratifs animés -->
     <div class="absolute inset-0 opacity-10">
         <div class="absolute -top-24 -right-24 w-96 h-96 bg-white rounded-full mix-blend-overlay filter blur-3xl animate-pulse"></div>
@@ -24,7 +24,7 @@
                 <nav class="flex mb-4 justify-center md:justify-start" aria-label="Breadcrumb">
                     <ol class="inline-flex items-center space-x-1 md:space-x-3">
                         <li class="inline-flex items-center">
-                            <a href="{{ route('admin.annee_scolaires.index') }}" class="inline-flex items-center text-xs sm:text-sm font-medium text-blue-200 hover:text-white transition-colors duration-300">
+                            <a href="{{ route('admin.annee_scolaires.index') }}" class="inline-flex items-center text-xs sm:text-sm font-medium text-gray-500 hover:text-gray-900 transition-colors duration-300">
                                 <svg class="w-4 h-4 mr-1 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
                                 </svg>
@@ -34,24 +34,24 @@
                         </li>
                         <li aria-current="page">
                             <div class="flex items-center">
-                                <svg class="w-4 h-4 sm:w-6 sm:h-6 text-blue-300" fill="currentColor" viewBox="0 0 20 20">
+                                <svg class="w-4 h-4 sm:w-6 sm:h-6 text-gray-500" fill="currentColor" viewBox="0 0 20 20">
                                     <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
                                 </svg>
-                                <span class="ml-1 text-xs sm:text-sm font-medium text-white md:ml-2 truncate max-w-[150px] sm:max-w-none">{{ $anneeScolaire->nom }}</span>
+                                <span class="ml-1 text-xs sm:text-sm font-medium text-gray-900 md:ml-2 truncate max-w-[150px] sm:max-w-none">{{ $anneeScolaire->nom }}</span>
                             </div>
                         </li>
                     </ol>
                 </nav>
-                <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-2 animate-fade-in-up">
+                <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-2 animate-fade-in-up">
                     {{ $anneeScolaire->nom }}
                 </h1>
-                <p class="text-blue-200 text-sm sm:text-base md:text-lg animate-fade-in-up animation-delay-200">
+                <p class="text-gray-500 text-sm sm:text-base md:text-lg animate-fade-in-up animation-delay-200">
                     du {{ $anneeScolaire->date_debut->format('d/m/Y') }} au {{ $anneeScolaire->date_fin->format('d/m/Y') }}
                 </p>
             </div>
             <div class="mt-6 md:mt-0 flex justify-center md:justify-end space-x-3 animate-fade-in-right">
                 <a href="{{ route('admin.annee_scolaires.edit', $anneeScolaire) }}" 
-                   class="group relative inline-flex items-center px-3 sm:px-5 py-2 sm:py-2.5 bg-yellow-500 hover:bg-yellow-600 text-blue-900 text-sm font-medium rounded-xl transition-all duration-300 transform hover:scale-105 hover:shadow-xl overflow-hidden">
+                   class="group relative sm:px-5 sm:py-2.5 overflow-hidden inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                     <span class="absolute inset-0 bg-white opacity-0 group-hover:opacity-20 transition-opacity duration-300"></span>
                     <svg class="w-4 h-4 sm:w-5 sm:h-5 mr-1 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
@@ -59,7 +59,7 @@
                     Modifier
                 </a>
                 <a href="{{ route('admin.annee_scolaires.index') }}" 
-                   class="group relative inline-flex items-center px-3 sm:px-5 py-2 sm:py-2.5 bg-white/10 backdrop-blur-lg hover:bg-white/20 text-white text-sm font-medium rounded-xl transition-all duration-300 transform hover:scale-105 border border-white/20">
+                   class="group relative inline-flex items-center px-3 sm:px-5 py-2 sm:py-2.5 bg-primary-50 text-primary-700 backdrop-blur-lg hover:bg-primary-50 text-primary-700 text-sm font-medium rounded-xl transition-all duration-300 transform hover:scale-105 border border-primary-100">
                     <svg class="w-4 h-4 sm:w-5 sm:h-5 mr-1 sm:mr-2 transform group-hover:-translate-x-1 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
                     </svg>
@@ -107,8 +107,8 @@
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-8 mb-6 sm:mb-8">
             <!-- Carte Informations générales -->
             <div class="bg-white rounded-2xl sm:rounded-3xl shadow-xl overflow-hidden">
-                <div class="bg-blue-900 px-4 sm:px-6 py-3 sm:py-4">
-                    <h3 class="text-base sm:text-lg font-semibold text-white">Informations générales</h3>
+                <div class="px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-100 bg-white">
+                    <h3 class="text-base sm:text-lg font-semibold text-gray-900">Informations générales</h3>
                 </div>
                 <div class="p-4 sm:p-6">
                     <div class="flex items-center mb-4 sm:mb-6">
@@ -158,8 +158,8 @@
 
             <!-- Carte Statistiques -->
             <div class="bg-white rounded-2xl sm:rounded-3xl shadow-xl overflow-hidden">
-                <div class="bg-blue-900 px-4 sm:px-6 py-3 sm:py-4">
-                    <h3 class="text-base sm:text-lg font-semibold text-white">Statistiques</h3>
+                <div class="px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-100 bg-white">
+                    <h3 class="text-base sm:text-lg font-semibold text-gray-900">Statistiques</h3>
                 </div>
                 <div class="p-4 sm:p-6">
                     <div class="space-y-3 sm:space-y-4">
@@ -230,8 +230,8 @@
 
             <!-- Carte État d'avancement -->
             <div class="bg-white rounded-2xl sm:rounded-3xl shadow-xl overflow-hidden">
-                <div class="bg-blue-900 px-4 sm:px-6 py-3 sm:py-4">
-                    <h3 class="text-base sm:text-lg font-semibold text-white">État d'avancement</h3>
+                <div class="px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-100 bg-white">
+                    <h3 class="text-base sm:text-lg font-semibold text-gray-900">État d'avancement</h3>
                 </div>
                 <div class="p-4 sm:p-6">
                     @php
@@ -415,8 +415,8 @@
 
         <!-- Informations système -->
         <div class="bg-white rounded-2xl sm:rounded-3xl shadow-xl overflow-hidden">
-            <div class="bg-blue-900 px-4 sm:px-6 py-3 sm:py-4">
-                <h3 class="text-base sm:text-lg font-semibold text-white">Informations système</h3>
+            <div class="px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-100 bg-white">
+                <h3 class="text-base sm:text-lg font-semibold text-gray-900">Informations système</h3>
             </div>
             <div class="p-4 sm:p-6">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 text-xs sm:text-sm">

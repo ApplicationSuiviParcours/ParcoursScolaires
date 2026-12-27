@@ -3,7 +3,7 @@
 @section('title', 'Nouvelle année scolaire')
 
 @section('header')
-<div class="relative overflow-hidden bg-blue-900 py-8 md:py-12">
+<div class="relative overflow-hidden py-8 md:py-12 border-b border-gray-100 bg-white">
     <!-- Éléments décoratifs animés -->
     <div class="absolute inset-0 opacity-10">
         <div class="absolute -top-24 -right-24 w-96 h-96 bg-white rounded-full mix-blend-overlay filter blur-3xl animate-pulse"></div>
@@ -24,7 +24,7 @@
                 <nav class="flex mb-4 justify-center md:justify-start" aria-label="Breadcrumb">
                     <ol class="inline-flex items-center space-x-1 md:space-x-3">
                         <li class="inline-flex items-center">
-                            <a href="{{ route('admin.annee_scolaires.index') }}" class="inline-flex items-center text-xs sm:text-sm font-medium text-emerald-200 hover:text-white transition-colors duration-300">
+                            <a href="{{ route('admin.annee_scolaires.index') }}" class="inline-flex items-center text-xs sm:text-sm font-medium text-emerald-200 hover:text-gray-900 transition-colors duration-300">
                                 <svg class="w-4 h-4 mr-1 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
                                 </svg>
@@ -37,12 +37,12 @@
                                 <svg class="w-4 h-4 sm:w-6 sm:h-6 text-emerald-300" fill="currentColor" viewBox="0 0 20 20">
                                     <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
                                 </svg>
-                                <span class="ml-1 text-xs sm:text-sm font-medium text-white md:ml-2">Nouvelle année</span>
+                                <span class="ml-1 text-xs sm:text-sm font-medium text-gray-900 md:ml-2">Nouvelle année</span>
                             </div>
                         </li>
                     </ol>
                 </nav>
-                <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-2 animate-fade-in-up">
+                <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-2 animate-fade-in-up">
                     Nouvelle année scolaire
                 </h1>
                 <p class="text-emerald-200 text-sm sm:text-base md:text-lg animate-fade-in-up animation-delay-200">
@@ -66,23 +66,23 @@
     <div class="max-w-3xl mx-auto">
         <!-- Formulaire -->
         <div class="bg-white rounded-2xl sm:rounded-3xl shadow-xl overflow-hidden">
-            <div class="bg-blue-900 px-4 sm:px-8 py-4 sm:py-6">
+            <div class="px-4 sm:px-8 py-4 sm:py-6 border-b border-gray-100 bg-white">
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                     <div class="flex flex-col sm:flex-row items-center sm:items-center">
-                        <div class="w-12 h-12 sm:w-14 sm:h-14 bg-white/20 backdrop-blur-lg rounded-xl sm:rounded-2xl flex items-center justify-center mb-3 sm:mb-0 sm:mr-5">
-                            <svg class="w-6 h-6 sm:w-7 sm:h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <div class="w-12 h-12 sm:w-14 sm:h-14 bg-primary-50 text-primary-700 dark:bg-primary-500/15 dark:text-primary-300 rounded-xl sm:rounded-2xl flex items-center justify-center mb-3 sm:mb-0 sm:mr-5">
+                            <svg class="w-6 h-6 sm:w-7 sm:h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
                             </svg>
                         </div>
                         <div class="text-center sm:text-left">
-                            <h2 class="text-xl sm:text-2xl font-bold text-white mb-1">Informations de l'année</h2>
-                            <p class="text-emerald-100 text-xs sm:text-sm">Tous les champs avec * sont obligatoires</p>
+                            <h2 class="text-xl sm:text-2xl font-bold text-gray-900 mb-1">Informations de l'année</h2>
+                            <p class="text-gray-500 text-xs sm:text-sm">Tous les champs avec * sont obligatoires</p>
                         </div>
                     </div>
                     <!-- Indicateur de progression -->
                     <div class="text-center sm:text-right w-full sm:w-auto">
-                        <span class="text-white/80 text-xs sm:text-sm">Complétion</span>
-                        <div class="w-full sm:w-32 h-2 bg-white/20 rounded-full mt-1 mx-auto sm:mx-0">
+                        <span class="text-gray-900 text-xs sm:text-sm">Complétion</span>
+                        <div class="w-full sm:w-32 h-2 bg-primary-50 text-primary-700 rounded-full mt-1 mx-auto sm:mx-0">
                             <div class="bg-white h-2 rounded-full transition-all duration-300" style="width: 0%" id="progressBar"></div>
                         </div>
                     </div>
@@ -245,7 +245,7 @@
                                 Annuler
                             </a>
                             <button type="submit" 
-                                    class="w-full sm:w-auto px-6 sm:px-8 py-2.5 sm:py-3 bg-yellow-500 text-blue-900 font-bold hover:from-emerald-600 hover:to-teal-700 font-semibold text-sm rounded-lg sm:rounded-xl transition-all duration-300 transform hover:scale-105 hover:shadow-xl">
+                                    class="w-full sm:w-auto sm:px-8 sm:py-3 sm:rounded-xl inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                                 <svg class="w-4 h-4 sm:w-5 sm:h-5 mr-2 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path>
                                 </svg>

@@ -3,7 +3,7 @@
 @section('title', 'Messages et notifications')
 
 @section('header')
-<div class="relative overflow-hidden bg-blue-900 py-8 md:py-12">
+<div class="relative overflow-hidden py-8 md:py-12 border-b border-gray-100 bg-white">
     <div class="absolute inset-0 opacity-10">
         <div class="absolute -top-24 -right-24 w-96 h-96 bg-white rounded-full mix-blend-overlay filter blur-3xl animate-pulse"></div>
         <div class="absolute -bottom-24 -left-24 w-96 h-96 bg-purple-300 rounded-full mix-blend-overlay filter blur-3xl animate-pulse delay-700"></div>
@@ -11,15 +11,15 @@
     <div class="container mx-auto px-4 relative z-10">
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
-                <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-2 flex items-center gap-3">
+                <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-2 flex items-center gap-3">
                     <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
                     </svg>
                     Centre de Messages
                 </h1>
-                <p class="text-purple-200 text-sm md:text-base">Envoyez des notifications aux parents, enseignants et utilisateurs</p>
+                <p class="text-gray-500 text-sm md:text-base">Envoyez des notifications aux parents, enseignants et utilisateurs</p>
             </div>
-            <a href="{{ route('admin.messages.historique') }}" class="inline-flex items-center gap-2 px-4 py-2.5 bg-white/20 hover:bg-white/30 text-white font-semibold rounded-xl transition-all duration-300 border border-white/30 text-sm">
+            <a href="{{ route('admin.messages.historique') }}" class="inline-flex items-center gap-2 px-4 py-2.5 bg-primary-50 text-primary-700 hover:bg-primary-50 text-primary-700 font-semibold rounded-xl transition-all duration-300 border border-primary-100 text-sm">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
                 Historique
             </a>
@@ -55,11 +55,11 @@
         {{-- Formulaire d'envoi --}}
         <div class="lg:col-span-2">
             <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
-                <div class="bg-blue-900 px-6 py-4 flex items-center gap-3">
-                    <div class="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center">
-                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+                <div class="px-6 py-4 flex items-center gap-3 border-b border-gray-100 bg-white">
+                    <div class="w-10 h-10 bg-primary-50 text-primary-700 rounded-xl flex items-center justify-center">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
                     </div>
-                    <h2 class="text-lg font-bold text-white">Envoyer une notification</h2>
+                    <h2 class="text-lg font-bold text-gray-900">Envoyer une notification</h2>
                 </div>
 
                 <form action="{{ route('admin.messages.send') }}" method="POST" class="p-6 space-y-5">
@@ -173,8 +173,8 @@
 
             {{-- Stats --}}
             <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
-                <div class="bg-blue-900 px-5 py-3">
-                    <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                <div class="px-5 py-3 border-b border-gray-100 bg-white">
+                    <h3 class="text-sm font-bold text-gray-900 flex items-center gap-2">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
                         Statistiques
                     </h3>
@@ -201,8 +201,8 @@
 
             {{-- Guide --}}
             <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
-                <div class="bg-blue-900 px-5 py-3">
-                    <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                <div class="px-5 py-3 border-b border-gray-100 bg-white">
+                    <h3 class="text-sm font-bold text-gray-900 flex items-center gap-2">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                         Guide d'utilisation
                     </h3>

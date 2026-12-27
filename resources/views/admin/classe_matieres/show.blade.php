@@ -79,7 +79,7 @@
             </div>
             <div class="mt-6 md:mt-0 flex justify-center md:justify-end space-x-3 animate-fade-in-right">
                 <a href="{{ route('admin.classe_matieres.edit', $classeMatiere) }}" 
-                   class="group relative inline-flex items-center px-3 sm:px-5 py-2 sm:py-2.5 bg-yellow-500 hover:bg-yellow-600 text-blue-900 text-sm font-medium rounded-xl transition-all duration-300 transform hover:scale-105 hover:shadow-xl overflow-hidden">
+                   class="group relative sm:px-5 sm:py-2.5 overflow-hidden inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                     <span class="absolute inset-0 bg-white opacity-0 group-hover:opacity-20 transition-opacity duration-300"></span>
                     <svg class="w-4 h-4 sm:w-5 sm:h-5 mr-1 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
@@ -111,16 +111,16 @@
     <div class="max-w-4xl mx-auto">
         <!-- Carte principale -->
         <div class="bg-white rounded-2xl sm:rounded-3xl shadow-xl overflow-hidden mb-6 sm:mb-8">
-            <div class="bg-blue-900 px-4 sm:px-8 py-4 sm:py-6">
+            <div class="px-4 sm:px-8 py-4 sm:py-6 border-b border-gray-100 bg-white">
                 <div class="flex flex-col sm:flex-row items-center sm:items-center">
-                    <div class="w-12 h-12 sm:w-16 sm:h-16 bg-white/20 backdrop-blur-lg rounded-xl sm:rounded-2xl flex items-center justify-center mb-3 sm:mb-0 sm:mr-5">
-                        <svg class="w-6 h-6 sm:w-8 sm:h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div class="w-12 h-12 sm:w-16 sm:h-16 bg-primary-50 text-primary-700 dark:bg-primary-500/15 dark:text-primary-300 rounded-xl sm:rounded-2xl flex items-center justify-center mb-3 sm:mb-0 sm:mr-5">
+                        <svg class="w-6 h-6 sm:w-8 sm:h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l5 5a2 2 0 01.586 1.414V19a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2z"></path>
                         </svg>
                     </div>
                     <div class="text-center sm:text-left">
-                        <h2 class="text-xl sm:text-2xl font-bold text-white mb-1">Information détaillée</h2>
-                        <p class="text-blue-100 text-xs sm:text-sm">Assignation #{{ $classeMatiere->id }}</p>
+                        <h2 class="text-xl sm:text-2xl font-bold text-gray-900 mb-1">Information détaillée</h2>
+                        <p class="text-gray-500 text-xs sm:text-sm">Assignation #{{ $classeMatiere->id }}</p>
                     </div>
                 </div>
             </div>

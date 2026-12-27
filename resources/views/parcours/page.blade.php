@@ -44,7 +44,7 @@
 
 
         {{-- Identité et chiffres clés --}}
-        <div class="bg-blue-900 text-white rounded-2xl shadow p-5 sm:p-8">
+        <div class="rounded-2xl shadow p-5 sm:p-8 border-b border-gray-100 bg-white">
             <div class="flex flex-col sm:flex-row items-center gap-5">
                 <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-xl bg-white overflow-hidden flex items-center justify-center flex-shrink-0">
                     @if($eleve->photo)
@@ -55,28 +55,28 @@
                 </div>
                 <div class="text-center sm:text-left min-w-0">
                     <h1 class="text-2xl sm:text-3xl font-extrabold break-words">{{ $eleve->nom_complet }}</h1>
-                    <p class="text-blue-200 text-sm mt-1">Matricule {{ $eleve->matricule }}</p>
+                    <p class="text-gray-500 text-sm mt-1">Matricule {{ $eleve->matricule }}</p>
                     @if($stats['cycles'])
                         <p class="mt-2 text-sm font-semibold">{{ implode(' → ', $stats['cycles']) }}</p>
                     @endif
                 </div>
             </div>
             <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-6">
-                <div class="bg-white/10 rounded-xl p-3">
-                    <span class="block text-xs text-blue-200 uppercase">Moyenne générale</span>
+                <div class="bg-primary-50 text-primary-700 rounded-xl p-3">
+                    <span class="block text-xs text-gray-500 uppercase">Moyenne générale</span>
                     <span class="text-xl font-bold">{{ $stats['moyenne_globale'] !== null ? $ecole->noteAvecMax($stats['moyenne_globale']) : '--' }}</span>
                 </div>
-                <div class="bg-white/10 rounded-xl p-3">
-                    <span class="block text-xs text-blue-200 uppercase">Années</span>
+                <div class="bg-primary-50 text-primary-700 rounded-xl p-3">
+                    <span class="block text-xs text-gray-500 uppercase">Années</span>
                     <span class="text-xl font-bold">{{ $stats['nombre_annees'] }}</span>
-                    @if($stats['annees_ailleurs'])<span class="text-xs text-blue-200"> dont {{ $stats['annees_ailleurs'] }} ailleurs</span>@endif
+                    @if($stats['annees_ailleurs'])<span class="text-xs text-gray-500"> dont {{ $stats['annees_ailleurs'] }} ailleurs</span>@endif
                 </div>
-                <div class="bg-white/10 rounded-xl p-3">
-                    <span class="block text-xs text-blue-200 uppercase">Redoublements</span>
+                <div class="bg-primary-50 text-primary-700 rounded-xl p-3">
+                    <span class="block text-xs text-gray-500 uppercase">Redoublements</span>
                     <span class="text-xl font-bold">{{ $stats['redoublements'] }}</span>
                 </div>
-                <div class="bg-white/10 rounded-xl p-3">
-                    <span class="block text-xs text-blue-200 uppercase">Bulletins</span>
+                <div class="bg-primary-50 text-primary-700 rounded-xl p-3">
+                    <span class="block text-xs text-gray-500 uppercase">Bulletins</span>
                     <span class="text-xl font-bold">{{ $stats['total_bulletins'] }}</span>
                 </div>
             </div>

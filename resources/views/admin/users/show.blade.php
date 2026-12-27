@@ -96,7 +96,7 @@
                                 @endif
                             </div>
                             
-                            <p class="text-blue-100 flex flex-wrap items-center gap-1.5 sm:gap-2 mt-1 sm:mt-2 text-xs sm:text-sm">
+                            <p class="text-gray-500 flex flex-wrap items-center gap-1.5 sm:gap-2 mt-1 sm:mt-2 text-xs sm:text-sm">
                                 <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
                                 </svg>
@@ -134,7 +134,7 @@
 
                         <!-- Badge ID utilisateur -->
                         <div class="hidden md:block text-right flex-shrink-0">
-                            <span class="text-xs text-blue-200">ID Utilisateur</span>
+                            <span class="text-xs text-gray-500">ID Utilisateur</span>
                             <p class="text-xl sm:text-2xl font-mono font-bold">#{{ $user->id }}</p>
                         </div>
                     </div>
@@ -505,7 +505,7 @@
                             <form action="{{ route('admin.users.reset-password', $user) }}" method="POST" class="inline">
                                 @csrf
                                 <button type="submit"
-                                        class="px-3 sm:px-4 md:px-5 py-1.5 sm:py-2 md:py-2.5 bg-amber-600 hover:bg-amber-700 text-white rounded-lg sm:rounded-xl shadow-md text-xs sm:text-sm"
+                                        class="sm:px-4 md:px-5 sm:py-2 md:py-2.5 sm:rounded-xl sm:text-sm inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400"
                                         onclick="return confirm('Générer un nouveau mot de passe provisoire ? L\'ancien ne fonctionnera plus.')">
                                     Nouveau mot de passe
                                 </button>

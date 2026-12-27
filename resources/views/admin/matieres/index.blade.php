@@ -3,7 +3,7 @@
 @section('title', 'Matières')
 
 @section('header')
-<div class="relative overflow-hidden bg-blue-900 py-8 md:py-12">
+<div class="relative overflow-hidden py-8 md:py-12 border-b border-gray-100 bg-white">
     <!-- Éléments décoratifs animés -->
     <div class="absolute inset-0 opacity-10">
         <div class="absolute -top-24 -right-24 w-96 h-96 bg-white rounded-full mix-blend-overlay filter blur-3xl animate-pulse"></div>
@@ -21,16 +21,16 @@
     <div class="container mx-auto px-4 relative z-10">
         <div class="flex flex-col md:flex-row md:items-center md:justify-between">
             <div class="text-center md:text-left mb-6 md:mb-0">
-                <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-2 animate-fade-in-up">
+                <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-2 animate-fade-in-up">
                     Gestion des matières
                 </h1>
-                <p class="text-indigo-200 text-sm md:text-lg animate-fade-in-up animation-delay-200">
+                <p class="text-gray-500 text-sm md:text-lg animate-fade-in-up animation-delay-200">
                     Gérez les matières enseignées dans l'établissement
                 </p>
             </div>
             <div class="flex justify-center md:justify-end animate-fade-in-right">
                 <a href="{{ route('admin.matieres.create') }}" 
-                   class="group relative inline-flex items-center px-5 py-2.5 md:px-6 md:py-3 bg-white/20 backdrop-blur-lg hover:bg-white/30 text-white font-semibold rounded-xl transition-all duration-300 transform hover:scale-105 border border-white/30 text-sm md:text-base">
+                   class="group relative inline-flex items-center px-5 py-2.5 md:px-6 md:py-3 bg-primary-50 text-primary-700 backdrop-blur-lg hover:bg-primary-50 text-primary-700 font-semibold rounded-xl transition-all duration-300 transform hover:scale-105 border border-primary-100 text-sm md:text-base">
                     <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
                     </svg>
@@ -320,7 +320,7 @@
                                     </p>
                                     @if(!request()->anyFilled(['search', 'coefficient_min', 'coefficient_max']))
                                         <a href="{{ route('admin.matieres.create') }}" 
-                                           class="inline-flex items-center px-5 py-2.5 md:px-6 md:py-3 bg-yellow-500 text-blue-900 font-bold hover:from-indigo-700 hover:to-purple-700 font-semibold rounded-xl transition-all duration-300 transform hover:scale-105 text-sm md:text-base">
+                                           class="md:px-6 md:py-3 md:text-base inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                                             <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
                                             </svg>

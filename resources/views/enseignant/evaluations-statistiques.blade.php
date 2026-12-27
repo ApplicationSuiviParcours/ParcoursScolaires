@@ -7,15 +7,15 @@
     <div class="mx-auto max-w-5xl">
 
         {{-- En-tête --}}
-        <div class="relative overflow-hidden mb-8 bg-blue-900 rounded-3xl shadow-2xl">
+        <div class="relative overflow-hidden mb-8 rounded-3xl border-b border-gray-100 bg-white">
             <div class="p-8">
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                     <div>
-                        <h1 class="text-2xl font-bold text-white">{{ $evaluation->nom }}</h1>
-                        <p class="text-purple-200 mt-1">{{ $evaluation->classe->nom_complet ?? $evaluation->classe->nom }} — {{ $evaluation->matiere->nom }}</p>
-                        <p class="text-purple-200 text-sm">{{ $evaluation->date_evaluation ? \Carbon\Carbon::parse($evaluation->date_evaluation)->format('d/m/Y') : 'N/A' }} · Coeff. {{ $evaluation->coefficient }}</p>
+                        <h1 class="text-2xl font-bold text-gray-900">{{ $evaluation->nom }}</h1>
+                        <p class="text-gray-500 mt-1">{{ $evaluation->classe->nom_complet ?? $evaluation->classe->nom }} — {{ $evaluation->matiere->nom }}</p>
+                        <p class="text-gray-500 text-sm">{{ $evaluation->date_evaluation ? \Carbon\Carbon::parse($evaluation->date_evaluation)->format('d/m/Y') : 'N/A' }} · Coeff. {{ $evaluation->coefficient }}</p>
                     </div>
-                    <a href="{{ route('enseignant.evaluations.show', $evaluation->id) }}" class="inline-flex items-center px-4 py-2 bg-white/20 text-white rounded-xl hover:bg-white/30 transition-colors">
+                    <a href="{{ route('enseignant.evaluations.show', $evaluation->id) }}" class="inline-flex items-center px-4 py-2 bg-primary-50 text-primary-700 rounded-xl hover:bg-primary-50 text-primary-700 transition-colors">
                         <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
                         </svg>
@@ -55,8 +55,8 @@
 
         {{-- Distribution des notes --}}
         <div class="bg-white shadow-lg rounded-2xl overflow-hidden mb-6">
-            <div class="p-6 bg-blue-900">
-                <h3 class="text-lg font-bold text-white">Distribution des notes</h3>
+            <div class="p-6 border-b border-gray-100 bg-white">
+                <h3 class="text-lg font-bold text-gray-900">Distribution des notes</h3>
             </div>
             <div class="p-6">
                 @php
@@ -89,8 +89,8 @@
 
         {{-- Notes des élèves --}}
         <div class="bg-white shadow-lg rounded-2xl overflow-hidden">
-            <div class="p-6 bg-blue-900">
-                <h3 class="text-lg font-bold text-white">Notes par élève</h3>
+            <div class="p-6 border-b border-gray-100 bg-white">
+                <h3 class="text-lg font-bold text-gray-900">Notes par élève</h3>
             </div>
             <div class="p-6 overflow-x-auto">
                 @if($evaluation->notes->count() > 0)

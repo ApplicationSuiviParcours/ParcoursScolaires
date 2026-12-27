@@ -2,9 +2,9 @@
 
 @section('title', 'Mon emploi du temps')
 @section('header')
-        <div class="bg-blue-900 rounded-3xl p-8 mb-8 shadow-2xl">
-            <h1 class="text-2xl font-bold text-white">Mon emploi du temps</h1>
-            <p class="text-purple-200 mt-1">Semaine du {{ now()->startOfWeek()->format('d/m') }} au {{ now()->endOfWeek()->format('d/m/Y') }}</p>
+        <div class="rounded-3xl p-8 mb-8 border-b border-gray-100 bg-white">
+            <h1 class="text-2xl font-bold text-gray-900">Mon emploi du temps</h1>
+            <p class="text-gray-500 mt-1">Semaine du {{ now()->startOfWeek()->format('d/m') }} au {{ now()->endOfWeek()->format('d/m/Y') }}</p>
         </div>
 @endsection
 

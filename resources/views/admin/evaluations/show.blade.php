@@ -173,8 +173,8 @@
             <!-- Informations détaillées (2/3) -->
             <div class="lg:col-span-2 space-y-6">
                 <div class="bg-white/80 backdrop-blur-lg rounded-2xl shadow-xl overflow-hidden border border-white/20 animate__animated animate__fadeInUp">
-                    <div class="bg-blue-900 px-4 sm:px-6 py-4">
-                        <h2 class="text-lg sm:text-xl font-semibold text-white flex items-center">
+                    <div class="px-4 sm:px-6 py-4 border-b border-gray-100 bg-white">
+                        <h2 class="text-lg sm:text-xl font-semibold text-gray-900 flex items-center">
                             <svg class="w-5 h-5 sm:w-6 sm:h-6 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                             </svg>
@@ -267,8 +267,8 @@
             <div class="space-y-6">
                 <!-- Actions rapides -->
                 <div class="bg-white/80 backdrop-blur-lg rounded-2xl shadow-xl overflow-hidden border border-white/20 animate__animated animate__fadeInUp">
-                    <div class="bg-blue-900 px-4 sm:px-6 py-4">
-                        <h2 class="text-lg sm:text-xl font-semibold text-white flex items-center">
+                    <div class="px-4 sm:px-6 py-4 border-b border-gray-100 bg-white">
+                        <h2 class="text-lg sm:text-xl font-semibold text-gray-900 flex items-center">
                             <svg class="w-5 h-5 sm:w-6 sm:h-6 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"></path>
                             </svg>
@@ -321,8 +321,8 @@
 
                 <!-- Enseignant responsable -->
                 <div class="bg-white/80 backdrop-blur-lg rounded-2xl shadow-xl overflow-hidden border border-white/20 animate__animated animate__fadeInUp">
-                    <div class="bg-blue-900 px-4 sm:px-6 py-4">
-                        <h3 class="text-base sm:text-lg font-semibold text-white flex items-center">
+                    <div class="px-4 sm:px-6 py-4 border-b border-gray-100 bg-white">
+                        <h3 class="text-base sm:text-lg font-semibold text-gray-900 flex items-center">
                             <svg class="w-5 h-5 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
                             </svg>
@@ -352,15 +352,15 @@
 
         <!-- Notes de l'évaluation -->
         <div class="bg-white/80 backdrop-blur-lg rounded-2xl shadow-xl overflow-hidden border border-white/20 animate__animated animate__fadeInUp">
-            <div class="bg-blue-900 px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-2">
-                <h2 class="text-lg sm:text-xl font-semibold text-white flex items-center">
+            <div class="px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 bg-white">
+                <h2 class="text-lg sm:text-xl font-semibold text-gray-900 flex items-center">
                     <svg class="w-5 h-5 sm:w-6 sm:h-6 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                     </svg>
                     Notes ({{ $evaluation->notes->count() }})
                 </h2>
                 @if($evaluation->notes->count() > 0)
-                    <span class="px-3 py-1 bg-white/20 text-white rounded-full text-xs sm:text-sm">
+                    <span class="px-3 py-1 bg-primary-50 text-primary-700 rounded-full text-xs sm:text-sm">
                         Moyenne : {{ $statistiques['moyenne'] ? number_format($statistiques['moyenne'], 2) . '/' . $evaluation->bareme : 'N/A' }}
                     </span>
                 @endif

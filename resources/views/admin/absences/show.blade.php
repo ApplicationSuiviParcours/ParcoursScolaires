@@ -64,7 +64,7 @@
                 <div
                     class="flex flex-col sm:flex-row justify-center md:justify-end space-y-3 sm:space-y-0 sm:space-x-3 animate-fade-in-right">
                     <a href="{{ route('admin.absences.edit', $absence) }}"
-                        class="group relative inline-flex items-center justify-center px-4 py-2.5 md:px-5 bg-yellow-500 hover:bg-yellow-600 text-blue-900 font-medium rounded-xl transition-all duration-300 transform hover:scale-105 hover:shadow-xl overflow-hidden text-sm">
+                        class="group relative md:px-5 overflow-hidden inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                         <span
                             class="absolute inset-0 bg-white opacity-0 group-hover:opacity-20 transition-opacity duration-300"></span>
                         <svg class="w-5 h-5 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -104,19 +104,19 @@
         <div class="max-w-4xl mx-auto">
             <!-- Carte principale -->
             <div class="bg-white rounded-2xl md:rounded-3xl shadow-xl overflow-hidden mb-6 md:mb-8">
-                <div class="bg-blue-900 px-4 md:px-8 py-4 md:py-6">
+                <div class="px-4 md:px-8 py-4 md:py-6 border-b border-gray-100 bg-white">
                     <div class="flex items-center">
                         <div
-                            class="w-12 h-12 md:w-16 md:h-16 bg-white/20 backdrop-blur-lg rounded-xl md:rounded-2xl flex items-center justify-center mr-4 md:mr-5 flex-shrink-0">
-                            <svg class="w-6 h-6 md:w-8 md:h-8 text-white" fill="none" stroke="currentColor"
+                            class="w-12 h-12 md:w-16 md:h-16 bg-primary-50 text-primary-700 dark:bg-primary-500/15 dark:text-primary-300 rounded-xl md:rounded-2xl flex items-center justify-center mr-4 md:mr-5 flex-shrink-0">
+                            <svg class="w-6 h-6 md:w-8 md:h-8" fill="none" stroke="currentColor"
                                 viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                             </svg>
                         </div>
                         <div class="min-w-0">
-                            <h2 class="text-xl md:text-2xl font-bold text-white mb-1">Information détaillée</h2>
-                            <p class="text-blue-100 text-xs md:text-sm">Absence #{{ $absence->id }}</p>
+                            <h2 class="text-xl md:text-2xl font-bold text-gray-900 mb-1">Information détaillée</h2>
+                            <p class="text-gray-500 text-xs md:text-sm">Absence #{{ $absence->id }}</p>
                         </div>
                     </div>
                 </div>

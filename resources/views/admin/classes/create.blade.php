@@ -23,42 +23,20 @@
             </div>
         @endif
 
-        <!-- En-tête avec progression -->
-        <div class="mb-4 md:mb-6">
-            <div class="flex items-center justify-between mb-3">
-                <div class="flex items-center space-x-2 md:space-x-3">
-                    <div class="bg-blue-900 p-1.5 md:p-2 rounded-lg shadow-md">
-                        <svg class="w-5 h-5 md:w-6 md:h-6 text-yellow-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
-                        </svg>
-                    </div>
-                    <div>
-                        <h3 class="text-base md:text-lg font-semibold text-gray-800 dark:text-gray-200">Création d'une classe</h3>
-                        <p class="text-xs md:text-sm text-gray-500 hidden sm:block">Remplissez les informations ci-dessous</p>
-                    </div>
-                </div>
-                <span class="inline-flex items-center px-2.5 py-0.5 md:px-3 md:py-1 bg-blue-100 text-indigo-800 text-[10px] md:text-xs font-medium rounded-full">
-                    Nouvelle
-                </span>
-            </div>
-            <div class="w-full h-1 bg-gray-200 rounded-full overflow-hidden">
-                <div class="bg-blue-900 h-1 w-full rounded-full"></div>
-            </div>
-        </div>
 
         <!-- Formulaire principal -->
         <div class="bg-white rounded-xl md:rounded-2xl shadow-xl overflow-hidden border border-gray-100">
             <!-- En-tête du formulaire -->
-            <div class="bg-blue-900 px-4 md:px-6 py-4 md:py-5">
+            <div class="px-4 md:px-6 py-4 md:py-5 border-b border-gray-100 bg-white">
                 <div class="flex items-center">
-                    <div class="bg-white/20 p-1.5 md:p-2.5 rounded-lg backdrop-blur-sm">
-                        <svg class="w-5 h-5 md:w-6 md:h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div class="bg-primary-50 text-primary-700 p-1.5 md:p-2.5 rounded-lg backdrop-blur-sm">
+                        <svg class="w-5 h-5 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
                         </svg>
                     </div>
                     <div class="ml-3 md:ml-4">
-                        <h3 class="text-base md:text-lg font-bold text-white">Informations de la classe</h3>
-                        <p class="text-indigo-200 text-xs md:text-sm hidden sm:block">Les champs marqués * sont obligatoires</p>
+                        <h3 class="text-base md:text-lg font-bold text-gray-900">Informations de la classe</h3>
+                        <p class="text-gray-500 text-xs md:text-sm hidden sm:block">Les champs marqués * sont obligatoires</p>
                     </div>
                 </div>
             </div>
@@ -295,7 +273,7 @@
                             Annuler
                         </a>
                         <button type="submit"
-                                class="w-full sm:w-auto px-4 md:px-6 py-2.5 md:py-3 bg-yellow-500 text-blue-900 font-bold font-medium rounded-lg md:rounded-xl hover:from-indigo-700 hover:to-indigo-800 text-center text-sm shadow-lg shadow-indigo-200 flex items-center justify-center group">
+                                class="w-full sm:w-auto md:px-6 md:py-3 md:rounded-xl text-center group inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                             <svg class="w-4 h-4 md:w-5 md:h-5 mr-2 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path>
                             </svg>

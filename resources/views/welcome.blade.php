@@ -460,7 +460,7 @@
         </div>
         <div class="container relative z-10 px-6 mx-auto text-center">
             <h2 class="mb-6 text-4xl font-bold text-white reveal">Accédez à votre espace en toute sécurité</h2>
-            <p class="mb-10 text-xl text-blue-100 reveal">Connectez-vous pour gérer élèves, enseignants et parents en un seul endroit</p>
+            <p class="mb-10 text-xl text-gray-500 reveal">Connectez-vous pour gérer élèves, enseignants et parents en un seul endroit</p>
             <!-- ✅ "Commencer gratuitement" remplacé par "Se connecter" -->
             <a href="/login" class="inline-flex items-center px-8 py-4 text-lg font-semibold text-blue-900 transition-all bg-white rounded-full shadow-xl reveal hover:opacity-90 hover-scale btn-press">
                 Se connecter

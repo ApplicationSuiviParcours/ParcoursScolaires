@@ -30,18 +30,18 @@
                 <!-- Formulaire principal -->
                 <div class="lg:col-span-2">
                     <div class="bg-white rounded-xl shadow-lg overflow-hidden border border-gray-200">
-                        <div class="bg-blue-900 px-6 py-5">
+                        <div class="px-6 py-5 border-b border-gray-100 bg-white">
                             <div class="flex items-center">
-                                <div class="p-2 bg-white/20 rounded-lg backdrop-filter backdrop-blur-lg mr-4">
-                                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <div class="p-2 bg-primary-50 text-primary-700 rounded-lg backdrop-filter backdrop-blur-lg mr-4">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                             d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z">
                                         </path>
                                     </svg>
                                 </div>
                                 <div>
-                                    <h3 class="text-xl font-bold text-white">Formulaire d'inscription</h3>
-                                    <p class="text-green-100 text-sm">Remplissez les informations pour inscrire un élève</p>
+                                    <h3 class="text-xl font-bold text-gray-900">Formulaire d'inscription</h3>
+                                    <p class="text-gray-500 text-sm">Remplissez les informations pour inscrire un élève</p>
                                 </div>
                             </div>
                         </div>

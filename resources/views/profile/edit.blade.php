@@ -51,12 +51,12 @@
 
         <div class="bg-white/80 backdrop-blur-xl rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-white/60 overflow-hidden">
             <!-- Header du formulaire -->
-            <div class="px-8 py-8 border-b border-gray-100 bg-blue-900 text-white flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 relative overflow-hidden">
+            <div class="px-8 py-8 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 relative overflow-hidden border-b border-gray-100 bg-white">
                 <div class="absolute -right-20 -top-20 w-64 h-64 bg-white opacity-10 rounded-full blur-3xl"></div>
                 <div class="absolute -left-10 -bottom-10 w-40 h-40 bg-purple-400 opacity-20 rounded-full blur-2xl"></div>
                 
                 <div class="relative z-10 flex items-center space-x-5">
-                    <div class="w-16 h-16 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center p-1 border border-white/30 shadow-inner">
+                    <div class="w-16 h-16 rounded-full bg-primary-50 text-primary-700 backdrop-blur-md flex items-center justify-center p-1 border border-primary-100 shadow-inner">
                         @if($user->photo_url ?? null)
                             <img src="{{ $user->photo_url }}" alt="Profile" class="h-14 w-14 rounded-full object-cover shadow-sm">
                         @else
@@ -67,7 +67,7 @@
                     </div>
                     <div>
                         <h2 class="text-2xl font-black tracking-tight">{{ $user->name }}</h2>
-                        <p class="text-blue-100 text-sm font-medium mt-1 opacity-90"><svg class="inline w-4 h-4 mr-1 pb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>{{ $user->email }}</p>
+                        <p class="text-gray-500 text-sm font-medium mt-1 opacity-90"><svg class="inline w-4 h-4 mr-1 pb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>{{ $user->email }}</p>
                     </div>
                 </div>
             </div>

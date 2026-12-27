@@ -2,9 +2,9 @@
 
 @section('title', 'Mes statistiques')
 @section('header')
-        <div class="bg-blue-900 rounded-3xl p-8 mb-8 shadow-2xl">
-            <h1 class="text-2xl font-bold text-white">Mes statistiques</h1>
-            <p class="text-indigo-200 mt-1">Vue d'ensemble de vos activités d'enseignement</p>
+        <div class="rounded-3xl p-8 mb-8 border-b border-gray-100 bg-white">
+            <h1 class="text-2xl font-bold text-gray-900">Mes statistiques</h1>
+            <p class="text-gray-500 mt-1">Vue d'ensemble de vos activités d'enseignement</p>
         </div>
 @endsection
 
