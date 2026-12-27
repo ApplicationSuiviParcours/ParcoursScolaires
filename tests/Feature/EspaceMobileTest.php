@@ -37,6 +37,18 @@ class EspaceMobileTest extends TestCase
         return ['nom' => "Nom$m", 'prenom' => 'P', 'genre' => 'm', 'date_naissance' => '2014-01-01', 'lieu_naissance' => 'X', 'adresse' => 'Y', 'telephone' => '1', 'statut' => true];
     }
 
+    public function test_chaque_espace_a_son_adresse_de_connexion(): void
+    {
+        $this->get('/login')->assertOk()->assertSee(route('login.enseignant'))->assertSee(route('login.admin'));
+        $this->get('/enseignant/login')->assertOk()->assertSee('Espace enseignant')->assertSee('name="role" value="enseignant"', false);
+        $this->get('/admin/login')->assertOk()->assertSee('name="role" value="administrateur"', false);
+
+        // Déjà connecté : pas de formulaire, retour au tableau de bord
+        $this->actingAs($this->compte('enseignant', 'deja@ecole.test'));
+        $this->get('/enseignant/login')->assertRedirect('/dashboard');
+        $this->get('/admin/login')->assertRedirect('/dashboard');
+    }
+
     public function test_l_enseignant_garde_le_site_et_l_eleve_va_sur_l_application(): void
     {
         $prof = $this->compte('enseignant', 'prof@ecole.test');

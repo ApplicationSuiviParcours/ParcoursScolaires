@@ -112,7 +112,7 @@
                             <span class="hidden sm:inline">Excel</span>
                         </a>
                         <a href="{{ route('admin.eleve-parents.create') }}" 
-                           class="flex-1 sm:flex-none sm:px-4 md:px-5 lg:px-6 sm:py-2 md:py-2.5 lg:py-3 sm:text-[10px] md:text-xs lg:text-sm md:rounded-xl inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
+                           class="flex-1 sm:flex-none sm:px-4 md:px-5 lg:px-6 sm:py-2 md:py-2.5 lg:py-3 sm:text-[10px] md:text-xs lg:text-sm inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                             <i class="fas fa-plus-circle mr-0.5 sm:mr-1 text-[8px] sm:text-[9px]"></i>
                             Nouvelle relation
                         </a>

@@ -89,7 +89,7 @@
                     <!-- Boutons d'action -->
                     <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 md:gap-3">
                         <a href="{{ route('admin.classes.pdf', $classe) }}"
-                           class="w-full sm:w-auto inline-flex items-center justify-center px-4 py-2 md:py-2.5 bg-primary-600 hover:bg-primary-700 text-gray-900 rounded-full transition-all text-xs font-medium shadow-sm group">
+                           class="w-full sm:w-auto inline-flex items-center justify-center px-4 py-2 md:py-2.5 bg-primary-600 hover:bg-primary-700 text-white rounded-full transition-all text-xs font-medium shadow-sm group">
                             <svg class="w-4 h-4 md:w-5 md:h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3M3 17V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"></path>
                             </svg>
@@ -97,7 +97,7 @@
                         </a>
 
                         <a href="{{ route('admin.classes.edit', $classe) }}"
-                           class="w-full sm:w-auto md:py-2.5 md:rounded-xl group inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-gray-900 shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
+                           class="w-full sm:w-auto md:py-2.5 group inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                             <svg class="w-4 h-4 md:w-5 md:h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
                             </svg>
@@ -105,7 +105,7 @@
                         </a>
 
                         <a href="{{ route('admin.classes.index') }}"
-                           class="w-full sm:w-auto inline-flex items-center justify-center px-4 py-2 md:py-2.5 bg-gray-600 hover:bg-gray-700 text-gray-900 rounded-lg md:rounded-xl transition-all text-xs font-medium shadow-sm group">
+                           class="w-full sm:w-auto inline-flex items-center justify-center px-4 py-2 md:py-2.5 rounded-full transition-all text-xs font-medium group border border-gray-300 bg-white text-gray-700 shadow-sm hover:bg-gray-50 dark:border-white/15 dark:bg-white/5 dark:text-gray-200 dark:hover:bg-white/10">
                             <svg class="w-4 h-4 md:w-5 md:h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
                             </svg>

@@ -29,6 +29,12 @@ class LoginController extends Controller
         return 'credential';
     }
 
+    /** /login : choix de l'espace (administration ou enseignant). */
+    public function showLoginForm()
+    {
+        return view('auth.choix-connexion');
+    }
+
     public function login(Request $request, ConnexionService $connexion)
     {
         $estAdmin = $request->input('role') === 'administrateur';

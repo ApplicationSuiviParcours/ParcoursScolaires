@@ -21,7 +21,7 @@
             <div aria-hidden="true" class="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-white/10"></div>
             <div aria-hidden="true" class="pointer-events-none absolute -bottom-32 -left-20 h-96 w-96 rounded-full bg-white/5"></div>
 
-            <a href="/" data-logo class="relative flex items-center gap-3">
+            <a href="/" class="relative flex items-center gap-3">
                 <img src="{{ asset('image_icon/android-icon-144x144.png') }}" alt="" class="h-11 w-11 rounded-xl bg-white/15 object-contain p-1">
                 <span class="text-xl font-bold tracking-tight">GEST'PARC</span>
             </a>
@@ -50,7 +50,7 @@
         {{-- Formulaire --}}
         <main class="flex flex-1 flex-col">
             <div class="flex items-center justify-between px-2 py-1 sm:px-4">
-                <a href="/" data-logo class="flex items-center gap-2 lg:invisible">
+                <a href="/" class="flex items-center gap-2 lg:invisible">
                     <img src="{{ asset('image_icon/android-icon-144x144.png') }}" alt="" class="h-9 w-9 rounded-xl object-contain">
                     <span class="font-bold tracking-tight">GEST'PARC</span>
                 </a>
@@ -67,20 +67,6 @@
         </main>
     </div>
 
-    {{-- Accès réservé : triple-clic sur le logo --}}
-    <script>
-        (function () {
-            var clics = 0, minuteur = null;
-            document.querySelectorAll('[data-logo]').forEach(function (lien) {
-                lien.addEventListener('click', function (e) {
-                    e.preventDefault();
-                    clics++;
-                    if (clics === 1) { minuteur = setTimeout(function () { clics = 0; }, 800); }
-                    if (clics >= 3) { clearTimeout(minuteur); clics = 0; window.location.href = '{{ route("login.admin") }}'; }
-                });
-            });
-        })();
-    </script>
 
     @stack('scripts')
 </body>

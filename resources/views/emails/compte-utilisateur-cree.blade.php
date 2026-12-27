@@ -121,7 +121,7 @@
             @if($role === 'administrateur')
                 <a href="{{ url('/admin/login') }}" class="cta-btn">Se connecter à la plateforme →</a>
             @else
-                <a href="{{ url('/login') }}" class="cta-btn">Se connecter à la plateforme →</a>
+                <a href="{{ $role === 'enseignant' ? route('login.enseignant') : url('/login') }}" class="cta-btn">Se connecter à la plateforme →</a>
             @endif
         </div>
 

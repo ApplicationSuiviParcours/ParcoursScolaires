@@ -159,7 +159,7 @@
 
                             <div class="sm:col-span-2 lg:col-span-2 flex gap-2 sm:gap-3">
                                 <button type="submit"
-                                    class="flex-1 sm:px-4 md:px-5 lg:px-6 sm:py-2.5 md:py-3 sm:rounded-xl sm:gap-2 group sm:text-sm inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
+                                    class="flex-1 sm:px-4 md:px-5 lg:px-6 sm:py-2.5 md:py-3 sm:gap-2 group sm:text-sm inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                                     <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 md:w-5 md:h-5 group-hover:scale-110 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path>
                                     </svg>
@@ -389,7 +389,7 @@
                                             </svg>
                                             <p class="text-sm sm:text-base text-gray-500 font-medium">Aucun utilisateur trouvé</p>
                                             <p class="text-xs sm:text-sm text-gray-400 mt-1">Essayez de modifier vos filtres ou créez un nouvel utilisateur</p>
-                                            <a href="{{ route('admin.users.create') }}" class="mt-3 sm:mt-4 sm:px-4 md:px-5 lg:px-6 sm:py-2 md:py-2.5 sm:text-sm sm:rounded-xl inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
+                                            <a href="{{ route('admin.users.create') }}" class="mt-3 sm:mt-4 sm:px-4 md:px-5 lg:px-6 sm:py-2 md:py-2.5 sm:text-sm inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                                                 Créer un utilisateur
                                             </a>
                                         </div>

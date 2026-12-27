@@ -51,7 +51,11 @@ use App\Http\Controllers\Enseignant\NoteController as EnseignantNoteController;
 */
 
 // ✅ UNE SEULE FOIS - Routes d'authentification avec vérification d'email
-Route::view('/admin/login', 'auth.admin-login')->name('login.admin');
+// Chaque espace a sa propre adresse de connexion ; /login propose le choix
+Route::middleware('guest')->group(function () {
+    Route::view('/admin/login', 'auth.admin-login')->name('login.admin');
+    Route::view('/enseignant/login', 'auth.login')->name('login.enseignant');
+});
 // Pas d'inscription publique : les comptes sont créés par l'administration
 Auth::routes(['verify' => true, 'register' => false]);
 

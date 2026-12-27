@@ -17,7 +17,7 @@
             </div>
             <div class="relative p-8">
                 <div class="flex flex-col sm:flex-row items-center sm:items-start gap-6">
-                    <div class="flex items-center justify-center w-24 h-24 shadow-2xl bg-primary-600 rounded-2xl text-4xl font-bold text-gray-900">
+                    <div class="flex items-center justify-center w-24 h-24 shadow-2xl bg-primary-600 rounded-2xl text-4xl font-bold text-white">
                         {{ mb_strtoupper(mb_substr($enseignant->prenom ?? 'E', 0, 1)) }}{{ mb_strtoupper(mb_substr($enseignant->nom ?? 'N', 0, 1)) }}
                     </div>
                     <div class="text-center sm:text-left">

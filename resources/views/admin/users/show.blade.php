@@ -102,7 +102,7 @@
                                 </svg>
                                 <span class="truncate">{{ $user->email }}</span>
                                 @if($user->email_verified_at)
-                                    <span class="text-[9px] sm:text-xs bg-green-500 text-gray-900 px-1.5 py-0.5 rounded-full flex items-center gap-1">
+                                    <span class="text-[9px] sm:text-xs bg-green-500 text-white px-1.5 py-0.5 rounded-full flex items-center gap-1">
                                         <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
                                         </svg>
@@ -505,7 +505,7 @@
                             <form action="{{ route('admin.users.reset-password', $user) }}" method="POST" class="inline">
                                 @csrf
                                 <button type="submit"
-                                        class="sm:px-4 md:px-5 sm:py-2 md:py-2.5 sm:rounded-xl sm:text-sm inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400"
+                                        class="sm:px-4 md:px-5 sm:py-2 md:py-2.5 sm:text-sm inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400"
                                         onclick="return confirm('Générer un nouveau mot de passe provisoire ? L\'ancien ne fonctionnera plus.')">
                                     Nouveau mot de passe
                                 </button>
@@ -551,7 +551,7 @@
                                 Retour
                             </a>
                             <a href="{{ route('admin.users.edit', $user) }}" 
-                               class="flex-1 sm:flex-none sm:px-4 md:px-5 sm:py-2 md:py-2.5 sm:rounded-xl sm:gap-2 sm:text-sm inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
+                               class="flex-1 sm:flex-none sm:px-4 md:px-5 sm:py-2 md:py-2.5 sm:gap-2 sm:text-sm inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                                 <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
                                 </svg>

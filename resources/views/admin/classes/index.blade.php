@@ -35,7 +35,7 @@
                         <!-- Ligne 2: Boutons d'action -->
                         <div class="flex flex-col sm:flex-row gap-2 sm:gap-3 sm:justify-end">
                             <a href="{{ route('admin.classes.exports.pdf', request()->query()) }}"
-                               class="w-full sm:w-auto inline-flex items-center justify-center px-4 py-2.5 bg-red-500 rounded-lg text-xs font-semibold text-gray-900 hover:bg-red-600 transition shadow-sm">
+                               class="w-full sm:w-auto inline-flex items-center justify-center px-4 py-2.5 bg-red-500 rounded-lg text-xs font-semibold text-white hover:bg-red-600 transition shadow-sm">
                                 <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3M3 17V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"></path>
                                 </svg>
@@ -43,7 +43,7 @@
                             </a>
 
                             <a href="{{ route('admin.classes.exports.excel', request()->query()) }}"
-                               class="w-full sm:w-auto inline-flex items-center justify-center px-4 py-2.5 bg-emerald-500 rounded-lg text-xs font-semibold text-gray-900 hover:bg-emerald-600 transition shadow-sm">
+                               class="w-full sm:w-auto inline-flex items-center justify-center px-4 py-2.5 bg-emerald-500 rounded-lg text-xs font-semibold text-white hover:bg-emerald-600 transition shadow-sm">
                                 <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                                 </svg>

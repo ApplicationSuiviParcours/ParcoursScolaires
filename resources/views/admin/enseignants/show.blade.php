@@ -75,7 +75,7 @@
                                 <div class="absolute -bottom-1 -right-1">
                                     @if($enseignant->statut)
                                         <span
-                                            class="flex h-6 w-6 sm:h-8 sm:w-8 items-center justify-center rounded-full bg-green-500 text-gray-900 shadow-lg border-2 border-white">
+                                            class="flex h-6 w-6 sm:h-8 sm:w-8 items-center justify-center rounded-full bg-green-500 text-white shadow-lg border-2 border-white">
                                             <svg class="w-3 h-3 sm:w-4 sm:h-4" fill="none" stroke="currentColor"
                                                 viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -84,7 +84,7 @@
                                         </span>
                                     @else
                                         <span
-                                            class="flex h-6 w-6 sm:h-8 sm:w-8 items-center justify-center rounded-full bg-red-500 text-gray-900 shadow-lg border-2 border-white">
+                                            class="flex h-6 w-6 sm:h-8 sm:w-8 items-center justify-center rounded-full bg-red-500 text-white shadow-lg border-2 border-white">
                                             <svg class="w-3 h-3 sm:w-4 sm:h-4" fill="none" stroke="currentColor"
                                                 viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"

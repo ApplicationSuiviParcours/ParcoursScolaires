@@ -70,7 +70,7 @@
                                        class="block w-full pl-10 pr-3 py-2.5 md:py-3 border border-gray-200 rounded-lg md:rounded-xl text-xs md:text-sm focus:border-blue-400 focus:ring-1">
                             </div>
                             <div class="flex gap-2">
-                                <button type="submit" class="flex-1 sm:flex-none md:px-6 md:py-3 md:rounded-xl md:text-sm inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
+                                <button type="submit" class="flex-1 sm:flex-none md:px-6 md:py-3 md:text-sm inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                                     Rechercher
                                 </button>
                                 @if(request('search') || request('statut'))

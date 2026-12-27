@@ -1,6 +1,6 @@
 <x-guest-layout>
     @include('layouts.partials.entete-invite', [
-        'titre' => 'Connexion',
+        'titre' => 'Espace enseignant',
         'texte' => 'Enseignants : saisissez votre adresse e-mail et votre mot de passe.',
         'icone' => 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z',
     ])

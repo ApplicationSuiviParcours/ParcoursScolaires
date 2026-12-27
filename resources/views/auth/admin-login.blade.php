@@ -39,6 +39,6 @@
     </form>
 
     <p class="mt-6 border-t border-gray-100 pt-5 text-center text-xs dark:border-white/10">
-        <a href="{{ route('login') }}" class="font-medium text-gray-500 hover:text-primary-700 dark:text-gray-400">← Connexion enseignant</a>
+        <a href="{{ route('login.enseignant') }}" class="font-medium text-gray-500 hover:text-primary-700 dark:text-gray-400">Vous êtes enseignant ? Espace enseignant</a>
     </p>
 </x-guest-layout>
