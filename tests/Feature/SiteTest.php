@@ -140,6 +140,19 @@ class SiteTest extends TestCase
         $this->assertSame(0, DemandeDemo::count());
     }
 
+    public function test_demandes_de_plus_de_trois_ans_supprimees(): void
+    {
+        $ancienne = DemandeDemo::create($this->demande());
+        $ancienne->forceFill(['created_at' => now()->subYears(3)->subDay()])->save();
+        $traiteeRecemment = DemandeDemo::create($this->demande());
+        $traiteeRecemment->forceFill(['created_at' => now()->subYears(4), 'traitee_le' => now()->subYear()])->save();
+        $recente = DemandeDemo::create($this->demande());
+
+        $this->artisan('model:prune', ['--model' => [DemandeDemo::class]])->assertSuccessful();
+
+        $this->assertEqualsCanonicalizing([$traiteeRecemment->id, $recente->id], DemandeDemo::pluck('id')->all());
+    }
+
     public function test_demandes_limitees_par_heure(): void
     {
         Mail::fake();

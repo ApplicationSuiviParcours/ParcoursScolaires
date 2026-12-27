@@ -20,6 +20,8 @@ class Kernel extends ConsoleKernel
         $schedule->command('paiements:relancer')->dailyAt('08:00')->withoutOverlapping();
         // Supprime les connexions mobiles expirées depuis plus de 24 h
         $schedule->command('sanctum:prune-expired --hours=24')->dailyAt('03:00');
+        // Supprime les demandes de démo de plus de trois ans (politique de confidentialité)
+        $schedule->command('model:prune', ['--model' => [\App\Models\DemandeDemo::class]])->dailyAt('03:15');
     }
 
     /**
