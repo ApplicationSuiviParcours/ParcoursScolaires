@@ -9,6 +9,13 @@
         ['site.tarifs', __('Tarifs')],
         ['site.securite', __('Sécurité')],
     ];
+    // Phrase courte sous chaque lien du menu
+    $resumes = [
+        'site.fonctionnalites' => __('Inscriptions, notes, bulletins, absences et paiements.'),
+        'site.parcours' => __('Le suivi de chaque élève, d\'une année à l\'autre.'),
+        'site.tarifs' => __('Les formules et ce qu\'elles comprennent.'),
+        'site.securite' => __('La protection des données de votre école.'),
+    ];
     $whatsapp = \App\Support\Site::whatsapp();
     $telephones = \App\Support\Site::telephones();
 @endphp
@@ -81,18 +88,20 @@
              x-transition:enter="transition duration-300 ease-out" x-transition:enter-start="opacity-0 -translate-y-2" x-transition:enter-end="opacity-100 translate-y-0"
              x-transition:leave="transition duration-200 ease-in" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
              class="h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain border-t border-gray-100 dark:border-white/10">
-            <div class="mx-auto grid max-w-7xl gap-12 px-4 pb-10 pt-6 sm:px-6 lg:grid-cols-12 lg:px-8 lg:pt-14">
-                <nav class="lg:col-span-8" aria-label="{{ __('Menu principal') }}">
+            <div class="mx-auto grid max-w-7xl gap-10 px-4 pb-10 pt-4 sm:px-6 lg:grid-cols-12 lg:gap-16 lg:px-8 lg:pt-10">
+                <nav class="lg:col-span-7" aria-label="{{ __('Menu principal') }}">
                     @foreach ($liens as $n => [$route, $libelle])
                         <a href="{{ route($route) }}" @if(request()->routeIs($route)) aria-current="page" @endif style="--d: {{ 60 + $n * 70 }}ms"
-                           class="menu-lien group flex items-baseline gap-4 border-b border-gray-100 py-4 dark:border-white/10 sm:gap-6 lg:py-5">
-                            <span class="w-8 shrink-0 text-xs font-semibold tabular-nums text-gray-400">{{ sprintf('%02d', $n + 1) }}</span>
-                            <span class="font-display text-3xl font-semibold tracking-tight transition duration-300 group-hover:translate-x-2 group-hover:text-primary-600 dark:group-hover:text-primary-300 sm:text-5xl lg:text-6xl {{ request()->routeIs($route) ? 'text-primary-600 dark:text-primary-300' : '' }}">{{ $libelle }}</span>
-                            <x-site.icone nom="fleche" class="ml-auto h-6 w-6 shrink-0 -translate-x-3 self-center text-primary-600 opacity-0 transition duration-300 group-hover:translate-x-0 group-hover:opacity-100 dark:text-primary-300" />
+                           class="menu-lien group flex items-center gap-6 border-b border-gray-100 py-5 dark:border-white/10">
+                            <span class="min-w-0">
+                                <span class="block font-display text-xl font-semibold tracking-tight transition duration-300 group-hover:text-primary-600 dark:group-hover:text-primary-300 sm:text-2xl {{ request()->routeIs($route) ? 'text-primary-600 dark:text-primary-300' : '' }}">{{ $libelle }}</span>
+                                <span class="mt-1 block text-sm text-gray-500 dark:text-gray-400">{{ $resumes[$route] }}</span>
+                            </span>
+                            <x-site.icone nom="fleche" class="ml-auto h-5 w-5 shrink-0 -translate-x-2 text-gray-300 transition duration-300 group-hover:translate-x-0 group-hover:text-primary-600 dark:text-gray-600 dark:group-hover:text-primary-300" />
                         </a>
                     @endforeach
                 </nav>
-                <div class="menu-lien space-y-8 lg:col-span-4 lg:border-l lg:border-gray-100 lg:pl-10 lg:dark:border-white/10" style="--d: 360ms">
+                <div class="menu-lien space-y-8 lg:col-span-4 lg:col-start-9 lg:border-l lg:pt-5 lg:border-gray-100 lg:pl-10 lg:dark:border-white/10" style="--d: 360ms">
                     <div class="grid gap-2 md:hidden">
                         <a href="{{ route('site.demo') }}" class="{{ \App\Support\Site::BOUTON }} w-full">{{ __('Demander une démo') }}
                             <x-site.icone nom="fleche" class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" /></a>
@@ -101,7 +110,7 @@
                     @if ($telephones || $whatsapp)
                         <div>
                             <p class="text-xs font-semibold uppercase tracking-[0.18em] text-gray-400">{{ __('Nous joindre') }}</p>
-                            <ul class="mt-4 space-y-2 text-lg font-medium">
+                            <ul class="mt-4 space-y-2 text-base font-medium">
                                 @foreach ($telephones as $tel)<li><a href="tel:{{ $tel['lien'] }}" class="whitespace-nowrap transition hover:text-primary-600 dark:hover:text-primary-300">{{ $tel['affiche'] }}</a></li>@endforeach
                                 @if ($whatsapp)<li><a href="{{ $whatsapp }}" target="_blank" rel="noopener" class="transition hover:text-primary-600 dark:hover:text-primary-300">WhatsApp</a></li>@endif
                             </ul>
