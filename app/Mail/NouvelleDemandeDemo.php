@@ -24,7 +24,7 @@ class NouvelleDemandeDemo extends Mailable implements ShouldQueue
     {
         return new Envelope(
             subject: "Demande de démo - {$this->demande->ecole} ({$this->demande->pays})",
-            replyTo: [$this->demande->email],
+            replyTo: filled($this->demande->email) ? [$this->demande->email] : [],
         );
     }
 

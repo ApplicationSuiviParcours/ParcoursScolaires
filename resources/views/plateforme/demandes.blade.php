@@ -23,7 +23,7 @@
                     </p>
                     <p class="text-sm">
                         <a href="tel:{{ preg_replace('/[^0-9+]/', '', $d->telephone) }}" class="text-primary-700 hover:underline dark:text-primary-300">{{ $d->telephone }}</a>
-                        · <a href="mailto:{{ $d->email }}" class="text-primary-700 hover:underline dark:text-primary-300">{{ $d->email }}</a>
+                        @if($d->email) · <a href="mailto:{{ $d->email }}" class="text-primary-700 hover:underline dark:text-primary-300">{{ $d->email }}</a>@endif
                     </p>
                     @if($d->message)<p class="whitespace-pre-line text-sm text-gray-700 dark:text-gray-300">{{ $d->message }}</p>@endif
                     <p class="text-xs text-gray-500 dark:text-gray-400">

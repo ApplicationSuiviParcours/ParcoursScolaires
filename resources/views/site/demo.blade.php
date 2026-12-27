@@ -11,32 +11,41 @@
 
 @section('contenu')
     <section class="bg-gray-50 dark:bg-white/[0.02]">
-        <div class="mx-auto grid max-w-7xl gap-12 px-4 pb-20 pt-32 sm:px-6 lg:grid-cols-[1fr_1.25fr] lg:px-8 lg:pt-36">
-            <div>
+        {{-- Sur téléphone : titre, formulaire, puis les détails. Sur ordinateur : texte à gauche, formulaire à droite. --}}
+        <div class="mx-auto grid max-w-7xl gap-x-16 gap-y-10 px-4 pb-20 pt-32 sm:px-6 lg:grid-cols-[1fr_1.25fr] lg:grid-rows-[auto_1fr] lg:px-8 lg:pt-36">
+            <div class="lg:col-start-1 lg:row-start-1">
                 <h1 data-reveal class="font-display text-[clamp(2.1rem,3.8vw,3.1rem)] font-semibold leading-[1.1] tracking-[-0.025em]">{{ __('Voyons ensemble ce que GEST’PARC peut faire pour votre école') }}</h1>
                 <p data-reveal data-delai="120" class="mt-5 text-lg text-gray-600 dark:text-gray-300">{{ __('Laissez vos coordonnées : nous vous recontactons pour fixer un moment. La démonstration est gratuite.') }}</p>
+            </div>
 
-                <h2 data-reveal class="mt-12 font-semibold">{{ __('Pendant la démonstration') }}</h2>
-                <ul data-reveal class="mt-4 space-y-3 text-sm">
+            <div class="order-last lg:order-none lg:col-start-1 lg:row-start-2">
+                <h2 data-reveal class="font-semibold">{{ __('Pendant la démonstration') }}</h2>
+                <ul data-reveal class="mt-4 space-y-3 text-[15px]">
                     @foreach ([__('Nous vous montrons l\'application en direct, sur ordinateur et sur mobile'), __('Nous regardons comment l\'adapter à votre organisation'), __('Nous répondons à vos questions sur la sécurité et les tarifs'), __('Nous préparons avec vous la mise en place')] as $point)
-                        <li class="flex gap-3"><x-site.icone nom="coche-rond" class="mt-px h-5 w-5 flex-shrink-0 text-primary-600 dark:text-primary-400" /><span>{{ $point }}</span></li>
+                        <li class="flex gap-3"><x-site.icone nom="coche-rond" class="mt-0.5 h-5 w-5 flex-shrink-0 text-primary-600 dark:text-primary-400" /><span>{{ $point }}</span></li>
                     @endforeach
                 </ul>
 
                 @if (config('site.email') || $telephones || $whatsapp)
                     <h2 class="mt-10 font-semibold">{{ __('Vous préférez nous écrire directement ?') }}</h2>
-                    <ul class="mt-4 space-y-2 text-sm">
-                        @if (config('site.email'))<li><a href="mailto:{{ config('site.email') }}" class="text-primary-700 hover:underline dark:text-primary-300">{{ config('site.email') }}</a></li>@endif
-                        @foreach ($telephones as $tel)<li><a href="tel:{{ $tel['lien'] }}" class="text-primary-700 hover:underline dark:text-primary-300">{{ $tel['affiche'] }}</a></li>@endforeach
-                        @if ($whatsapp)<li><a href="{{ $whatsapp }}" target="_blank" rel="noopener" class="text-primary-700 hover:underline dark:text-primary-300">{{ __('Écrire sur WhatsApp') }}</a></li>@endif
+                    <ul class="mt-4 space-y-3 text-[15px]">
+                        @foreach ($telephones as $tel)
+                            <li><a href="tel:{{ $tel['lien'] }}" class="group inline-flex items-center gap-3 hover:text-primary-700 dark:hover:text-primary-300"><span class="flex h-9 w-9 items-center justify-center rounded-full bg-primary-50 text-primary-600 dark:bg-primary-500/15 dark:text-primary-300"><x-site.icone nom="telephone" class="h-4 w-4" /></span>{{ $tel['affiche'] }}</a></li>
+                        @endforeach
+                        @if ($whatsapp)
+                            <li><a href="{{ $whatsapp }}" target="_blank" rel="noopener" class="group inline-flex items-center gap-3 hover:text-primary-700 dark:hover:text-primary-300"><span class="flex h-9 w-9 items-center justify-center rounded-full bg-[#25D366]/10 text-[#25D366]"><x-site.icone nom="message" class="h-4 w-4" /></span>{{ __('Écrire sur WhatsApp') }}</a></li>
+                        @endif
+                        @if (config('site.email'))
+                            <li><a href="mailto:{{ config('site.email') }}" class="group inline-flex items-center gap-3 hover:text-primary-700 dark:hover:text-primary-300"><span class="flex h-9 w-9 items-center justify-center rounded-full bg-primary-50 text-primary-600 dark:bg-primary-500/15 dark:text-primary-300"><x-site.icone nom="mail" class="h-4 w-4" /></span>{{ config('site.email') }}</a></li>
+                        @endif
                     </ul>
                 @endif
             </div>
 
-            <div data-reveal data-delai="150" class="bg-white p-6 shadow-[0_30px_70px_-35px_rgb(15_23_42/.3)] dark:bg-gray-900 sm:p-10">
+            <div data-reveal data-delai="150" class="self-start bg-white p-6 shadow-[0_30px_70px_-35px_rgb(15_23_42/.3)] dark:bg-gray-900 sm:p-10 lg:col-start-2 lg:row-span-2 lg:row-start-1">
                 @if (session('demande_envoyee'))
                     <div role="status" class="py-10 text-center">
-                        <span class="mx-auto flex h-14 w-14 items-center justify-center bg-green-100 text-green-700 dark:bg-green-500/15 dark:text-green-400"><x-site.icone nom="coche" class="h-7 w-7" /></span>
+                        <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-green-100 text-green-700 dark:bg-green-500/15 dark:text-green-400"><x-site.icone nom="coche" class="h-7 w-7" /></span>
                         <h2 class="mt-5 text-2xl font-bold">{{ __('Merci, votre demande est envoyée') }}</h2>
                         <p class="mt-2 text-gray-600 dark:text-gray-300">{{ __('Nous vous recontactons très vite pour fixer la démonstration.') }}</p>
                         <a href="{{ route('site.accueil') }}" class="{{ \App\Support\Site::BOUTON_CONTOUR }} mt-8">{{ __('Retour à l\'accueil') }}</a>
@@ -53,10 +62,9 @@
 
                         @php
                             $lignes = [
-                                [['nom', __('Nom et prénom'), 'text', true, 'name'], ['fonction', __('Fonction'), 'text', false, 'organization-title', __('Exemple : directeur, promoteur')]],
-                                [['ecole', __('Établissement'), 'text', true, 'organization'], ['effectif', __('Nombre d\'élèves'), 'select', false, null]],
-                                [['pays', __('Pays'), 'text', true, 'country-name'], ['ville', __('Ville'), 'text', false, 'address-level2']],
-                                [['telephone', __('Téléphone ou WhatsApp'), 'tel', true, 'tel', __('Avec l\'indicatif, par exemple +242')], ['email', __('Adresse e-mail'), 'email', true, 'email']],
+                                [['nom', __('Nom et prénom'), 'text', true, 'name'], ['ecole', __('Établissement'), 'text', true, 'organization']],
+                                [['pays', __('Pays'), 'text', true, 'country-name'], ['effectif', __('Nombre d\'élèves'), 'select', false, null]],
+                                [['telephone', __('Téléphone ou WhatsApp'), 'tel', true, 'tel', __('Avec l\'indicatif, par exemple +242')], ['email', __('Adresse e-mail'), 'email', false, 'email', __('Facultatif')]],
                             ];
                         @endphp
                         @foreach ($lignes as $ligne)

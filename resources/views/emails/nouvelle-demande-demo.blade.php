@@ -5,7 +5,7 @@
     <tr><td><strong>Lieu</strong></td><td>{{ collect([$demande->ville, $demande->pays])->filter()->implode(', ') }}</td></tr>
     @if($demande->effectif_libelle)<tr><td><strong>Effectif</strong></td><td>{{ $demande->effectif_libelle }}</td></tr>@endif
     <tr><td><strong>Téléphone</strong></td><td>{{ $demande->telephone }}</td></tr>
-    <tr><td><strong>E-mail</strong></td><td>{{ $demande->email }}</td></tr>
+    @if($demande->email)<tr><td><strong>E-mail</strong></td><td>{{ $demande->email }}</td></tr>@endif
 </table>
 @if($demande->message)
 <p><strong>Message :</strong><br>{!! nl2br(e($demande->message)) !!}</p>

@@ -101,6 +101,20 @@ class SiteTest extends TestCase
         $this->get(route('site.demo'))->assertSee('Merci, votre demande est envoyée');
     }
 
+    public function test_demande_sans_email_ni_ville_ni_fonction(): void
+    {
+        Mail::fake();
+        config(['site.email' => 'contact@gestparc.test']);
+
+        $champs = $this->demande();
+        unset($champs['email'], $champs['ville'], $champs['fonction']);
+        $this->post(route('site.demo.envoyer'), $champs)->assertRedirect(route('site.demo'))->assertSessionHasNoErrors();
+
+        $demande = DemandeDemo::sole();
+        $this->assertSame('', $demande->email);
+        Mail::assertQueued(NouvelleDemandeDemo::class, fn ($m) => $m->hasTo('contact@gestparc.test'));
+    }
+
     public function test_demande_sans_adresse_de_contact_reste_enregistree(): void
     {
         Mail::fake();

@@ -54,7 +54,7 @@ class SiteController extends Controller
             'ville' => 'nullable|string|max:80',
             'effectif' => ['nullable', Rule::in(array_keys(DemandeDemo::EFFECTIFS))],
             'telephone' => ['required', 'string', 'max:40', 'regex:/^[0-9 +().-]{6,}$/'],
-            'email' => 'required|email|max:160',
+            'email' => 'nullable|email|max:160',
             'message' => 'nullable|string|max:2000',
             'accord' => 'accepted',
         ], [
@@ -63,10 +63,12 @@ class SiteController extends Controller
             'pays.required' => 'Indiquez votre pays.',
             'telephone.required' => 'Indiquez un numéro de téléphone.',
             'telephone.regex' => 'Ce numéro de téléphone n\'est pas valide.',
-            'email.required' => 'Indiquez votre adresse e-mail.',
             'email.email' => 'Cette adresse e-mail n\'est pas valide.',
             'accord.accepted' => 'Acceptez d\'être recontacté pour envoyer votre demande.',
         ]);
+
+        // E-mail facultatif : la colonne n'accepte pas l'absence de valeur, on garde une chaîne vide
+        $donnees['email'] ??= '';
 
         $demande = DemandeDemo::create($donnees);
 
