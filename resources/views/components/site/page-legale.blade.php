@@ -1,6 +1,6 @@
 {{-- Page de texte (mentions légales, confidentialité, conditions) --}}
 @props(['titre', 'misAJour'])
-<section class="border-b border-gray-100 bg-gray-50 pt-20 dark:border-white/10 dark:bg-white/[0.02]">
+<section class="bg-gray-50 pt-20 dark:bg-white/[0.02]">
     <div class="mx-auto max-w-3xl px-4 py-14 sm:px-6">
         <h1 data-reveal class="font-display text-4xl font-semibold tracking-tight">{{ $titre }}</h1>
         <p data-reveal class="mt-4 text-sm text-gray-500 dark:text-gray-400">{{ __('Dernière mise à jour : :date', ['date' => $misAJour]) }}</p>

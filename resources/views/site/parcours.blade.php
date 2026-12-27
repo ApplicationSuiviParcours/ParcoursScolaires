@@ -30,7 +30,7 @@
                 <span aria-hidden="true" class="absolute left-[12.5%] right-[12.5%] top-6 hidden h-px bg-gray-200 dark:bg-white/10 lg:block"></span>
                 @foreach ($etapes as $i => [$icone, $titre, $texte])
                     <li data-reveal class="relative text-center">
-                        <span class="relative mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-white text-primary-600 ring-1 ring-gray-200 dark:bg-[#07090d] dark:text-primary-400 dark:ring-white/15"><x-site.icone :nom="$icone" class="h-5 w-5" /></span>
+                        <span class="relative mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary-50 text-primary-600 dark:bg-primary-500/15 dark:text-primary-400"><x-site.icone :nom="$icone" class="h-5 w-5" /></span>
                         <p class="mt-5 text-xs font-medium text-gray-400">{{ __('Étape :n', ['n' => $i + 1]) }}</p>
                         <h3 class="mt-1 text-lg font-semibold tracking-tight">{{ $titre }}</h3>
                         <p class="mx-auto mt-2 max-w-[16rem] text-sm text-gray-600 dark:text-gray-400">{{ $texte }}</p>
@@ -52,7 +52,7 @@
                 </ul>
             {{-- Aperçu du livret (exemple fictif) --}}
             <div aria-hidden="true" data-reveal class="mx-auto w-full max-w-md bg-white p-7 text-gray-900">
-                <div class="flex items-start justify-between border-b border-gray-200 pb-4">
+                <div class="flex items-start justify-between pb-4">
                     <div><p class="text-xs font-semibold uppercase text-gray-500">{{ __('Lycée Les Palmiers') }}</p><p class="mt-1 font-display text-lg font-semibold">{{ __('Livret de parcours') }}</p></div>
                     <span class="text-xs text-gray-400">{{ __('Exemple fictif') }}</span>
                 </div>
@@ -61,10 +61,10 @@
                     <div><dt class="text-xs text-gray-500">{{ __('Matricule') }}</dt><dd class="font-medium tabular-nums">LP-2022-0147</dd></div>
                 </dl>
                 <table class="mt-5 w-full text-sm">
-                    <thead><tr class="border-b border-gray-200 text-left text-xs text-gray-500"><th class="py-2 font-medium">{{ __('Année') }}</th><th class="py-2 font-medium">{{ __('Classe') }}</th><th class="py-2 text-right font-medium">{{ __('Moyenne') }}</th><th class="py-2 text-right font-medium">{{ __('Décision') }}</th></tr></thead>
+                    <thead><tr class="text-left text-xs text-gray-500"><th class="px-2 py-2 font-medium">{{ __('Année') }}</th><th class="px-2 py-2 font-medium">{{ __('Classe') }}</th><th class="px-2 py-2 text-right font-medium">{{ __('Moyenne') }}</th><th class="px-2 py-2 text-right font-medium">{{ __('Décision') }}</th></tr></thead>
                     <tbody>
                         @foreach ([['2022-2023', '6e', '12,40', __('Admis')], ['2023-2024', '5e', '13,15', __('Admis')], ['2024-2025', '4e', '11,80', __('Admis')]] as [$annee, $classe, $moyenne, $decision])
-                            <tr class="border-b border-gray-100"><td class="py-2 tabular-nums text-gray-500">{{ $annee }}</td><td class="py-2">{{ $classe }}</td><td class="py-2 text-right font-medium tabular-nums">{{ $moyenne }}</td><td class="py-2 text-right text-green-700">{{ $decision }}</td></tr>
+                            <tr class="odd:bg-gray-50"><td class="px-2 py-2 tabular-nums text-gray-500">{{ $annee }}</td><td class="px-2 py-2">{{ $classe }}</td><td class="px-2 py-2 text-right font-medium tabular-nums">{{ $moyenne }}</td><td class="px-2 py-2 text-right text-green-700">{{ $decision }}</td></tr>
                         @endforeach
                     </tbody>
                 </table>

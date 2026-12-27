@@ -63,14 +63,14 @@
 
     <header data-entete x-data="{ menu: false }" @keydown.escape.window="menu = false" :class="menu && 'defile menu-ouvert'"
             x-effect="document.documentElement.classList.toggle('overflow-hidden', menu)"
-            class="fixed inset-x-0 top-0 z-50 border-b border-transparent">
+            class="fixed inset-x-0 top-0 z-50">
         <div class="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
             <div class="flex min-w-0 items-center gap-4">
                 <a href="{{ route('site.accueil') }}" class="group flex items-center" aria-label="GEST'PARC, {{ __('accueil') }}">
                     <x-site.logo />
                 </a>
                 @if ($pageActuelle)
-                    <span class="hidden items-center gap-4 text-sm font-medium text-gray-500 dark:text-gray-400 md:flex"><span aria-hidden="true" class="h-6 w-px bg-gray-200 dark:bg-white/15"></span><span aria-current="page">{{ $pageActuelle }}</span></span>
+                    <span class="hidden items-center gap-4 text-sm font-medium text-gray-500 dark:text-gray-400 md:flex"><span aria-hidden="true" class="text-gray-300 dark:text-gray-600">/</span><span aria-current="page">{{ $pageActuelle }}</span></span>
                 @endif
             </div>
             <div class="flex items-center gap-2 whitespace-nowrap sm:gap-3">
@@ -95,7 +95,7 @@
         <div id="menu-site" x-show="menu" x-cloak
              x-transition:enter="transition duration-300 ease-out" x-transition:enter-start="opacity-0 -translate-y-2" x-transition:enter-end="opacity-100 translate-y-0"
              x-transition:leave="transition duration-200 ease-in" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
-             class="h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain border-t border-gray-100 bg-white dark:border-white/10 dark:bg-[#07090d] lg:h-auto lg:max-h-[calc(100dvh-5rem)] lg:border-b lg:shadow-[0_30px_60px_-30px_rgb(15_23_42/.35)]">
+             class="h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain bg-white dark:bg-[#07090d] lg:h-auto lg:max-h-[calc(100dvh-5rem)] lg:shadow-[0_30px_60px_-30px_rgb(15_23_42/.35)]">
             <div class="mx-auto grid max-w-7xl gap-10 px-4 pb-10 pt-6 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:py-10">
                 <nav class="grid gap-1 sm:grid-cols-2 lg:col-span-8" aria-label="{{ __('Menu principal') }}">
                     @foreach ($liens as $n => [$route, $libelle])
@@ -113,7 +113,7 @@
                         </a>
                     @endforeach
                 </nav>
-                <div class="menu-lien space-y-8 lg:col-span-4 lg:border-l lg:border-gray-100 lg:pl-10 lg:dark:border-white/10" style="--d: 300ms">
+                <div class="menu-lien space-y-8 lg:col-span-4 lg:pl-10" style="--d: 300ms">
                     <div class="grid gap-2 md:hidden">
                         <a href="{{ route('site.demo') }}" class="{{ \App\Support\Site::BOUTON }} w-full">{{ __('Demander une démo') }}
                             <x-site.icone nom="fleche" class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" /></a>
@@ -211,7 +211,7 @@
         </div>
 
         {{-- Barre du bas --}}
-        <div class="relative border-t border-white/10">
+        <div class="relative">
             <div class="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-6 text-sm text-white/55 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
                 <p>&copy; {{ date('Y') }} GEST’PARC. {{ __('Tous droits réservés.') }}</p>
                 <div class="flex items-center gap-6">

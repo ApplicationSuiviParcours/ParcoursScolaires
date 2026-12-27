@@ -66,8 +66,8 @@
 
             {{-- Le tableau de bord de la direction, et l'application des familles devant --}}
             <div aria-hidden="true" data-reveal="scale" data-delai="200" class="relative min-w-0 pb-16 lg:col-span-6 lg:pb-12">
-                <div class="overflow-hidden border border-gray-200 bg-white shadow-[0_40px_80px_-40px_rgb(15_23_42/.35)] dark:border-white/10 dark:bg-[#0d1117]">
-                    <div class="flex items-center gap-1.5 border-b border-gray-200 px-3 py-2 dark:border-white/10">
+                <div class="overflow-hidden bg-white shadow-[0_40px_80px_-40px_rgb(15_23_42/.35)] dark:bg-[#0d1117]">
+                    <div class="flex items-center gap-1.5 px-3 py-2">
                         <span class="h-2 w-2 rounded-full bg-gray-300 dark:bg-white/20"></span><span class="h-2 w-2 rounded-full bg-gray-300 dark:bg-white/20"></span><span class="h-2 w-2 rounded-full bg-gray-300 dark:bg-white/20"></span>
                         <span class="ml-3 text-[11px] text-gray-400">GEST’PARC · {{ __('Tableau de bord') }}</span>
                     </div>
@@ -82,7 +82,7 @@
     </section>
 
     {{-- ============ FONCTIONNALITÉS : la fiche d'une élève, module par module (exemple fictif) ============ --}}
-    <section class="border-t border-gray-100 bg-gray-50 py-20 dark:border-white/10 dark:bg-white/[0.02] lg:py-24">
+    <section class="bg-gray-50 py-20 dark:bg-white/[0.02] lg:py-24">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"
              x-data="{ o: 0, auto: !matchMedia('(prefers-reduced-motion: reduce)').matches }"
              x-init="setInterval(() => { if (auto) o = (o + 1) % {{ count($modules) }} }, 5000)">
@@ -106,8 +106,8 @@
                     @foreach ($modules as $n => [$icone, $titre])
                         <li>
                             <button type="button" @click="o = {{ $n }}; auto = false" :aria-pressed="(o === {{ $n }}).toString()"
-                                    class="flex w-full items-center gap-3.5 border-l-2 px-4 py-3 text-left font-medium transition-colors duration-300 focus:outline-none focus-visible:bg-white dark:focus-visible:bg-white/5"
-                                    :class="o === {{ $n }} ? 'border-primary-600 text-gray-950 dark:border-primary-400 dark:text-white' : 'border-transparent text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white'">
+                                    class="flex w-full items-center gap-3.5 px-4 py-3 text-left font-medium transition-colors duration-300 focus:outline-none focus-visible:bg-white dark:focus-visible:bg-white/5"
+                                    :class="o === {{ $n }} ? 'font-semibold text-primary-700 dark:text-primary-300' : 'text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white'">
                                 <x-site.icone :nom="$icone" class="h-5 w-5 flex-shrink-0" x-bind:class="o === {{ $n }} ? 'text-primary-600 dark:text-primary-400' : ''" />{{ $titre }}
                             </button>
                         </li>
@@ -115,9 +115,9 @@
                 </ul>
 
                 <div data-reveal class="min-w-0 lg:col-span-8">
-                    <div class="bg-white shadow-[0_30px_60px_-40px_rgb(15_23_42/.35)] ring-1 ring-gray-200 dark:bg-gray-900 dark:ring-white/10">
+                    <div class="bg-white shadow-[0_30px_60px_-40px_rgb(15_23_42/.35)] dark:bg-gray-900">
                         {{-- En-tête de la fiche --}}
-                        <div class="flex items-center gap-3 border-b border-gray-100 px-6 py-4 dark:border-white/10">
+                        <div class="flex items-center gap-3 px-6 py-4">
                             <span class="flex h-10 w-10 items-center justify-center rounded-full bg-primary-100 text-sm font-semibold text-primary-700 dark:bg-primary-500/20 dark:text-primary-200">AM</span>
                             <div class="mr-auto">
                                 <p class="font-semibold">Awa Mbemba</p>
@@ -127,7 +127,7 @@
                         </div>
 
                         {{-- Onglets, sur petit écran --}}
-                        <div role="tablist" aria-label="{{ __('Modules') }}" class="flex gap-1 overflow-x-auto border-b border-gray-100 px-3 dark:border-white/10 lg:hidden">
+                        <div role="tablist" aria-label="{{ __('Modules') }}" class="flex gap-1 overflow-x-auto px-3 lg:hidden">
                             @foreach ($modules as $n => [$icone, $onglet])
                                 <button type="button" role="tab" :aria-selected="(o === {{ $n }}).toString()" @click="o = {{ $n }}; auto = false"
                                         class="relative flex items-center gap-1.5 whitespace-nowrap px-3 py-3 text-sm font-medium transition-colors focus:outline-none"
@@ -142,12 +142,12 @@
                         <div class="grid [&>div]:col-start-1 [&>div]:row-start-1 [&>div]:transition-opacity [&>div]:duration-300">
                             @foreach ($fiches as $n => [$lignes, [$resumeLibelle, $resumeValeur]])
                                 <div :class="o === {{ $n }} ? 'opacity-100' : 'invisible opacity-0'" @if($n) x-cloak @endif :aria-hidden="(o !== {{ $n }}).toString()" class="px-6 pb-5 pt-2">
-                                    <ul class="divide-y divide-gray-100 dark:divide-white/5">
+                                    <ul class="">
                                         @foreach ($lignes as [$gauche, $droite, $ton])
-                                            <li class="flex items-center justify-between gap-4 py-3.5"><span class="text-gray-600 dark:text-gray-300">{{ $gauche }}</span><span class="font-medium tabular-nums {{ $ton }}">{{ $droite }}</span></li>
+                                            <li class="flex items-center justify-between gap-4 py-3"><span class="text-gray-600 dark:text-gray-300">{{ $gauche }}</span><span class="font-medium tabular-nums {{ $ton }}">{{ $droite }}</span></li>
                                         @endforeach
                                     </ul>
-                                    <p class="mt-1 flex items-baseline justify-between gap-4 border-t border-gray-200 pt-4 dark:border-white/10"><span class="font-medium">{{ $resumeLibelle }}</span><span class="font-display text-xl font-semibold tabular-nums">{{ $resumeValeur }}</span></p>
+                                    <p class="-mx-6 -mb-5 mt-2 flex items-baseline justify-between gap-4 bg-gray-50 px-6 py-4 dark:bg-white/5"><span class="font-medium">{{ $resumeLibelle }}</span><span class="font-display text-xl font-semibold tabular-nums">{{ $resumeValeur }}</span></p>
                                 </div>
                             @endforeach
                         </div>
@@ -179,8 +179,8 @@
             </div>
 
             {{-- Fiche de parcours : moyennes de chaque année, ligne de passage à 10 --}}
-            <div data-reveal class="min-w-0 border border-white/10 bg-white/[0.04] lg:col-span-7">
-                <div class="flex flex-wrap items-center gap-x-5 gap-y-3 border-b border-white/10 px-5 py-4 sm:px-6">
+            <div data-reveal class="min-w-0 bg-white/[0.04] lg:col-span-7">
+                <div class="flex flex-wrap items-center gap-x-5 gap-y-3 px-5 py-4 sm:px-6">
                     <span class="flex h-11 w-11 items-center justify-center rounded-full bg-primary-500/20 font-display font-semibold text-primary-200">JM</span>
                     <div class="mr-auto">
                         <p class="font-display font-semibold">Junior Massamba</p>
@@ -202,7 +202,7 @@
                         <span aria-hidden="true" class="pointer-events-none absolute inset-x-0 border-t border-dashed border-white/50" style="bottom: 50%"></span>
                         <span aria-hidden="true" class="absolute -left-1 -translate-y-full bg-[#11151d] px-1 pb-0.5 text-[11px] text-white/60" style="bottom: 50%; transform: translateY(50%) translateX(-100%)">10</span>
                     </div>
-                    <div class="mt-3 flex gap-3 border-t border-white/10 pt-3 sm:gap-5">
+                    <div class="mt-3 flex gap-3 pt-3 sm:gap-5">
                         @foreach ($annees as [$classe, $annee, $moyenne, $admis])
                             <div class="flex-1 text-center"><span class="block font-display font-semibold">{{ $classe }}</span><span class="block text-[11px] text-white/50">{{ $annee }}</span></div>
                         @endforeach
@@ -234,21 +234,21 @@
     </section>
 
     {{-- ============ QUESTIONS ============ --}}
-    <section class="border-t border-gray-100 bg-gray-50 py-20 dark:border-white/10 dark:bg-white/[0.02] lg:py-24">
+    <section class="bg-gray-50 py-20 dark:bg-white/[0.02] lg:py-24">
         <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
             <x-site.titre-section :titre="__('Questions fréquentes')" />
-            <div x-data="{ ouverte: null }" class="mt-12 border-t border-gray-300 dark:border-white/15">
+            <div x-data="{ ouverte: null }" class="mt-12 space-y-3">
                 @foreach ($questions as $i => [$question, $reponse])
-                    <div class="border-b border-gray-300 dark:border-white/15">
+                    <div class="bg-white dark:bg-white/5">
                         <h3>
                             <button type="button" @click="ouverte = ouverte === {{ $i }} ? null : {{ $i }}" :aria-expanded="(ouverte === {{ $i }}).toString()" aria-controls="reponse-{{ $i }}"
-                                    class="flex w-full items-center justify-between gap-6 py-5 text-left font-medium sm:text-lg">
+                                    class="flex w-full items-center justify-between gap-6 px-6 py-5 text-left font-medium sm:text-lg">
                                 {{ $question }}
                                 <span aria-hidden="true" class="flex-shrink-0 text-gray-400 transition-transform duration-300" :class="ouverte === {{ $i }} ? '-rotate-90' : 'rotate-90'"><x-site.icone nom="chevron" class="h-5 w-5" /></span>
                             </button>
                         </h3>
                         <div id="reponse-{{ $i }}" class="repli" :class="ouverte === {{ $i }} && 'ouvert'">
-                            <div><p class="max-w-2xl pb-5 text-gray-600 dark:text-gray-400">{{ $reponse }}</p></div>
+                            <div><p class="px-6 pb-5 text-gray-600 dark:text-gray-400">{{ $reponse }}</p></div>
                         </div>
                     </div>
                 @endforeach

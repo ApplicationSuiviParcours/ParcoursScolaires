@@ -77,15 +77,15 @@
     <div x-data="{ actif: '{{ $modules[0][1] }}' }" class="mx-auto grid max-w-7xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-[15rem_1fr] lg:px-8">
         {{-- Sommaire qui suit la lecture --}}
         <nav aria-label="{{ __('Modules') }}" class="hidden lg:block">
-            <ol class="sticky top-28 space-y-1 border-l border-gray-200 text-sm dark:border-white/10">
+            <ol class="sticky top-28 space-y-1 text-sm">
                 @foreach ($modules as $i => [, $ancre, $titre])
-                    <li><a href="#{{ $ancre }}" class="-ml-px block border-l-2 py-1.5 pl-4 transition-colors"
-                           :class="actif === '{{ $ancre }}' ? 'border-primary-600 font-semibold text-gray-950 dark:text-white' : 'border-transparent text-gray-500 hover:text-gray-900 dark:hover:text-gray-200'">{{ $titre }}</a></li>
+                    <li><a href="#{{ $ancre }}" class="block px-3 py-2 transition-colors"
+                           :class="actif === '{{ $ancre }}' ? 'bg-white font-semibold text-gray-950 dark:bg-white/5 dark:text-white' : 'text-gray-500 hover:text-gray-900 dark:hover:text-gray-200'">{{ $titre }}</a></li>
                 @endforeach
             </ol>
         </nav>
 
-        <div class="divide-y divide-gray-200 border-y border-gray-200 dark:divide-white/10 dark:border-white/10">
+        <div class="space-y-4">
             @foreach ($modules as $i => [$icone, $ancre, $titre, $resume, $points])
                 <section id="{{ $ancre }}"
                          x-init="new IntersectionObserver(e => e[0].isIntersecting && (actif = '{{ $ancre }}'), { rootMargin: '-45% 0px -50% 0px' }).observe($el)"

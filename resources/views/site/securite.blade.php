@@ -4,14 +4,12 @@
 
 @php
     $mesures = [
-        ['ecole', __('Chaque école à part'), __('Une école ne voit jamais les données d\'une autre.')],
-        ['utilisateurs', __('Accès selon le rôle'), __('Comptable, enseignant, parent : chacun voit ce qui le concerne.')],
-        ['cles', __('Mots de passe illisibles'), __('Enregistrés chiffrés. Le provisoire est changé à la 1re connexion.')],
-        ['cadenas', __('Connexions surveillées'), __('Blocage après plusieurs essais manqués.')],
-        ['sauvegarde', __('Sauvegarde chaque nuit'), __('Une copie complète, pour tout restaurer si besoin.')],
-        ['bouclier', __('Connexion chiffrée'), __('Tous les échanges passent en https.')],
-        ['document', __('Journal des actions'), __('Qui a fait quoi, et quand.')],
-        ['export', __('Vos données restent à vous'), __('Export PDF ou Excel à tout moment.')],
+        ['ecole', __('Chaque école dans son espace'), __('Les données d\'une école ne sont jamais visibles par une autre école. Cette séparation est appliquée partout dans l\'application et vérifiée par des tests automatiques.')],
+        ['utilisateurs', __('Accès selon le rôle'), __('Un comptable voit les finances, un enseignant ses classes, un parent uniquement ses propres enfants. Les élèves et les parents n\'ont pas accès au site de gestion.')],
+        ['cles', __('Mots de passe et connexions'), __('Les mots de passe sont enregistrés sous une forme illisible. Après plusieurs essais manqués, la connexion est bloquée quelques minutes.')],
+        ['sauvegarde', __('Sauvegarde chaque nuit'), __('Une copie complète des données est faite automatiquement chaque nuit, pour pouvoir tout restaurer en cas de problème.')],
+        ['bouclier', __('Connexion chiffrée'), __('Les échanges entre votre navigateur ou votre téléphone et GEST’PARC passent par une connexion chiffrée (https).')],
+        ['document', __('Journal et export'), __('Les actions importantes sont enregistrées : qui a fait quoi, et quand. L\'école peut exporter ses données en PDF ou en Excel à tout moment.')],
     ];
 @endphp
 
@@ -19,22 +17,26 @@
     <x-site.entete-page :titre="__('Les données de vos élèves sont protégées.')"
         :texte="__('Voici, concrètement, comment nous protégeons les informations des enfants et de leurs familles.')" />
 
-    <section class="py-20 lg:py-24">
+    <section class="py-16 lg:py-24">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <x-site.titre-section :titre="__('Huit protections, actives tout le temps.')" />
-            <div class="mt-14 grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
-                @foreach ($mesures as [$icone, $titre, $texte])
-                    <article data-reveal class="text-center">
-                        <x-site.icone :nom="$icone" class="mx-auto h-7 w-7 text-primary-600 dark:text-primary-400" />
-                        <h3 class="mt-4 font-semibold tracking-tight">{{ $titre }}</h3>
-                        <p class="mx-auto mt-2 max-w-[15rem] text-sm text-gray-600 dark:text-gray-400">{{ $texte }}</p>
-                    </article>
-                @endforeach
+            <div class="bg-gray-50 px-6 py-16 dark:bg-white/[0.03] sm:px-12 lg:px-16 lg:py-20">
+                <h2 data-reveal class="text-center font-display text-4xl font-medium tracking-tight sm:text-5xl">{{ __('Nos protections') }}</h2>
+                <div class="mt-16 grid gap-x-14 gap-y-16 md:grid-cols-2 lg:grid-cols-3">
+                    @foreach ($mesures as [$icone, $titre, $texte])
+                        <article data-reveal>
+                            <div class="flex items-start gap-4">
+                                <x-site.icone :nom="$icone" class="mt-1 h-7 w-7 flex-shrink-0 text-gray-700 dark:text-gray-300" />
+                                <h3 class="font-display text-2xl font-medium leading-snug tracking-tight">{{ $titre }}</h3>
+                            </div>
+                            <p class="mt-6 text-[15px] leading-8 text-gray-700 dark:text-gray-400">{{ $texte }}</p>
+                        </article>
+                    @endforeach
+                </div>
             </div>
         </div>
     </section>
 
-    <section class="border-t border-gray-100 bg-gray-50 py-20 dark:border-white/10 dark:bg-white/[0.02] lg:py-24">
+    <section class="pb-20 pt-4 lg:pb-24">
         <div class="mx-auto max-w-3xl px-4 text-center sm:px-6 lg:px-8">
             <h2 data-reveal class="{{ \App\Support\Site::TITRE }}">{{ __('Vos données vous appartiennent.') }}</h2>
             <div class="mt-5 space-y-4 text-lg text-gray-600 dark:text-gray-400">

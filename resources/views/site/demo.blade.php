@@ -33,7 +33,7 @@
                 @endif
             </div>
 
-            <div data-reveal data-delai="150" class="border border-gray-200 bg-white p-6 dark:border-white/10 dark:bg-gray-900 sm:p-10">
+            <div data-reveal data-delai="150" class="bg-white p-6 shadow-[0_30px_70px_-35px_rgb(15_23_42/.3)] dark:bg-gray-900 sm:p-10">
                 @if (session('demande_envoyee'))
                     <div role="status" class="py-10 text-center">
                         <span class="mx-auto flex h-14 w-14 items-center justify-center bg-green-100 text-green-700 dark:bg-green-500/15 dark:text-green-400"><x-site.icone nom="coche" class="h-7 w-7" /></span>
