@@ -31,9 +31,9 @@
 
                 <div class="relative px-6 py-12 sm:px-20 sm:py-16">
                     {{-- Logo et nom, en tête du formulaire --}}
-                    <div class="mb-6 flex select-none flex-col items-center gap-2">
-                        <img src="{{ asset('image_icon/android-icon-144x144.png') }}" alt="" class="h-16 w-16 rounded-2xl bg-white object-contain p-1 shadow-md shadow-primary-900/10 dark:bg-white/10">
-                        <span class="text-base font-bold tracking-tight text-gray-900 dark:text-white">GEST'PARC</span>
+                    <div class="mb-8 flex select-none flex-col items-center gap-3">
+                        <img src="{{ asset('images/logo-gestparc-embleme.png') }}" alt="" width="80" height="80" class="h-20 w-20 object-contain">
+                        <span class="font-display text-xl font-bold tracking-tight text-gray-900 dark:text-white">GEST’PARC</span>
                     </div>
                     {{ $slot }}
                 </div>

@@ -90,13 +90,15 @@
         {{-- École --}}
         <div class="flex flex-shrink-0 items-center gap-3 px-5 pb-4 pt-5">
             @if($logoEcole)
-                <img src="{{ $logoEcole }}" alt="" class="h-10 w-10 flex-shrink-0 rounded-xl object-contain">
+                <img src="{{ $logoEcole }}" alt="" class="h-12 w-12 flex-shrink-0 rounded-xl object-contain">
+            @elseif($user?->estSuperAdmin())
+                <img src="{{ asset('images/logo-gestparc-embleme.png') }}" alt="" width="48" height="48" class="h-12 w-12 flex-shrink-0 object-contain">
             @else
-                <span class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-primary-600 text-sm font-bold text-white" aria-hidden="true">{{ mb_strtoupper(mb_substr($initialesEcole, 0, 3)) }}</span>
+                <span class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-primary-600 text-sm font-bold text-white" aria-hidden="true">{{ mb_strtoupper(mb_substr($initialesEcole, 0, 3)) }}</span>
             @endif
             <div class="min-w-0 flex-1">
                 <p class="line-clamp-2 text-sm font-semibold leading-tight text-gray-900 dark:text-white" title="{{ $nomEcole }}">{{ $nomEcole }}</p>
-                <p class="truncate text-xs text-gray-500 dark:text-gray-400">GEST'PARC</p>
+                <p class="mt-0.5 flex items-center gap-1.5 truncate text-xs font-medium text-gray-500 dark:text-gray-400">@unless($user?->estSuperAdmin())<img src="{{ asset('images/logo-gestparc-embleme.png') }}" alt="" width="16" height="16" class="h-4 w-4 object-contain">@endunless GEST’PARC</p>
             </div>
             <button type="button" @click="menuOuvert = false" class="rounded-lg p-1.5 text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-white/10 lg:hidden" aria-label="Fermer le menu">
                 <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
