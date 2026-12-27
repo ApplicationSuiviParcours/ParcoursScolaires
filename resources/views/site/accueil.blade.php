@@ -3,7 +3,6 @@
 
 @php
     $B = \App\Support\Site::BOUTON;
-    $BC = \App\Support\Site::BOUTON_CONTOUR;
     // Titres de section : une seule taille pour toute la page
     $H2 = \App\Support\Site::TITRE;
     $avantages = [['notes', __('Bulletins automatiques')], ['cloche', __('Parents prévenus')], ['sauvegarde', __('Sauvegarde quotidienne')]];
@@ -15,7 +14,7 @@
         ['parcours', __('Parcours'), __('Toute la scolarité, année par année.')],
     ];
     $questions = [
-        [__('Faut-il installer quelque chose ?'), __('Non. Le personnel utilise un navigateur. Les élèves et les parents utilisent l\'application mobile.')],
+        [__('Faut-il installer quelque chose ?'), __('Le personnel n\'installe rien : un navigateur suffit. Les élèves et les parents installent l\'application mobile.')],
         [__('Chaque école voit-elle les données des autres ?'), __('Non. Chaque école a son propre espace, visible seulement par son personnel et ses familles.')],
         [__('Nos règles de notation sont différentes. Est-ce un problème ?'), __('Non. Trimestres ou semestres, note maximale, note de passage : chaque école choisit ses réglages.')],
         [__('Comment se passe la mise en place ?'), __('Votre école reçoit son espace avec son logo et sa couleur. Nous vous guidons pour saisir les classes, les matières, les enseignants et les élèves.')],
@@ -45,7 +44,7 @@
         <div class="relative mx-auto grid max-w-7xl items-center gap-14 px-4 pb-20 pt-10 sm:px-6 lg:min-h-[calc(100svh-5rem)] lg:grid-cols-12 lg:gap-10 lg:px-8 lg:pb-16 lg:pt-6">
             <div class="min-w-0 lg:col-span-6">
                 <h1 data-reveal class="font-display text-[clamp(2.4rem,4.6vw,4.1rem)] font-semibold leading-[1.04] tracking-[-0.03em]">
-                    {{ __('Toute l’école') }}<br>{{ __('dans une seule') }}<br>{{ __('application.') }}
+                    {{ __('Toute l’école') }}<br>{{ __('dans une seule') }}<br>{{ __('application') }}
                 </h1>
 
                 <p data-reveal data-delai="150" class="mt-6 max-w-md text-lg leading-relaxed text-gray-600 dark:text-gray-300">
@@ -54,7 +53,7 @@
 
                 <div data-reveal data-delai="250" class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
                     <a href="{{ route('site.demo') }}" class="{{ $B }}">{{ __('Demander une démo') }} <x-site.icone nom="fleche" class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" /></a>
-                    <a href="{{ route('site.fonctionnalites') }}" class="{{ $BC }}">{{ __('Voir les fonctionnalités') }}</a>
+                    <a href="{{ route('site.fonctionnalites') }}" class="group inline-flex items-center justify-center gap-2 px-4 py-3.5 text-sm font-semibold text-gray-950 dark:text-white">{{ __('Voir les fonctionnalités') }} <x-site.icone nom="fleche" class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" /></a>
                 </div>
 
                 <ul data-reveal data-delai="350" class="mt-10 flex flex-wrap gap-x-6 gap-y-3 text-sm font-medium text-gray-700 dark:text-gray-300">
@@ -86,7 +85,7 @@
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"
              x-data="{ o: 0, auto: !matchMedia('(prefers-reduced-motion: reduce)').matches }"
              x-init="setInterval(() => { if (auto) o = (o + 1) % {{ count($modules) }} }, 5000)">
-            <x-site.titre-section :titre="__('Une fiche par élève, tout au même endroit.')" :texte="__('Saisie une fois à l’inscription. Le reste s’ajoute tout seul.')" />
+            <x-site.titre-section :titre="__('Une fiche par élève, tout au même endroit')" :texte="__('Saisie une fois à l’inscription. Le reste s’ajoute tout seul.')" />
 
             @php
                 // Le contenu de chaque onglet : quatre lignes courtes, puis un résumé (exemple fictif)
@@ -168,7 +167,7 @@
     <section class="bg-[#0b0f17] py-20 text-white lg:py-24">
         <div class="mx-auto grid max-w-7xl items-center gap-14 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
             <div class="min-w-0 lg:col-span-5">
-                <h2 data-reveal class="{{ $H2 }}">{{ __('Toute la scolarité, sans rien perdre.') }}</h2>
+                <h2 data-reveal class="{{ $H2 }}">{{ __('Toute la scolarité, sans rien perdre') }}</h2>
                 <p data-reveal class="mt-4 max-w-md text-lg text-white/70">{{ __('Classes, moyennes et décisions de chaque année, depuis l’arrivée de l’élève.') }}</p>
                 <ul data-reveal class="mt-8 space-y-3.5">
                     @foreach ([['document', __('Certificat de scolarité en un clic')], ['export', __('Livret de parcours en PDF')], ['ecole', __('Historique prêt en cas de changement d’école')]] as [$icone, $texte])
@@ -190,7 +189,7 @@
                     <span class="bg-amber-400/10 px-2.5 py-1 text-xs font-medium text-amber-300">{{ __('1 redoublement') }}</span>
                 </div>
                 <div class="py-5 pl-10 pr-5 pt-8 sm:pr-6" role="img" aria-label="{{ __('Moyennes annuelles : 12,40 ; 13,15 ; 9,20 ; 11,80 ; 14,05') }}">
-                    <div class="relative h-52">
+                    <div class="relative h-36 sm:h-52">
                         <div class="relative flex h-full items-end gap-3 sm:gap-5">
                             @foreach ($annees as [$classe, $annee, $moyenne, $admis])
                                 <div class="flex h-full flex-1 flex-col justify-end">
@@ -221,7 +220,7 @@
                 <div class="w-[260px] flex-shrink-0"><x-site.telephone><x-site.ecran-parent /></x-site.telephone></div>
             </div>
             <div class="order-1 min-w-0 lg:order-2">
-                <h2 data-reveal class="{{ $H2 }}">{{ __('Les familles suivent tout, en temps réel.') }}</h2>
+                <h2 data-reveal class="{{ $H2 }}">{{ __('Les familles suivent tout, en temps réel') }}</h2>
                 <p data-reveal class="mt-4 max-w-md text-lg text-gray-600 dark:text-gray-300">{{ __('Une application pour les parents et les élèves. Tous les enfants dans un seul compte.') }}</p>
                 <ul data-reveal class="mt-8 grid gap-x-6 gap-y-4 sm:grid-cols-2">
                     @foreach ([['notes', __('Notes et moyennes')], ['document', __('Bulletins en PDF')], ['absences', __('Absences à justifier')], ['finances', __('Paiements et reçus')], ['horloge', __('Emploi du temps')], ['cloche', __('Notifications')]] as [$icone, $point])
@@ -234,6 +233,18 @@
     </section>
 
     {{-- ============ QUESTIONS ============ --}}
+    {{-- Sécurité en une ligne, avant les questions --}}
+    <section class="pb-16 pt-0 lg:pb-20">
+        <div class="mx-auto flex max-w-5xl flex-col items-center gap-6 px-4 sm:px-6 lg:flex-row lg:justify-between lg:px-8">
+            <ul data-reveal class="flex flex-wrap justify-center gap-x-8 gap-y-3 text-[15px] font-medium">
+                @foreach ([['ecole', __('Une école, un espace')], ['sauvegarde', __('Sauvegarde chaque nuit')], ['bouclier', __('Connexion chiffrée')]] as [$icone, $point])
+                    <li class="flex items-center gap-2.5"><x-site.icone :nom="$icone" class="h-5 w-5 flex-shrink-0 text-primary-600 dark:text-primary-400" />{{ $point }}</li>
+                @endforeach
+            </ul>
+            <a data-reveal href="{{ route('site.securite') }}" class="group inline-flex items-center gap-2 text-sm font-semibold text-gray-950 dark:text-white">{{ __('En savoir plus sur la sécurité') }} <x-site.icone nom="fleche" class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" /></a>
+        </div>
+    </section>
+
     <section class="bg-gray-50 py-20 dark:bg-white/[0.02] lg:py-24">
         <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
             <x-site.titre-section :titre="__('Questions fréquentes')" />
