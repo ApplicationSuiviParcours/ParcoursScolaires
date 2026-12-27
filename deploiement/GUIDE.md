@@ -8,6 +8,8 @@ Prévoyez une heure, un soir ou un week-end. Le site n'est fermé que quelques m
 **À savoir avant de choisir la date**
 
 - Après la mise à jour, tout le monde se connecte avec un **mot de passe**. Aujourd'hui, un matricule suffit. Personne ne pourra entrer avant d'avoir reçu son mot de passe provisoire.
+- Le site ne sert plus qu'au personnel. Les **enseignants** s'y connectent avec leur **adresse e-mail** sur `/enseignant/login`, l'administration sur `/admin/login` (adresse à ne pas diffuser). Élèves et parents passent par l'application mobile.
+- L'adresse principale (`/`) devient le **site de présentation** de GEST'PARC, avec la page « Demander une démo ».
 - L'application mobile déjà installée sur les téléphones n'a pas de mot de passe : elle **ne pourra plus se connecter**. La nouvelle version doit être prête à distribuer le même jour.
 - Le site doit passer de PHP 8.3 à **PHP 8.4** (étape 1).
 
@@ -56,7 +58,28 @@ bash deploiement/installer.sh verifier /home/moi/gestparc
 
 Cette commande ne modifie rien. Corrigez chaque ligne `BLOQUANT`, puis relancez-la.
 
-- **Réglages :** ils sont dans le fichier `.env` du site. Il faut `APP_ENV=production`, `APP_DEBUG=false` et `APP_URL=https://gestparc.itmaster-africa.com`.
+- **Réglages :** ils sont dans le fichier `.env` du site. Il faut `APP_ENV=production`, `APP_DEBUG=false` et `APP_URL=https://gestparc.itmaster-africa.com`. Ajoutez aussi :
+
+```ini
+# Cookies envoyés seulement en https
+SESSION_SECURE_COOKIE=true
+
+# Site de présentation (un champ vide n'est pas affiché)
+SITE_EMAIL=
+SITE_TELEPHONE="06 705 4207 / 067746860"
+SITE_WHATSAPP=067746860
+SITE_INDICATIF=242
+SITE_EDITEUR=
+SITE_FORME_JURIDIQUE=
+SITE_IMMATRICULATION=
+SITE_ADRESSE=
+SITE_RESPONSABLE_PUBLICATION=
+SITE_HEBERGEUR=
+SITE_LIEU_DONNEES=
+```
+
+  `SITE_EMAIL` reçoit les demandes de démo ; elles sont aussi listées dans l'espace super administrateur, page « Demandes de démo ».
+- **Enseignants sans vraie adresse e-mail :** le contrôle les nomme. Après l'installation, corrigez leur fiche (Enseignants → Modifier) : l'adresse saisie devient leur identifiant sur le site.
 - **Élèves inscrits deux fois :** affichez-les, choisissez la bonne classe de chacun avec l'école, puis donnez les numéros d'inscription à garder. Les autres sont désactivées, pas effacées.
 
 ```bash
@@ -116,7 +139,7 @@ php artisan sauvegarde:creer
 
 7. Publiez la nouvelle application mobile.
 
-**À vérifier :** la connexion d'un administrateur, d'un enseignant, d'un parent et d'un élève ; une photo d'élève ; un bulletin ; un PDF de cours.
+**À vérifier :** la page d'accueil et une demande de démo ; la connexion d'un administrateur (`/admin/login`), d'un enseignant (`/enseignant/login`), d'un parent et d'un élève (application mobile) ; une photo d'élève ; un bulletin ; un PDF de cours.
 
 ## Revenir en arrière
 

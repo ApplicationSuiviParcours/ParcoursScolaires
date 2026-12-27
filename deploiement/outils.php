@@ -31,6 +31,11 @@ in_array(strtolower($lire('APP_DEBUG', 'false')), ['false', '0', ''], true) ? $b
 str_starts_with($lire('APP_URL'), 'https://') ? $bon("Adresse {$lire('APP_URL')}") : $avis("APP_URL vaut « {$lire('APP_URL')} » : mettez l'adresse https du site, sinon les liens des e-mails seront faux");
 $lire('DB_CONNECTION', 'mysql') === 'mysql' ? null : $non("Base « {$lire('DB_CONNECTION')} » : ce script ne gère que MySQL et MariaDB");
 $avis("E-mails : envoi « {$lire('MAIL_MAILER', 'smtp')} » par {$lire('MAIL_HOST', '(non réglé)')}");
+// https : cookies de session envoyés seulement sur une connexion chiffrée
+in_array(strtolower($lire('SESSION_SECURE_COOKIE')), ['true', '1'], true) ? $bon('Cookies de session sécurisés') : $avis('Ajoutez SESSION_SECURE_COOKIE=true dans .env (site en https)');
+// Site de présentation : coordonnées affichées aux écoles
+$coordonnees = array_filter(['SITE_EMAIL', 'SITE_TELEPHONE', 'SITE_WHATSAPP', 'SITE_EDITEUR'], fn ($c) => $lire($c) === '');
+$coordonnees ? $avis('Site de présentation : à remplir dans .env : ' . implode(', ', $coordonnees)) : $bon('Coordonnées du site de présentation');
 
 try {
     $dsn = 'mysql:dbname=' . $lire('DB_DATABASE') . ';charset=utf8mb4;' . ($lire('DB_SOCKET') !== '' ? "unix_socket={$lire('DB_SOCKET')}" : "host={$lire('DB_HOST', '127.0.0.1')};port={$lire('DB_PORT', '3306')}");
@@ -43,6 +48,12 @@ try {
 
     $doubles = $compte("select count(*) from (select eleve_id from inscriptions where statut in ('1','inscrit','active') group by eleve_id, annee_scolaire_id having count(*) > 1) d");
     $doubles ? $non("$doubles élève(s) inscrit(s) deux fois la même année : lancez « installer.sh doublons »") : $bon('Aucune inscription en double');
+
+    // Sur le site, les enseignants se connectent maintenant avec leur adresse e-mail
+    $sansEmail = $bdd->query("select u.name from users u join model_has_roles mr on mr.model_id = u.id and mr.model_type = 'App\\\\Models\\\\User' join roles r on r.id = mr.role_id and r.name = 'enseignant' where u.email is null or u.email = '' or u.email like '%@enseignant.scolaireparcours.com'")->fetchAll(PDO::FETCH_COLUMN);
+    $sansEmail
+        ? $avis(count($sansEmail) . ' enseignant(s) sans vraie adresse e-mail (' . implode(', ', array_slice($sansEmail, 0, 5)) . (count($sansEmail) > 5 ? '…' : '') . ') : corrigez leur fiche après l\'installation, sinon ils ne pourront se connecter au site qu\'avec l\'adresse provisoire')
+        : $bon('Chaque enseignant a une adresse e-mail pour le site');
 } catch (PDOException $e) {
     $non('Base de données : ' . $e->getMessage());
 }
