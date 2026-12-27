@@ -74,55 +74,103 @@
         <p class="sr-only">{{ __('Écrans de GEST’PARC avec des données fictives.') }}</p>
     </section>
 
-    {{-- ============ FONCTIONNALITÉS : une élève, retrouvée dans chaque module (exemple fictif) ============ --}}
+    {{-- ============ FONCTIONNALITÉS : la fiche d'une élève, module par module (exemple fictif) ============ --}}
     <section class="border-t border-gray-100 bg-gray-50 py-20 dark:border-white/10 dark:bg-white/[0.02] lg:py-24">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div class="max-w-2xl">
+        <div class="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:px-8">
+            <div class="min-w-0 lg:col-span-4 lg:pt-4">
                 <h2 data-reveal class="{{ $H2 }}">{{ __('Un élève inscrit une fois se retrouve partout.') }}</h2>
-                <p data-reveal class="mt-4 text-lg text-gray-600 dark:text-gray-400">{{ __('Sa fiche est créée à l’inscription. Ensuite, chaque module s’en sert : personne ne recopie son nom, sa classe ou ses notes.') }}</p>
+                <p data-reveal class="mt-5 text-lg leading-relaxed text-gray-600 dark:text-gray-400">{{ __('Le secrétariat crée sa fiche à l’inscription. Ses notes, ses absences, ses paiements et son parcours s’y ajoutent au fil de l’année, sans rien recopier.') }}</p>
+                <p data-reveal class="mt-6 text-sm leading-relaxed text-gray-500 dark:text-gray-400">{{ __('Et aussi : réinscriptions, cours en ligne, messages aux familles, exports PDF et Excel, réglages propres à chaque école.') }}</p>
+                <a data-reveal href="{{ route('site.fonctionnalites') }}" class="group mt-8 inline-flex items-center gap-2 text-sm font-semibold">{{ __('Toutes les fonctionnalités') }} <x-site.icone nom="fleche" class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" /></a>
             </div>
 
-            <div data-reveal class="mt-12 grid overflow-hidden bg-white shadow-[0_30px_60px_-40px_rgb(15_23_42/.35)] ring-1 ring-gray-200 dark:bg-gray-900 dark:ring-white/10 lg:grid-cols-[19rem_1fr]">
-                {{-- La fiche de l'élève --}}
-                <div class="flex flex-col bg-gray-950 p-7 text-white dark:bg-black/40 sm:p-8">
-                    <p class="text-xs text-white/50">{{ __('Fiche élève · exemple fictif') }}</p>
-                    <div class="mt-6 flex items-center gap-4">
-                        <span class="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-full bg-primary-500 font-display text-lg font-semibold">AM</span>
-                        <div>
-                            <p class="font-display text-xl font-semibold">Awa Mbemba</p>
-                            <p class="text-sm text-white/60">{{ __('3e A · inscrite') }}</p>
+            @php
+                $onglets = [__('Notes'), __('Absences'), __('Paiements'), __('Emploi du temps'), __('Parcours')];
+            @endphp
+            <div data-reveal class="min-w-0 lg:col-span-8"
+                 x-data="{ o: 0, auto: !matchMedia('(prefers-reduced-motion: reduce)').matches }"
+                 x-init="setInterval(() => { if (auto) o = (o + 1) % {{ count($onglets) }} }, 5000)">
+                <div class="bg-white shadow-[0_30px_60px_-40px_rgb(15_23_42/.35)] ring-1 ring-gray-200 dark:bg-gray-900 dark:ring-white/10">
+                    {{-- En-tête de la fiche --}}
+                    <div class="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-gray-100 px-5 py-4 dark:border-white/10 sm:px-6">
+                        <div class="flex items-center gap-3">
+                            <span class="flex h-11 w-11 items-center justify-center rounded-full bg-primary-100 font-display font-semibold text-primary-700 dark:bg-primary-500/20 dark:text-primary-200">AM</span>
+                            <div>
+                                <p class="font-display font-semibold">Awa Mbemba</p>
+                                <p class="text-xs text-gray-500 dark:text-gray-400">3e A · LP-2022-0147</p>
+                            </div>
+                        </div>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">{{ __('Parent :') }} <span class="text-gray-800 dark:text-gray-200">Paul Mbemba</span></p>
+                        <span class="ml-auto text-[11px] text-gray-400">{{ __('Exemple fictif') }}</span>
+                    </div>
+
+                    {{-- Onglets --}}
+                    <div role="tablist" aria-label="{{ __('Modules') }}" class="flex gap-1 overflow-x-auto border-b border-gray-100 px-3 dark:border-white/10 sm:px-4">
+                        @foreach ($onglets as $n => $onglet)
+                            <button type="button" role="tab" :aria-selected="(o === {{ $n }}).toString()" @click="o = {{ $n }}; auto = false"
+                                    class="relative whitespace-nowrap px-3 py-3 text-sm font-medium transition-colors"
+                                    :class="o === {{ $n }} ? 'text-gray-950 dark:text-white' : 'text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200'">
+                                {{ $onglet }}
+                                <span aria-hidden="true" class="absolute inset-x-3 -bottom-px h-0.5 bg-primary-600 transition-opacity" :class="o === {{ $n }} ? 'opacity-100' : 'opacity-0'"></span>
+                            </button>
+                        @endforeach
+                    </div>
+
+                    {{-- Contenu de chaque onglet --}}
+                    <div class="grid min-h-[19rem] text-sm [&>div]:col-start-1 [&>div]:row-start-1">
+                        {{-- Notes --}}
+                        <div x-show="o === 0" x-transition.opacity.duration.300ms class="p-5 sm:p-6">
+                            <table class="w-full">
+                                <thead><tr class="text-left text-xs text-gray-500 dark:text-gray-400"><th class="pb-2 font-medium">{{ __('Matière') }}</th><th class="pb-2 text-right font-medium">{{ __('Coef.') }}</th><th class="pb-2 text-right font-medium">{{ __('Moyenne') }}</th></tr></thead>
+                                <tbody class="divide-y divide-gray-100 dark:divide-white/5">
+                                    @foreach ([[__('Français'), 4, '14,50'], [__('Mathématiques'), 4, '14,00'], [__('Anglais'), 2, '15,00'], [__('Histoire-géo'), 2, '13,50']] as [$matiere, $coef, $moyenne])
+                                        <tr><td class="py-2.5">{{ $matiere }}</td><td class="py-2.5 text-right tabular-nums text-gray-500">{{ $coef }}</td><td class="py-2.5 text-right font-medium tabular-nums">{{ $moyenne }}</td></tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                            <div class="mt-4 flex flex-wrap items-baseline justify-between gap-2 border-t border-gray-200 pt-4 dark:border-white/10">
+                                <span class="font-medium">{{ __('Moyenne du 1er trimestre') }}</span>
+                                <span><span class="font-display text-xl font-semibold tabular-nums">14,25</span> <span class="text-gray-500">/ 20 · {{ __('5e sur 38') }}</span></span>
+                            </div>
+                        </div>
+                        {{-- Absences --}}
+                        <div x-show="o === 1" x-cloak x-transition.opacity.duration.300ms class="p-5 sm:p-6">
+                            <ul class="divide-y divide-gray-100 dark:divide-white/5">
+                                <li class="flex flex-wrap items-center justify-between gap-2 py-3"><span><span class="font-medium">{{ __('Mardi 14 octobre') }}</span> <span class="text-gray-500">· {{ __('Anglais, 10 h') }}</span></span><span class="text-xs font-medium text-emerald-700 dark:text-emerald-400">{{ __('Justifiée par le parent') }}</span></li>
+                                <li class="flex flex-wrap items-center justify-between gap-2 py-3"><span><span class="font-medium">{{ __('Jeudi 6 novembre') }}</span> <span class="text-gray-500">· {{ __('Mathématiques, 8 h') }}</span></span><span class="text-xs font-medium text-amber-700 dark:text-amber-400">{{ __('À justifier') }}</span></li>
+                            </ul>
+                            <p class="mt-5 bg-gray-50 px-4 py-3 text-gray-600 dark:bg-white/5 dark:text-gray-300">{{ __('Paul Mbemba a été prévenu sur son téléphone le jour même.') }}</p>
+                        </div>
+                        {{-- Paiements --}}
+                        <div x-show="o === 2" x-cloak x-transition.opacity.duration.300ms class="p-5 sm:p-6">
+                            <p class="flex items-baseline justify-between"><span class="font-medium">{{ __('Frais de scolarité 2025-2026') }}</span><span class="tabular-nums text-gray-500">120 000 / 180 000 FCFA</span></p>
+                            <div class="mt-3 h-1.5 bg-gray-100 dark:bg-white/10"><div class="h-full w-2/3 bg-primary-600"></div></div>
+                            <ul class="mt-4 divide-y divide-gray-100 dark:divide-white/5">
+                                @foreach ([[__('1re tranche'), __('Payée le 15 septembre'), __('Reçu n° 0412'), true], [__('2e tranche'), __('Payée le 12 janvier'), __('Reçu n° 0987'), true], [__('3e tranche'), __('À payer avant le 15 mars'), '', false]] as [$tranche, $etat, $recu, $payee])
+                                    <li class="flex flex-wrap items-center justify-between gap-2 py-3"><span><span class="font-medium">{{ $tranche }}</span> <span class="tabular-nums text-gray-500">· 60 000 FCFA</span></span><span class="text-xs {{ $payee ? 'text-gray-600 dark:text-gray-300' : 'font-medium text-amber-700 dark:text-amber-400' }}">{{ $etat }}@if($recu) · {{ $recu }}@endif</span></li>
+                                @endforeach
+                            </ul>
+                        </div>
+                        {{-- Emploi du temps --}}
+                        <div x-show="o === 3" x-cloak x-transition.opacity.duration.300ms class="p-5 sm:p-6">
+                            <p class="font-medium">{{ __('Lundi') }}</p>
+                            <ul class="mt-3 space-y-2">
+                                @foreach ([['8 h – 10 h', __('Mathématiques'), __('Salle 12')], ['10 h – 12 h', __('Français'), __('Salle 12')], ['14 h – 15 h', __('Anglais'), __('Salle 5')], ['15 h – 17 h', __('Histoire-géo'), __('Salle 12')]] as [$heure, $cours, $salle])
+                                    <li class="grid grid-cols-[6.5rem_1fr_auto] items-center gap-3 border-l-2 border-primary-500 bg-gray-50 px-3 py-2.5 dark:bg-white/5"><span class="tabular-nums text-gray-500">{{ $heure }}</span><span class="font-medium">{{ $cours }}</span><span class="text-xs text-gray-500">{{ $salle }}</span></li>
+                                @endforeach
+                            </ul>
+                        </div>
+                        {{-- Parcours --}}
+                        <div x-show="o === 4" x-cloak x-transition.opacity.duration.300ms class="p-5 sm:p-6">
+                            <ol class="divide-y divide-gray-100 dark:divide-white/5">
+                                @foreach ([['2022-2023', '6e', '12,40', __('Admise')], ['2023-2024', '5e', '13,15', __('Admise')], ['2024-2025', '4e', '13,80', __('Admise')], ['2025-2026', '3e', '14,25', __('En cours')]] as [$annee, $classe, $moyenne, $decision])
+                                    <li class="grid grid-cols-[5.5rem_3rem_1fr_auto] items-center gap-3 py-3"><span class="tabular-nums text-gray-500">{{ $annee }}</span><span class="font-display font-semibold">{{ $classe }}</span><span class="tabular-nums">{{ $moyenne }} / 20</span><span class="text-xs font-medium {{ $decision === __('En cours') ? 'text-gray-500' : 'text-emerald-700 dark:text-emerald-400' }}">{{ $decision }}</span></li>
+                                @endforeach
+                            </ol>
+                            <p class="mt-4 text-gray-500 dark:text-gray-400">{{ __('Certificat de scolarité et livret de parcours en PDF, en un clic.') }}</p>
                         </div>
                     </div>
-                    <dl class="mt-8 space-y-4 text-sm">
-                        <div><dt class="text-white/50">{{ __('Matricule') }}</dt><dd class="mt-0.5 font-medium tabular-nums">LP-2022-0147</dd></div>
-                        <div><dt class="text-white/50">{{ __('Parent') }}</dt><dd class="mt-0.5 font-medium">Paul Mbemba</dd></div>
-                        <div><dt class="text-white/50">{{ __('Arrivée') }}</dt><dd class="mt-0.5 font-medium">{{ __('Septembre 2022, en 6e') }}</dd></div>
-                    </dl>
-                    <p class="mt-8 border-t border-white/10 pt-5 text-sm leading-relaxed text-white/60 lg:mt-auto">{{ __('Saisie une seule fois, au secrétariat.') }}</p>
                 </div>
-
-                {{-- La même élève, dans chaque module --}}
-                <ul class="divide-y divide-gray-100 dark:divide-white/10">
-                    @foreach ([
-                        ['notes', __('Notes et bulletins'), '14,25 / 20', __('Moyenne du 1er trimestre, 5e sur 38')],
-                        ['absences', __('Absences'), __('2 absences'), __('Une justifiée par son parent depuis l’application')],
-                        ['finances', __('Paiements'), __('2 tranches sur 3'), __('Un reçu remis pour chaque paiement')],
-                        ['horloge', __('Emploi du temps'), __('Lundi, 8 h'), __('Mathématiques, salle 12')],
-                        ['parcours', __('Parcours scolaire'), __('4 années'), __('De la 6e à la 3e, avec la décision de chaque fin d’année')],
-                        ['mobile', __('Application des familles'), __('Paul est prévenu'), __('Notes, absences et bulletins arrivent sur son téléphone')],
-                    ] as [$icone, $module, $valeur, $detail])
-                        <li class="grid grid-cols-[auto_1fr] items-start gap-x-4 gap-y-1 px-6 py-5 sm:grid-cols-[auto_12rem_1fr] sm:items-center sm:px-8">
-                            <x-site.icone :nom="$icone" class="mt-0.5 h-5 w-5 text-primary-600 dark:text-primary-400 sm:mt-0" />
-                            <p class="text-sm text-gray-500 dark:text-gray-400">{{ $module }}</p>
-                            <p class="col-start-2 sm:col-start-3"><span class="font-display text-lg font-semibold tabular-nums">{{ $valeur }}</span><span class="block text-sm text-gray-600 dark:text-gray-400 sm:ml-3 sm:inline">{{ $detail }}</span></p>
-                        </li>
-                    @endforeach
-                </ul>
-            </div>
-
-            <div data-reveal class="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <p class="text-sm text-gray-600 dark:text-gray-400"><span class="font-medium text-gray-900 dark:text-gray-100">{{ __('Et aussi :') }}</span> {{ __('inscriptions et réinscriptions, cours en ligne, messages aux familles, exports PDF et Excel, réglages propres à chaque école.') }}</p>
-                <a href="{{ route('site.fonctionnalites') }}" class="group inline-flex flex-shrink-0 items-center gap-2 text-sm font-semibold">{{ __('Toutes les fonctionnalités') }} <x-site.icone nom="fleche" class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" /></a>
             </div>
         </div>
     </section>
