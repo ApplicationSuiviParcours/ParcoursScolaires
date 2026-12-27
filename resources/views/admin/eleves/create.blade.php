@@ -103,7 +103,7 @@
                     <!-- Section Identité -->
                     <div>
                         <div class="flex items-center mb-3 pb-2 border-b border-gray-200">
-                            <div class="bg-blue-900 w-1 h-5 md:h-6 mr-2 md:mr-3 rounded-full"></div>
+                            <div class="bg-primary-600 w-1 h-5 md:h-6 mr-2 md:mr-3 rounded-full"></div>
                             <h4 class="text-sm md:text-md font-semibold text-gray-800 uppercase tracking-wide">Identité</h4>
                         </div>
 

@@ -60,7 +60,7 @@
                         Voir les détails
                     </a>
                     <a href="{{ route('admin.eleve-parents.index') }}" 
-                       class="inline-flex items-center px-6 py-3 bg-gray-600 text-white text-sm font-medium rounded-xl hover:bg-gray-700 focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 transition-all duration-200 shadow-lg shadow-gray-200 group">
+                       class="inline-flex items-center px-6 py-3 text-sm font-medium rounded-full focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 transition-all duration-200 group border border-gray-300 bg-white text-gray-700 shadow-sm hover:bg-gray-50 dark:border-white/15 dark:bg-white/5 dark:text-gray-200 dark:hover:bg-white/10">
                         <i class="fas fa-arrow-left mr-2 group-hover:-translate-x-1 transition-transform duration-200"></i>
                         Retour à la liste
                     </a>
@@ -144,7 +144,7 @@
                     <!-- Sélection de l'élève -->
                     <div class="space-y-4">
                         <div class="flex items-center space-x-2">
-                            <div class="w-1 h-8 bg-blue-900 rounded-full"></div>
+                            <div class="w-1 h-8 bg-primary-600 rounded-full"></div>
                             <h4 class="text-lg font-semibold text-gray-800">Informations de l'élève</h4>
                         </div>
 
@@ -251,7 +251,7 @@
                     <!-- Lien parental -->
                     <div class="space-y-4">
                         <div class="flex items-center space-x-2">
-                            <div class="w-1 h-8 bg-blue-900 rounded-full"></div>
+                            <div class="w-1 h-8 bg-primary-600 rounded-full"></div>
                             <h4 class="text-lg font-semibold text-gray-800">Lien parental</h4>
                         </div>
 
@@ -265,7 +265,7 @@
                                         $liens = [
                                             'Père' => ['bg-blue-600', 'fa-mars'],
                                             'Mère' => ['bg-pink-600', 'fa-venus'],
-                                            'Tuteur' => ['bg-blue-900', 'fa-user-tie'],
+                                            'Tuteur' => ['bg-primary-600', 'fa-user-tie'],
                                             'Grand-parent' => ['bg-amber-600', 'fa-users'],
                                             'Autre' => ['bg-gray-600', 'fa-heart']
                                         ];

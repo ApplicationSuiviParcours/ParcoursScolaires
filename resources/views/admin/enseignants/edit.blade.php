@@ -137,7 +137,7 @@
                             <label class="block text-sm font-medium text-gray-700 mb-3">Photo de profil</label>
                             <div class="flex items-center space-x-6">
                                 <div class="flex-shrink-0">
-                                    <div class="w-20 h-20 rounded-xl bg-blue-900 flex items-center justify-center border-2 border-gray-300 overflow-hidden shadow-md"
+                                    <div class="w-20 h-20 rounded-xl bg-primary-600 flex items-center justify-center border-2 border-gray-300 overflow-hidden shadow-md"
                                         id="photo-preview-container">
                                         @if ($enseignant->photo)
                                             <img src="{{ Storage::url($enseignant->photo) }}"

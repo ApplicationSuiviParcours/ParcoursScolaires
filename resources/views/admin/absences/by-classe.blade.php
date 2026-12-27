@@ -221,7 +221,7 @@
                                     <td class="px-3 md:px-6 py-3 md:py-4 sticky left-0 bg-white z-10">
                                         <div class="flex items-center">
                                             <div
-                                                class="flex-shrink-0 h-8 w-8 md:h-10 md:w-10 bg-blue-900 rounded-lg flex items-center justify-center text-white font-bold text-sm md:text-lg shadow">
+                                                class="flex-shrink-0 h-8 w-8 md:h-10 md:w-10 bg-primary-600 rounded-lg flex items-center justify-center text-white font-bold text-sm md:text-lg shadow">
                                                 {{ mb_strtoupper(mb_substr($eleve->prenom, 0, 1)) }}{{ mb_strtoupper(mb_substr($eleve->nom, 0, 1)) }}
                                             </div>
                                             <div class="ml-2 md:ml-4 min-w-0">

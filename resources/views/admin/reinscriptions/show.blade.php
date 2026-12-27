@@ -3,7 +3,7 @@
 @section('title', 'Détails de la réinscription')
 
 @section('header')
-<div class="relative overflow-hidden bg-blue-900 py-6 sm:py-8 md:py-10 lg:py-12 no-print overflow-x-hidden">
+<div class="relative overflow-hidden bg-primary-600 py-6 sm:py-8 md:py-10 lg:py-12 no-print overflow-x-hidden">
     <!-- Éléments décoratifs -->
     <div class="absolute inset-0 opacity-10">
         <div class="absolute -top-24 -right-24 w-48 sm:w-64 md:w-80 lg:w-96 h-48 sm:h-64 md:h-80 lg:h-96 bg-white rounded-full mix-blend-overlay filter blur-3xl animate-pulse"></div>
@@ -128,14 +128,14 @@
 
             {{-- Version écran --}}
             <div class="print:hidden">
-                <div class="absolute inset-0 bg-blue-900 opacity-0 group-hover:opacity-10 transition-opacity duration-500"></div>
+                <div class="absolute inset-0 bg-primary-600 opacity-0 group-hover:opacity-10 transition-opacity duration-500"></div>
                 <div class="absolute top-0 right-0 w-20 sm:w-24 md:w-28 lg:w-32 h-20 sm:h-24 md:h-28 lg:h-32 bg-blue-500 rounded-full filter blur-3xl opacity-20 group-hover:opacity-30 transition-opacity duration-500"></div>
 
                 <div class="relative p-4 sm:p-5 md:p-6 lg:p-8">
                     <div class="flex items-center justify-between mb-3 sm:mb-4 md:mb-5 lg:mb-6">
                         <div class="flex items-center space-x-2 sm:space-x-3 md:space-x-4">
                             <div class="relative flex-shrink-0">
-                                <div class="w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 lg:w-16 lg:h-16 bg-blue-900 rounded-lg sm:rounded-xl md:rounded-2xl flex items-center justify-center transform group-hover:scale-110 group-hover:rotate-6 transition-all duration-500">
+                                <div class="w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 lg:w-16 lg:h-16 bg-primary-600 rounded-lg sm:rounded-xl md:rounded-2xl flex items-center justify-center transform group-hover:scale-110 group-hover:rotate-6 transition-all duration-500">
                                     <svg class="w-5 h-5 sm:w-6 sm:h-6 md:w-7 md:h-7 lg:w-8 lg:h-8 text-yellow-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
                                     </svg>
@@ -213,12 +213,12 @@
 
             {{-- Version écran --}}
             <div class="print:hidden">
-                <div class="absolute inset-0 bg-blue-900 opacity-0 group-hover:opacity-10 transition-opacity duration-500"></div>
+                <div class="absolute inset-0 bg-primary-600 opacity-0 group-hover:opacity-10 transition-opacity duration-500"></div>
                 <div class="absolute top-0 right-0 w-20 sm:w-24 md:w-28 lg:w-32 h-20 sm:h-24 md:h-28 lg:h-32 bg-green-500 rounded-full filter blur-3xl opacity-20 group-hover:opacity-30 transition-opacity duration-500"></div>
 
                 <div class="relative p-4 sm:p-5 md:p-6 lg:p-8">
                     <div class="flex items-center space-x-2 sm:space-x-3 md:space-x-4 mb-3 sm:mb-4 md:mb-5 lg:mb-6">
-                        <div class="w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 lg:w-16 lg:h-16 bg-blue-900 rounded-lg sm:rounded-xl md:rounded-2xl flex items-center justify-center transform group-hover:scale-110 group-hover:rotate-6 transition-all duration-500 flex-shrink-0">
+                        <div class="w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 lg:w-16 lg:h-16 bg-primary-600 rounded-lg sm:rounded-xl md:rounded-2xl flex items-center justify-center transform group-hover:scale-110 group-hover:rotate-6 transition-all duration-500 flex-shrink-0">
                             <svg class="w-5 h-5 sm:w-6 sm:h-6 md:w-7 md:h-7 lg:w-8 lg:h-8 text-yellow-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/>
                             </svg>
@@ -287,12 +287,12 @@
 
             {{-- Version écran --}}
             <div class="print:hidden">
-                <div class="absolute inset-0 bg-blue-900 opacity-0 group-hover:opacity-10 transition-opacity duration-500"></div>
+                <div class="absolute inset-0 bg-primary-600 opacity-0 group-hover:opacity-10 transition-opacity duration-500"></div>
                 <div class="absolute top-0 right-0 w-20 sm:w-24 md:w-28 lg:w-32 h-20 sm:h-24 md:h-28 lg:h-32 bg-blue-800 rounded-full filter blur-3xl opacity-20 group-hover:opacity-30 transition-opacity duration-500"></div>
 
                 <div class="relative p-4 sm:p-5 md:p-6 lg:p-8">
                     <div class="flex items-center space-x-2 sm:space-x-3 md:space-x-4 mb-3 sm:mb-4 md:mb-5 lg:mb-6">
-                        <div class="w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 lg:w-16 lg:h-16 bg-blue-900 rounded-lg sm:rounded-xl md:rounded-2xl flex items-center justify-center transform group-hover:scale-110 group-hover:rotate-6 transition-all duration-500 flex-shrink-0">
+                        <div class="w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 lg:w-16 lg:h-16 bg-primary-600 rounded-lg sm:rounded-xl md:rounded-2xl flex items-center justify-center transform group-hover:scale-110 group-hover:rotate-6 transition-all duration-500 flex-shrink-0">
                             <svg class="w-5 h-5 sm:w-6 sm:h-6 md:w-7 md:h-7 lg:w-8 lg:h-8 text-yellow-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                             </svg>

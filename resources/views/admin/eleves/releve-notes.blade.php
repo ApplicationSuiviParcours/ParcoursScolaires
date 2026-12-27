@@ -7,7 +7,7 @@
         <h2 class="text-xl font-semibold leading-tight text-gray-800">
             {{ __('Relevé de notes - ') }} {{ $eleve->nom_complet }}
         </h2>
-        <a href="{{ route('admin.eleves.show', $eleve) }}" class="inline-flex items-center px-4 py-2 bg-gray-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-gray-700 transition ease-in-out duration-150">
+        <a href="{{ route('admin.eleves.show', $eleve) }}" class="inline-flex items-center px-4 py-2 rounded-full font-semibold text-xs uppercase tracking-widest transition ease-in-out duration-150 border border-gray-300 bg-white text-gray-700 shadow-sm hover:bg-gray-50 dark:border-white/15 dark:bg-white/5 dark:text-gray-200 dark:hover:bg-white/10">
             Retour
         </a>
     </div>
@@ -36,7 +36,7 @@
                         <h3 class="text-lg font-bold text-gray-800">{{ $periode }}</h3>
                         <p class="text-sm text-gray-500">Moyenne de la période : <span class="font-bold text-blue-900">{{ $moyenne ? number_format($moyenne, 2) : '--' }}/20</span></p>
                     </div>
-                    <a href="{{ route('admin.eleves.releve-notes-pdf', ['eleve' => $eleve->id, 'periode' => $periode]) }}" class="inline-flex items-center px-4 py-2 bg-red-600 text-white rounded-md text-xs font-bold uppercase tracking-widest hover:bg-red-700 transition-colors">
+                    <a href="{{ route('admin.eleves.releve-notes-pdf', ['eleve' => $eleve->id, 'periode' => $periode]) }}" class="inline-flex items-center px-4 py-2 bg-primary-600 text-white rounded-md text-xs font-bold uppercase tracking-widest hover:bg-primary-700 transition-colors">
                         Télécharger PDF
                     </a>
                 </div>

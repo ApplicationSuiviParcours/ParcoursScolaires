@@ -12,7 +12,7 @@
                 <a href="{{ route('admin.emploi_du_temps.index') }}" class="p-2 bg-white rounded-xl shadow hover:bg-gray-50 transition-colors">
                     <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
                 </a>
-                <div class="p-3 bg-blue-900 rounded-xl shadow-lg flex-shrink-0">
+                <div class="p-3 bg-primary-600 rounded-xl shadow-lg flex-shrink-0">
                     <svg class="w-6 h-6 text-yellow-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
                     </svg>

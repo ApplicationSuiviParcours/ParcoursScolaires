@@ -51,20 +51,20 @@
 
             <!-- En-tête du profil -->
             <div class="bg-white shadow-lg border border-gray-200 rounded-lg md:rounded-xl overflow-hidden mb-4 md:mb-6">
-                <div class="bg-blue-900 px-4 md:px-6 py-3 md:py-4">
+                <div class="px-4 md:px-6 py-3 md:py-4 border-b border-gray-100 bg-white dark:border-primary-100 dark:bg-gray-900">
                     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
                         <div class="flex items-center">
-                            <div class="bg-white/20 p-2 md:p-3 rounded-lg">
-                                <svg class="w-5 h-5 md:w-8 md:h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <div class="bg-primary-50 text-primary-700 dark:bg-primary-500/15 dark:text-primary-300 p-2 md:p-3 rounded-lg">
+                                <svg class="w-5 h-5 md:w-8 md:h-8 text-gray-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
                                 </svg>
                             </div>
                             <div class="ml-3 md:ml-4">
-                                <h3 class="text-base md:text-xl font-bold text-white">{{ $eleve->nom }} {{ $eleve->prenom }}</h3>
+                                <h3 class="text-base md:text-xl font-bold text-gray-900">{{ $eleve->nom }} {{ $eleve->prenom }}</h3>
                                 <div class="flex flex-wrap items-center mt-1 gap-1 md:gap-2">
                                     <span class="text-gray-500 text-[10px] md:text-sm">Matricule :</span>
-                                    <span class="px-1.5 md:px-2 py-0.5 bg-blue-800 text-white text-[10px] md:text-xs font-mono font-medium rounded">{{ $eleve->matricule }}</span>
-                                    <span class="px-1.5 md:px-2 py-0.5 rounded-full text-[10px] md:text-xs font-medium {{ $eleve->statut ? 'bg-green-500 text-white' : 'bg-red-500 text-white' }}">
+                                    <span class="px-1.5 md:px-2 py-0.5 bg-primary-50 text-primary-700 dark:bg-primary-500/15 dark:text-primary-300 text-[10px] md:text-xs font-mono font-medium rounded">{{ $eleve->matricule }}</span>
+                                    <span class="px-1.5 md:px-2 py-0.5 rounded-full text-[10px] md:text-xs font-medium {{ $eleve->statut ? 'bg-green-500 text-gray-900' : 'bg-red-500 text-gray-900' }}">
                                         {{ $eleve->statut ? 'Actif' : 'Inactif' }}
                                     </span>
                                 </div>
@@ -73,7 +73,7 @@
 
                         <div class="flex flex-wrap gap-2">
                             <a href="{{ route('admin.eleves.edit', $eleve) }}" 
-                               class="w-full sm:w-auto md:px-4 md:py-2 md:text-sm inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
+                               class="w-full sm:w-auto md:px-4 md:py-2 md:text-sm inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-gray-900 shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                                 <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
                                 </svg>
@@ -81,7 +81,7 @@
                             </a>
 
                             <a href="{{ route('admin.eleves.parcours', $eleve) }}" 
-                               class="w-full sm:w-auto md:px-4 md:py-2 md:text-sm inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
+                               class="w-full sm:w-auto md:px-4 md:py-2 md:text-sm inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-gray-900 shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                                 <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                                 </svg>
@@ -93,7 +93,7 @@
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" 
-                                            class="w-full inline-flex items-center justify-center px-3 md:px-4 py-1.5 md:py-2 bg-red-500 text-white hover:bg-red-600 text-xs md:text-sm font-medium rounded-lg transition-colors">
+                                            class="w-full inline-flex items-center justify-center px-3 md:px-4 py-1.5 md:py-2 bg-red-500 text-gray-900 hover:bg-red-600 text-xs md:text-sm font-medium rounded-lg transition-colors">
                                         <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
                                         </svg>
@@ -106,7 +106,7 @@
                                 <form action="{{ route('admin.eleves.create-user', $eleve) }}" method="POST" class="w-full sm:w-auto inline" id="create-user-form-{{ $eleve->id }}">
                                     @csrf
                                     <button type="button" 
-                                            class="w-full inline-flex items-center justify-center px-3 md:px-4 py-1.5 md:py-2 bg-primary-600 text-white hover:bg-primary-700 text-xs md:text-sm font-medium rounded-full transition-colors create-user-btn"
+                                            class="w-full inline-flex items-center justify-center px-3 md:px-4 py-1.5 md:py-2 bg-primary-600 text-gray-900 hover:bg-primary-700 text-xs md:text-sm font-medium rounded-full transition-colors create-user-btn"
                                             data-form-id="create-user-form-{{ $eleve->id }}">
                                         <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>

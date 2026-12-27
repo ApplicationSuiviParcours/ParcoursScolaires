@@ -216,7 +216,7 @@
                                 Aperçu de la matière
                             </h4>
                             <div class="flex flex-col sm:flex-row items-center text-center sm:text-left space-y-3 sm:space-y-0 sm:space-x-4">
-                                <div class="flex-shrink-0 w-14 h-14 md:w-16 md:h-16 bg-blue-900 rounded-xl flex items-center justify-center text-white font-bold text-xl md:text-2xl shadow-lg" id="previewInitiales">
+                                <div class="flex-shrink-0 w-14 h-14 md:w-16 md:h-16 bg-primary-600 rounded-xl flex items-center justify-center text-white font-bold text-xl md:text-2xl shadow-lg" id="previewInitiales">
                                     ?
                                 </div>
                                 <div class="flex-1 min-w-0">

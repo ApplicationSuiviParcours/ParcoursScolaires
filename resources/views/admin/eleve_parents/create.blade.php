@@ -89,7 +89,7 @@
                     <!-- Section Élève -->
                     <div class="space-y-2 sm:space-y-3 md:space-y-4">
                         <div class="flex items-center gap-1.5 sm:gap-2">
-                            <div class="w-0.5 h-5 sm:h-6 md:h-7 lg:h-8 bg-blue-900 rounded-full"></div>
+                            <div class="w-0.5 h-5 sm:h-6 md:h-7 lg:h-8 bg-primary-600 rounded-full"></div>
                             <h4 class="text-xs sm:text-sm md:text-base lg:text-lg font-semibold text-gray-800">Sélection de l'élève <span class="text-[8px] sm:text-[9px] text-red-500">*</span></h4>
                         </div>
 
@@ -173,7 +173,7 @@
                     <!-- Section Lien parental -->
                     <div class="space-y-2 sm:space-y-3 md:space-y-4">
                         <div class="flex items-center gap-1.5 sm:gap-2">
-                            <div class="w-0.5 h-5 sm:h-6 md:h-7 lg:h-8 bg-blue-900 rounded-full"></div>
+                            <div class="w-0.5 h-5 sm:h-6 md:h-7 lg:h-8 bg-primary-600 rounded-full"></div>
                             <h4 class="text-xs sm:text-sm md:text-base lg:text-lg font-semibold text-gray-800">Type de lien <span class="text-[8px] sm:text-[9px] text-red-500">*</span></h4>
                         </div>
 

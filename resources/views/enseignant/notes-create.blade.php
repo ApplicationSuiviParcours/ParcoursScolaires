@@ -40,13 +40,13 @@
                 
                 <!-- Form Header -->
                 <div class="flex items-center mb-10 pb-6 border-b border-gray-100">
-                    <div class="bg-blue-900 text-white p-4 rounded-2xl shadow-lg shadow-emerald-500/30 mr-5 transform hover:rotate-3 transition-transform duration-300">
+                    <div class="bg-primary-600 text-white p-4 rounded-2xl shadow-lg shadow-emerald-500/30 mr-5 transform hover:rotate-3 transition-transform duration-300">
                         <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path>
                         </svg>
                     </div>
                     <div>
-                        <h3 class="text-2xl font-extrabold text-transparent bg-clip-text bg-blue-900">
+                        <h3 class="text-2xl font-extrabold text-transparent bg-clip-text bg-primary-600">
                             Informations de la note
                         </h3>
                         <p class="text-gray-500 text-sm mt-1 font-medium">Sélectionnez une évaluation pour commencer à noter vos élèves.</p>

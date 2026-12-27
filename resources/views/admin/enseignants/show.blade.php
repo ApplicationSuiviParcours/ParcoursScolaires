@@ -41,15 +41,14 @@
 
             <!-- Header avec navigation -->
             <div
-                class="bg-blue-900 rounded-xl sm:rounded-2xl shadow-xl sm:shadow-2xl mb-6 sm:mb-8 overflow-hidden relative group">
-                <div class="absolute inset-0 bg-gradient-to-r from-white/10 to-transparent"></div>
+                class="rounded-xl sm:rounded-2xl sm:shadow-2xl mb-6 sm:mb-8 overflow-hidden relative group border-b border-gray-100 bg-white dark:border-primary-100 dark:bg-gray-900">
 
                 <div class="relative px-4 sm:px-8 py-4 sm:py-6">
                     <div class="flex flex-col gap-4">
                         <!-- Ligne du haut : Retour -->
                         <div class="flex justify-start">
                             <a href="{{ route('admin.enseignants.index') }}"
-                                class="inline-flex items-center px-3 py-1.5 sm:px-4 sm:py-2 bg-white/20 hover:bg-white/30 text-white text-xs sm:text-sm font-medium rounded-lg sm:rounded-xl transition-all duration-200 backdrop-blur-sm border border-white/30">
+                                class="inline-flex items-center px-3 py-1.5 sm:px-4 sm:py-2 bg-primary-50 text-primary-700 dark:bg-primary-500/15 dark:text-primary-300 hover:bg-primary-50 text-primary-700 dark:bg-primary-500/15 dark:text-primary-300 text-gray-900 text-xs sm:text-sm font-medium rounded-lg sm:rounded-xl transition-all duration-200 backdrop-blur-sm border border-primary-100">
                                 <svg class="w-4 h-4 mr-1 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                         d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
@@ -63,12 +62,12 @@
                             <!-- Avatar -->
                             <div class="flex-shrink-0 relative self-center sm:self-auto">
                                 <div
-                                    class="h-24 w-24 sm:h-28 sm:w-28 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center border-4 border-white/30 shadow-xl overflow-hidden">
+                                    class="h-24 w-24 sm:h-28 sm:w-28 rounded-2xl bg-primary-50 text-primary-700 dark:bg-primary-500/15 dark:text-primary-300 backdrop-blur-sm flex items-center justify-center border-4 border-primary-100 shadow-xl overflow-hidden">
                                     @if($enseignant->photo)
                                         <img src="{{ Storage::url($enseignant->photo) }}" alt="{{ $enseignant->prenom ?? '' }}"
                                             class="h-full w-full object-cover">
                                     @else
-                                        <span class="text-3xl sm:text-4xl font-bold text-white">
+                                        <span class="text-3xl sm:text-4xl font-bold text-gray-900">
                                             {{ mb_strtoupper(mb_substr($enseignant->prenom ?? '', 0, 1)) }}{{ mb_strtoupper(mb_substr($enseignant->nom ?? '', 0, 1)) }}
                                         </span>
                                     @endif
@@ -76,7 +75,7 @@
                                 <div class="absolute -bottom-1 -right-1">
                                     @if($enseignant->statut)
                                         <span
-                                            class="flex h-6 w-6 sm:h-8 sm:w-8 items-center justify-center rounded-full bg-green-500 text-white shadow-lg border-2 border-white">
+                                            class="flex h-6 w-6 sm:h-8 sm:w-8 items-center justify-center rounded-full bg-green-500 text-gray-900 shadow-lg border-2 border-white">
                                             <svg class="w-3 h-3 sm:w-4 sm:h-4" fill="none" stroke="currentColor"
                                                 viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -85,7 +84,7 @@
                                         </span>
                                     @else
                                         <span
-                                            class="flex h-6 w-6 sm:h-8 sm:w-8 items-center justify-center rounded-full bg-red-500 text-white shadow-lg border-2 border-white">
+                                            class="flex h-6 w-6 sm:h-8 sm:w-8 items-center justify-center rounded-full bg-red-500 text-gray-900 shadow-lg border-2 border-white">
                                             <svg class="w-3 h-3 sm:w-4 sm:h-4" fill="none" stroke="currentColor"
                                                 viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -98,20 +97,20 @@
 
                             <!-- Infos Texte -->
                             <div class="flex-1 text-center sm:text-left">
-                                <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-2 sm:mb-3">
+                                <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-2 sm:mb-3">
                                     {{ $enseignant->prenom ?? '' }} {{ $enseignant->nom ?? '' }}
                                 </h1>
                                 <div class="flex flex-wrap gap-1.5 sm:gap-2 justify-center sm:justify-start">
                                     <span
-                                        class="inline-flex items-center px-2 sm:px-3 py-0.5 sm:py-1.5 rounded-full text-xs font-medium bg-white/20 text-white border border-white/30">
+                                        class="inline-flex items-center px-2 sm:px-3 py-0.5 sm:py-1.5 rounded-full text-xs font-medium bg-primary-50 text-primary-700 dark:bg-primary-500/15 dark:text-primary-300 text-gray-900 border border-primary-100">
                                         {{ $enseignant->genre === 'm' ? 'Masculin' : 'Féminin' }}
                                     </span>
                                     <span
-                                        class="inline-flex items-center px-2 sm:px-3 py-0.5 sm:py-1.5 rounded-full text-xs font-medium bg-white/20 text-white border border-white/30">
+                                        class="inline-flex items-center px-2 sm:px-3 py-0.5 sm:py-1.5 rounded-full text-xs font-medium bg-primary-50 text-primary-700 dark:bg-primary-500/15 dark:text-primary-300 text-gray-900 border border-primary-100">
                                         {{ $enseignant->specialite ?? 'Spécialité non définie' }}
                                     </span>
                                     <span
-                                        class="inline-flex items-center px-2 sm:px-3 py-0.5 sm:py-1.5 rounded-full text-xs font-medium bg-white/20 text-white border border-white/30 hidden sm:inline-flex">
+                                        class="inline-flex items-center px-2 sm:px-3 py-0.5 sm:py-1.5 rounded-full text-xs font-medium bg-primary-50 text-primary-700 dark:bg-primary-500/15 dark:text-primary-300 text-gray-900 border border-primary-100 hidden sm:inline-flex">
                                         Matricule: {{ $enseignant->matricule ?? 'N/A' }}
                                     </span>
                                 </div>
@@ -120,7 +119,7 @@
                             <!-- Actions -->
                             <div class="flex flex-row sm:flex-col gap-2 justify-center sm:justify-end sm:min-w-[140px]">
                                 <a href="{{ route('admin.enseignants.edit', $enseignant) }}"
-                                    class="flex-1 sm:flex-none inline-flex items-center justify-center px-3 py-2 sm:px-4 sm:py-2.5 bg-white/20 hover:bg-white/30 text-white text-xs sm:text-sm font-medium rounded-lg sm:rounded-xl transition-all duration-200 border border-white/30">
+                                    class="flex-1 sm:flex-none inline-flex items-center justify-center px-3 py-2 sm:px-4 sm:py-2.5 bg-primary-50 text-primary-700 dark:bg-primary-500/15 dark:text-primary-300 hover:bg-primary-50 text-primary-700 dark:bg-primary-500/15 dark:text-primary-300 text-gray-900 text-xs sm:text-sm font-medium rounded-lg sm:rounded-xl transition-all duration-200 border border-primary-100">
                                     <svg class="w-4 h-4 mr-1 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                             d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z">
@@ -129,7 +128,7 @@
                                     Modifier
                                 </a>
                                 <button type="button"
-                                    class="flex-1 sm:flex-none inline-flex items-center justify-center px-3 py-2 sm:px-4 sm:py-2.5 bg-red-500/20 hover:bg-red-500/30 text-white text-xs sm:text-sm font-medium rounded-lg sm:rounded-xl transition-all duration-200 border border-red-500/30 delete-btn"
+                                    class="flex-1 sm:flex-none inline-flex items-center justify-center px-3 py-2 sm:px-4 sm:py-2.5 bg-red-500/20 hover:bg-red-500/30 text-gray-900 text-xs sm:text-sm font-medium rounded-lg sm:rounded-xl transition-all duration-200 border border-red-500/30 delete-btn"
                                     data-id="{{ $enseignant->id ?? 0 }}"
                                     data-name="{{ ($enseignant->prenom ?? '') . ' ' . ($enseignant->nom ?? '') }}">
                                     <svg class="w-4 h-4 mr-1 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">

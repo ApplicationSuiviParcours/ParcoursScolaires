@@ -362,7 +362,7 @@
                         <span class="text-xs sm:text-sm font-medium text-emerald-600" id="completionPercentage">0%</span>
                     </div>
                     <div class="h-2 bg-gray-200 rounded-full overflow-hidden">
-                        <div class="h-full bg-blue-900 rounded-full transition-all duration-500"
+                        <div class="h-full bg-primary-600 rounded-full transition-all duration-500"
                              id="progressBar" style="width: 0%"></div>
                     </div>
                 </div>

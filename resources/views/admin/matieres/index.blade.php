@@ -238,7 +238,7 @@
                             </td>
                             <td class="px-3 md:px-6 py-3 md:py-4">
                                 <div class="flex items-center">
-                                    <div class="flex-shrink-0 h-8 w-8 md:h-10 md:w-10 bg-blue-900 rounded-lg md:rounded-xl flex items-center justify-center text-white font-bold text-sm md:text-lg shadow-lg group-hover:scale-110 transition-transform duration-300">
+                                    <div class="flex-shrink-0 h-8 w-8 md:h-10 md:w-10 bg-primary-600 rounded-lg md:rounded-xl flex items-center justify-center text-white font-bold text-sm md:text-lg shadow-lg group-hover:scale-110 transition-transform duration-300">
                                         {{ mb_substr($matiere->nom, 0, 2) }}
                                     </div>
                                     <div class="ml-3 md:ml-4">

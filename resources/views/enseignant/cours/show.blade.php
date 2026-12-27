@@ -10,7 +10,7 @@
         @if($cours->description)<p class="whitespace-pre-line">{{ $cours->description }}</p>@endif
         <p class="text-gray-600">{{ $cours->fichier_nom }} ({{ $cours->taille_lisible }})</p>
         <div class="flex flex-wrap gap-2 pt-1">
-            <a href="{{ route('cours.fichier', $cours->id) }}" target="_blank" class="px-4 py-2.5 font-semibold bg-blue-900 text-white rounded-lg hover:bg-blue-800">Ouvrir le PDF</a>
+            <a href="{{ route('cours.fichier', $cours->id) }}" target="_blank" class="px-4 py-2.5 font-semibold bg-primary-600 text-white rounded-full hover:bg-primary-700">Ouvrir le PDF</a>
             @if($cours->estModifiable())
                 <a href="{{ route('enseignant.cours.edit', $cours) }}" class="px-4 py-2.5 font-semibold border border-blue-900 text-blue-900 rounded-lg hover:bg-blue-50">Modifier</a>
                 <form method="POST" action="{{ route('enseignant.cours.destroy', $cours) }}" onsubmit="return confirm('Supprimer définitivement ce cours et son fichier ?')">@csrf @method('DELETE')<button class="px-4 py-2.5 font-semibold border border-red-700 text-red-700 rounded-lg hover:bg-red-50">Supprimer</button></form>

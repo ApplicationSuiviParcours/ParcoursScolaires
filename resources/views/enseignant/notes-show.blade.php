@@ -138,7 +138,7 @@
                                 <span class="block text-sm font-bold text-gray-500 uppercase tracking-wider mb-2">Note Finale de l'élève</span>
                                 
                                 <div class="flex items-baseline justify-center">
-                                    <span class="text-7xl font-black tracking-tight {{ $note->note_sur_20 >= 10 ? 'text-transparent bg-clip-text bg-blue-900' : 'text-transparent bg-clip-text bg-blue-900' }}">
+                                    <span class="text-7xl font-black tracking-tight {{ $note->note_sur_20 >= 10 ? 'text-transparent bg-clip-text bg-primary-600' : 'text-transparent bg-clip-text bg-primary-600' }}">
                                         {{ $note->note }}
                                     </span>
                                     <span class="text-3xl text-gray-400 font-bold ml-1">/{{ $note->evaluation->bareme ?? 20 }}</span>
@@ -172,7 +172,7 @@
                 </div>
 
                 <div class="mt-12 pt-6 flex justify-center">
-                    <a href="{{ route('enseignant.notes.index') }}" class="group relative inline-flex items-center px-8 py-3 bg-gray-900 border border-transparent rounded-xl text-base font-bold text-white hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-900 shadow-xl shadow-gray-900/20 transform hover:-translate-y-0.5 transition-all duration-300">
+                    <a href="{{ route('enseignant.notes.index') }}" class="group relative inline-flex items-center px-8 py-3 rounded-full text-base font-bold focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-900 transform hover:-translate-y-0.5 transition-all duration-300 border border-gray-300 bg-white text-gray-700 shadow-sm hover:bg-gray-50 dark:border-white/15 dark:bg-white/5 dark:text-gray-200 dark:hover:bg-white/10">
                         <svg class="w-5 h-5 mr-3 transform group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
                         </svg>

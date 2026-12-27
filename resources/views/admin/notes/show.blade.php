@@ -111,7 +111,7 @@
                                 Élève
                             </h3>
                             <div class="flex flex-col sm:flex-row items-center text-center sm:text-left">
-                                <div class="flex-shrink-0 h-12 w-12 md:h-14 md:w-14 bg-blue-900 rounded-xl flex items-center justify-center text-white font-bold text-lg md:text-xl shadow-lg mb-3 sm:mb-0 sm:mr-4">
+                                <div class="flex-shrink-0 h-12 w-12 md:h-14 md:w-14 bg-primary-600 rounded-xl flex items-center justify-center text-white font-bold text-lg md:text-xl shadow-lg mb-3 sm:mb-0 sm:mr-4">
                                     {{ mb_strtoupper(mb_substr($note->eleve->prenom, 0, 1)) }}{{ mb_strtoupper(mb_substr($note->eleve->nom, 0, 1)) }}
                                 </div>
                                 <div>

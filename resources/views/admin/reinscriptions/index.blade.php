@@ -320,7 +320,7 @@
                                     <div class="flex items-center">
                                         <div class="relative flex-shrink-0">
                                             <div
-                                                class="w-8 h-8 lg:w-9 lg:h-9 xl:w-10 xl:h-10 bg-blue-900 rounded-lg sm:rounded-xl flex items-center justify-center text-white font-bold text-xs sm:text-sm shadow-lg group-hover:scale-110 transition-transform duration-300">
+                                                class="w-8 h-8 lg:w-9 lg:h-9 xl:w-10 xl:h-10 bg-primary-600 rounded-lg sm:rounded-xl flex items-center justify-center text-white font-bold text-xs sm:text-sm shadow-lg group-hover:scale-110 transition-transform duration-300">
                                                 {{ mb_strtoupper(mb_substr($reinscription->eleve->prenom ?? '?', 0, 1)) }}{{ mb_strtoupper(mb_substr($reinscription->eleve->nom ?? '?', 0, 1)) }}
                                             </div>
                                             <div
@@ -436,7 +436,7 @@
                                             @endif
                                         </p>
                                         <a href="{{ route('admin.inscriptions.create', ['is_new_eleve' => 0]) }}"
-                                            class="inline-flex items-center px-4 sm:px-5 md:px-6 py-2 sm:py-2.5 md:py-3 bg-blue-900 hover:from-indigo-700 hover:to-purple-700 text-white font-medium rounded-lg sm:rounded-xl transition-all duration-300 transform hover:scale-105 hover:shadow-xl text-xs sm:text-sm md:text-base">
+                                            class="inline-flex items-center px-4 sm:px-5 md:px-6 py-2 sm:py-2.5 md:py-3 bg-primary-600 text-white font-medium rounded-full transition-all duration-300 transform hover:scale-105 hover:shadow-xl text-xs sm:text-sm md:text-base hover:bg-primary-700">
                                             <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 md:w-5 md:h-5 mr-1.5" fill="none" stroke="currentColor"
                                                 viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -471,7 +471,7 @@
                             <div class="flex items-center gap-2 sm:gap-3 min-w-0">
                                 <div class="relative flex-shrink-0">
                                     <div
-                                        class="w-9 h-9 sm:w-10 sm:h-10 bg-blue-900 rounded-xl sm:rounded-2xl flex items-center justify-center text-white font-bold text-xs sm:text-sm shadow-lg">
+                                        class="w-9 h-9 sm:w-10 sm:h-10 bg-primary-600 rounded-xl sm:rounded-2xl flex items-center justify-center text-white font-bold text-xs sm:text-sm shadow-lg">
                                         {{ mb_strtoupper(mb_substr($reinscription->eleve->prenom ?? '?', 0, 1)) }}{{ mb_strtoupper(mb_substr($reinscription->eleve->nom ?? '?', 0, 1)) }}
                                     </div>
                                     <div
@@ -572,7 +572,7 @@
                                 @endif
                             </p>
                             <a href="{{ route('admin.inscriptions.create', ['is_new_eleve' => 0]) }}"
-                                class="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 bg-blue-900 text-white font-medium rounded-lg sm:rounded-xl text-xs sm:text-sm transition-all duration-300 hover:shadow-xl">
+                                class="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 bg-primary-600 text-white font-medium rounded-full text-xs sm:text-sm transition-all duration-300 hover:shadow-xl hover:bg-primary-700">
                                 <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                                 </svg>

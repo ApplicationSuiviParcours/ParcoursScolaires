@@ -3,7 +3,7 @@
 @section('title', 'Détails du parent')
 
 @section('header')
-    <div class="relative overflow-hidden bg-blue-900 py-8 md:py-12">
+    <div class="relative overflow-hidden bg-primary-600 py-8 md:py-12">
         <!-- Éléments décoratifs animés -->
         <div class="absolute inset-0 opacity-10">
             <div
@@ -395,7 +395,7 @@
                                 class="group relative bg-gray-50 rounded-2xl p-4 md:p-6 hover:shadow-xl transition-all duration-300">
                                 <div class="flex items-start">
                                     <div
-                                        class="w-12 h-12 md:w-16 md:h-16 bg-blue-900 rounded-xl flex items-center justify-center text-white font-bold text-xl md:text-2xl shadow-lg group-hover:scale-110 transition-transform duration-300 flex-shrink-0">
+                                        class="w-12 h-12 md:w-16 md:h-16 bg-primary-600 rounded-xl flex items-center justify-center text-white font-bold text-xl md:text-2xl shadow-lg group-hover:scale-110 transition-transform duration-300 flex-shrink-0">
                                         {{ mb_strtoupper(mb_substr($eleve->prenom, 0, 1)) }}{{ mb_strtoupper(mb_substr($eleve->nom, 0, 1)) }}
                                     </div>
                                     <div class="ml-3 md:ml-4 flex-1 min-w-0">

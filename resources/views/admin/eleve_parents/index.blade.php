@@ -183,7 +183,7 @@
                                         $badgeConfig = [
                                             'Père' => ['bg-blue-600', 'fa-mars'],
                                             'Mère' => ['bg-pink-600', 'fa-venus'],
-                                            'Tuteur' => ['bg-blue-900', 'fa-user-tie'],
+                                            'Tuteur' => ['bg-primary-600', 'fa-user-tie'],
                                             'Grand-parent' => ['bg-amber-600', 'fa-users'],
                                             'Autre' => ['bg-gray-600', 'fa-heart']
                                         ];

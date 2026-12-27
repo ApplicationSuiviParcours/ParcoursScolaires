@@ -6,7 +6,7 @@
 @section('header')
         <div class="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div class="relative">
-                <h1 class="text-2xl font-bold bg-blue-900 bg-clip-text text-transparent">
+                <h1 class="text-2xl font-bold bg-primary-600 bg-clip-text text-transparent">
                     Liste des enseignants
                 </h1>
                 <p class="text-sm text-gray-500 mt-1 flex items-center gap-2">
@@ -251,7 +251,7 @@
                                                 <img src="{{ Storage::url($enseignant->photo) }}" alt="{{ $enseignant->prenom }}" 
                                                      class="h-12 w-12 rounded-xl object-cover border-2 border-white shadow-lg group-hover:border-blue-200 transition-all duration-300">
                                             @else
-                                                <div class="h-12 w-12 rounded-xl bg-blue-900 flex items-center justify-center text-white font-bold text-lg shadow-lg group-hover:scale-105 transition-transform duration-300">
+                                                <div class="h-12 w-12 rounded-xl bg-primary-600 flex items-center justify-center text-white font-bold text-lg shadow-lg group-hover:scale-105 transition-transform duration-300">
                                                     {{ mb_strtoupper(mb_substr($enseignant->prenom, 0, 1)) }}{{ mb_strtoupper(mb_substr($enseignant->nom, 0, 1)) }}
                                                 </div>
                                             @endif
@@ -440,7 +440,7 @@
     }
     
     .page-item.active .page-link {
-        @apply bg-blue-900 text-white border-transparent hover:from-blue-700 hover:to-indigo-700 hover:text-white;
+        @apply bg-primary-600 text-white border-transparent hover:from-blue-700 hover:to-indigo-700 hover:text-white;
     }
     
     .page-item.disabled .page-link {

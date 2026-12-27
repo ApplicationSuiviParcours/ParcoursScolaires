@@ -3,7 +3,7 @@
 @section('title', 'Détails du bulletin')
 
 @section('header')
-<div class="relative overflow-hidden bg-blue-900 py-8 md:py-12">
+<div class="relative overflow-hidden bg-primary-600 py-8 md:py-12">
     <!-- Éléments décoratifs animés -->
     <div class="absolute inset-0 opacity-10">
         <div class="absolute -top-24 -right-24 w-96 h-96 bg-white rounded-full mix-blend-overlay filter blur-3xl animate-pulse"></div>
@@ -107,7 +107,7 @@
             </div>
             <div class="p-4 md:p-6">
                 <div class="flex flex-col sm:flex-row items-center text-center sm:text-left">
-                    <div class="flex-shrink-0 h-14 w-14 md:h-16 md:w-16 bg-blue-900 rounded-xl md:rounded-2xl flex items-center justify-center text-white font-bold text-xl md:text-2xl shadow-lg mb-3 sm:mb-0 sm:mr-4">
+                    <div class="flex-shrink-0 h-14 w-14 md:h-16 md:w-16 bg-primary-600 rounded-xl md:rounded-2xl flex items-center justify-center text-white font-bold text-xl md:text-2xl shadow-lg mb-3 sm:mb-0 sm:mr-4">
                         {{ mb_strtoupper(mb_substr($bulletin->eleve->prenom, 0, 1)) }}{{ mb_strtoupper(mb_substr($bulletin->eleve->nom, 0, 1)) }}
                     </div>
                     <div>

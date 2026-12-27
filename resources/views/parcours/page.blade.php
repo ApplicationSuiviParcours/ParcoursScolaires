@@ -30,7 +30,7 @@
                 Livret de parcours (PDF)
             </a>
             @if($admin)
-                <a href="{{ route('admin.eleves.show', $eleve) }}" class="inline-flex items-center px-3 py-2 bg-gray-600 rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-gray-700">
+                <a href="{{ route('admin.eleves.show', $eleve) }}" class="inline-flex items-center px-3 py-2 rounded-full font-semibold text-xs uppercase tracking-widest border border-gray-300 bg-white text-gray-700 shadow-sm hover:bg-gray-50 dark:border-white/15 dark:bg-white/5 dark:text-gray-200 dark:hover:bg-white/10">
                     Retour au profil
                 </a>
             @endif
@@ -151,7 +151,7 @@
 
                     <div class="mt-3 flex flex-wrap gap-2">
                         @if($admin && $e['interne'])
-                            <a href="{{ route('admin.bulletins.index', ['eleve_id' => $eleve->id, 'annee_scolaire_id' => $e['annee_id']]) }}" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-blue-900 text-white hover:bg-blue-800">Bulletins</a>
+                            <a href="{{ route('admin.bulletins.index', ['eleve_id' => $eleve->id, 'annee_scolaire_id' => $e['annee_id']]) }}" class="px-3 py-1.5 text-xs font-semibold rounded-full bg-primary-600 text-white hover:bg-primary-700">Bulletins</a>
                             <a href="{{ route('admin.decisions.index', ['classe_id' => $e['classe_id'], 'annee_scolaire_id' => $e['annee_id']]) }}" class="px-3 py-1.5 text-xs font-semibold rounded-lg border hover:bg-gray-50">Décision</a>
                         @endif
                         @if($e['certificat'] && $admin)

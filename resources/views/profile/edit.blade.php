@@ -12,7 +12,7 @@
                 <div class="w-full border-t border-gray-200"></div>
             </div>
             <div class="relative flex justify-center">
-                <span class="px-4 bg-transparent backdrop-blur-sm text-2xl font-black text-transparent bg-clip-text bg-blue-900">
+                <span class="px-4 bg-transparent backdrop-blur-sm text-2xl font-black text-transparent bg-clip-text bg-primary-600">
                     Paramètres de profil
                 </span>
             </div>

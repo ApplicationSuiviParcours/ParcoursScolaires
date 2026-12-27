@@ -22,7 +22,7 @@
             <!-- Carte principale -->
             <div class="bg-white rounded-xl sm:rounded-2xl shadow-lg border border-gray-100 overflow-hidden hover:shadow-xl transition-shadow duration-300">
                 <!-- En-tête avec photo et informations principales - Responsive -->
-                <div class="px-4 sm:px-5 md:px-6 py-4 sm:py-5 md:py-6 bg-blue-900 text-white">
+                <div class="px-4 sm:px-5 md:px-6 py-4 sm:py-5 md:py-6 border-b border-gray-100 bg-white dark:border-primary-100 dark:bg-gray-900">
                     <div class="flex flex-col md:flex-row items-start md:items-center gap-4 sm:gap-5 md:gap-6">
                         <!-- Photo de profil avec options -->
                         <div class="relative group flex-shrink-0">
@@ -30,7 +30,7 @@
                                 @if($user->photo)
                                     <img src="{{ $user->photo_url }}" alt="{{ $user->name }}" class="h-full w-full object-cover">
                                 @else
-                                    <div class="h-full w-full bg-blue-900 flex items-center justify-center text-white font-bold text-2xl sm:text-3xl md:text-4xl">
+                                    <div class="h-full w-full bg-primary-50 flex items-center justify-center text-primary-700 font-bold text-2xl sm:text-3xl md:text-4xl">
                                         {{ $user->initials }}
                                     </div>
                                 @endif
@@ -90,7 +90,7 @@
                                     </span>
                                 @endif
                                 @if($user->created_at->isToday())
-                                    <span class="text-[10px] sm:text-xs bg-green-400 text-white px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-full animate-pulse">
+                                    <span class="text-[10px] sm:text-xs bg-green-400 text-gray-900 px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-full animate-pulse">
                                         Nouveau aujourd'hui
                                     </span>
                                 @endif
@@ -102,7 +102,7 @@
                                 </svg>
                                 <span class="truncate">{{ $user->email }}</span>
                                 @if($user->email_verified_at)
-                                    <span class="text-[9px] sm:text-xs bg-green-500 text-white px-1.5 py-0.5 rounded-full flex items-center gap-1">
+                                    <span class="text-[9px] sm:text-xs bg-green-500 text-gray-900 px-1.5 py-0.5 rounded-full flex items-center gap-1">
                                         <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
                                         </svg>
@@ -121,7 +121,7 @@
                             <!-- Badges des rôles -->
                             <div class="flex flex-wrap gap-1.5 sm:gap-2 mt-2 sm:mt-3">
                                 @foreach($user->roles as $role)
-                                    <span class="inline-flex items-center gap-0.5 sm:gap-1 px-2 sm:px-3 py-0.5 sm:py-1 bg-white/20 backdrop-blur-sm rounded-full text-[10px] sm:text-xs font-medium
+                                    <span class="inline-flex items-center gap-0.5 sm:gap-1 px-2 sm:px-3 py-0.5 sm:py-1 bg-primary-50 text-primary-700 dark:bg-primary-500/15 dark:text-primary-300 backdrop-blur-sm rounded-full text-[10px] sm:text-xs font-medium
                                         {{ $role->name == 'administrateur' ? 'ring-1 sm:ring-2 ring-purple-300' : '' }}">
                                         <svg class="w-2.5 h-2.5 sm:w-3 sm:h-3" fill="currentColor" viewBox="0 0 20 20">
                                             <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"></path>

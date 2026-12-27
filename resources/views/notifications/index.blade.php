@@ -3,7 +3,7 @@
 @section('title', 'Mes notifications')
 
 @section('header')
-<div class="relative overflow-hidden bg-blue-900 py-8 md:py-12">
+<div class="relative overflow-hidden bg-primary-600 py-8 md:py-12">
     <div class="absolute inset-0 opacity-10">
         <div class="absolute -top-24 -right-24 w-96 h-96 bg-white rounded-full mix-blend-overlay filter blur-3xl animate-pulse"></div>
         <div class="absolute -bottom-24 -left-24 w-96 h-96 bg-purple-300 rounded-full mix-blend-overlay filter blur-3xl animate-pulse delay-1000"></div>

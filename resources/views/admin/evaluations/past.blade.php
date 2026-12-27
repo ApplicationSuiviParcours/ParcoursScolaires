@@ -36,7 +36,7 @@
                     @endphp
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between p-4 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors gap-4">
                         <div class="flex items-center gap-4">
-                            <div class="w-14 h-14 bg-blue-900 rounded-xl flex flex-col items-center justify-center text-white text-center shrink-0">
+                            <div class="w-14 h-14 bg-primary-600 rounded-xl flex flex-col items-center justify-center text-white text-center shrink-0">
                                 <span class="text-xl font-bold leading-none">{{ $date->format('d') }}</span>
                                 <span class="text-xs">{{ $date->translatedFormat('M') }}</span>
                             </div>
@@ -59,7 +59,7 @@
                             </div>
                         </div>
                         <a href="{{ route('admin.evaluations.show', $evaluation) }}"
-                            class="px-4 py-2 bg-gray-600 text-white rounded-xl hover:bg-gray-700 transition-colors text-sm shrink-0">
+                            class="px-4 py-2 rounded-full transition-colors text-sm shrink-0 border border-gray-300 bg-white text-gray-700 shadow-sm hover:bg-gray-50 dark:border-white/15 dark:bg-white/5 dark:text-gray-200 dark:hover:bg-white/10">
                             Voir →
                         </a>
                     </div>

@@ -9,7 +9,7 @@
         <div class="px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-gray-200">
             <h2 class="text-base font-bold text-gray-900">Tarifs {{ $annee->nom }}</h2>
             @if($types->where('actif', true)->isNotEmpty())
-                <a href="{{ route('finances.tarifs.create', ['annee' => $annee->id]) }}" class="px-4 py-2 text-center bg-blue-900 text-white text-sm font-semibold rounded-lg hover:bg-blue-800">+ Nouveau tarif</a>
+                <a href="{{ route('finances.tarifs.create', ['annee' => $annee->id]) }}" class="px-4 py-2 text-center bg-primary-600 text-white text-sm font-semibold rounded-full hover:bg-primary-700">+ Nouveau tarif</a>
             @endif
         </div>
         <div class="overflow-x-auto">
@@ -47,7 +47,7 @@
                     <div><label for="obl-{{ $i }}" class="block mb-1 text-xs font-semibold text-gray-700">Application</label><select id="obl-{{ $i }}" name="obligatoire" class="{{ $champ }}"><option value="1" @selected($t?->obligatoire ?? true)>Tous les élèves inscrits</option><option value="0" @selected($t && !$t->obligatoire)>Au choix, élève par élève</option></select></div>
                     <div class="flex gap-2 items-center">
                         @if($t)<input type="hidden" name="actif" value="0"><label class="flex items-center gap-1 text-sm text-gray-700"><input type="checkbox" name="actif" value="1" @checked($t->actif) class="rounded border-gray-300"> Actif</label>@endif
-                        <button class="ml-auto px-4 py-2 text-sm font-semibold rounded-lg {{ $t ? 'border border-gray-300 text-gray-700 hover:bg-gray-50' : 'bg-blue-900 text-white hover:bg-blue-800' }}">{{ $t ? 'Enregistrer' : 'Ajouter' }}</button>
+                        <button class="ml-auto px-4 py-2 text-sm font-semibold rounded-lg {{ $t ? 'border border-gray-300 text-gray-700 hover:bg-gray-50' : 'bg-primary-600 text-white hover:bg-blue-800' }}">{{ $t ? 'Enregistrer' : 'Ajouter' }}</button>
                     </div>
                 </form>
             @endforeach

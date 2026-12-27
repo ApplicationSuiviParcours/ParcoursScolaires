@@ -282,7 +282,7 @@
                                 <!-- Nom élève sticky -->
                                 <td class="px-3 md:px-4 py-2 md:py-3 whitespace-nowrap sticky left-0 bg-white group-hover:bg-gray-50 z-10">
                                     <div class="flex items-center">
-                                        <div class="flex-shrink-0 h-7 w-7 md:h-8 md:w-8 bg-blue-900 rounded-md md:rounded-lg flex items-center justify-center text-white font-bold text-[10px] md:text-xs shadow">
+                                        <div class="flex-shrink-0 h-7 w-7 md:h-8 md:w-8 bg-primary-600 rounded-md md:rounded-lg flex items-center justify-center text-white font-bold text-[10px] md:text-xs shadow">
                                             {{ mb_strtoupper(mb_substr($eleve->prenom, 0, 1)) }}{{ mb_strtoupper(mb_substr($eleve->nom, 0, 1)) }}
                                         </div>
                                         <div class="ml-2 truncate">

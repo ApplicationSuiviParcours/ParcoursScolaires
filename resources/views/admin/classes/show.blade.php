@@ -37,23 +37,22 @@
         <!-- En-tête avec infos classe -->
         <div class="bg-white rounded-xl md:rounded-2xl shadow-xl mb-6 md:mb-8 overflow-hidden border border-gray-100">
             <!-- Bannière dégradée -->
-            <div class="relative bg-blue-900 px-4 md:px-8 py-4 md:py-6">
+            <div class="relative px-4 md:px-8 py-4 md:py-6 border-b border-gray-100 bg-white dark:border-primary-100 dark:bg-gray-900">
                 <!-- Éléments décoratifs -->
-                <div class="absolute inset-0 bg-gradient-to-r from-white/10 to-transparent"></div>
-                <div class="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -translate-y-32 translate-x-32"></div>
+                <div class="absolute top-0 right-0 w-64 h-64 bg-primary-50 text-primary-700 dark:bg-primary-500/15 dark:text-primary-300 rounded-full -translate-y-32 translate-x-32"></div>
 
                 <div class="relative flex flex-col gap-4">
                     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                         <div class="flex items-center space-x-3 md:space-x-4">
-                            <div class="bg-white/20 p-2 md:p-3 rounded-lg md:rounded-xl backdrop-blur-sm flex-shrink-0">
-                                <svg class="w-6 h-6 md:w-8 md:h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <div class="bg-primary-50 text-primary-700 dark:bg-primary-500/15 dark:text-primary-300 p-2 md:p-3 rounded-lg md:rounded-xl backdrop-blur-sm flex-shrink-0">
+                                <svg class="w-6 h-6 md:w-8 md:h-8 text-gray-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
                                 </svg>
                             </div>
                             <div class="min-w-0">
                                 <div class="flex flex-wrap items-center gap-2 mb-1">
-                                    <h3 class="text-xl md:text-3xl font-bold text-white truncate">{{ $classe->nom_complet }}</h3>
-                                    <span class="px-2 py-0.5 bg-white/20 backdrop-blur-sm rounded-full text-white text-[10px] md:text-xs font-semibold">
+                                    <h3 class="text-xl md:text-3xl font-bold text-gray-900 truncate">{{ $classe->nom_complet }}</h3>
+                                    <span class="px-2 py-0.5 bg-primary-50 text-primary-700 dark:bg-primary-500/15 dark:text-primary-300 backdrop-blur-sm rounded-full text-gray-900 text-[10px] md:text-xs font-semibold">
                                         ID: {{ $classe->id }}
                                     </span>
                                 </div>
@@ -62,7 +61,7 @@
                                         <svg class="w-3 h-3 md:w-4 md:h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
                                         </svg>
-                                        <span class="font-semibold ml-1 text-white">{{ $classe->niveau }}</span>
+                                        <span class="font-semibold ml-1 text-gray-900">{{ $classe->niveau }}</span>
                                     </span>
 
                                     @if($classe->serie)
@@ -70,7 +69,7 @@
                                             <svg class="w-3 h-3 md:w-4 md:h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l5 5a2 2 0 01.586 1.414V19a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2z"></path>
                                             </svg>
-                                            Série: <span class="font-semibold ml-1 text-white">{{ $classe->serie }}</span>
+                                            Série: <span class="font-semibold ml-1 text-gray-900">{{ $classe->serie }}</span>
                                         </span>
                                     @endif
 
@@ -90,7 +89,7 @@
                     <!-- Boutons d'action -->
                     <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 md:gap-3">
                         <a href="{{ route('admin.classes.pdf', $classe) }}"
-                           class="w-full sm:w-auto inline-flex items-center justify-center px-4 py-2 md:py-2.5 bg-primary-600 hover:bg-primary-700 text-white rounded-full transition-all text-xs font-medium shadow-sm group">
+                           class="w-full sm:w-auto inline-flex items-center justify-center px-4 py-2 md:py-2.5 bg-primary-600 hover:bg-primary-700 text-gray-900 rounded-full transition-all text-xs font-medium shadow-sm group">
                             <svg class="w-4 h-4 md:w-5 md:h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3M3 17V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"></path>
                             </svg>
@@ -98,7 +97,7 @@
                         </a>
 
                         <a href="{{ route('admin.classes.edit', $classe) }}"
-                           class="w-full sm:w-auto md:py-2.5 md:rounded-xl group inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
+                           class="w-full sm:w-auto md:py-2.5 md:rounded-xl group inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-gray-900 shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                             <svg class="w-4 h-4 md:w-5 md:h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
                             </svg>
@@ -106,7 +105,7 @@
                         </a>
 
                         <a href="{{ route('admin.classes.index') }}"
-                           class="w-full sm:w-auto inline-flex items-center justify-center px-4 py-2 md:py-2.5 bg-gray-600 hover:bg-gray-700 text-white rounded-lg md:rounded-xl transition-all text-xs font-medium shadow-sm group">
+                           class="w-full sm:w-auto inline-flex items-center justify-center px-4 py-2 md:py-2.5 bg-gray-600 hover:bg-gray-700 text-gray-900 rounded-lg md:rounded-xl transition-all text-xs font-medium shadow-sm group">
                             <svg class="w-4 h-4 md:w-5 md:h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
                             </svg>
@@ -153,7 +152,7 @@
                     <div class="flex items-center gap-2 md:gap-3">
                         @if(Route::has('admin.inscriptions.create'))
                         <a href="{{ route('admin.inscriptions.create', ['classe_id' => $classe->id]) }}"
-                           class="w-full sm:w-auto inline-flex items-center justify-center px-3 md:px-4 py-2 bg-blue-900 text-white rounded-lg md:rounded-xl text-xs font-medium shadow-sm group">
+                           class="w-full sm:w-auto inline-flex items-center justify-center px-3 md:px-4 py-2 bg-primary-600 text-white rounded-full text-xs font-medium shadow-sm group hover:bg-primary-700">
                             <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
                             </svg>
@@ -302,7 +301,7 @@
                                         <p class="text-gray-500 text-xs md:text-sm mb-4 md:mb-6">Cette classe est vide</p>
                                         @if(Route::has('admin.inscriptions.create'))
                                         <a href="{{ route('admin.inscriptions.create', ['classe_id' => $classe->id]) }}"
-                                           class="px-4 md:px-6 py-2 md:py-3 bg-blue-900 text-white text-xs md:text-sm font-medium rounded-lg md:rounded-xl shadow">
+                                           class="px-4 md:px-6 py-2 md:py-3 bg-primary-600 text-white text-xs md:text-sm font-medium rounded-full shadow-sm hover:bg-primary-700">
                                             Inscrire un élève
                                         </a>
                                         @endif

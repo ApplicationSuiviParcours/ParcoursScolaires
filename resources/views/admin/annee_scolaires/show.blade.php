@@ -112,7 +112,7 @@
                 </div>
                 <div class="p-4 sm:p-6">
                     <div class="flex items-center mb-4 sm:mb-6">
-                        <div class="w-12 h-12 sm:w-16 sm:h-16 bg-blue-900 rounded-xl sm:rounded-2xl flex items-center justify-center text-white font-bold text-xl sm:text-2xl shadow-lg">
+                        <div class="w-12 h-12 sm:w-16 sm:h-16 bg-primary-600 rounded-xl sm:rounded-2xl flex items-center justify-center text-white font-bold text-xl sm:text-2xl shadow-lg">
                             {{ mb_substr($anneeScolaire->nom, 0, 2) }}
                         </div>
                         <div class="ml-3 sm:ml-4">
@@ -252,7 +252,7 @@
                     </div>
 
                     <div class="w-full bg-gray-200 rounded-full h-3 sm:h-4 mb-3 sm:mb-4">
-                        <div class="bg-blue-900 h-3 sm:h-4 rounded-full transition-all duration-500" 
+                        <div class="bg-primary-600 h-3 sm:h-4 rounded-full transition-all duration-500" 
                              style="width: {{ $pourcentage }}%"></div>
                     </div>
 

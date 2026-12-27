@@ -1,7 +1,7 @@
 <x-guest-layout>
     <!-- Header Ultra Compact -->
     <div class="mb-3 text-center">
-        <div class="inline-flex items-center justify-center w-10 h-10 mb-1 rounded-full shadow bg-blue-900">
+        <div class="inline-flex items-center justify-center w-10 h-10 mb-1 rounded-full shadow bg-primary-600">
             <svg class="w-5 h-5 text-yellow-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path>
             </svg>
@@ -133,7 +133,7 @@
 
         <!-- Submit Button -->
         <button type="submit"
-                class="flex items-center justify-center w-full px-3 py-2 text-sm font-semibold text-white transition-all border border-transparent rounded-lg shadow-sm bg-blue-900 hover:from-green-700 hover:to-emerald-600 focus:outline-none">
+                class="flex items-center justify-center w-full px-3 py-2 text-sm font-semibold text-white transition-all border border-transparent rounded-full shadow-sm bg-primary-600 focus:outline-none hover:bg-primary-700">
             <svg class="w-4 h-4 mr-1.5 -ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path>
             </svg>

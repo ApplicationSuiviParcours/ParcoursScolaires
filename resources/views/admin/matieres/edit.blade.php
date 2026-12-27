@@ -3,7 +3,7 @@
 @section('title', 'Modifier la matière')
 
 @section('header')
-<div class="relative overflow-hidden bg-blue-900 py-8 md:py-12">
+<div class="relative overflow-hidden bg-primary-600 py-8 md:py-12">
     <!-- Éléments décoratifs animés -->
     <div class="absolute inset-0 opacity-10">
         <div class="absolute -top-24 -right-24 w-96 h-96 bg-white rounded-full mix-blend-overlay filter blur-3xl animate-pulse"></div>
@@ -122,7 +122,7 @@
                 <!-- Aperçu rapide -->
                 <div class="mb-6 md:mb-8 p-4 bg-amber-50 rounded-xl md:rounded-2xl border border-amber-200">
                     <div class="flex flex-col sm:flex-row items-center text-center sm:text-left">
-                        <div class="w-14 h-14 md:w-16 md:h-16 bg-blue-900 rounded-xl flex items-center justify-center text-white font-bold text-xl md:text-2xl mb-3 sm:mb-0 sm:mr-4 flex-shrink-0" id="previewInitiales">
+                        <div class="w-14 h-14 md:w-16 md:h-16 bg-primary-600 rounded-xl flex items-center justify-center text-white font-bold text-xl md:text-2xl mb-3 sm:mb-0 sm:mr-4 flex-shrink-0" id="previewInitiales">
                             {{ mb_substr($matiere->nom, 0, 2) }}
                         </div>
                         <div>

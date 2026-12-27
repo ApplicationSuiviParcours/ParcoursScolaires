@@ -544,7 +544,7 @@
                             <div class="flex items-center justify-between space-x-4 mb-4">
                                 <h3 class="text-sm font-semibold text-green-800">Nouvel Parent</h3>
                                 <a href="{{ route('admin.parents.create', ['return_to' => 'inscriptions_create']) }}"
-                                    class="px-3 py-2 bg-green-600 text-white rounded-lg text-xs font-medium hover:bg-green-700 transition-colors">
+                                    class="px-3 py-2 bg-primary-600 text-white rounded-full text-xs font-medium hover:bg-primary-700 transition-colors">
                                     Créer
                                 </a>
                             </div>

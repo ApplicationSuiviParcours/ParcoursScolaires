@@ -61,7 +61,7 @@
                         <span>Modifier</span>
                     </a>
                     <a href="{{ route('admin.eleve-parents.index') }}" 
-                       class="flex-1 text-center px-4 py-2.5 bg-gray-600 text-white text-xs md:text-sm font-medium rounded-lg md:rounded-xl hover:bg-gray-700 transition-all duration-300 transform hover:scale-105 hover:shadow-lg active:scale-95 flex items-center justify-center gap-2">
+                       class="flex-1 text-center px-4 py-2.5 text-xs md:text-sm font-medium rounded-full transition-all duration-300 transform hover:scale-105 active:scale-95 flex items-center justify-center gap-2 border border-gray-300 bg-white text-gray-700 shadow-sm hover:bg-gray-50 dark:border-white/15 dark:bg-white/5 dark:text-gray-200 dark:hover:bg-white/10">
                         <i class="fas fa-arrow-left transition-transform duration-300 group-hover:-translate-x-1"></i>
                         <span>Retour</span>
                     </a>
@@ -81,7 +81,7 @@
                                 $lienInfo = [
                                     'Père' => ['bg-blue-600', 'fa-mars', 'text-blue-900', 'bg-blue-100'],
                                     'Mère' => ['bg-pink-600', 'fa-venus', 'text-pink-600', 'bg-pink-100'],
-                                    'Tuteur' => ['bg-blue-900', 'fa-user-tie', 'text-yellow-600', 'bg-blue-100'],
+                                    'Tuteur' => ['bg-primary-600', 'fa-user-tie', 'text-yellow-600', 'bg-blue-100'],
                                     'Grand-parent' => ['bg-amber-600', 'fa-users', 'text-amber-600', 'bg-amber-100'],
                                     'Autre' => ['bg-gray-600', 'fa-heart', 'text-gray-600', 'bg-gray-100']
                                 ];
@@ -262,7 +262,7 @@
                         </a>
                         @if($eleveParent->parentEleve->telephone)
                         <a href="tel:{{ $eleveParent->parentEleve->telephone }}" 
-                           class="flex-1 inline-flex items-center justify-center px-4 py-2.5 bg-green-600 text-white text-xs font-medium rounded-lg hover:bg-green-700 transition-all duration-300 transform hover:scale-105 hover:shadow-lg active:scale-95">
+                           class="flex-1 inline-flex items-center justify-center px-4 py-2.5 bg-primary-600 text-white text-xs font-medium rounded-full hover:bg-primary-700 transition-all duration-300 transform hover:scale-105 hover:shadow-lg active:scale-95">
                             <i class="fas fa-phone mr-2"></i>
                             Appeler
                         </a>
@@ -283,13 +283,13 @@
             <div class="p-4 md:p-6">
                 <div class="relative">
                     <!-- Ligne -->
-                    <div class="absolute left-4 md:left-8 top-0 bottom-0 w-0.5 bg-blue-900 rounded-full"></div>
+                    <div class="absolute left-4 md:left-8 top-0 bottom-0 w-0.5 bg-primary-600 rounded-full"></div>
                     
                     <div class="relative pl-10 md:pl-20 space-y-6 md:space-y-8">
                         <!-- Création -->
                         <div class="relative group">
                             <div class="absolute left-0 w-8 md:w-16 flex items-center justify-center -ml-5 md:-ml-10 transition-transform duration-300 group-hover:scale-125">
-                                <div class="w-3 h-3 md:w-4 md:h-4 bg-blue-900 rounded-full ring-4 ring-white shadow"></div>
+                                <div class="w-3 h-3 md:w-4 md:h-4 bg-primary-600 rounded-full ring-4 ring-white shadow"></div>
                             </div>
                             <div class="bg-blue-50 rounded-lg p-3 md:p-4 border border-indigo-100 transition-all duration-300 group-hover:shadow-md group-hover:border-indigo-200">
                                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-1">

@@ -182,7 +182,7 @@
             <!-- Boutons d'action -->
             <div class="flex justify-end px-6 py-4 space-x-3 border-t border-gray-100 bg-gray-50">
                 <a href="{{ route('enseignant.absences.index') }}" 
-                   class="px-4 py-2 text-white transition-colors bg-gray-500 rounded-lg hover:bg-gray-600">
+                   class="px-4 py-2 transition-colors rounded-full border border-gray-300 bg-white text-gray-700 shadow-sm hover:bg-gray-50 dark:border-white/15 dark:bg-white/5 dark:text-gray-200 dark:hover:bg-white/10">
                     Retour à la liste
                 </a>
                 @if(!$absence->justifiee)

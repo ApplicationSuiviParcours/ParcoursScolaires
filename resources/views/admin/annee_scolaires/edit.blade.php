@@ -3,7 +3,7 @@
 @section('title', 'Modifier l\'année scolaire')
 
 @section('header')
-<div class="relative overflow-hidden bg-blue-900 py-8 md:py-12">
+<div class="relative overflow-hidden bg-primary-600 py-8 md:py-12">
     <!-- Éléments décoratifs animés -->
     <div class="absolute inset-0 opacity-10">
         <div class="absolute -top-24 -right-24 w-96 h-96 bg-white rounded-full mix-blend-overlay filter blur-3xl animate-pulse"></div>
@@ -113,7 +113,7 @@
                 <!-- Aperçu rapide -->
                 <div class="mb-6 sm:mb-8 p-3 sm:p-4 bg-amber-50 rounded-xl sm:rounded-2xl border border-amber-200">
                     <div class="flex flex-col sm:flex-row items-center">
-                        <div class="w-12 h-12 sm:w-16 sm:h-16 bg-blue-900 rounded-xl sm:rounded-2xl flex items-center justify-center text-white font-bold text-xl sm:text-2xl mb-3 sm:mb-0 sm:mr-4">
+                        <div class="w-12 h-12 sm:w-16 sm:h-16 bg-primary-600 rounded-xl sm:rounded-2xl flex items-center justify-center text-white font-bold text-xl sm:text-2xl mb-3 sm:mb-0 sm:mr-4">
                             {{ mb_substr($anneeScolaire->nom, 0, 2) }}
                         </div>
                         <div class="text-center sm:text-left">

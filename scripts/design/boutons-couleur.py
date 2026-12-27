@@ -1,7 +1,8 @@
 """Boutons pleins verts / rouges / gris foncés -> style principal de l'école (pilule).
 Le rouge reste pour les actions qui suppriment. Les classes calculées ({{ … ? … }}) ne sont pas touchées."""
 import re, sys, pathlib
-TAG = re.compile(r'<(a|button)\b([^>]*?)class="([^"]*)"([^>]*)>(.*?)</\1>', re.S)
+ATTR = r'(?:[^>{]|\{\{.*?\}\}|\{(?!\{))*?'
+TAG = re.compile(r'<(a|button)\b(' + ATTR + r')class="([^"]*)"(' + ATTR + r')>(.*?)</\1>', re.S)
 PLEIN = re.compile(r'\bbg-(green|emerald|red|gray-800|gray-900|indigo|purple|teal|orange)-?(500|600|700|800|900)?\b')
 DETRUIT = re.compile(r'supprim|effac|vider|retir|désactiv|delete|destroy|révoqu|rejet|refus|annulation', re.I)
 total = fichiers = 0

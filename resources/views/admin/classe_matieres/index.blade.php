@@ -178,7 +178,7 @@
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 sm:px-6 py-3">
                     <button type="button" @click="ouvert = !ouvert" :aria-expanded="ouvert.toString()" class="flex items-center gap-3 text-left min-w-0 flex-1">
                         <svg :class="{ 'rotate-90': ouvert }" class="w-4 h-4 text-gray-500 flex-shrink-0 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-                        <span class="w-10 h-10 bg-blue-900 rounded-lg flex items-center justify-center flex-shrink-0 text-white font-bold">{{ mb_substr($classe->nom, 0, 2) }}</span>
+                        <span class="w-10 h-10 bg-primary-600 rounded-lg flex items-center justify-center flex-shrink-0 text-white font-bold">{{ mb_substr($classe->nom, 0, 2) }}</span>
                         <span class="min-w-0">
                             <span class="block text-base font-semibold text-gray-900 truncate">{{ $classe->nom_complet }}</span>
                             <span class="block text-xs text-gray-500">
@@ -211,7 +211,7 @@
                                         <tr class="hover:bg-blue-50/50 transition-colors duration-200">
                                             <td class="px-4 sm:px-6 py-3 sm:py-4">
                                                 <div class="flex items-center">
-                                                    <div class="w-8 h-8 sm:w-10 sm:h-10 bg-blue-900 rounded-lg flex items-center justify-center mr-2 sm:mr-3 text-white font-bold text-xs sm:text-sm shadow">
+                                                    <div class="w-8 h-8 sm:w-10 sm:h-10 bg-primary-600 rounded-lg flex items-center justify-center mr-2 sm:mr-3 text-white font-bold text-xs sm:text-sm shadow">
                                                         {{ mb_substr($assignation->matiere->nom, 0, 2) }}
                                                     </div>
                                                     <span class="text-xs sm:text-sm font-medium text-gray-900">
@@ -257,7 +257,7 @@
                             </div>
                             <p class="text-gray-500 mb-4 text-sm sm:text-base">Aucune matière assignée</p>
                             <a href="{{ route('admin.classe_matieres.manage', ['classe_id' => $classe->id]) }}" 
-                               class="inline-flex items-center px-4 sm:px-6 py-2 sm:py-3 bg-blue-900 text-white text-sm font-semibold rounded-lg sm:rounded-xl">
+                               class="inline-flex items-center px-4 sm:px-6 py-2 sm:py-3 bg-primary-600 text-white text-sm font-semibold rounded-full hover:bg-primary-700">
                                 Ajouter des matières
                             </a>
                         </div>

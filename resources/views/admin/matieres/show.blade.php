@@ -105,7 +105,7 @@
             </div>
             <div class="p-4 md:p-6">
                 <div class="flex flex-col sm:flex-row items-center sm:items-start mb-6 text-center sm:text-left">
-                    <div class="w-16 h-16 md:w-20 md:h-20 bg-blue-900 rounded-2xl flex items-center justify-center text-white font-bold text-2xl md:text-3xl shadow-lg flex-shrink-0 mb-4 sm:mb-0 sm:mr-4">
+                    <div class="w-16 h-16 md:w-20 md:h-20 bg-primary-600 rounded-2xl flex items-center justify-center text-white font-bold text-2xl md:text-3xl shadow-lg flex-shrink-0 mb-4 sm:mb-0 sm:mr-4">
                         {{ mb_substr($matiere->nom, 0, 2) }}
                     </div>
                     <div class="min-w-0">
@@ -219,7 +219,7 @@
                             </span>
                         </div>
                         <div class="w-full bg-gray-200 rounded-full h-2.5 md:h-3">
-                            <div class="bg-blue-900 h-2.5 md:h-3 rounded-full" 
+                            <div class="bg-primary-600 h-2.5 md:h-3 rounded-full" 
                                  style="width: {{ ($stats['moyenne_notes'] / 20) * 100 }}%"></div>
                         </div>
                     </div>
@@ -304,7 +304,7 @@
                             @foreach($classes as $classe)
                                 <div class="bg-gray-50 rounded-xl md:rounded-2xl p-4 md:p-5 hover:shadow-lg transition-all duration-300">
                                     <div class="flex items-center">
-                                        <div class="w-10 h-10 md:w-12 md:h-12 bg-blue-900 rounded-lg md:rounded-xl flex items-center justify-center text-white font-bold text-base md:text-lg flex-shrink-0">
+                                        <div class="w-10 h-10 md:w-12 md:h-12 bg-primary-600 rounded-lg md:rounded-xl flex items-center justify-center text-white font-bold text-base md:text-lg flex-shrink-0">
                                             {{ mb_substr($classe->nom, 0, 2) }}
                                         </div>
                                         <div class="ml-3 md:ml-4 min-w-0">
@@ -327,7 +327,7 @@
                             @foreach($enseignants as $enseignant)
                                 <div class="bg-gray-50 rounded-xl md:rounded-2xl p-4 md:p-5 hover:shadow-lg transition-all duration-300">
                                     <div class="flex items-center">
-                                        <div class="w-10 h-10 md:w-12 md:h-12 bg-blue-900 rounded-lg md:rounded-xl flex items-center justify-center text-white font-bold text-base md:text-lg flex-shrink-0">
+                                        <div class="w-10 h-10 md:w-12 md:h-12 bg-primary-600 rounded-lg md:rounded-xl flex items-center justify-center text-white font-bold text-base md:text-lg flex-shrink-0">
                                             {{ mb_substr($enseignant->prenom, 0, 1) }}{{ mb_substr($enseignant->nom, 0, 1) }}
                                         </div>
                                         <div class="ml-3 md:ml-4 flex-1 min-w-0">
@@ -402,7 +402,7 @@
     <!-- Actions supplémentaires -->
     <div class="flex justify-center md:justify-end">
         <button onclick="window.print()" 
-                class="w-full sm:w-auto px-6 py-3 bg-gray-600 hover:bg-gray-700 text-white font-medium rounded-xl transition-all duration-300 transform hover:scale-105 hover:shadow-xl flex items-center justify-center text-sm">
+                class="w-full sm:w-auto px-6 py-3 font-medium rounded-full transition-all duration-300 transform hover:scale-105 flex items-center justify-center text-sm border border-gray-300 bg-white text-gray-700 shadow-sm hover:bg-gray-50 dark:border-white/15 dark:bg-white/5 dark:text-gray-200 dark:hover:bg-white/10">
             <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
             </svg>

@@ -87,7 +87,7 @@
                 <!-- En-tête du formulaire -->
                 <div class="px-6 py-5 bg-gradient-to-r from-gray-50 to-white border-b border-gray-200">
                     <div class="flex items-center">
-                        <div class="bg-blue-900 p-3 rounded-xl">
+                        <div class="bg-primary-600 p-3 rounded-xl">
                             <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
                             </svg>
@@ -106,7 +106,7 @@
                         <span class="text-xs text-gray-500">Étape 1/3</span>
                     </div>
                     <div class="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
-                        <div class="bg-blue-900 h-2 rounded-full progress-bar" style="width: 33%"></div>
+                        <div class="bg-primary-600 h-2 rounded-full progress-bar" style="width: 33%"></div>
                     </div>
                     <p class="text-xs text-gray-500 mt-2">Informations personnelles</p>
                 </div>

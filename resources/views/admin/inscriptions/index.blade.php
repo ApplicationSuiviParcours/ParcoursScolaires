@@ -180,7 +180,7 @@
                                 <tr class="hover:bg-green-50 transition-colors duration-200 group">
                                     <td class="px-3 sm:px-6 py-3 sm:py-4 whitespace-nowrap">
                                         <div class="flex items-center">
-                                            <div class="flex-shrink-0 h-8 w-8 sm:h-10 sm:w-10 bg-blue-900 rounded-full flex items-center justify-center shadow-md">
+                                            <div class="flex-shrink-0 h-8 w-8 sm:h-10 sm:w-10 bg-primary-600 rounded-full flex items-center justify-center shadow-md">
                                                 <span class="text-white font-semibold text-xs sm:text-sm">
                                                     {{ mb_substr($inscription->eleve->prenom ?? 'N', 0, 1) }}{{ mb_substr($inscription->eleve->nom ?? 'A', 0, 1) }}
                                                 </span>

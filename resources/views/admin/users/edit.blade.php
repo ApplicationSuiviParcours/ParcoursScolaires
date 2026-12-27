@@ -33,7 +33,7 @@
                                 @if($user->photo)
                                     <img src="{{ $user->photo_url }}" alt="{{ $user->name }}" class="h-full w-full object-cover">
                                 @else
-                                    <div class="h-full w-full bg-blue-900 flex items-center justify-center text-gray-900 font-bold text-xl sm:text-2xl">
+                                    <div class="h-full w-full bg-primary-600 flex items-center justify-center text-gray-900 font-bold text-xl sm:text-2xl">
                                         {{ $user->initials }}
                                     </div>
                                 @endif
@@ -107,11 +107,11 @@
                             <div class="flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-5 md:gap-6">
                                 <!-- Aperçu de la photo actuelle -->
                                 <div class="shrink-0">
-                                    <div id="preview" class="h-20 w-20 sm:h-24 sm:w-24 md:h-28 md:w-28 rounded-full bg-blue-900 flex items-center justify-center border-4 border-white shadow-lg overflow-hidden">
+                                    <div id="preview" class="h-20 w-20 sm:h-24 sm:w-24 md:h-28 md:w-28 rounded-full bg-primary-600 flex items-center justify-center border-4 border-white shadow-lg overflow-hidden">
                                         @if($user->photo)
                                             <img src="{{ $user->photo_url }}" class="h-full w-full object-cover" alt="Photo actuelle">
                                         @else
-                                            <div class="h-full w-full bg-blue-900 flex items-center justify-center text-white font-bold text-xl sm:text-2xl md:text-3xl">
+                                            <div class="h-full w-full bg-primary-600 flex items-center justify-center text-white font-bold text-xl sm:text-2xl md:text-3xl">
                                                 {{ $user->initials }}
                                             </div>
                                         @endif

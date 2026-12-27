@@ -5,7 +5,7 @@
 @section('header')
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 space-y-4 sm:space-y-0 animate__animated animate__fadeInDown">
             <div class="flex items-center space-x-3">
-                <div class="p-3 bg-blue-900 rounded-xl shadow-lg flex-shrink-0">
+                <div class="p-3 bg-primary-600 rounded-xl shadow-lg flex-shrink-0">
                     <svg class="w-6 h-6 text-yellow-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
                     </svg>
@@ -217,7 +217,7 @@
                                 <td class="px-6 py-4 whitespace-nowrap">
                                     @if($emploi->enseignant)
                                         <div class="flex items-center">
-                                            <div class="w-8 h-8 bg-blue-900 rounded-full flex items-center justify-center text-white text-xs font-bold mr-2 flex-shrink-0">
+                                            <div class="w-8 h-8 bg-primary-600 rounded-full flex items-center justify-center text-white text-xs font-bold mr-2 flex-shrink-0">
                                                 {{ mb_substr($emploi->enseignant->nom, 0, 1) }}{{ mb_substr($emploi->enseignant->prenom, 0, 1) }}
                                             </div>
                                             <span class="text-sm">{{ $emploi->enseignant->nom }} {{ $emploi->enseignant->prenom }}</span>
@@ -337,7 +337,7 @@
                                 <p class="text-xs text-gray-500 uppercase tracking-wide mb-0.5">Enseignant</p>
                                 @if($emploi->enseignant)
                                     <div class="flex items-center space-x-2">
-                                        <div class="w-6 h-6 flex-shrink-0 bg-blue-900 rounded-full flex items-center justify-center text-white text-xs font-bold">
+                                        <div class="w-6 h-6 flex-shrink-0 bg-primary-600 rounded-full flex items-center justify-center text-white text-xs font-bold">
                                             {{ mb_substr($emploi->enseignant->nom, 0, 1) }}{{ mb_substr($emploi->enseignant->prenom, 0, 1) }}
                                         </div>
                                         <span class="text-gray-900 truncate">{{ $emploi->enseignant->nom }} {{ $emploi->enseignant->prenom }}</span>

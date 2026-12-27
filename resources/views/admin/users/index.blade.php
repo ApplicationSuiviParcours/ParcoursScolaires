@@ -7,7 +7,7 @@
 @section('header')
             <div class="mb-6 sm:mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 animate-fade-in-down">
                 <div>
-                    <h1 class="text-xl sm:text-2xl font-bold bg-blue-900 bg-clip-text text-transparent">
+                    <h1 class="text-xl sm:text-2xl font-bold bg-primary-600 bg-clip-text text-transparent">
                         Liste des utilisateurs
                     </h1>
                     <p class="text-xs sm:text-sm text-gray-500 mt-1 flex items-center gap-1 flex-wrap">
@@ -210,7 +210,7 @@
                                                              loading="lazy">
                                                     </div>
                                                 @else
-                                                    <div class="h-8 w-8 sm:h-9 sm:w-9 md:h-10 md:w-10 lg:h-12 lg:w-12 rounded-full bg-blue-900 flex items-center justify-center text-white font-bold text-sm sm:text-base md:text-lg shadow-lg">
+                                                    <div class="h-8 w-8 sm:h-9 sm:w-9 md:h-10 md:w-10 lg:h-12 lg:w-12 rounded-full bg-primary-600 flex items-center justify-center text-white font-bold text-sm sm:text-base md:text-lg shadow-lg">
                                                         {{ $user->initials }}
                                                     </div>
                                                 @endif

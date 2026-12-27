@@ -74,7 +74,7 @@
                         <tr class="hover:bg-purple-50/30 transition-colors">
                             <td class="px-4 py-3">
                                 <div class="flex items-center gap-2">
-                                    <div class="w-8 h-8 rounded-lg bg-blue-900 flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
+                                    <div class="w-8 h-8 rounded-lg bg-primary-600 flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
                                         {{ mb_strtoupper(mb_substr($notif->user?->name ?? '?', 0, 1)) }}
                                     </div>
                                     <div>

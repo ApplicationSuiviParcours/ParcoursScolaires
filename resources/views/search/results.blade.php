@@ -24,7 +24,7 @@
                     Aucun élément ne correspond à votre recherche "{{ $query }}".
                 </p>
                 <div class="mt-4 sm:mt-6">
-                    <a href="{{ url()->previous() }}" class="inline-flex items-center px-3 sm:px-4 py-1.5 sm:py-2 text-xs font-semibold tracking-widest text-white uppercase bg-blue-900 border border-transparent rounded-md hover:bg-blue-800 transition duration-200">
+                    <a href="{{ url()->previous() }}" class="inline-flex items-center px-3 sm:px-4 py-1.5 sm:py-2 text-xs font-semibold tracking-widest text-white uppercase bg-primary-600 border border-transparent rounded-full transition duration-200 hover:bg-primary-700">
                         Retour
                     </a>
                 </div>

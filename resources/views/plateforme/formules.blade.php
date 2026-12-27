@@ -15,7 +15,7 @@
                     <label class="text-xs font-semibold text-gray-700">Durée (mois)<input name="duree_mois" type="number" min="1" max="60" required value="{{ $f->duree_mois }}" class="mt-1 {{ $champ }}"></label>
                     <label class="text-xs font-semibold text-gray-700">Élèves maximum<input name="max_eleves" type="number" min="1" value="{{ $f->max_eleves }}" placeholder="Sans limite" class="mt-1 {{ $champ }}"></label>
                     <label class="flex items-center gap-2 pb-2.5 text-sm text-gray-800"><input type="hidden" name="actif" value="0"><input type="checkbox" name="actif" value="1" @checked($f->actif) class="rounded border-gray-300"> Proposée</label>
-                    <button class="px-4 py-2.5 text-sm font-semibold rounded-lg {{ $f->exists ? 'border border-blue-900 text-blue-900 hover:bg-blue-50' : 'bg-blue-900 text-white hover:bg-blue-800' }}">{{ $f->exists ? 'Enregistrer' : 'Ajouter' }}</button>
+                    <button class="px-4 py-2.5 text-sm font-semibold rounded-lg {{ $f->exists ? 'border border-blue-900 text-blue-900 hover:bg-blue-50' : 'bg-primary-600 text-white hover:bg-blue-800' }}">{{ $f->exists ? 'Enregistrer' : 'Ajouter' }}</button>
                 </form>
             @endforeach
         </div>
