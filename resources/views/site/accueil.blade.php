@@ -98,42 +98,20 @@
                 <div data-scroll class="flotte relative" style="--vitesse: 70px">
                     <div data-reveal="scale" data-delai="350" class="mx-auto w-[260px] sm:w-[290px]">
                         <div class="flotte-doux">
-                            <div class="rotate-[9deg] rounded-[2.8rem] bg-gray-950 p-2.5 shadow-[0_40px_80px_-30px_rgb(15_23_42/.55)] ring-1 ring-white/10">
-                                <div class="overflow-hidden rounded-[2.3rem] bg-white dark:bg-gray-900">
-                                    <div class="flex items-center justify-between px-6 pt-3 text-[10px] font-semibold text-gray-900 dark:text-white"><span>9:41</span><span class="h-5 w-20 rounded-full bg-gray-950"></span><span>100 %</span></div>
-                                    <div class="mx-3 mt-3 bg-primary-600 p-4 text-white">
-                                        <p class="text-[10px] uppercase tracking-widest text-white/70">{{ __('Bulletin · 1er trimestre') }}</p>
-                                        <p class="mt-2 text-3xl font-semibold">14,25<span class="text-base text-white/70"> / 20</span></p>
-                                        <p class="mt-1 text-xs text-white/80">{{ __('Rang : 3e sur 42') }}</p>
-                                    </div>
-                                    <div data-stagger="90" class="space-y-3 px-4 py-4">
-                                        @foreach ([[__('Mathématiques'), 82], [__('Français'), 68], [__('Anglais'), 74], [__('Physique'), 58], [__('Histoire'), 77]] as [$matiere, $valeur])
-                                            <div data-reveal="fade" data-delai="900">
-                                                <div class="flex justify-between text-[11px] text-gray-600 dark:text-gray-300"><span>{{ $matiere }}</span><span class="font-semibold text-gray-900 dark:text-white">{{ number_format($valeur / 5, 2, ',', '') }}</span></div>
-                                                <div class="mt-1 h-1.5 bg-gray-100 dark:bg-white/10"><div class="remplit h-full bg-primary-500" style="width: {{ $valeur }}%"></div></div>
-                                            </div>
-                                        @endforeach
-                                    </div>
-                                    <div class="flex justify-around border-t border-gray-100 px-4 py-3 text-gray-400 dark:border-white/10">
-                                        @foreach (['notes', 'absences', 'finances', 'parcours'] as $i => $icone)
-                                            <x-site.icone :nom="$icone" class="h-5 w-5 {{ $i === 0 ? 'text-primary-600' : '' }}" />
-                                        @endforeach
-                                    </div>
-                                </div>
-                            </div>
+                            <x-site.telephone class="rotate-[9deg]"><x-site.ecran-eleve /></x-site.telephone>
                         </div>
                     </div>
                 </div>
 
                 @foreach ([
-                    ['finances', __('Paiement reçu'), __('Reçu envoyé à la famille'), '-left-2 top-2 sm:-left-16 lg:-left-20', '50px', 1100],
-                    ['absences', __('Absence justifiée'), __('Par le parent, à 7 h 52'), 'right-0 top-[55%] xl:-right-6', '110px', 1300],
-                    ['cours', __('Nouveau cours'), __('Chapitre 4 publié'), '-bottom-4 left-0 sm:-left-12', '30px', 1500],
-                ] as [$icone, $titre, $texte, $place, $vitesse, $delai])
+                    ['notes', __('Nouvelle note'), __('Mathématiques : 16 / 20'), '#6366F1', '-left-2 top-2 sm:-left-16 lg:-left-20', '50px', 1100],
+                    ['finances', __('Paiement reçu'), __('Reçu de la 2e tranche'), '#059669', 'right-0 top-[55%] xl:-right-6', '110px', 1300],
+                    ['cours', __('Nouveau cours'), __('SVT : la cellule'), '#0EA5E9', '-bottom-4 left-0 sm:-left-12', '30px', 1500],
+                ] as [$icone, $titre, $texte, $couleur, $place, $vitesse, $delai])
                     <div data-scroll class="flotte absolute {{ $place }} z-10" style="--vitesse: {{ $vitesse }}">
-                        <div data-reveal="scale" data-delai="{{ $delai }}" class="flex items-center gap-3 bg-white/95 p-3 pr-5 shadow-xl shadow-gray-900/10 ring-1 ring-gray-900/5 backdrop-blur dark:bg-gray-900/95 dark:ring-white/10">
-                            <span class="flex h-9 w-9 items-center justify-center bg-primary-50 text-primary-700 dark:bg-primary-500/15 dark:text-primary-300"><x-site.icone :nom="$icone" class="h-5 w-5" /></span>
-                            <span><span class="block text-sm font-semibold">{{ $titre }}</span><span class="block text-xs text-gray-500 dark:text-gray-400">{{ $texte }}</span></span>
+                        <div data-reveal="scale" data-delai="{{ $delai }}" class="flex items-center gap-3 rounded-2xl bg-white/95 p-3 pr-5 shadow-xl shadow-gray-900/10 ring-1 ring-gray-900/5 backdrop-blur dark:bg-[#1E293B]/95 dark:ring-white/10">
+                            <span class="flex h-10 w-10 items-center justify-center rounded-full" style="background: {{ $couleur }}1a; color: {{ $couleur }}"><x-site.icone :nom="$icone" class="h-5 w-5" /></span>
+                            <span><span class="flex items-center gap-2 text-sm font-semibold">{{ $titre }}<span class="h-2 w-2 rounded-full bg-[#4F46E5]"></span></span><span class="block text-xs text-gray-500 dark:text-gray-400">{{ $texte }}</span></span>
                         </div>
                     </div>
                 @endforeach
@@ -321,17 +299,7 @@
         <div class="mx-auto grid max-w-7xl items-center gap-16 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
             <div aria-hidden="true" class="relative order-2 mx-auto lg:order-1">
                 <div data-reveal="panneau" class="absolute inset-x-[-2rem] inset-y-12"><span class="block h-full w-full bg-primary-100 dark:bg-primary-500/10"></span></div>
-                <div class="flotte-doux relative w-[250px] rounded-[2.6rem] bg-gray-950 p-2.5 shadow-2xl">
-                    <div class="space-y-3 overflow-hidden rounded-[2.1rem] bg-gray-50 p-4 pt-10 dark:bg-gray-900">
-                        <p class="text-xs font-semibold text-gray-500">{{ __('Notifications') }}</p>
-                        @foreach ([['notes', __('Nouvelle note'), __('Mathématiques : 16 / 20')], ['absences', __('Absence signalée'), __('Lundi, 2e heure')], ['finances', __('Paiement reçu'), __('Tranche 2 réglée')], ['cours', __('Nouveau cours'), __('SVT : la cellule')], ['document', __('Bulletin disponible'), __('1er trimestre')]] as $i => [$icone, $titre, $texte])
-                            <div data-reveal="right" data-delai="{{ 200 + $i * 220 }}" class="flex items-center gap-3 bg-white p-3 shadow-sm dark:bg-gray-800">
-                                <span class="flex h-8 w-8 flex-shrink-0 items-center justify-center bg-primary-600 text-white"><x-site.icone :nom="$icone" class="h-4 w-4" /></span>
-                                <span class="min-w-0"><span class="block truncate text-xs font-semibold">{{ $titre }}</span><span class="block truncate text-[11px] text-gray-500">{{ $texte }}</span></span>
-                            </div>
-                        @endforeach
-                    </div>
-                </div>
+                <div class="flotte-doux relative w-[270px]"><x-site.telephone><x-site.ecran-parent /></x-site.telephone></div>
             </div>
             <div class="order-1 lg:order-2">
                 <p data-reveal class="text-sm font-medium uppercase tracking-[0.2em] text-primary-700 dark:text-primary-300">{{ __('Application mobile') }}</p>
