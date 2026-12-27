@@ -89,7 +89,7 @@
                 </dl>
             </div>
 
-            {{-- Téléphone penché qui flotte, avec des notifications autour (exemple fictif) --}}
+            {{-- Téléphone penché qui flotte : écran de l'élève dans l'application (exemple fictif) --}}
             <div aria-hidden="true" class="relative mx-auto w-full max-w-sm lg:col-span-5 lg:max-w-none">
                 <div class="absolute inset-x-6 inset-y-10 bg-primary-100 dark:bg-primary-500/10 lg:hidden"></div>
                 <div data-scroll class="flotte relative" style="--vitesse: 70px">
@@ -100,18 +100,6 @@
                     </div>
                 </div>
 
-                @foreach ([
-                    ['notes', __('Nouvelle note'), __('Mathématiques : 16 / 20'), '#6366F1', '-left-2 top-2 sm:-left-16 lg:-left-20', '50px', 1100],
-                    ['finances', __('Paiement reçu'), __('Reçu de la 2e tranche'), '#059669', 'right-0 top-[55%] xl:-right-6', '110px', 1300],
-                    ['cours', __('Nouveau cours'), __('SVT : la cellule'), '#0EA5E9', '-bottom-4 left-0 sm:-left-12', '30px', 1500],
-                ] as [$icone, $titre, $texte, $couleur, $place, $vitesse, $delai])
-                    <div data-scroll class="flotte absolute {{ $place }} z-10" style="--vitesse: {{ $vitesse }}">
-                        <div data-reveal="scale" data-delai="{{ $delai }}" class="flex items-center gap-3 rounded-2xl bg-white/95 p-3 pr-5 shadow-xl shadow-gray-900/10 ring-1 ring-gray-900/5 backdrop-blur dark:bg-[#1E293B]/95 dark:ring-white/10">
-                            <span class="flex h-10 w-10 items-center justify-center rounded-full" style="background: {{ $couleur }}1a; color: {{ $couleur }}"><x-site.icone :nom="$icone" class="h-5 w-5" /></span>
-                            <span><span class="flex items-center gap-2 text-sm font-semibold">{{ $titre }}<span class="h-2 w-2 rounded-full bg-[#4F46E5]"></span></span><span class="block text-xs text-gray-500 dark:text-gray-400">{{ $texte }}</span></span>
-                        </div>
-                    </div>
-                @endforeach
             </div>
         </div>
     </section>
