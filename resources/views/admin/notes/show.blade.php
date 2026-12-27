@@ -132,7 +132,7 @@
                             </h3>
                             <div class="space-y-1 text-xs md:text-sm">
                                 <p><span class="font-medium">Nom:</span> {{ $note->evaluation->nom }}</p>
-                                <p><span class="font-medium">Type:</span> {{ ucfirst($note->evaluation->type) }}</p>
+                                <p><span class="font-medium">Type:</span> {{ $note->evaluation->type_libelle }}</p>
                                 <p><span class="font-medium">Date:</span> {{ $note->evaluation->date_evaluation->format('d/m/Y') }}</p>
                                 <p><span class="font-medium">Coef.:</span> {{ $note->evaluation->coefficient ?? 1 }}</p>
                             </div>

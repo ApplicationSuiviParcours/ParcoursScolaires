@@ -129,7 +129,7 @@
                                     <p class="font-medium text-gray-900">{{ $note->evaluation->nom ?? 'N/A' }}</p>
                                     <p class="text-xs text-gray-500">
                                         {{ $note->evaluation->date_evaluation ? \Carbon\Carbon::parse($note->evaluation->date_evaluation)->format('d/m/Y') : 'N/A' }}
-                                        · {{ $note->evaluation->type ?? '' }} · {{ $note->evaluation->periode ?? '' }}
+                                        · {{ $note->evaluation?->type_libelle ?? '' }} · {{ $note->evaluation->periode ?? '' }}
                                     </p>
                                 </td>
                                 <td class="px-4 py-3 text-center">

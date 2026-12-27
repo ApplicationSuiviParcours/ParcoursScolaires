@@ -294,7 +294,7 @@ class Note extends Model
      */
     public function getTypeEvaluationAttribute(): string
     {
-        return $this->evaluation->type ?? 'Évaluation';
+        return $this->evaluation?->type_libelle ?? 'Évaluation';
     }
 
     /**

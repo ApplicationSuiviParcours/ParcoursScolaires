@@ -72,7 +72,7 @@
                                             {{ (old('evaluation_id') == $evaluation->id || (request('classe_id') == $evaluation->classe_id && request('matiere_id') == $evaluation->matiere_id)) ? 'selected' : '' }}>
                                             {{ $evaluation->nom }} - {{ $evaluation->classe->nom ?? 'Classe' }} ({{ $evaluation->matiere->nom ?? 'Matière' }}) 
                                             - {{ \Carbon\Carbon::parse($evaluation->date_evaluation)->format('d/m/Y') }} 
-                                            - Type: {{ ucfirst($evaluation->type) }}
+                                            - Type: {{ $evaluation->type_libelle }}
                                         </option>
                                     @endforeach
                                 </select>

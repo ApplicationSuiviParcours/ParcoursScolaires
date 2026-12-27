@@ -169,7 +169,7 @@
                                         @elseif(($note->evaluation->type ?? '') == 'interrogation') bg-orange-100 text-orange-700 border border-orange-200
                                         @else bg-gray-100 text-gray-700 border border-gray-200
                                         @endif">
-                                        {{ ucfirst($note->evaluation->type ?? 'N/A') }}
+                                        {{ $note->evaluation?->type ? $note->evaluation->type_libelle : 'N/A' }}
                                     </span>
                                 </td>
 

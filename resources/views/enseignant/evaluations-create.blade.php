@@ -53,10 +53,9 @@
                             <label class="block text-sm font-medium text-gray-700 mb-1">Type *</label>
                             <select name="type" required class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500">
                                 <option value="">-- Choisir un type --</option>
-                                <option value="devoir" {{ old('type') == 'devoir' ? 'selected' : '' }}>Devoir</option>
-                                <option value="examen" {{ old('type') == 'examen' ? 'selected' : '' }}>Examen</option>
-                                <option value="interrogation" {{ old('type') == 'interrogation' ? 'selected' : '' }}>Interrogation</option>
-                                <option value="projet" {{ old('type') == 'projet' ? 'selected' : '' }}>Projet</option>
+                                @foreach(\App\Models\Evaluation::getTypesForEnseignant() as $cle => $libelle)
+                                    <option value="{{ $cle }}" @selected(old('type') === $cle)>{{ $libelle }}</option>
+                                @endforeach
                             </select>
                         </div>
                         <div>

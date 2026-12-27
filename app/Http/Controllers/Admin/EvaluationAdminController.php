@@ -123,12 +123,6 @@ class EvaluationAdminController extends Controller
      */
     public function edit(Evaluation $evaluation)
     {
-        // Vérification que l'enseignant connecté est bien le propriétaire
-        if ($evaluation->enseignant_id !== Auth::id()) {
-            return redirect()->route('admin.evaluations.index')
-                ->with('error', 'Vous n\'êtes pas autorisé à modifier cette évaluation.');
-        }
-
         $classes = Classe::orderBy('nom')->get();
         $matieres = Matiere::orderBy('nom')->get();
         
@@ -143,12 +137,6 @@ class EvaluationAdminController extends Controller
      */
     public function update(Request $request, Evaluation $evaluation)
     {
-        // Vérification que l'enseignant connecté est bien le propriétaire
-        if ($evaluation->enseignant_id !== Auth::id()) {
-            return redirect()->route('admin.evaluations.index')
-                ->with('error', 'Vous n\'êtes pas autorisé à modifier cette évaluation.');
-        }
-
         $validated = $request->validate([
             'classe_id' => 'required|exists:classes,id',
             'matiere_id' => 'required|exists:matieres,id',
@@ -173,12 +161,6 @@ class EvaluationAdminController extends Controller
      */
     public function destroy(Evaluation $evaluation)
     {
-        // Vérification que l'enseignant connecté est bien le propriétaire
-        if ($evaluation->enseignant_id !== Auth::id()) {
-            return redirect()->route('admin.evaluations.index')
-                ->with('error', 'Vous n\'êtes pas autorisé à supprimer cette évaluation.');
-        }
-
         // Vérification si l'évaluation a des notes avant suppression
         if ($evaluation->hasNotes()) {
             return redirect()->route('admin.evaluations.show', $evaluation)
@@ -222,12 +204,6 @@ class EvaluationAdminController extends Controller
      */
     public function duplicate(Evaluation $evaluation)
     {
-        // Vérification que l'enseignant connecté est bien le propriétaire
-        if ($evaluation->enseignant_id !== Auth::id()) {
-            return redirect()->route('admin.evaluations.index')
-                ->with('error', 'Vous n\'êtes pas autorisé à dupliquer cette évaluation.');
-        }
-
         $newEvaluation = $evaluation->replicate();
         $newEvaluation->nom = $newEvaluation->nom . ' (copie)';
         $newEvaluation->date_evaluation = now()->addDays(7);

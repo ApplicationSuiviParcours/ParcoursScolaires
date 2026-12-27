@@ -203,7 +203,7 @@
                                         $colorClass = $typeColors[$evaluation->type] ?? 'bg-gray-100 text-gray-800';
                                     @endphp
                                     <span class="px-3 py-1 inline-flex text-xs sm:text-sm leading-5 font-semibold rounded-full {{ $colorClass }}">
-                                        {{ ucfirst($evaluation->type) }}
+                                        {{ $evaluation->type_libelle }}
                                     </span>
                                 </dd>
                             </div>

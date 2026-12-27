@@ -20,6 +20,7 @@ class EvaluationResource extends JsonResource
             'id'              => $this->id,
             'nom'             => $this->nom,
             'type'            => $this->type,
+            'type_libelle'    => $this->type_libelle,
             'bareme'          => (float) ($this->bareme ?: 20),
             'date_evaluation' => $this->date_evaluation?->format('Y-m-d'),
             'periode'         => $this->periode,

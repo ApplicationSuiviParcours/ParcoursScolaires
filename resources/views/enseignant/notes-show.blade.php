@@ -93,7 +93,7 @@
                                         <div class="flex items-center gap-2 mt-0.5">
                                             <p class="text-base text-gray-900 font-bold">{{ $note->evaluation->nom }}</p>
                                             <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-indigo-800 border border-indigo-200 shadow-sm">
-                                                {{ ucfirst($note->evaluation->type) }}
+                                                {{ $note->evaluation->type_libelle }}
                                             </span>
                                         </div>
                                     </div>

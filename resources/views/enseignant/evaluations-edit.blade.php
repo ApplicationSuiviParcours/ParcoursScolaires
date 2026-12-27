@@ -74,10 +74,9 @@
                         <div>
                             <label class="block text-sm font-semibold text-gray-700 mb-2">Type <span class="text-red-500">*</span></label>
                             <select name="type" required class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-blue-900 focus:bg-white transition-colors">
-                                <option value="devoir" {{ old('type', $evaluation->type) == 'devoir' ? 'selected' : '' }}>Devoir</option>
-                                <option value="examen" {{ old('type', $evaluation->type) == 'examen' ? 'selected' : '' }}>Examen</option>
-                                <option value="interrogation" {{ old('type', $evaluation->type) == 'interrogation' ? 'selected' : '' }}>Interrogation</option>
-                                <option value="projet" {{ old('type', $evaluation->type) == 'projet' ? 'selected' : '' }}>Projet</option>
+                                @foreach(\App\Models\Evaluation::getTypesForEnseignant() as $cle => $libelle)
+                                    <option value="{{ $cle }}" @selected(\App\Models\Evaluation::normaliserType(old('type', $evaluation->type)) === $cle)>{{ $libelle }}</option>
+                                @endforeach
                             </select>
                             @error('type') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
                         </div>

@@ -158,10 +158,9 @@
                             <label class="block mb-1 sm:mb-2 text-xs sm:text-sm font-medium text-gray-700">Type *</label>
                             <select name="type" required class="w-full px-2 py-1.5 sm:px-3 sm:py-2 text-sm sm:text-base border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-blue-900">
                                 <option value="">Sélectionner un type</option>
-                                <option value="devoir">Devoir</option>
-                                <option value="examen">Examen</option>
-                                <option value="interrogation">Interrogation</option>
-                                <option value="projet">Projet</option>
+                                @foreach(\App\Models\Evaluation::getTypesForEnseignant() as $cle => $libelle)
+                                    <option value="{{ $cle }}" @selected(old('type') === $cle)>{{ $libelle }}</option>
+                                @endforeach
                             </select>
                         </div>
 
@@ -286,7 +285,7 @@
                                     @elseif($evaluation->type == 'interrogation') bg-green-100 text-green-800
                                     @else bg-gray-100 text-gray-800
                                     @endif">
-                                    {{ ucfirst($evaluation->type ?? 'N/A') }}
+                                    {{ $evaluation->type ? $evaluation->type_libelle : 'N/A' }}
                                 </span>
                             </td>
                             <td class="px-4 py-3 text-sm text-gray-900 whitespace-nowrap">

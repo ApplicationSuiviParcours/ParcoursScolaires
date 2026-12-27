@@ -252,7 +252,7 @@
                             </td>
                             <td class="hidden md:table-cell px-6 py-4">
                                 <div class="text-sm font-medium text-gray-900">{{ $note->evaluation->nom ?? 'N/A' }}</div>
-                                <div class="text-xs text-gray-500">{{ $note->evaluation->type ?? '' }}</div>
+                                <div class="text-xs text-gray-500">{{ $note->evaluation?->type_libelle ?? '' }}</div>
                             </td>
                             <td class="px-3 md:px-6 py-3 md:py-4 whitespace-nowrap">
                                 <span class="text-base md:text-lg font-bold {{ $note->note_sur_20 >= 10 ? 'text-green-600' : 'text-red-600' }}">

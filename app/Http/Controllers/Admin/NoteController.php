@@ -468,7 +468,7 @@ class NoteController extends Controller
                 $note->eleve?->prenom,
                 $note->evaluation->matiere?->nom,
                 $note->evaluation->nom,
-                $note->evaluation->type,
+                $note->evaluation->type_libelle,
                 $note->evaluation->date_evaluation?->format('d/m/Y'),
                 (float) ($note->evaluation->coefficient ?? 1),
                 $note->note,

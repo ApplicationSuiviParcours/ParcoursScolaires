@@ -74,7 +74,7 @@
                             </div>
                             <div>
                                 <p class="text-xs uppercase tracking-wider font-semibold text-gray-500 mb-1">Type & Date</p>
-                                <p class="text-base text-gray-900 font-bold capitalize">{{ $note->evaluation->type }}</p>
+                                <p class="text-base text-gray-900 font-bold">{{ $note->evaluation->type_libelle }}</p>
                                 <p class="text-sm text-blue-900 font-medium">{{ \Carbon\Carbon::parse($note->evaluation->date_evaluation)->format('d/m/Y') }}</p>
                             </div>
                         </div>

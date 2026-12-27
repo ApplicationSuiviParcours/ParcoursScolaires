@@ -3,7 +3,10 @@
 namespace App\Models;
 
 
-use App\Models\Concerns\AppartientAEtablissement;use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Models\Concerns\AppartientAEtablissement;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Support\Str;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -86,6 +89,41 @@ class Evaluation extends Model
         'bareme' => 'float',
         'coefficient' => 'float',
     ];
+
+    /** Libellés de tous les types connus (clé enregistrée => texte affiché). */
+    public const TYPES = [
+        'devoir' => 'Devoir',
+        'controle' => 'Contrôle',
+        'interrogation' => 'Interrogation',
+        'examen' => 'Examen',
+        'test' => 'Test',
+        'projet' => 'Projet',
+        'autre' => 'Autre',
+    ];
+
+    /** « Contrôle », « CONTROLE », « contrôle » => « controle ». */
+    public static function normaliserType(?string $type): ?string
+    {
+        return $type === null || trim($type) === '' ? $type : Str::lower(Str::ascii(trim($type)));
+    }
+
+    /**
+     * Le type est toujours lu et enregistré sous sa clé (devoir, controle…),
+     * même pour les anciennes lignes saisies « Devoir » ou « Contrôle ».
+     */
+    protected function type(): Attribute
+    {
+        return Attribute::make(
+            get: fn (?string $valeur) => self::normaliserType($valeur),
+            set: fn (?string $valeur) => self::normaliserType($valeur),
+        );
+    }
+
+    /** Texte à afficher : « Contrôle », « Devoir »… */
+    public function getTypeLibelleAttribute(): string
+    {
+        return self::TYPES[$this->type] ?? Str::ucfirst((string) $this->type);
+    }
 
     /**
      * Alias pour satisfaire la demande de casting du champ 'date'
@@ -247,6 +285,7 @@ class Evaluation extends Model
     {
         return [
             'devoir' => 'Devoir',
+            'controle' => 'Contrôle',
             'examen' => 'Examen',
             'test' => 'Test',
             'projet' => 'Projet',
@@ -261,8 +300,9 @@ class Evaluation extends Model
     {
         return [
             'devoir' => 'Devoir',
-            'examen' => 'Examen',
+            'controle' => 'Contrôle',
             'interrogation' => 'Interrogation',
+            'examen' => 'Examen',
             'projet' => 'Projet',
         ];
     }
@@ -274,6 +314,7 @@ class Evaluation extends Model
     {
         return [
             'devoir' => 'from-blue-100 to-blue-200 bg-blue-100 text-blue-800',
+            'controle' => 'from-amber-100 to-amber-200 bg-amber-100 text-amber-800',
             'examen' => 'from-red-100 to-red-200 bg-red-100 text-red-800',
             'test' => 'from-green-100 to-green-200 bg-green-100 text-green-800',
             'interrogation' => 'from-yellow-100 to-yellow-200 bg-yellow-100 text-yellow-800',
@@ -289,6 +330,7 @@ class Evaluation extends Model
     {
         return [
             'devoir' => '📝',
+            'controle' => '🧪',
             'examen' => '📋',
             'test' => '✏️',
             'interrogation' => '❓',

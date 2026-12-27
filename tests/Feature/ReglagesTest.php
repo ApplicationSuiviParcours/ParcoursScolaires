@@ -122,6 +122,28 @@ class ReglagesTest extends TestCase
         ])->assertSessionHasErrors('periode');
     }
 
+    public function test_le_type_controle_existe_et_les_anciens_types_sont_reconnus(): void
+    {
+        $s = $this->scolarite($this->ecole);
+        $this->actingAs($this->admin);
+        // Ancienne ligne saisie avec majuscule et accent
+        $evaluation = Evaluation::create(['classe_id' => $s['classe']->id, 'matiere_id' => $s['matiere']->id, 'annee_scolaire_id' => $s['annee']->id, 'type' => 'Contrôle', 'nom' => 'C1',
+            'date_evaluation' => '2026-10-10', 'coefficient' => 1, 'bareme' => 20, 'periode' => 'Trimestre 1']);
+
+        $this->assertSame('controle', $evaluation->fresh()->type);
+        $this->assertSame('Contrôle', $evaluation->fresh()->type_libelle);
+        $this->assertArrayHasKey('controle', Evaluation::getTypesForAdmin());
+        $this->assertArrayHasKey('controle', Evaluation::getTypesForEnseignant());
+
+        // Le formulaire présélectionne le type et l'enregistrement est accepté
+        $this->get(route('admin.evaluations.edit', $evaluation))->assertOk()->assertSee('value="controle" selected', false);
+        $this->put(route('admin.evaluations.update', $evaluation), [
+            'classe_id' => $s['classe']->id, 'matiere_id' => $s['matiere']->id, 'annee_scolaire_id' => $s['annee']->id,
+            'type' => 'controle', 'nom' => 'C1 bis', 'date_evaluation' => '2026-10-10', 'coefficient' => 1, 'bareme' => 20, 'periode' => 'Trimestre 1',
+        ])->assertSessionHasNoErrors();
+        $this->assertSame('controle', $evaluation->fresh()->type);
+    }
+
     public function test_bulletin_et_certificat_suivent_les_reglages(): void
     {
         $this->ecole->update(['systeme_periodes' => 'semestre', 'note_max' => 10, 'seuil_passage' => 6]);

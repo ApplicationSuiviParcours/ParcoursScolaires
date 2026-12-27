@@ -66,7 +66,7 @@
                     <select id="type" name="type" required class="{{ $champ . $erreur('type') }}">
                         <option value="">Sélectionner un type</option>
                         @foreach(App\Models\Evaluation::getTypesForAdmin() as $key => $label)
-                            <option value="{{ $key }}" @selected(\Illuminate\Support\Str::lower(\Illuminate\Support\Str::ascii(old('type', $evaluation->type))) === $key)>{{ $label }}</option>
+                            <option value="{{ $key }}" @selected(\App\Models\Evaluation::normaliserType(old('type', $evaluation->type)) === $key)>{{ $label }}</option>
                         @endforeach
                     </select>
                     @error('type')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror

@@ -372,7 +372,7 @@
                                                 </p>
                                             </div>
                                             <span class="px-2 sm:px-3 py-1 bg-blue-100 text-blue-700 text-xs font-medium rounded-full self-start sm:self-center">
-                                                {{ $evaluation->type }}
+                                                {{ $evaluation->type_libelle }}
                                             </span>
                                         </div>
                                     </div>
