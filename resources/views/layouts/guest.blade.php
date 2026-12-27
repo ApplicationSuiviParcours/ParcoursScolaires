@@ -20,8 +20,7 @@
         <div aria-hidden="true" class="pointer-events-none absolute -right-24 top-16 h-80 w-80 rounded-full bg-white/10 dark:bg-primary-500/10"></div>
         <div aria-hidden="true" class="pointer-events-none absolute left-[12%] top-[38%] hidden h-24 w-24 rounded-full bg-white/10 dark:bg-primary-500/10 md:block"></div>
 
-        <header class="relative z-10 flex items-center justify-between px-4 py-4 sm:px-8">
-            <a href="/" class="text-lg font-bold tracking-tight text-white">GEST'PARC</a>
+        <header class="relative z-10 flex items-center justify-end px-4 py-4 sm:px-8">
             <div class="rounded-full bg-white/90 dark:bg-gray-900/80">
                 @include('layouts.partials.choix-theme')
             </div>
@@ -34,6 +33,11 @@
                 <div aria-hidden="true" class="pointer-events-none absolute -bottom-24 -left-24 h-56 w-56 rounded-full bg-primary-100/70 dark:bg-primary-500/10"></div>
 
                 <div class="relative px-6 py-10 sm:px-14 sm:py-12">
+                    {{-- Logo et nom, en tête du formulaire --}}
+                    <a href="/" class="mb-6 flex flex-col items-center gap-2">
+                        <img src="{{ asset('image_icon/android-icon-144x144.png') }}" alt="" class="h-16 w-16 rounded-2xl bg-white object-contain p-1 shadow-md shadow-primary-900/10 dark:bg-white/10">
+                        <span class="text-base font-bold tracking-tight text-gray-900 dark:text-white">GEST'PARC</span>
+                    </a>
                     {{ $slot }}
                 </div>
             </div>
