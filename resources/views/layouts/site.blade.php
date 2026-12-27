@@ -50,26 +50,27 @@
 <body class="site overflow-x-hidden bg-white font-sans text-gray-900 antialiased selection:bg-primary-200 selection:text-primary-950 dark:bg-[#07090d] dark:text-gray-100">
     <a href="#contenu" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:shadow">{{ __('Aller au contenu') }}</a>
 
-    <header data-entete x-data="{ menu: false }" @keydown.escape.window="menu = false" :class="menu && 'defile'"
+    <header data-entete x-data="{ menu: false }" @keydown.escape.window="menu = false" :class="menu && 'defile menu-ouvert'"
+            x-effect="document.documentElement.classList.toggle('overflow-hidden', menu)" @resize.window="if (innerWidth >= 1024) menu = false"
             class="fixed inset-x-0 top-0 z-50 border-b border-transparent">
         <div class="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center gap-12">
+            <div class="flex items-center gap-8 xl:gap-12">
                 <a href="{{ route('site.accueil') }}" class="group flex items-center gap-2.5" aria-label="GEST'PARC, {{ __('accueil') }}">
                     <img src="{{ asset('image_icon/android-icon-144x144.png') }}" alt="" width="36" height="36" class="h-9 w-9 rounded-lg object-contain transition duration-500 group-hover:rotate-[-8deg] group-hover:scale-110">
                     <span class="font-display text-xl font-bold tracking-tight">GEST'PARC<span class="text-primary-600 dark:text-primary-400">.</span></span>
                 </a>
-                <nav class="hidden items-center gap-8 text-sm font-medium text-gray-700 dark:text-gray-300 lg:flex" aria-label="{{ __('Menu principal') }}">
+                <nav class="hidden items-center gap-6 whitespace-nowrap text-sm font-medium text-gray-700 dark:text-gray-300 lg:flex xl:gap-8" aria-label="{{ __('Menu principal') }}">
                     @foreach ($liens as [$route, $libelle])
                         <a href="{{ route($route) }}" @if(request()->routeIs($route)) aria-current="page" @endif
                            class="relative py-2 transition after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:bg-current after:transition-transform after:duration-300 hover:text-gray-950 dark:hover:text-white {{ request()->routeIs($route) ? 'text-gray-950 after:scale-x-100 dark:text-white' : 'after:scale-x-0 hover:after:scale-x-100' }}">{{ $libelle }}</a>
                     @endforeach
                 </nav>
             </div>
-            <div class="flex items-center gap-3">
-                @include('layouts.partials.choix-theme')
+            <div class="flex items-center gap-3 whitespace-nowrap">
+                @include('layouts.partials.choix-theme', ['carre' => true])
                 <a href="{{ route('login') }}" class="hidden px-2 py-2 text-sm font-medium text-gray-800 transition hover:text-primary-700 dark:text-gray-200 dark:hover:text-primary-300 sm:inline-flex">{{ __('Se connecter') }}</a>
                 <a href="{{ route('site.demo') }}" class="{{ \App\Support\Site::BOUTON }} hidden sm:inline-flex">
-                    {{ __('Demander une démo') }}
+                    <span class="xl:hidden">{{ __('Démo') }}</span><span class="hidden xl:inline">{{ __('Demander une démo') }}</span>
                     <x-site.icone nom="fleche" class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
                 </a>
                 <button type="button" @click="menu = !menu" :aria-expanded="menu.toString()" aria-controls="menu-mobile" class="border border-gray-300 p-2 text-gray-700 dark:border-white/15 dark:text-gray-300 lg:hidden">
@@ -80,7 +81,7 @@
         </div>
         <nav id="menu-mobile" x-show="menu" x-cloak
              x-transition:enter="transition duration-300 ease-out" x-transition:enter-start="opacity-0 -translate-y-2" x-transition:enter-end="opacity-100 translate-y-0"
-             class="border-t border-gray-100 px-4 pb-6 pt-3 dark:border-white/10 lg:hidden" aria-label="{{ __('Menu principal') }}">
+             class="h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain border-t border-gray-100 px-4 pb-6 pt-3 dark:border-white/10 lg:hidden" aria-label="{{ __('Menu principal') }}">
             @foreach ($liens as [$route, $libelle])
                 <a href="{{ route($route) }}" class="block border-b border-gray-100 py-4 text-2xl font-semibold tracking-tight dark:border-white/10">{{ $libelle }}</a>
             @endforeach
