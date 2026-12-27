@@ -13,60 +13,39 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="min-h-screen bg-gray-100 font-sans text-gray-900 antialiased dark:bg-[#0a0d12] dark:text-gray-100">
-    <div class="flex min-h-screen p-3 sm:p-4">
+<body class="min-h-screen font-sans text-gray-900 antialiased dark:text-gray-100">
+    {{-- Fond : dégradé de la couleur de l'école et grands cercles doux --}}
+    <div class="relative flex min-h-screen flex-col overflow-hidden bg-gradient-to-br from-primary-600 via-primary-500 to-primary-300 dark:from-primary-950 dark:via-[#0d1320] dark:to-[#0a0d12]">
+        <div aria-hidden="true" class="pointer-events-none absolute -left-32 bottom-[-10rem] h-[28rem] w-[28rem] rounded-full bg-white/10 dark:bg-primary-500/10"></div>
+        <div aria-hidden="true" class="pointer-events-none absolute -right-24 top-16 h-80 w-80 rounded-full bg-white/10 dark:bg-primary-500/10"></div>
+        <div aria-hidden="true" class="pointer-events-none absolute left-[12%] top-[38%] hidden h-24 w-24 rounded-full bg-white/10 dark:bg-primary-500/10 md:block"></div>
 
-        {{-- Panneau de présentation (grand écran) --}}
-        <aside class="relative hidden w-[44%] max-w-xl flex-col justify-between overflow-hidden rounded-3xl bg-gradient-to-br from-primary-600 to-primary-900 p-10 text-white lg:flex">
-            <div aria-hidden="true" class="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-white/10"></div>
-            <div aria-hidden="true" class="pointer-events-none absolute -bottom-32 -left-20 h-96 w-96 rounded-full bg-white/5"></div>
-
-            <a href="/" class="relative flex items-center gap-3">
-                <img src="{{ asset('image_icon/android-icon-144x144.png') }}" alt="" class="h-11 w-11 rounded-xl bg-white/15 object-contain p-1">
-                <span class="text-xl font-bold tracking-tight">GEST'PARC</span>
+        <header class="relative z-10 flex items-center justify-between px-4 py-4 sm:px-8">
+            <a href="/" class="flex items-center gap-2.5 text-white">
+                <img src="{{ asset('image_icon/android-icon-144x144.png') }}" alt="" class="h-9 w-9 rounded-xl bg-white/15 object-contain p-0.5">
+                <span class="text-lg font-bold tracking-tight">GEST'PARC</span>
             </a>
-
-            <div class="relative">
-                <h2 class="max-w-sm text-3xl font-semibold leading-tight">La gestion de l'école et le parcours de chaque élève, au même endroit.</h2>
-                <ul class="mt-8 space-y-4 text-sm text-white/85">
-                    @foreach ([
-                        'Inscriptions, classes, emplois du temps et absences',
-                        'Notes, bulletins et décisions de fin d\'année',
-                        'Paiements suivis et reçus imprimables',
-                    ] as $point)
-                        <li class="flex items-start gap-3">
-                            <span class="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-white/20">
-                                <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                            </span>
-                            {{ $point }}
-                        </li>
-                    @endforeach
-                </ul>
-            </div>
-
-            <p class="relative text-xs text-white/60">&copy; {{ date('Y') }} GEST'PARC</p>
-        </aside>
-
-        {{-- Formulaire --}}
-        <main class="flex flex-1 flex-col">
-            <div class="flex items-center justify-between px-2 py-1 sm:px-4">
-                <a href="/" class="flex items-center gap-2 lg:invisible">
-                    <img src="{{ asset('image_icon/android-icon-144x144.png') }}" alt="" class="h-9 w-9 rounded-xl object-contain">
-                    <span class="font-bold tracking-tight">GEST'PARC</span>
-                </a>
+            <div class="rounded-full bg-white/90 dark:bg-gray-900/80">
                 @include('layouts.partials.choix-theme')
             </div>
+        </header>
 
-            <div class="flex flex-1 items-center justify-center px-1 py-8 sm:px-6">
-                <div class="w-full max-w-md rounded-3xl border border-gray-200 bg-white p-6 shadow-sm dark:border-white/10 dark:bg-gray-900 sm:p-8">
+        <main class="relative z-10 flex flex-1 items-center justify-center px-4 pb-10 pt-2 sm:px-6">
+            <div class="relative w-full max-w-lg overflow-hidden rounded-3xl bg-gray-50 shadow-2xl shadow-primary-900/20 dark:bg-gray-900 dark:shadow-black/40">
+                {{-- Cercles décoratifs dans la carte --}}
+                <div aria-hidden="true" class="pointer-events-none absolute -right-20 -top-16 h-56 w-56 rounded-full bg-primary-100/70 dark:bg-primary-500/10"></div>
+                <div aria-hidden="true" class="pointer-events-none absolute -bottom-24 -left-24 h-56 w-56 rounded-full bg-primary-100/70 dark:bg-primary-500/10"></div>
+
+                <div class="relative px-6 py-10 sm:px-14 sm:py-12">
                     {{ $slot }}
                 </div>
             </div>
-
-            <p class="pb-2 text-center text-xs text-gray-500 lg:hidden">&copy; {{ date('Y') }} GEST'PARC. Tous droits réservés.</p>
         </main>
-    </div>
 
+        <footer class="relative z-10 pb-5 text-center text-xs text-white/75 dark:text-gray-500">
+            &copy; {{ date('Y') }} GEST'PARC. Tous droits réservés.
+        </footer>
+    </div>
 
     @stack('scripts')
 </body>

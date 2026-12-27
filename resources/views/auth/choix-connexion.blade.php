@@ -17,7 +17,7 @@
     @endphp
     <div class="space-y-3">
         @foreach ($espaces as [$lien, $titre, $texte, $icone])
-            <a href="{{ $lien }}" class="group flex items-center gap-4 rounded-2xl border border-gray-200 p-4 transition-colors hover:border-primary-300 hover:bg-primary-50/50 dark:border-white/10 dark:hover:border-primary-400/40 dark:hover:bg-primary-500/10">
+            <a href="{{ $lien }}" class="group flex items-center gap-4 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm transition-colors dark:bg-white/5 hover:border-primary-300 hover:bg-primary-50/50 dark:border-white/10 dark:hover:border-primary-400/40 dark:hover:bg-primary-500/10">
                 <span class="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl bg-primary-50 text-primary-700 dark:bg-primary-500/15 dark:text-primary-300">
                     <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $icone }}"/></svg>
                 </span>

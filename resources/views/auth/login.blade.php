@@ -1,40 +1,30 @@
 <x-guest-layout>
-    @include('layouts.partials.entete-invite', [
-        'titre' => 'Espace enseignant',
-        'texte' => 'Enseignants : saisissez votre adresse e-mail et votre mot de passe.',
-        'icone' => 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z',
-    ])
+    @include('layouts.partials.entete-invite', ['titre' => 'Espace enseignant', 'texte' => 'Connectez-vous avec votre adresse e-mail.'])
 
     @if (session('status'))
-        <x-ui.alerte type="succes" class="mb-5">{{ session('status') }}</x-ui.alerte>
+        <x-ui.alerte type="succes" class="mb-6">{{ session('status') }}</x-ui.alerte>
     @endif
 
-    <form method="POST" action="{{ route('login') }}" class="space-y-5">
+    <form method="POST" action="{{ route('login') }}" class="space-y-6">
         @csrf
         <input type="hidden" name="role" value="enseignant">
 
-        <div>
-            <label for="credential" class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-200">Adresse e-mail</label>
-            <input id="credential" type="email" name="credential" value="{{ old('credential') }}" required autofocus autocomplete="email"
-                   placeholder="nom@ecole.cg" class="{{ \App\Support\Ui::CHAMP }}">
-            <x-input-error :messages="$errors->get('credential')" class="mt-1 text-xs" />
-        </div>
-
-        @include('auth.partials.mot-de-passe')
+        <x-acces.champ nom="credential" type="email" libelle="Adresse e-mail" placeholder="nom@ecole.cg" autocomplete="email" autofocus />
+        <x-acces.champ nom="password" libelle="Mot de passe" mot-de-passe autocomplete="current-password" />
 
         <div class="flex items-center justify-between gap-3 text-sm">
-            <label for="remember_me" class="flex cursor-pointer select-none items-center gap-2 text-gray-600 dark:text-gray-300">
+            <label for="remember_me" class="flex cursor-pointer select-none items-center gap-2 text-gray-500 dark:text-gray-400">
                 <input id="remember_me" type="checkbox" name="remember" class="h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500 dark:border-white/20 dark:bg-white/5">
                 Se souvenir de moi
             </label>
-            <a href="{{ route('password.request') }}" class="font-medium text-primary-700 hover:underline dark:text-primary-300">Mot de passe oublié ?</a>
+            <a href="{{ route('password.request') }}" class="font-medium text-primary-600 hover:underline dark:text-primary-400">Mot de passe oublié ?</a>
         </div>
 
-        <button type="submit" class="{{ \App\Support\Ui::bouton('principal') }} w-full">Se connecter</button>
+        <div class="pt-2"><button type="submit" class="{{ \App\Support\Ui::BOUTON_ACCES }}">Se connecter</button></div>
     </form>
 
-    <div class="mt-6 space-y-2 border-t border-gray-100 pt-5 text-center text-xs text-gray-500 dark:border-white/10 dark:text-gray-400">
+    <div class="mt-8 space-y-1.5 text-center text-sm text-gray-400">
         <p>Première connexion ? Demandez votre mot de passe provisoire à l'établissement.</p>
-        <p>Élève ou parent ? <a href="{{ route('application-mobile') }}" class="font-medium text-primary-700 hover:underline dark:text-primary-300">Votre espace est dans l'application mobile</a></p>
+        <p>Élève ou parent ? <a href="{{ route('application-mobile') }}" class="font-semibold text-primary-600 hover:underline dark:text-primary-400">Application mobile</a></p>
     </div>
 </x-guest-layout>

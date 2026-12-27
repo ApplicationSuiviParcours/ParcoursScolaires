@@ -12,7 +12,7 @@
 
     <div class="mt-6 text-center">
         @if (config('app.application_mobile'))
-            <a href="{{ config('app.application_mobile') }}" class="{{ \App\Support\Ui::bouton('principal') }} w-full">Télécharger l'application</a>
+            <a href="{{ config('app.application_mobile') }}" class="{{ \App\Support\Ui::BOUTON_ACCES }}">Télécharger l'application</a>
         @else
             <x-ui.alerte type="info">Demandez le lien de téléchargement à votre établissement.</x-ui.alerte>
         @endif

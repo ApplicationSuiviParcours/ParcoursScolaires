@@ -12,7 +12,7 @@
     <div class="space-y-3">
         <form method="POST" action="{{ route('verification.resend') }}">
             @csrf
-            <button type="submit" class="{{ \App\Support\Ui::bouton('principal') }} w-full">Renvoyer le lien</button>
+            <button type="submit" class="{{ \App\Support\Ui::BOUTON_ACCES }}">Renvoyer le lien</button>
         </form>
         <form method="POST" action="{{ route('logout') }}">
             @csrf
