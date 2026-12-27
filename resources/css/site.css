@@ -99,7 +99,6 @@
 .dark [data-entete].defile { background-color: rgb(10 13 18 / .82); border-color: rgb(255 255 255 / .08); }
 [data-entete].menu-ouvert { background-color: #fff; }
 .dark [data-entete].menu-ouvert { background-color: #07090d; }
-[data-entete].cache { transform: translate3d(0, -110%, 0); }
 
 /* Bordure lumineuse qui tourne */
 @property --angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }

@@ -8,7 +8,7 @@
  *   data-scroll                              reçoit --p de 0 à 1 pendant qu'il traverse l'écran
  *   data-scroll="entree"                     --p de 0 à 1 pendant qu'il entre dans l'écran
  *   data-spotlight                           lumière qui suit la souris (--mx, --my)
- *   data-entete                              en-tête : classe « defile » dès qu'on descend
+ *   data-entete                              en-tête toujours visible : classe « defile » (fond) dès qu'on descend
  *   data-progression                         barre de lecture de la page
  *
  * Avec « réduire les animations » sur l'appareil, rien ne bouge : tout est visible tout de suite.
@@ -76,7 +76,6 @@ function demarrer() {
     const entete = document.querySelector('[data-entete]');
     const barre = document.querySelector('[data-progression]');
     let enAttente = false;
-    let dernier = window.scrollY;
 
     const mettreAJour = () => {
         enAttente = false;
@@ -93,13 +92,11 @@ function demarrer() {
         const y = window.scrollY;
         if (entete) {
             entete.classList.toggle('defile', y > 12);
-            entete.classList.toggle('cache', !reduit && y > 480 && y > dernier && !entete.contains(document.activeElement));
         }
         if (barre) {
             const total = document.documentElement.scrollHeight - hauteur;
             barre.style.transform = `scaleX(${total > 0 ? y / total : 0})`;
         }
-        dernier = y;
     };
     const demander = () => { if (!enAttente) { enAttente = true; requestAnimationFrame(mettreAJour); } };
     window.addEventListener('scroll', demander, { passive: true });
