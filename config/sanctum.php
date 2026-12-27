@@ -46,7 +46,8 @@ return [
     |
     */
 
-    'expiration' => null,
+    // Une connexion mobile dure 30 jours, puis il faut se reconnecter (téléphone perdu ou volé).
+    'expiration' => (int) env('SANCTUM_EXPIRATION', 60 * 24 * 30),
 
     /*
     |--------------------------------------------------------------------------

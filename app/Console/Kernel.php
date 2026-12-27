@@ -18,6 +18,8 @@ class Kernel extends ConsoleKernel
         // Vide la file des e-mails de relance, puis s'arrête : pas de programme à laisser tourner sur le serveur.
         $schedule->command('queue:work database --stop-when-empty --max-time=240 --tries=3 --backoff=300')->everyMinute()->withoutOverlapping(10)->runInBackground();
         $schedule->command('paiements:relancer')->dailyAt('08:00')->withoutOverlapping();
+        // Supprime les connexions mobiles expirées depuis plus de 24 h
+        $schedule->command('sanctum:prune-expired --hours=24')->dailyAt('03:00');
     }
 
     /**

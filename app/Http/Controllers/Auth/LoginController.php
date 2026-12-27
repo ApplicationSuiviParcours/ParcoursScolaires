@@ -22,6 +22,35 @@ class LoginController extends Controller
     }
 
     /**
+     * Administration : 3 essais manqués, puis 5 minutes de blocage.
+     * Enseignants : 5 essais manqués, puis 1 minute de blocage.
+     */
+    public function maxAttempts(): int
+    {
+        return $this->pourAdministration() ? 3 : 5;
+    }
+
+    public function decayMinutes(): int
+    {
+        return $this->pourAdministration() ? 5 : 1;
+    }
+
+    protected function sendLockoutResponse(Request $request)
+    {
+        $secondes = $this->limiter()->availableIn($this->throttleKey($request));
+        $attente = $secondes > 60 ? ceil($secondes / 60) . ' minutes' : $secondes . ' secondes';
+
+        throw \Illuminate\Validation\ValidationException::withMessages([
+            $this->username() => ["Trop d'essais manqués. Réessayez dans $attente."],
+        ])->status(429);
+    }
+
+    private function pourAdministration(): bool
+    {
+        return request()->input('role') === 'administrateur';
+    }
+
+    /**
      * Champ utilisé pour compter les tentatives de connexion.
      */
     public function username(): string
@@ -55,7 +84,7 @@ class LoginController extends Controller
             'password.required' => 'Le mot de passe est requis.',
         ]);
 
-        // 5 tentatives par identifiant et par adresse IP, puis blocage d'une minute
+        // Tentatives comptées par identifiant et par adresse IP (voir maxAttempts et decayMinutes)
         if ($this->hasTooManyLoginAttempts($request)) {
             $this->fireLockoutEvent($request);
             $this->sendLockoutResponse($request);
