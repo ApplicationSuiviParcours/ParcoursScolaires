@@ -21,10 +21,7 @@
         <div aria-hidden="true" class="pointer-events-none absolute left-[12%] top-[38%] hidden h-24 w-24 rounded-full bg-white/10 dark:bg-primary-500/10 md:block"></div>
 
         <header class="relative z-10 flex items-center justify-between px-4 py-4 sm:px-8">
-            <a href="/" class="flex items-center gap-2.5 text-white">
-                <img src="{{ asset('image_icon/android-icon-144x144.png') }}" alt="" class="h-9 w-9 rounded-xl bg-white/15 object-contain p-0.5">
-                <span class="text-lg font-bold tracking-tight">GEST'PARC</span>
-            </a>
+            <a href="/" class="text-lg font-bold tracking-tight text-white">GEST'PARC</a>
             <div class="rounded-full bg-white/90 dark:bg-gray-900/80">
                 @include('layouts.partials.choix-theme')
             </div>
