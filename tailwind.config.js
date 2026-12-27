@@ -1,6 +1,10 @@
 // Couleurs composées dans les vues, par exemple bg-{{ $color }}-100 : Tailwind ne peut pas les détecter seul.
 const couleurs = '(gray|red|orange|amber|yellow|green|emerald|teal|cyan|blue|indigo|purple|pink)';
 
+const principale = Object.fromEntries(
+    [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950].map((n) => [n, `rgb(var(--p-${n}) / <alpha-value>)`]),
+);
+
 /** @type {import('tailwindcss').Config} */
 export default {
     darkMode: 'class',
@@ -21,19 +25,22 @@ export default {
 
     theme: {
         extend: {
+            fontFamily: {
+                sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+                display: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            },
+            // Style sobre : pas de graisse au-delà du gras, pas de texte trop fin.
+            fontWeight: { light: '400', extrabold: '700', black: '700' },
             colors: {
-                primary: {
-                    50: '#f0f9ff',
-                    100: '#e0f2fe',
-                    200: '#bae6fd',
-                    300: '#7dd3fc',
-                    400: '#38bdf8',
-                    500: '#0ea5e9',
-                    600: '#0284c7',
-                    700: '#0369a1',
-                    800: '#075985',
-                    900: '#0c4a6e',
-                },
+                // Couleur de l'école : ses nuances sont calculées côté serveur (App\Support\Palette).
+                primary: principale,
+                // Les anciennes pages écrivent leurs couleurs en bleu, indigo ou violet :
+                // elles suivent ainsi la couleur de l'école sans être réécrites.
+                blue: principale,
+                indigo: principale,
+                purple: principale,
+                violet: principale,
+                sky: principale,
             },
         },
     },

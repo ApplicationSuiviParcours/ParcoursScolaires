@@ -82,6 +82,14 @@ Route::middleware(['auth', 'super.admin'])->prefix('plateforme')->name('platefor
 });
 
 // Fichier PDF d'un cours : le contrôleur vérifie qui a le droit de le lire
+// Logo de l'école de l'utilisateur connecté, pour le menu (le fichier reste privé)
+Route::middleware('auth')->get('/etablissement/logo', function () {
+    $chemin = \App\Models\Etablissement::courant()->logo;
+    abort_unless($chemin && \Illuminate\Support\Facades\Storage::disk(\App\Support\ImageDocument::DISQUE)->exists($chemin), 404);
+
+    return \Illuminate\Support\Facades\Storage::disk(\App\Support\ImageDocument::DISQUE)->response($chemin, null, ['Cache-Control' => 'private, max-age=86400']);
+})->name('etablissement.logo');
+
 Route::middleware('auth')->get('/cours/{cours}/fichier', [\App\Http\Controllers\CoursController::class, 'fichier'])->whereNumber('cours')->name('cours.fichier');
 
 // Frais, paiements et reçus : administrateur et comptable de l'école

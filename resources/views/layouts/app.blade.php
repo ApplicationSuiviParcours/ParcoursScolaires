@@ -1,859 +1,281 @@
+@php
+    $user = Auth::user();
+    $anneeScolaireActive = \App\Models\AnneeScolaire::where('active', true)->first();
+
+    // Libellé du rôle sous le nom
+    $infoRole = 'Utilisateur';
+    if ($user) {
+        if ($user->isEnseignant() && $user->enseignant) {
+            $infoRole = $user->enseignant->specialite ?: 'Enseignant';
+        } elseif ($user->isAdmin()) {
+            $infoRole = 'Administrateur';
+        } elseif ($user->estSuperAdmin() || $user->isComptable()) {
+            $infoRole = $user->getRoleLibelle();
+        }
+    }
+
+    // En-tête de la page : un ancien bandeau (avec <h1>) est transformé en en-tête standard,
+    // un en-tête simple donne son texte comme titre, un en-tête avec boutons est affiché tel quel.
+    $enTete = $__env->yieldContent('header');
+    $estBandeau = str_contains($enTete, '<h1');
+    $aDesBoutons = ! $estBandeau && preg_match('/<(a|button|form)\b/', $enTete);
+    $entete = $estBandeau ? \App\Support\EnteteDePage::depuis($enTete) : null;
+    $titrePage = trim($__env->yieldContent('title'));
+    if ($entete && $entete['titre']) {
+        $titrePage = $entete['titre'];
+    } elseif (! $estBandeau && ! $aDesBoutons && trim($enTete) !== '') {
+        $titrePage = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($enTete), ENT_QUOTES)));
+    }
+
+    $ecole = \App\Models\Etablissement::courant();
+    $nomEcole = $user?->estSuperAdmin() ? 'Plateforme' : ($ecole->nom ?: config('app.name'));
+    $logoEcole = ! $user?->estSuperAdmin() && $ecole->logo ? route('etablissement.logo', ['v' => substr(md5((string) $ecole->updated_at), 0, 8)]) : null;
+    $initialesEcole = $ecole->sigle ?: collect(preg_split('/\s+/u', (string) $nomEcole))->filter()->take(2)->map(fn ($m) => mb_substr($m, 0, 1))->implode('');
+
+    $initiale = mb_strtoupper(mb_substr($user->name ?? 'U', 0, 1));
+@endphp
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ config('app.name', 'GEST\'PARC') }}</title>
-
-    <!-- Favicon -->
+    <title>{{ $titrePage ? $titrePage . ' · ' : '' }}{{ config('app.name', 'GEST\'PARC') }}</title>
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('image_icon/favicon-32x32.png') }}">
 
-    @vite(['resources/sass/app.scss', 'resources/js/app.js'])
-
-    <style>
-        * {
-            font-family: 'Inter', sans-serif;
-        }
-        
-
-        body, html {
-            overflow-x: hidden;
-            width: 100%;
-            position: relative;
-        }
-        
-        .font-display { font-family: 'Poppins', sans-serif; }
-
-        /* Scrollbar personnalisé */
-        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
-        .custom-scrollbar::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.05); border-radius: 10px; }
-        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 10px; }
-        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.3); }
-
-        /* Animation pour les badges */
-        @keyframes pulse-glow {
-            0%, 100% { opacity: 1; box-shadow: 0 0 15px rgba(239, 68, 68, 0.5); }
-            50% { opacity: 0.8; box-shadow: 0 0 25px rgba(239, 68, 68, 0.7); }
-        }
-        .badge-glow { animation: pulse-glow 2s ease-in-out infinite; }
-
-        /* Animation pour le point de statut */
-        @keyframes pulse-dot {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.7; transform: scale(1.1); }
-        }
-        .status-indicator { animation: pulse-dot 2s ease-in-out infinite; }
-
-        /* Effet de verre moderne */
-        .glass-morphism {
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-        }
-
-        /* Gradient de fond pour la sidebar (Bleu Marine) */
-        .sidebar-bg {
-            background: linear-gradient(135deg, #1e3a8a 0%, #172554 100%);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .dark .sidebar-bg {
-             background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-        }
-
-        .sidebar-bg::before {
-            content: '';
-            position: absolute;
-            width: 200%;
-            height: 200%;
-            top: -50%;
-            left: -50%;
-            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
-            animation: rotate 20s linear infinite;
-        }
-
-        @keyframes rotate {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
-        }
-
-        /* Effet hover pour les cartes */
-        .card-hover {
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        .card-hover:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.15);
-        }
-        .dark .card-hover:hover {
-            box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.5);
-        }
-
-        /* Animation pour les items de navigation */
-        .nav-link {
-            transition: all 0.3s ease;
-            position: relative;
-        }
-
-        .nav-link::before {
-            content: '';
-            position: absolute;
-            left: 0;
-            top: 50%;
-            transform: translateY(-50%);
-            width: 0;
-            height: 70%;
-            background: white;
-            border-radius: 0 4px 4px 0;
-            transition: width 0.3s ease;
-        }
-
-        .nav-link.active::before,
-        .nav-link:hover::before {
-            width: 4px;
-        }
-
-        .nav-link:hover {
-            padding-left: 1.25rem;
-        }
-
-        /* Effet ripple pour les boutons */
-        .btn-ripple {
-            position: relative;
-            overflow: hidden;
-        }
-
-        .btn-ripple::after {
-            content: '';
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            width: 0;
-            height: 0;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.5);
-            transform: translate(-50%, -50%);
-            transition: width 0.6s, height 0.6s;
-        }
-
-        .btn-ripple:active::after {
-            width: 300px;
-            height: 300px;
-        }
-
-        /* Animation pour la cloche de notification */
-        @keyframes bell-ring {
-            0%, 100% { transform: rotate(0deg); }
-            10%, 30% { transform: rotate(-15deg); }
-            20%, 40% { transform: rotate(15deg); }
-        }
-
-        .notification-bell:hover { animation: bell-ring 0.5s ease-in-out; }
-
-        /* Empêcher le débordement horizontal */
-        .overflow-x-hidden {
-            overflow-x: hidden !important;
-        }
-    </style>
+    @include('layouts.partials.tete')
 
     @stack('styles')
 
     <style>
-        /* Affichage immédiat : les effets d'apparition, bulles et vagues animées sont coupés partout.
+        /* Affichage immédiat : les effets d'apparition et animations décoratives des pages sont coupés.
            Seules les roues de chargement tournent encore. */
-        body *:not(.animate-spin),
-        body *::before,
-        body *::after {
+        body *:not(.animate-spin), body *::before, body *::after {
             animation-duration: 0s !important;
             animation-delay: 0s !important;
             animation-iteration-count: 1 !important;
         }
     </style>
 
-    {{-- En dernier : Tailwind doit primer sur Bootstrap et sur les styles ci-dessus --}}
-    @vite('resources/css/app.css')
+    {{-- En dernier : les classes de Tailwind priment sur les styles des pages --}}
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="min-h-screen antialiased transition-colors duration-300 bg-gray-50 dark:bg-gray-900 overflow-x-hidden">
+<body class="min-h-screen bg-gray-50 font-sans text-gray-900 antialiased dark:bg-[#0d1117] dark:text-gray-100">
 
-    <!-- Ajout de x-data pour gérer l'état de la sidebar globalement -->
-    <div class="flex min-h-screen overflow-x-hidden" x-data="{ sidebarOpen: false, confirmOpen: false }" @resize.window="if (window.innerWidth >= 768) sidebarOpen = false">
+<div x-data="{ menuOuvert: false, confirmOpen: false }" @keydown.escape.window="menuOuvert = false" @resize.window="if (window.innerWidth >= 1024) menuOuvert = false">
 
-        <!-- Overlay pour mobile (fond assombri) -->
-        <div x-show="sidebarOpen"
-             x-transition:enter="transition ease-out duration-300"
-             x-transition:enter-start="opacity-0"
-             x-transition:enter-end="opacity-100"
-             x-transition:leave="transition ease-in duration-200"
-             x-transition:leave-start="opacity-100"
-             x-transition:leave-end="opacity-0"
-             class="fixed inset-0 z-40 bg-black/50 md:hidden"
-             @click="sidebarOpen = false">
+    {{-- Fond assombri derrière le menu sur téléphone --}}
+    <div x-show="menuOuvert" x-cloak class="fixed inset-0 z-40 bg-gray-900/50 lg:hidden" @click="menuOuvert = false" aria-hidden="true"></div>
+
+    {{-- ===== Menu de gauche ===== --}}
+    <aside class="fixed inset-y-0 left-0 z-50 flex w-72 -translate-x-full flex-col border-r border-gray-200 bg-white transition-transform duration-200 dark:border-white/10 dark:bg-[#11161d] lg:w-64 lg:translate-x-0"
+           :class="menuOuvert && 'translate-x-0'" aria-label="Navigation">
+
+        {{-- École --}}
+        <div class="flex h-16 flex-shrink-0 items-center gap-3 border-b border-gray-200 px-4 dark:border-white/10">
+            @if($logoEcole)
+                <img src="{{ $logoEcole }}" alt="" class="h-9 w-9 flex-shrink-0 rounded-lg object-contain">
+            @else
+                <span class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-primary-600 text-sm font-bold text-white" aria-hidden="true">{{ mb_strtoupper(mb_substr($initialesEcole, 0, 3)) }}</span>
+            @endif
+            <div class="min-w-0 flex-1">
+                <p class="truncate text-sm font-semibold leading-tight text-gray-900 dark:text-white" title="{{ $nomEcole }}">{{ $nomEcole }}</p>
+                <p class="truncate text-xs text-gray-500 dark:text-gray-400">GEST'PARC</p>
+            </div>
+            <button type="button" @click="menuOuvert = false" class="rounded-lg p-1.5 text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-white/10 lg:hidden" aria-label="Fermer le menu">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
         </div>
 
-        <!-- Sidebar Moderne -->
-        <!-- Modifications responsive :
-             1. fixed inset-y-0 left-0
-             2. transform -translate-x-full (caché par défaut sur mobile)
-             3. md:translate-x-0 (visible sur desktop)
-             4. transition pour l'animation
-        -->
-        <aside class="fixed inset-y-0 left-0 z-50 flex flex-col h-screen text-white shadow-2xl w-64 sm:w-72 sidebar-bg transform -translate-x-full md:translate-x-0 transition-transform duration-300 ease-in-out overflow-y-auto"
-               :class="{ 'translate-x-0': sidebarOpen }">
+        @include('layouts.partials.menu')
 
-            <!-- Bouton fermeture mobile -->
-            <button @click="sidebarOpen = false" class="absolute text-white top-3 right-3 md:hidden focus:outline-none">
-                <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-            </button>
-
-            <!-- En-tête avec logo -->
-            <div class="relative z-10 p-6 border-b border-white/10">
-                <div class="flex items-center space-x-3">
-                    <div class="relative">
-                        <div class="bg-white/20 backdrop-blur-sm p-1.5 rounded-xl shadow-lg border border-white/20 transition-transform duration-300 hover:scale-105">
-                            <img src="{{ asset('image_icon/apple-icon.png') }}" alt="Logo" class="w-10 h-10 object-contain drop-shadow-xl">
-                        </div>
-                        <div class="absolute -top-1 -right-1 w-3.5 h-3.5 bg-green-400 border-2 border-purple-700 rounded-full shadow-lg"></div>
-                    </div>
-                    <div class="min-w-0">
-                        <h1 class="text-2xl font-bold tracking-tight text-white font-display truncate">GEST'PARC</h1>
-                        <p class="text-[10px] font-bold text-purple-200 uppercase tracking-widest opacity-80 truncate">
-                            @php
-                                $user = Auth::user();
-                                if ($user) {
-                                    if ($user->isAdmin()) echo 'Administrateur';
-                                    elseif ($user->isEleve()) echo 'Élève';
-                                    elseif ($user->isEnseignant()) echo 'Enseignant';
-                                    elseif ($user->isParent()) echo 'Parent';
-                                    elseif ($user->estSuperAdmin()) echo 'Plateforme';
-                                    elseif ($user->isComptable()) echo 'Comptable';
-                                    else echo 'Utilisateur';
-                                } else {
-                                    echo 'Public';
-                                }
-                            @endphp
-                        </p>
-                    </div>
+        {{-- Compte --}}
+        <div class="flex-shrink-0 border-t border-gray-200 p-3 dark:border-white/10">
+            <div class="flex items-center gap-3 rounded-lg px-2 py-2">
+                @if($user?->photo)
+                    <img src="{{ Storage::url($user->photo) }}" alt="" class="h-9 w-9 flex-shrink-0 rounded-full object-cover">
+                @else
+                    <span class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-primary-100 text-sm font-semibold text-primary-700 dark:bg-primary-500/20 dark:text-primary-200" aria-hidden="true">{{ $initiale }}</span>
+                @endif
+                <div class="min-w-0 flex-1">
+                    <p class="truncate text-sm font-medium text-gray-900 dark:text-white">{{ $user->name ?? 'Utilisateur' }}</p>
+                    <p class="truncate text-xs text-gray-500 dark:text-gray-400">{{ $infoRole }}</p>
                 </div>
-            </div>
-
-            @php
-                $user = Auth::user();
-                $infoRole = 'Utilisateur';
-                $anneeScolaireActive = \App\Models\AnneeScolaire::where('active', true)->first();
-                if ($user) {
-                    $role = $user->getRoleNames()->first() ?? 'eleve';
-                    if ($user->isEleve() && $user->eleve) {
-                        $inscription = $user->eleve->inscriptions()->where('annee_scolaire_id', $anneeScolaireActive?->id)->first();
-                        $infoRole = $inscription?->classe?->nom ?? 'Élève';
-                    } elseif ($user->isEnseignant() && $user->enseignant) {
-                        $infoRole = $user->enseignant->specialite ?? 'Enseignant';
-                    } elseif ($user->isParent() && $user->parentEleve) {
-                        $nbEnfants = $user->parentEleve->eleves()->count();
-                        $infoRole = $nbEnfants > 0 ? $nbEnfants . ' enfant(s)' : 'Parent';
-                    } elseif ($user->isAdmin()) {
-                        $infoRole = 'Administrateur';
-                    } elseif ($user->estSuperAdmin() || $user->isComptable()) {
-                        $infoRole = $user->getRoleLibelle();
-                    }
-                }
-            @endphp
-
-            <!-- Carte profil utilisateur -->
-            <div class="relative z-10 p-5 border-b border-white/10">
-                <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/20 shadow-xl transition-all duration-300 hover:bg-white/20 group">
-                    <div class="flex items-center space-x-3">
-                        <div class="relative flex-shrink-0">
-                            <!-- LOGIQUE PHOTO SIDEBAR -->
-                            @if(Auth::check() && Auth::user()->photo)
-                                <img src="{{ Storage::url(Auth::user()->photo) }}"
-                                     alt="{{ Auth::user()->name }}"
-                                     class="w-12 h-12 rounded-2xl object-cover shadow-2xl border-2 border-white/30 transition-transform duration-300 group-hover:scale-110">
-                            @else
-                                <div class="w-12 h-12 flex items-center justify-center bg-blue-800 rounded-2xl shadow-2xl border-2 border-white/30 transition-transform duration-300 group-hover:scale-110">
-                                    <span class="text-xl font-bold text-white font-display uppercase">{{ mb_substr(Auth::user()->name ?? 'U', 0, 1) }}</span>
-                                </div>
-                            @endif
-                            <div class="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 border-2 border-purple-700 rounded-full shadow-lg"></div>
-                        </div>
-                        <div class="flex-1 min-w-0">
-                            <p class="text-sm font-bold text-white truncate leading-tight">{{ Auth::user()->name ?? 'Utilisateur' }}</p>
-                            <p class="text-[10px] text-purple-200 font-medium opacity-80 mb-1 truncate">{{ $infoRole }}</p>
-                            <div class="inline-flex items-center px-2 py-0.5 rounded-full bg-green-500/20 border border-green-500/30">
-                                <span class="w-1.5 h-1.5 bg-green-400 rounded-full mr-1.5 animate-pulse"></span>
-                                <span class="text-[11px] text-green-300 font-semibold">En ligne</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Navigation -->
-            <nav class="relative z-10 flex-1 p-2 sm:p-3 md:p-4 space-y-0.5 overflow-y-auto custom-scrollbar">
-                <div class="mb-4 sm:mb-6">
-                    <p class="px-4 mb-4 text-[10px] font-bold tracking-widest uppercase text-purple-200/60">MENU PRINCIPAL</p>
-
-                    {{-- ================= PLATEFORME ET COMPTABLE ================= --}}
-
-                    @if($user?->estSuperAdmin())
-                        <a href="{{ route('plateforme.etablissements.index') }}" class="nav-link flex items-center space-x-2 sm:space-x-3 px-3 sm:px-4 py-2 sm:py-3 text-white rounded-lg sm:rounded-xl group {{ request()->routeIs('plateforme.etablissements.index', 'plateforme.etablissements.show', 'plateforme.etablissements.edit') ? 'bg-white/20 active' : '' }}">
-                            <div class="flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 rounded-lg bg-white/10"><svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg></div>
-                            <span class="flex-1 text-xs sm:text-sm font-medium">Établissements</span>
-                        </a>
-                        <a href="{{ route('plateforme.etablissements.create') }}" class="nav-link flex items-center space-x-2 sm:space-x-3 px-3 sm:px-4 py-2 sm:py-3 text-white rounded-lg sm:rounded-xl group {{ request()->routeIs('plateforme.etablissements.create') ? 'bg-white/20 active' : '' }}">
-                            <div class="flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 rounded-lg bg-white/10"><svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg></div>
-                            <span class="flex-1 text-xs sm:text-sm font-medium">Nouvel établissement</span>
-                        </a>
-                        <a href="{{ route('plateforme.formules') }}" class="nav-link flex items-center space-x-2 sm:space-x-3 px-3 sm:px-4 py-2 sm:py-3 text-white rounded-lg sm:rounded-xl group {{ request()->routeIs('plateforme.formules') ? 'bg-white/20 active' : '' }}">
-                            <div class="flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 rounded-lg bg-white/10"><svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" /></svg></div>
-                            <span class="flex-1 text-xs sm:text-sm font-medium">Formules</span>
-                        </a>
-                        <a href="{{ route('plateforme.journal') }}" class="nav-link flex items-center space-x-2 sm:space-x-3 px-3 sm:px-4 py-2 sm:py-3 text-white rounded-lg sm:rounded-xl group {{ request()->routeIs('plateforme.journal') ? 'bg-white/20 active' : '' }}">
-                            <div class="flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 rounded-lg bg-white/10"><svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg></div>
-                            <span class="flex-1 text-xs sm:text-sm font-medium">Journal des actions</span>
-                        </a>
-                    @elseif($user?->isComptable() && !$user->isAdmin())
-                        @include('layouts.partials.menu-admin')
-                    @endif
-
-
-
-                    <!-- TEACHER MENU -->
-
-                    @if(Auth::check() && $user && $user->isEnseignant())
-                        <a href="{{ route('enseignant.dashboard') }}" class="nav-link flex items-center space-x-2 sm:space-x-3 px-3 sm:px-4 py-2 sm:py-3 text-white rounded-lg sm:rounded-xl group {{ request()->routeIs('enseignant.dashboard') ? 'active bg-white/20' : 'hover:bg-white/10' }}">
-                            <div class="flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 rounded-lg {{ request()->routeIs('enseignant.dashboard') ? 'bg-white/30' : 'bg-white/10' }} group-hover:bg-white/20 transition-all">
-                                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
-                            </div>
-                            <span class="flex-1 text-xs sm:text-sm font-medium">Tableau de bord</span>
-                        </a>
-                        <a href="{{ route('enseignant.classes') }}" class="nav-link flex items-center space-x-2 sm:space-x-3 px-3 sm:px-4 py-2 sm:py-3 text-white rounded-lg sm:rounded-xl group {{ request()->routeIs('enseignant.classes*') ? 'active bg-white/20' : 'hover:bg-white/10' }}">
-                            <div class="flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 rounded-lg {{ request()->routeIs('enseignant.classes*') ? 'bg-white/30' : 'bg-white/10' }} group-hover:bg-white/20 transition-all">
-                                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg>
-                            </div>
-                            <span class="flex-1 text-xs sm:text-sm font-medium">Mes classes</span>
-                        </a>
-                        <a href="{{ route('enseignant.evaluations.index') }}" class="nav-link flex items-center space-x-2 sm:space-x-3 px-3 sm:px-4 py-2 sm:py-3 text-white rounded-lg sm:rounded-xl group {{ request()->routeIs('enseignant.evaluations*') ? 'active bg-white/20' : 'hover:bg-white/10' }}">
-                            <div class="flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 rounded-lg {{ request()->routeIs('enseignant.evaluations*') ? 'bg-white/30' : 'bg-white/10' }} group-hover:bg-white/20 transition-all">
-                                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>
-                            </div>
-                            <span class="flex-1 text-xs sm:text-sm font-medium">Mes évaluations</span>
-                        </a>
-                        <a href="{{ route('enseignant.notes.index') }}" class="nav-link flex items-center space-x-2 sm:space-x-3 px-3 sm:px-4 py-2 sm:py-3 text-white rounded-lg sm:rounded-xl group {{ request()->routeIs('enseignant.notes*') ? 'active bg-white/20' : 'hover:bg-white/10' }}">
-                            <div class="flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 rounded-lg {{ request()->routeIs('enseignant.notes*') ? 'bg-white/30' : 'bg-white/10' }} group-hover:bg-white/20 transition-all">
-                                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
-                            </div>
-                            <span class="flex-1 text-xs sm:text-sm font-medium">Saisir les notes</span>
-                        </a>
-                        <a href="{{ route('enseignant.cours.index') }}" class="nav-link flex items-center space-x-2 sm:space-x-3 px-3 sm:px-4 py-2 sm:py-3 text-white rounded-lg sm:rounded-xl group {{ request()->routeIs('enseignant.cours.*') ? 'bg-white/20 shadow-lg active' : 'hover:bg-white/10' }}">
-                            <div class="flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 rounded-lg bg-white/10"><svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg></div>
-                            <span class="flex-1 text-xs sm:text-sm font-medium">Mes cours</span>
-                        </a>
-                        <a href="{{ route('enseignant.absences.index') }}" class="nav-link flex items-center space-x-2 sm:space-x-3 px-3 sm:px-4 py-2 sm:py-3 text-white rounded-lg sm:rounded-xl group {{ request()->routeIs('enseignant.absences*') ? 'active bg-white/20' : 'hover:bg-white/10' }}">
-                            <div class="flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 rounded-lg {{ request()->routeIs('enseignant.absences*') ? 'bg-white/30' : 'bg-white/10' }} group-hover:bg-white/20 transition-all">
-                                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                            </div>
-                            <span class="flex-1 text-xs sm:text-sm font-medium">Absences</span>
-                        </a>
-
-                        <a href="{{ route('enseignant.emploi-du-temps') }}" class="nav-link flex items-center space-x-2 sm:space-x-3 px-3 sm:px-4 py-2 sm:py-3 text-white rounded-lg sm:rounded-xl group {{ request()->routeIs('enseignant.emploi-du-temps') ? 'active bg-white/20' : 'hover:bg-white/10' }}">
-                            <div class="flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 rounded-lg {{ request()->routeIs('enseignant.emploi-du-temps') ? 'bg-white/30' : 'bg-white/10' }} group-hover:bg-white/20 transition-all">
-                                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
-                            </div>
-                            <span class="flex-1 text-xs sm:text-sm font-medium">Emploi du temps</span>
-                        </a>
-
-                        <a href="{{ route('enseignant.statistiques') }}" class="nav-link flex items-center space-x-2 sm:space-x-3 px-3 sm:px-4 py-2 sm:py-3 text-white rounded-lg sm:rounded-xl group {{ request()->routeIs('enseignant.statistiques') ? 'active bg-white/20' : 'hover:bg-white/10' }}">
-                            <div class="flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 rounded-lg {{ request()->routeIs('enseignant.statistiques') ? 'bg-white/30' : 'bg-white/10' }} group-hover:bg-white/20 transition-all">
-                                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6H5v6h4zm5 0V9h-4v10h4zm5 0V5h-4v14h4z" /></svg>
-                            </div>
-                            <span class="flex-1 text-xs sm:text-sm font-medium">Statistiques</span>
-                        </a>
-                    @endif
-
-                    @if(Auth::check() && $user && $user->isAdmin())
-                        @include('layouts.partials.menu-admin')
-                    @endif
-                </div>
-
-                <!-- Divider -->
-                <div class="my-3 sm:my-4 border-t border-white/20"></div>
-
-                <!-- Paramètres -->
-                <div>
-                    <p class="px-4 mb-4 text-[10px] font-bold tracking-widest uppercase text-purple-200/60">PARAMÈTRES</p>
-                    <a href="{{ route('profile.edit') }}" class="flex items-center px-3 sm:px-4 py-2 sm:py-3 space-x-2 sm:space-x-3 text-white nav-link rounded-lg sm:rounded-xl hover:bg-white/10 group">
-                        <div class="flex items-center justify-center transition-all rounded-lg w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 bg-white/10 group-hover:bg-white/20">
-                            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
-                        </div>
-                        <span class="text-xs sm:text-sm font-medium">Mon Profil</span>
-                    </a>
-                    <a href="{{ route('settings.index') }}" class="flex items-center px-3 sm:px-4 py-2 sm:py-3 space-x-2 sm:space-x-3 text-white nav-link rounded-lg sm:rounded-xl hover:bg-white/10 group">
-                        <div class="flex items-center justify-center transition-all rounded-lg w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 bg-white/10 group-hover:bg-white/20">
-                            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
-                        </div>
-                        <span class="text-xs sm:text-sm font-medium">Paramètres</span>
-                    </a>
-                </div>
-            </nav>
-
-            <!-- Bouton de déconnexion -->
-            <div class="relative z-10 p-3 sm:p-4 border-t border-white/20">
                 <form id="logout-form" method="POST" action="{{ route('logout') }}">
                     @csrf
-                    <button type="button" @click="confirmOpen = true" class="flex items-center w-full px-3 sm:px-4 py-2 sm:py-3 space-x-2 sm:space-x-3 text-white transition-all btn-ripple hover:bg-red-500/30 rounded-lg sm:rounded-xl group">
-                        <div class="flex items-center justify-center transition-all rounded-lg w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 bg-white/10 group-hover:bg-red-500/40">
-                            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" /></svg>
-                        </div>
-                        <span class="text-xs sm:text-sm font-medium">Déconnexion</span>
+                    <button type="button" @click="confirmOpen = true" title="Se déconnecter"
+                            class="rounded-lg p-2 text-gray-500 hover:bg-red-50 hover:text-red-600 dark:text-gray-400 dark:hover:bg-red-500/10 dark:hover:text-red-400">
+                        <span class="sr-only">Se déconnecter</span>
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
                     </button>
                 </form>
             </div>
-        </aside>
+        </div>
+    </aside>
 
-        <!-- Contenu Principal -->
-        <!-- Modification responsive : ml-0 sur mobile, ml-64 sm:ml-72 sur md+ -->
-        <main class="flex-1 ml-0 md:ml-64 lg:ml-72 overflow-x-hidden">
+    {{-- ===== Partie principale ===== --}}
+    <div class="flex min-h-screen flex-col lg:pl-64">
 
-            <!-- Barre de navigation supérieure -->
-            <header class="sticky top-0 z-40 transition-colors duration-300 border-b shadow-sm bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl border-gray-200/50 dark:border-gray-700/50">
-                <div class="flex items-center justify-between px-3 sm:px-4 md:px-6 lg:px-8 py-3 sm:py-4 md:py-5">
+        {{-- Barre du haut --}}
+        <header class="sticky top-0 z-30 flex h-16 flex-shrink-0 items-center gap-3 border-b border-gray-200 bg-white/90 px-4 backdrop-blur dark:border-white/10 dark:bg-[#0d1117]/90 sm:px-6 lg:px-8">
+            <button type="button" @click="menuOuvert = true" class="-ml-1 rounded-lg p-2 text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/10 lg:hidden" aria-label="Ouvrir le menu">
+                <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
 
-                    <!-- Titre de la page & Menu Mobile -->
-                    <div class="flex items-center space-x-2 sm:space-x-4 min-w-0">
+            <p class="hidden min-w-0 truncate text-sm text-gray-500 dark:text-gray-400 sm:block">
+                @if($user?->estSuperAdmin())
+                    Gestion de la plateforme
+                @else
+                    Année scolaire <span class="font-medium text-gray-700 dark:text-gray-200">{{ $anneeScolaireActive?->nom ?? 'non définie' }}</span>
+                @endif
+            </p>
 
-                        <!-- BOUTON HAMBURGER MOBILE -->
-                        <button @click="sidebarOpen = true" class="p-1.5 sm:p-2 text-gray-600 rounded-lg md:hidden hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700 focus:outline-none">
-                            <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
-                        </button>
+            <div class="ml-auto flex items-center gap-1 sm:gap-2">
+                @if($user?->isAdmin())
+                    <form action="{{ route('search') }}" method="GET" role="search" class="relative hidden md:block">
+                        <label for="recherche-globale" class="sr-only">Rechercher</label>
+                        <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                        <input id="recherche-globale" type="search" name="q" value="{{ request('q') }}" placeholder="Rechercher un élève, une classe…"
+                               class="w-56 rounded-lg border border-gray-200 bg-gray-50 py-2 pl-9 pr-3 text-sm text-gray-900 placeholder:text-gray-400 focus:border-primary-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500/20 dark:border-white/10 dark:bg-white/5 dark:text-gray-100 lg:w-72">
+                    </form>
+                @endif
 
-                        <div class="w-0.5 h-8 sm:h-10 md:h-12 rounded-full bg-blue-900"></div>
-                        <div class="min-w-0">
-                            <div role="heading" aria-level="2" class="text-sm sm:text-lg md:text-xl lg:text-2xl font-bold text-gray-900 dark:text-white dark:[&_h2]:!text-white font-display truncate">
-                                {{-- Un bandeau complet (avec <h1>) s'affiche sous la barre : ici, seulement le titre de la page --}}
+                @include('layouts.partials.choix-theme')
+
+                {{-- Notifications --}}
+                @php
+                    $notificationCount = $user ? $user->unreadNotifications()->count() : 0;
+                    $recentNotifications = $user ? $user->unreadNotifications()->latest()->limit(5)->get() : collect();
+                @endphp
+                <div class="relative" x-data="{ open: false }" @keydown.escape.window="open = false">
+                    <button type="button" @click="open = !open" :aria-expanded="open.toString()" title="Notifications"
+                            class="relative rounded-lg p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/10 dark:hover:text-gray-200">
+                        <span class="sr-only">Notifications</span>
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+                        <span id="notificationBadge" class="absolute right-1 top-1 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-semibold text-white ring-2 ring-white dark:ring-[#0d1117] {{ $notificationCount > 0 ? '' : 'hidden' }}">{{ $notificationCount > 99 ? '99+' : $notificationCount }}</span>
+                    </button>
+
+                    <div x-show="open" x-cloak @click.outside="open = false"
+                         class="absolute right-0 z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg dark:border-white/10 dark:bg-[#1b212b]">
+                        <div class="flex items-center justify-between border-b border-gray-100 px-4 py-3 dark:border-white/10">
+                            <p class="text-sm font-semibold text-gray-900 dark:text-white">Notifications @if($notificationCount)<span class="ml-1 text-gray-500 dark:text-gray-400">({{ $notificationCount }})</span>@endif</p>
+                            @if($notificationCount > 0)
+                                <form action="{{ route('notifications.read-all') }}" method="POST">
+                                    @csrf
+                                    <button type="submit" class="text-xs font-medium text-primary-600 hover:text-primary-700 dark:text-primary-300">Tout marquer comme lu</button>
+                                </form>
+                            @endif
+                        </div>
+                        <div class="max-h-80 divide-y divide-gray-100 overflow-y-auto dark:divide-white/5">
+                            @forelse($recentNotifications as $notification)
                                 @php
-                                    $enTete = $__env->yieldContent('header');
-                                    $estBandeau = str_contains($enTete, '<h1');
-                                    $aDesBoutons = ! $estBandeau && preg_match('/<(a|button|form)\b/', $enTete);
+                                    $pastille = ['success' => 'bg-green-500', 'warning' => 'bg-amber-500', 'error' => 'bg-red-500'][$notification->type] ?? 'bg-primary-500';
                                 @endphp
-                                @if($estBandeau || $aDesBoutons || trim($enTete) === '') @yield('title') @else {{ trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($enTete), ENT_QUOTES))) }} @endif
-                            </div>
-                            <p class="text-[10px] sm:text-xs text-gray-500 dark:text-gray-400 mt-0.5 truncate">{{ auth()->user()?->estSuperAdmin() ? 'Gestion de la plateforme' : 'Année scolaire ' . ($anneeScolaireActive?->nom ?? 'non définie') }}</p>
-                        </div>
-                    </div>
-
-                    <!-- Section droite -->
-                    <div class="flex flex-shrink-0 items-center space-x-1 sm:space-x-2 md:space-x-3 lg:space-x-4">
-
-                        <!-- Barre de recherche (Cachée sur très petit mobile) -->
-                        @if(auth()->user()?->isAdmin())
-                        <form action="{{ route('search') }}" method="GET" class="relative hidden md:block">
-                            <input type="text" name="q" value="{{ request('q') }}" placeholder="Rechercher..."
-                                class="w-32 sm:w-48 md:w-40 lg:w-48 2xl:w-80 pl-8 sm:pl-10 pr-12 py-1.5 sm:py-2 border border-gray-200 dark:border-gray-700 rounded-lg sm:rounded-xl text-xs sm:text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-blue-900 transition-all placeholder:text-gray-400 dark:placeholder:text-gray-500">
-                            <svg class="absolute w-3.5 h-3.5 sm:w-4 sm:h-4 text-gray-400 -translate-y-1/2 dark:text-gray-500 left-2.5 sm:left-3 top-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                            </svg>
-                            <button type="submit" class="absolute right-1.5 top-1/2 -translate-y-1/2 px-1.5 sm:px-2 py-0.5 sm:py-1 bg-blue-900 hover:bg-blue-800 text-white text-[9px] sm:text-xs font-medium rounded-md sm:rounded-lg transition-all duration-300 hover:scale-105">
-                                OK
-                            </button>
-                        </form>
-                        @endif
-
-                        <!-- Theme Toggle -->
-                        <button id="theme-toggle" type="button" class="p-1.5 sm:p-2 text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-all focus:outline-none">
-                            <svg id="theme-toggle-dark-icon" class="hidden w-4 h-4 sm:w-5 sm:h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg>
-                            <svg id="theme-toggle-light-icon" class="hidden w-4 h-4 sm:w-5 sm:h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" fill-rule="evenodd" clip-rule="evenodd"></path></svg>
-                        </button>
-
-                        {{-- Notifications clochette --}}
-                        @php
-                            $notificationCount = 0;
-                            $recentNotifications = collect();
-                            if(Auth::check()) {
-                                $notificationCount = Auth::user()->unreadNotifications()->count();
-                                $recentNotifications = Auth::user()->unreadNotifications()->latest()->limit(5)->get();
-                            }
-                        @endphp
-                        <div class="relative" x-data="{ open: false }">
-                                <button @click="open = !open" class="relative p-1.5 sm:p-2 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-all group">
-                                    <svg class="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6 transition-colors notification-bell group-hover:text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-                                    </svg>
-                                    <span id="notificationBadge" class="absolute top-0 right-0 min-w-[16px] h-4 bg-red-500 rounded-full ring-2 ring-white dark:ring-gray-900 text-white text-[8px] sm:text-[10px] flex items-center justify-center px-0.5 badge-glow {{ $notificationCount > 0 ? '' : 'hidden' }}">
-                                        {{ $notificationCount > 99 ? '99+' : $notificationCount }}
+                                <a href="{{ $notification->link ?? route('notifications.index') }}" class="flex gap-3 px-4 py-3 hover:bg-gray-50 dark:hover:bg-white/5">
+                                    <span class="mt-1.5 h-2 w-2 flex-shrink-0 rounded-full {{ $pastille }}" aria-hidden="true"></span>
+                                    <span class="min-w-0 flex-1">
+                                        <span class="block truncate text-sm font-medium text-gray-900 dark:text-gray-100">{{ $notification->title }}</span>
+                                        <span class="mt-0.5 line-clamp-2 block text-xs text-gray-600 dark:text-gray-400">{{ $notification->message }}</span>
+                                        <span class="mt-1 block text-xs text-gray-400 dark:text-gray-500">{{ $notification->created_at->diffForHumans() }}</span>
                                     </span>
-                                </button>
-
-                                <!-- Panneau de notifications -->
-                                <div x-show="open"
-                                     @click.away="open = false"
-                                     x-transition:enter="transition ease-out duration-200"
-                                     x-transition:enter-start="opacity-0 scale-95 -translate-y-1"
-                                     x-transition:enter-end="opacity-100 scale-100 translate-y-0"
-                                     x-transition:leave="transition ease-in duration-150"
-                                     x-transition:leave-start="opacity-100 scale-100 translate-y-0"
-                                     x-transition:leave-end="opacity-0 scale-95 -translate-y-1"
-                                     class="absolute right-0 z-[999] mt-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl shadow-2xl overflow-hidden"
-                                     style="transform-origin: top right; width: 320px; max-width: none;">
-
-                                    <!-- En-tête du panneau -->
-                                    <div class="flex items-center justify-between px-4 py-3 bg-blue-50 dark:from-purple-900/30 dark:to-indigo-900/30 border-b border-gray-100 dark:border-gray-700">
-                                        <div class="flex items-center gap-2">
-                                            <div class="w-7 h-7 rounded-lg bg-blue-100 dark:bg-purple-900/50 flex items-center justify-center">
-                                                <svg class="w-3.5 h-3.5 text-yellow-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
-                                            </div>
-                                            <h3 class="text-sm font-semibold text-gray-800 dark:text-white">Notifications</h3>
-                                            @if($notificationCount > 0)
-                                                <span class="px-1.5 py-0.5 text-[10px] font-bold bg-red-100 text-red-600 rounded-full">{{ $notificationCount }}</span>
-                                            @endif
-                                        </div>
-                                        @if($notificationCount > 0)
-                                        <form action="{{ route('notifications.read-all') }}" method="POST" class="inline">
-                                            @csrf
-                                            <button type="submit" class="text-xs text-yellow-600 hover:text-purple-800 dark:text-purple-400 font-medium transition-colors">Tout lire</button>
-                                        </form>
-                                        @endif
-                                    </div>
-
-                                    <!-- Liste des notifications -->
-                                    <div class="overflow-y-auto max-h-64 sm:max-h-80 divide-y divide-gray-50 dark:divide-gray-700/50">
-                                        @forelse($recentNotifications as $notification)
-                                            <a href="{{ $notification->link ?? route('notifications.index') }}"
-                                               class="flex items-start gap-3 px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors block">
-                                                <div class="flex-shrink-0 mt-0.5">
-                                                    @if($notification->type === 'success')
-                                                        <div class="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
-                                                            <svg class="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                                        </div>
-                                                    @elseif($notification->type === 'warning')
-                                                        <div class="w-8 h-8 bg-amber-100 rounded-full flex items-center justify-center">
-                                                            <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
-                                                        </div>
-                                                    @else
-                                                        <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
-                                                            <svg class="w-4 h-4 text-blue-900" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                                        </div>
-                                                    @endif
-                                                </div>
-                                                <div class="flex-1 min-w-0">
-                                                    <p class="text-xs font-semibold text-gray-800 dark:text-gray-200 leading-snug truncate">{{ $notification->title }}</p>
-                                                    <p class="text-xs text-gray-600 dark:text-gray-400 leading-snug mt-0.5 line-clamp-2">{{ $notification->message }}</p>
-                                                    <p class="mt-1 text-[10px] text-gray-400 dark:text-gray-500">{{ $notification->created_at->diffForHumans() }}</p>
-                                                </div>
-                                            </a>
-                                        @empty
-                                            <div class="flex flex-col items-center justify-center py-8 px-4">
-                                                <div class="w-12 h-12 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center mb-3">
-                                                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
-                                                </div>
-                                                <p class="text-xs font-medium text-gray-500 dark:text-gray-400">Aucune notification</p>
-                                                <p class="text-[10px] text-gray-400 dark:text-gray-500 mt-0.5">Vous êtes à jour !</p>
-                                            </div>
-                                        @endforelse
-                                    </div>
-
-                                    <!-- Footer -->
-                                    <div class="px-4 py-2.5 border-t border-gray-100 dark:border-gray-700 bg-gray-50 dark:bg-gray-700/50">
-                                        <a href="{{ route('notifications.index') }}" class="text-xs text-yellow-600 hover:text-purple-800 font-medium transition-colors flex items-center justify-center gap-1">
-                                            Voir toutes les notifications
-                                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-                                        </a>
-                                    </div>
-                                </div>
+                                </a>
+                            @empty
+                                <p class="px-4 py-8 text-center text-sm text-gray-500 dark:text-gray-400">Aucune nouvelle notification.</p>
+                            @endforelse
                         </div>
+                        <a href="{{ route('notifications.index') }}" class="block border-t border-gray-100 px-4 py-2.5 text-center text-sm font-medium text-primary-600 hover:bg-gray-50 dark:border-white/10 dark:text-primary-300 dark:hover:bg-white/5">Voir toutes les notifications</a>
+                    </div>
+                </div>
 
-                        <!-- Profil utilisateur avec photo -->
-                        <div class="flex items-center pl-1 sm:pl-2 md:pl-3 space-x-1 sm:space-x-2 md:space-x-3 border-l border-gray-200 dark:border-gray-700">
-
-                            <!-- Nom masqué sur mobile pour gagner de la place -->
-                            <div class="hidden text-right lg:block">
-                                <p class="text-xs sm:text-sm font-semibold text-gray-900 dark:text-white truncate max-w-[100px]">{{ Auth::user()->name ?? 'Utilisateur' }}</p>
-                                <p class="text-[9px] sm:text-xs text-gray-500 dark:text-gray-400 truncate">{{ $userRole ?? 'Élève' }}</p>
-                            </div>
-
-                            <!-- Menu déroulant du profil -->
-                            <div class="relative" x-data="{ open: false }">
-                                <div @click="open = !open" class="relative cursor-pointer group">
-
-                                    <!-- LOGIQUE PHOTO HEADER -->
-                                    @if(Auth::check() && Auth::user()->photo)
-                                        <img src="{{ Storage::url(Auth::user()->photo) }}"
-                                             alt="{{ Auth::user()->name }}"
-                                             class="object-cover transition-transform duration-300 shadow-md w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 lg:w-10 lg:h-10 rounded-lg sm:rounded-xl group-hover:scale-105 ring-2 ring-white dark:ring-gray-900">
-                                    @else
-                                        <div class="flex items-center justify-center transition-transform duration-300 shadow-md w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 lg:w-10 lg:h-10 bg-blue-900 rounded-lg sm:rounded-xl group-hover:scale-105">
-                                            <span class="text-xs sm:text-sm md:text-base font-bold text-white font-display">{{ mb_substr(Auth::user()->name ?? 'U', 0, 1) }}</span>
-                                        </div>
-                                    @endif
-
-                                    <!-- Indicateur de statut en ligne -->
-                                    <div class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 sm:w-3 sm:h-3 bg-green-400 border-2 border-white dark:border-gray-900 rounded-full status-indicator animate-pulse"></div>
-                                </div>
-
-                                <!-- Menu déroulant profil -->
-                                <div x-show="open"
-                                     @click.away="open = false"
-                                     x-transition:enter="transition ease-out duration-200"
-                                     x-transition:enter-start="opacity-0 scale-95 -translate-y-1"
-                                     x-transition:enter-end="opacity-100 scale-100 translate-y-0"
-                                     x-transition:leave="transition ease-in duration-150"
-                                     x-transition:leave-start="opacity-100 scale-100 translate-y-0"
-                                     x-transition:leave-end="opacity-0 scale-95 -translate-y-1"
-                                     class="absolute right-0 z-[999] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl shadow-2xl overflow-hidden"
-                                     style="transform-origin: top right; width: 240px; max-width: none; margin-top: 12px;">
-
-                                    <!-- En-tête du menu profil avec avatar -->
-                                    <div class="px-4 py-3 bg-blue-50 dark:from-purple-900/30 dark:to-indigo-900/30 border-b border-gray-100 dark:border-gray-700">
-                                        <div class="flex items-center gap-3">
-                                            <!-- Avatar -->
-                                            @if(Auth::check() && Auth::user()->photo)
-                                                <img src="{{ Storage::url(Auth::user()->photo) }}" alt="{{ Auth::user()->name }}" class="w-10 h-10 rounded-xl object-cover ring-2 ring-white shadow-sm flex-shrink-0">
-                                            @else
-                                                <div class="w-10 h-10 rounded-xl bg-blue-900 flex items-center justify-center text-white font-bold text-sm shadow-sm flex-shrink-0">
-                                                    {{ mb_substr(Auth::user()->name ?? 'U', 0, 1) }}
-                                                </div>
-                                            @endif
-                                            <div class="min-w-0 flex-1">
-                                                <p class="text-sm font-semibold text-gray-800 dark:text-white truncate">{{ Auth::user()->name ?? 'Utilisateur' }}</p>
-                                                <p class="text-[10px] text-gray-500 dark:text-gray-400 truncate">{{ Auth::user()->email ?? '' }}</p>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <!-- Liens du menu -->
-                                    <div class="py-1">
-                                        <a href="{{ route('profile.show') }}" class="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 dark:text-gray-300 hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-blue-900 dark:hover:text-purple-400 transition-colors group">
-                                            <div class="w-7 h-7 rounded-lg bg-gray-100 dark:bg-gray-700 group-hover:bg-blue-100 dark:group-hover:bg-purple-900/40 flex items-center justify-center transition-colors flex-shrink-0">
-                                                <svg class="w-3.5 h-3.5 text-gray-500 group-hover:text-yellow-600 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-                                            </div>
-                                            <span class="text-xs font-medium">Mon profil</span>
-                                        </a>
-                                        <a href="{{ route('settings.index') }}" class="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 dark:text-gray-300 hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-blue-900 dark:hover:text-purple-400 transition-colors group">
-                                            <div class="w-7 h-7 rounded-lg bg-gray-100 dark:bg-gray-700 group-hover:bg-blue-100 dark:group-hover:bg-purple-900/40 flex items-center justify-center transition-colors flex-shrink-0">
-                                                <svg class="w-3.5 h-3.5 text-gray-500 group-hover:text-yellow-600 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                                            </div>
-                                            <span class="text-xs font-medium">Paramètres</span>
-                                        </a>
-                                    </div>
-                                    
-                                    <!-- Profil Security (Mot de passe) -->
-                                    <div class="border-t border-gray-100 dark:border-gray-700 py-1">
-                                        <a href="{{ route('profile.password') }}" class="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 dark:text-gray-300 hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:text-blue-900 dark:hover:text-purple-400 transition-colors group">
-                                            <div class="w-7 h-7 rounded-lg bg-gray-100 dark:bg-gray-700 group-hover:bg-blue-100 dark:group-hover:bg-purple-900/40 flex items-center justify-center transition-colors flex-shrink-0">
-                                                <svg class="w-3.5 h-3.5 text-gray-500 group-hover:text-yellow-600 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                                            </div>
-                                            <span class="text-xs font-medium">Sécurité</span>
-                                        </a>
-                                    </div>
-
-                                    <!-- Déconnexion -->
-                                    <div class="border-t border-gray-100 dark:border-gray-700 py-1">
-                                        <form method="POST" action="{{ route('logout') }}">
-                                            @csrf
-<button type="submit" onclick="return confirm('Êtes-vous sûr de vouloir vous déconnecter ?')" class="flex items-center gap-3 w-full px-4 py-2.5 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors group">
-                                                <div class="w-7 h-7 rounded-lg bg-red-50 dark:bg-red-900/30 group-hover:bg-red-100 dark:group-hover:bg-red-900/50 flex items-center justify-center transition-colors flex-shrink-0">
-                                                    <svg class="w-3.5 h-3.5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
-                                                </div>
-                                                <span class="text-xs font-medium">Déconnexion</span>
-                                            </button>
-                                        </form>
-                                    </div>
-                                </div>
-                            </div>
+                {{-- Compte --}}
+                <div class="relative" x-data="{ open: false }" @keydown.escape.window="open = false">
+                    <button type="button" @click="open = !open" :aria-expanded="open.toString()" aria-haspopup="true" class="flex items-center gap-2 rounded-lg p-1 hover:bg-gray-100 dark:hover:bg-white/10">
+                        <span class="sr-only">Mon compte</span>
+                        @if($user?->photo)
+                            <img src="{{ Storage::url($user->photo) }}" alt="" class="h-8 w-8 rounded-full object-cover">
+                        @else
+                            <span class="flex h-8 w-8 items-center justify-center rounded-full bg-primary-600 text-sm font-semibold text-white" aria-hidden="true">{{ $initiale }}</span>
+                        @endif
+                        <svg class="hidden h-4 w-4 text-gray-400 sm:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                    </button>
+                    <div x-show="open" x-cloak @click.outside="open = false" role="menu"
+                         class="absolute right-0 z-50 mt-2 w-60 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg dark:border-white/10 dark:bg-[#1b212b]">
+                        <div class="border-b border-gray-100 px-4 py-3 dark:border-white/10">
+                            <p class="truncate text-sm font-semibold text-gray-900 dark:text-white">{{ $user->name ?? 'Utilisateur' }}</p>
+                            <p class="truncate text-xs text-gray-500 dark:text-gray-400">{{ $user->email ?? $infoRole }}</p>
+                        </div>
+                        <div class="py-1">
+                            @foreach([['Mon profil', 'profile.show'], ['Mot de passe et sécurité', 'profile.password'], ['Paramètres', 'settings.index']] as [$libelle, $route])
+                                <a href="{{ route($route) }}" role="menuitem" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 dark:text-gray-200 dark:hover:bg-white/5">{{ $libelle }}</a>
+                            @endforeach
+                        </div>
+                        <div class="border-t border-gray-100 py-1 dark:border-white/10">
+                            <button type="button" role="menuitem" @click="open = false; confirmOpen = true" class="block w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10">Se déconnecter</button>
                         </div>
                     </div>
                 </div>
-            </header>
+            </div>
+        </header>
 
-            @if($estBandeau)
-                @php $entete = \App\Support\EnteteDePage::depuis($enTete); @endphp
-                @if($entete)
-                    @include('layouts.partials.barre-page', ['entete' => $entete])
-                @else
-                    {!! $enTete !!}
-                @endif
-            @endif
+        <main id="contenu" class="flex-1">
+            {{-- En-tête de la page : fil d'Ariane, titre, explication et boutons --}}
             @if($aDesBoutons)
-                <div class="px-4 pt-6 sm:px-6 lg:px-8 dark:[&_h2]:!text-white">{!! $enTete !!}</div>
+                <div class="px-4 pt-6 sm:px-6 lg:px-8">{!! $enTete !!}</div>
+            @elseif($estBandeau && ! $entete)
+                {!! $enTete !!}
+            @else
+                @include('layouts.partials.barre-page', ['entete' => $entete ?? ['fil' => [], 'sousTitre' => null, 'actions' => []], 'titrePage' => $titrePage])
             @endif
 
-            <!-- Zone de contenu -->
-            <div class="p-2 sm:p-3 md:p-4 lg:p-6 xl:p-8 overflow-x-hidden">
-                <!-- Messages Flash -->
+            <div class="px-4 py-6 sm:px-6 lg:px-8">
                 @include('partials.mots-de-passe-provisoires')
                 @include('plateforme._bandeau')
+
                 @php
                     // Certaines pages affichent déjà le message : on ne le répète pas
                     $contenuPage = $__env->yieldContent('content');
                     $dejaAffiche = fn ($texte) => is_string($texte) && $texte !== '' && str_contains($contenuPage, e($texte));
                 @endphp
                 @if (session('success') && ! $dejaAffiche(session('success')))
-                    <div class="mb-4 p-4 rounded-lg bg-green-100 border-l-4 border-green-500 text-green-700 shadow-sm flex items-center justify-between" x-data="{ show: true }" x-show="show" x-transition.duration.500ms>
-                        <div class="flex items-center">
-                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-                            {{ session('success') }}
-                        </div>
-                        <button @click="show = false" class="text-green-700 hover:text-green-900 focus:outline-none">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                        </button>
-                    </div>
+                    <x-ui.alerte type="succes" fermable class="mb-6">{{ session('success') }}</x-ui.alerte>
                 @endif
-
                 @if (session('error') && ! $dejaAffiche(session('error')))
-                    <div class="mb-4 p-4 rounded-lg bg-red-100 border-l-4 border-red-500 text-red-700 shadow-sm flex items-center justify-between" x-data="{ show: true }" x-show="show" x-transition.duration.500ms>
-                        <div class="flex items-center">
-                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                            {{ session('error') }}
-                        </div>
-                        <button @click="show = false" class="text-red-700 hover:text-red-900 focus:outline-none">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                        </button>
-                    </div>
+                    <x-ui.alerte type="erreur" fermable class="mb-6">{{ session('error') }}</x-ui.alerte>
                 @endif
-
                 @if ($errors->any() && ! collect($errors->all())->every($dejaAffiche))
-                    <div class="mb-4 p-4 rounded-lg bg-red-50 border-l-4 border-red-500 text-red-700 shadow-sm" x-data="{ show: true }" x-show="show" x-transition.duration.500ms>
-                        <div class="flex items-start justify-between">
-                            <div class="flex items-start">
-                                <svg class="w-5 h-5 mr-2 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
-                                <div>
-                                    <p class="font-bold">Veuillez corriger les erreurs suivantes :</p>
-                                    <ul class="list-disc pl-5 mt-1 space-y-1">
-                                        @foreach ($errors->all() as $error)
-                                            <li>{{ $error }}</li>
-                                        @endforeach
-                                    </ul>
-                                </div>
-                            </div>
-                            <button @click="show = false" class="text-red-700 hover:text-red-900 focus:outline-none">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                            </button>
-                        </div>
-                    </div>
+                    <x-ui.alerte type="erreur" titre="Veuillez corriger les erreurs suivantes :" fermable class="mb-6">
+                        <ul class="list-disc space-y-1 pl-5">
+                            @foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach
+                        </ul>
+                    </x-ui.alerte>
                 @endif
 
                 @yield('content')
             </div>
-
-            <!-- Footer -->
-            <footer class="px-3 sm:px-4 md:px-6 lg:px-8 py-3 sm:py-4 md:py-5 lg:py-6 mt-auto transition-colors border-t border-gray-200 dark:border-gray-700 bg-white/30 dark:bg-gray-800/50 backdrop-blur-sm">
-                <div class="flex flex-col items-center justify-between space-y-2 text-[10px] sm:text-xs md:text-sm text-gray-600 dark:text-gray-400 md:flex-row md:space-y-0">
-                    <p class="font-medium">© 2026 GEST'PARC - Tous droits réservés</p>
-                    <div class="flex items-center space-x-3 sm:space-x-4 md:space-x-6">
-                        <a href="#" class="font-medium transition-colors hover:text-yellow-600 dark:hover:text-purple-400">Aide</a>
-                        <span class="text-gray-300 dark:text-gray-600">•</span>
-                        <a href="#" class="font-medium transition-colors hover:text-yellow-600 dark:hover:text-purple-400">Contact</a>
-                        <span class="text-gray-300 dark:text-gray-600">•</span>
-                        <a href="#" class="font-medium transition-colors hover:text-yellow-600 dark:hover:text-purple-400">Confidentialité</a>
-                    </div>
-                </div>
-            </footer>
         </main>
 
-        <!-- Modal confirmation déconnexion -->
-        <div x-show="confirmOpen" 
-             x-transition:enter="transition ease-out duration-350" 
-             x-transition:enter-start="opacity-0 scale-95" 
-             x-transition:enter-end="opacity-100 scale-100" 
-             x-transition:leave="transition ease-in duration-200" 
-             x-transition:leave-start="opacity-100 scale-100" 
-             x-transition:leave-end="opacity-0 scale-95" 
-             class="fixed inset-0 z-[1000] flex items-center justify-center p-4 sm:p-6" 
-             aria-modal="true" 
-             role="dialog"
-             style="display: none;">
-            
-            <!-- Backdrop avec flou d'arrière-plan -->
-            <div class="fixed inset-0 bg-gray-950/60 backdrop-blur-md transition-opacity" 
-                 x-transition:enter="transition ease-out duration-300"
-                 x-transition:enter-start="opacity-0"
-                 x-transition:enter-end="opacity-100"
-                 x-transition:leave="transition ease-in duration-200"
-                 x-transition:leave-start="opacity-100"
-                 x-transition:leave-end="opacity-0"
-                 @click="confirmOpen = false" 
-                 aria-hidden="true"></div>
+        <footer class="border-t border-gray-200 px-4 py-4 text-xs text-gray-500 dark:border-white/10 dark:text-gray-400 sm:px-6 lg:px-8">
+            © {{ now()->year }} GEST'PARC
+        </footer>
+    </div>
 
-            <!-- Conteneur de la Modale -->
-            <div class="relative w-full max-w-md bg-white dark:bg-gray-900 rounded-2xl shadow-2xl overflow-hidden border border-gray-100 dark:border-gray-800 transform transition-all duration-300">
-                <!-- En-tête avec titre et icône -->
-                <div class="px-6 py-5 bg-gradient-to-r from-red-600 to-red-700 text-white flex items-center justify-between">
-                    <div class="flex items-center space-x-3">
-                        <div class="p-1.5 bg-white/10 rounded-lg">
-                            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
-                            </svg>
-                        </div>
-                        <h3 class="text-base font-bold tracking-wide">Confirmation de déconnexion</h3>
-                    </div>
-                    <button type="button" @click="confirmOpen = false" class="text-white/80 hover:text-white transition-colors focus:outline-none p-1 rounded-lg hover:bg-white/10">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                    </button>
-                </div>
-
-                <!-- Corps de la Modale -->
-                <div class="px-6 py-7">
-                    <p class="text-sm text-gray-600 dark:text-gray-300 leading-relaxed font-medium">Voulez-vous vraiment vous déconnecter de votre compte ?</p>
-                </div>
-
-                <!-- Pied de page avec bouton Annuler et Déconnexion arrangés -->
-                <div class="px-6 py-4 bg-gray-50 dark:bg-gray-800/60 flex flex-col-reverse sm:flex-row items-center justify-end gap-3 border-t border-gray-200 dark:border-gray-800">
-                    <button type="button" 
-                            @click="confirmOpen = false" 
-                            class="w-full sm:w-auto inline-flex justify-center items-center px-5 py-2.5 text-sm font-semibold rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-600 active:bg-gray-100 dark:active:bg-gray-700 shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-gray-300 dark:focus:ring-gray-600 cursor-pointer text-center">
-                        Annuler
-                    </button>
-                    <button type="button" 
-                            @click="document.getElementById('logout-form').submit();" 
-                            class="w-full sm:w-auto inline-flex justify-center items-center px-5 py-2.5 text-sm font-semibold rounded-xl bg-red-600 hover:bg-red-700 active:bg-red-800 text-white shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-red-500/40 cursor-pointer text-center">
-                        Déconnexion
-                    </button>
-                </div>
+    {{-- Confirmation de déconnexion --}}
+    <div x-show="confirmOpen" x-cloak class="fixed inset-0 z-[1000] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="titre-deconnexion">
+        <div class="fixed inset-0 bg-gray-900/50" @click="confirmOpen = false" aria-hidden="true"></div>
+        <div class="relative w-full max-w-sm rounded-xl border border-gray-200 bg-white p-6 shadow-xl dark:border-white/10 dark:bg-[#1b212b]">
+            <h2 id="titre-deconnexion" class="text-base font-semibold text-gray-900 dark:text-white">Se déconnecter ?</h2>
+            <p class="mt-2 text-sm text-gray-600 dark:text-gray-300">Vous devrez saisir à nouveau votre identifiant et votre mot de passe.</p>
+            <div class="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                <button type="button" @click="confirmOpen = false" class="{{ \App\Support\Ui::bouton('secondaire') }}">Annuler</button>
+                <button type="button" @click="document.getElementById('logout-form').submit()" class="{{ \App\Support\Ui::bouton('danger') }}">Se déconnecter</button>
             </div>
         </div>
     </div>
+</div>
 
-    <!-- Scripts -->
-    <script>
-        // 1. Dark Mode Logic
-        var themeToggleDarkIcon = document.getElementById('theme-toggle-dark-icon');
-        var themeToggleLightIcon = document.getElementById('theme-toggle-light-icon');
-
-        // Change the icons inside the button based on previous settings
-        if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-            document.documentElement.classList.add('dark');
-            themeToggleLightIcon.classList.remove('hidden');
-            themeToggleDarkIcon.classList.add('hidden');
-        } else {
-            document.documentElement.classList.remove('dark');
-            themeToggleLightIcon.classList.add('hidden');
-            themeToggleDarkIcon.classList.remove('hidden');
-        }
-
-        var themeToggleBtn = document.getElementById('theme-toggle');
-
-        themeToggleBtn.addEventListener('click', function() {
-            // toggle icons inside button
-            themeToggleDarkIcon.classList.toggle('hidden');
-            themeToggleLightIcon.classList.toggle('hidden');
-
-            // toggle theme
-            if (document.documentElement.classList.contains('dark')) {
-                document.documentElement.classList.remove('dark');
-                localStorage.setItem('color-theme', 'light');
-            } else {
-                document.documentElement.classList.add('dark');
-                localStorage.setItem('color-theme', 'dark');
-            }
-        });
-    </script>
-    @stack('scripts')
+@stack('scripts')
 </body>
 </html>

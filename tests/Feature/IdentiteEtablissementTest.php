@@ -99,6 +99,25 @@ class IdentiteEtablissementTest extends TestCase
         Storage::disk('local')->assertMissing($second);
     }
 
+    public function test_la_couleur_de_l_ecole_colore_l_interface_et_son_logo_reste_prive(): void
+    {
+        $this->actingAs($this->admin)->put(route('admin.etablissement.update'), $this->identite(['couleur' => 'rouge']))
+            ->assertSessionHasErrors('couleur');
+
+        $this->put(route('admin.etablissement.update'), $this->identite(['couleur' => '#0F766E', 'logo' => UploadedFile::fake()->image('logo.png')]))
+            ->assertSessionHasNoErrors();
+        $this->assertSame('#0f766e', $this->ecole->refresh()->couleurPrincipale());
+
+        // Les nuances de la couleur sont posées dans chaque page
+        $this->get(route('admin.etablissement.edit'))->assertOk()
+            ->assertSee(\App\Support\Palette::css('#0f766e'), false)
+            ->assertSee(route('etablissement.logo'), false);
+
+        $this->get(route('etablissement.logo'))->assertOk();
+        auth()->logout();
+        $this->get(route('etablissement.logo'))->assertRedirect();
+    }
+
     public function test_fichiers_refuses(): void
     {
         $this->actingAs($this->admin);

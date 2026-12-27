@@ -9,7 +9,7 @@
     <title>{{ config('app.name', 'GEST\'PARC') }}</title>
 
     <!-- Scripts -->
-    @vite(['resources/sass/app.scss', 'resources/js/app.js'])
+    @vite('resources/js/app.js')
 
     {{-- En dernier : Tailwind doit primer sur Bootstrap et sur les styles ci-dessus --}}
     @vite('resources/css/app.css')

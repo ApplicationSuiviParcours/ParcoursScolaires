@@ -131,11 +131,7 @@ class EnteteDePage
             $genre = 'retour';
         }
 
-        $classes = [
-            'principal' => 'inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-900 rounded-lg hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2',
-            'secondaire' => 'inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-200 dark:border-gray-600 dark:hover:bg-gray-700',
-            'retour' => 'inline-flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700',
-        ][$genre];
+        $classes = Ui::bouton(['principal' => 'principal', 'secondaire' => 'secondaire', 'retour' => 'discret'][$genre]);
 
         if ($el->tagName === 'form') {
             // Le formulaire garde son action ; on habille son bouton

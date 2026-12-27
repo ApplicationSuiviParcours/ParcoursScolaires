@@ -37,7 +37,7 @@ class Etablissement extends Model
     public const IMAGES = ['logo', 'cachet', 'signature'];
 
     protected $fillable = [
-        'nom', 'sigle', 'type', 'devise', 'adresse', 'boite_postale', 'ville', 'pays', 'tutelle',
+        'nom', 'sigle', 'couleur', 'type', 'devise', 'adresse', 'boite_postale', 'ville', 'pays', 'tutelle',
         'telephone', 'email', 'site_web', 'numero_autorisation', 'responsable_nom', 'responsable_titre',
         'prefixe_matricule', 'actif', 'systeme_periodes', 'note_max', 'seuil_passage', 'monnaie',
         'relance_jours', 'bloquer_bulletin', 'bloquer_reinscription', 'cours_notifier_parents',
@@ -201,6 +201,7 @@ class Etablissement extends Model
         return [
             'nom' => ['required', 'string', 'max:255'],
             'sigle' => ['nullable', 'string', 'max:30'],
+            'couleur' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'type' => ['required', Rule::in(array_keys(self::TYPES))],
             'devise' => ['nullable', 'string', 'max:255'],
             'adresse' => ['nullable', 'string', 'max:255'],
@@ -237,7 +238,14 @@ class Etablissement extends Model
             'nom.required' => 'Le nom de l\'établissement est obligatoire.',
             'email.email' => 'L\'adresse e-mail n\'est pas valide.',
             'site_web.url' => 'Le site web doit commencer par http:// ou https://.',
+            'couleur.regex' => 'La couleur doit être au format #RRGGBB, par exemple #1e40af.',
         ];
+    }
+
+    /** Couleur principale de l'interface : celle de l'école, ou celle de GEST'PARC. */
+    public function couleurPrincipale(): string
+    {
+        return \App\Support\Palette::valide($this->couleur) ? strtolower($this->couleur) : \App\Support\Palette::DEFAUT;
     }
 
     /** Image intégrable dans un document, ou null si l'école ne l'a pas fournie. */
