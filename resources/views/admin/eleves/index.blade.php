@@ -10,8 +10,8 @@
 
 @section('content')
     {{-- Padding réduit sur mobile --}}
-    <div class="py-4 md:py-8 lg:py-12">
-        <div class="max-w-7xl mx-auto px-2 sm:px-4 lg:px-8">
+    <div class="">
+        <div class="">
 
             <!-- Messages flash -->
             @if(session('success'))
@@ -37,72 +37,18 @@
             @endif
 
             <!-- Stats Cards -->
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-6 mb-6 md:mb-8">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
                 <!-- Total élèves -->
-                <div class="group bg-white rounded-xl md:rounded-2xl shadow p-4 md:p-6 border-l-4 border-blue-500 hover:shadow-lg transition-all">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            {{-- Titre Carte Responsive --}}
-                            <p class="text-[10px] md:text-xs font-medium text-gray-500 uppercase tracking-wider">Total élèves</p>
-                            {{-- Valeur Responsive --}}
-                            <p class="text-xl md:text-3xl font-bold text-gray-800 mt-1">{{ $stats['total'] }}</p>
-                            <p class="text-[10px] md:text-xs text-gray-400 mt-1 hidden sm:block">Inscrits</p>
-                        </div>
-                        <div class="bg-blue-100 p-2 md:p-3 rounded-lg md:rounded-xl group-hover:scale-110 transition-transform">
-                            <svg class="w-5 h-5 md:w-6 md:h-6 text-blue-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>
-                            </svg>
-                        </div>
-                    </div>
-                </div>
+                <x-ui.stat accent libelle="Total élèves" :valeur="($stats['total'])" :aide="'Inscrits'" />
 
                 <!-- Actifs -->
-                <div class="group bg-white rounded-xl md:rounded-2xl shadow p-4 md:p-6 border-l-4 border-green-500 hover:shadow-lg transition-all">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <p class="text-[10px] md:text-xs font-medium text-gray-500 uppercase tracking-wider">Actifs</p>
-                            <p class="text-xl md:text-3xl font-bold text-green-600 mt-1">{{ $stats['actifs'] }}</p>
-                            <p class="text-[10px] md:text-xs text-gray-400 mt-1 hidden sm:block">Inactifs: {{ $stats['inactifs'] }}</p>
-                        </div>
-                        <div class="bg-green-100 p-2 md:p-3 rounded-lg md:rounded-xl group-hover:scale-110 transition-transform">
-                            <svg class="w-5 h-5 md:w-6 md:h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                            </svg>
-                        </div>
-                    </div>
-                </div>
+                <x-ui.stat libelle="Actifs" :valeur="($stats['actifs'])" :aide="'Inactifs: ' . ($stats['inactifs'])" />
 
                 <!-- Garçons -->
-                <div class="group bg-white rounded-xl md:rounded-2xl shadow p-4 md:p-6 border-l-4 border-blue-600 hover:shadow-lg transition-all">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <p class="text-[10px] md:text-xs font-medium text-gray-500 uppercase tracking-wider">Garçons</p>
-                            <p class="text-xl md:text-3xl font-bold text-blue-900 mt-1">{{ $stats['garcons'] }}</p>
-                            <p class="text-[10px] md:text-xs text-gray-400 mt-1 hidden sm:block">{{ $stats['total'] > 0 ? round(($stats['garcons'] / $stats['total']) * 100, 1) : 0 }}%</p>
-                        </div>
-                        <div class="bg-blue-100 p-2 md:p-3 rounded-lg md:rounded-xl group-hover:scale-110 transition-transform">
-                            <svg class="w-5 h-5 md:w-6 md:h-6 text-blue-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
-                            </svg>
-                        </div>
-                    </div>
-                </div>
+                <x-ui.stat libelle="Garçons" :valeur="($stats['garcons'])" :aide="($stats['total'] > 0 ? round(($stats['garcons'] / $stats['total']) * 100, 1) : 0) . '%'" />
 
                 <!-- Filles -->
-                <div class="group bg-white rounded-xl md:rounded-2xl shadow p-4 md:p-6 border-l-4 border-pink-500 hover:shadow-lg transition-all">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <p class="text-[10px] md:text-xs font-medium text-gray-500 uppercase tracking-wider">Filles</p>
-                            <p class="text-xl md:text-3xl font-bold text-pink-500 mt-1">{{ $stats['filles'] }}</p>
-                            <p class="text-[10px] md:text-xs text-gray-400 mt-1 hidden sm:block">{{ $stats['total'] > 0 ? round(($stats['filles'] / $stats['total']) * 100, 1) : 0 }}%</p>
-                        </div>
-                        <div class="bg-pink-100 p-2 md:p-3 rounded-lg md:rounded-xl group-hover:scale-110 transition-transform">
-                            <svg class="w-5 h-5 md:w-6 md:h-6 text-pink-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
-                            </svg>
-                        </div>
-                    </div>
-                </div>
+                <x-ui.stat libelle="Filles" :valeur="($stats['filles'])" :aide="($stats['total'] > 0 ? round(($stats['filles'] / $stats['total']) * 100, 1) : 0) . '%'" />
             </div>
 
             <!-- Section Filtres -->
@@ -124,7 +70,7 @@
                                        class="block w-full pl-10 pr-3 py-2.5 md:py-3 border border-gray-200 rounded-lg md:rounded-xl text-xs md:text-sm focus:border-blue-400 focus:ring-1">
                             </div>
                             <div class="flex gap-2">
-                                <button type="submit" class="flex-1 sm:flex-none px-4 md:px-6 py-2.5 md:py-3 bg-blue-900 text-white rounded-lg md:rounded-xl text-xs md:text-sm font-medium shadow-sm hover:bg-blue-800 transition-colors">
+                                <button type="submit" class="flex-1 sm:flex-none md:px-6 md:py-3 md:rounded-xl md:text-sm inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                                     Rechercher
                                 </button>
                                 @if(request('search') || request('statut'))

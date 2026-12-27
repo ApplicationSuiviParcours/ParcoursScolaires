@@ -20,8 +20,8 @@
     $estBandeau = str_contains($enTete, '<h1');
     $aDesBoutons = ! $estBandeau && preg_match('/<(a|button|form)\b/', $enTete);
     $entete = $estBandeau ? \App\Support\EnteteDePage::depuis($enTete) : null;
-    $titrePage = trim($__env->yieldContent('title'));
-    if ($entete && $entete['titre']) {
+    $titrePage = trim(html_entity_decode($__env->yieldContent('title'), ENT_QUOTES));
+    if ($titrePage === '' && $entete && $entete['titre']) {
         $titrePage = $entete['titre'];
     } elseif (! $estBandeau && ! $aDesBoutons && trim($enTete) !== '') {
         $titrePage = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($enTete), ENT_QUOTES)));

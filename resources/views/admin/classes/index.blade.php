@@ -65,77 +65,29 @@
 
 @section('content')
     {{-- Container avec padding horizontal responsive --}}
-    <div class="py-6 md:py-12">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="">
+        <div class="">
 
             <!-- En-tête moderne -->
 
             <!-- Cartes statistiques -->
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-6 mb-6 md:mb-8">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
                 <!-- Total Classes -->
-                <div class="bg-white rounded-xl md:rounded-2xl shadow p-4 md:p-5 border-l-4 border-blue-900 hover:shadow-lg transition">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <p class="text-[10px] md:text-xs text-gray-500 font-medium uppercase">Total Classes</p>
-                            <p class="text-xl md:text-2xl font-bold text-gray-900 mt-1">{{ $classes->total() }}</p>
-                        </div>
-                        <div class="p-2 md:p-3 bg-blue-100 rounded-lg md:rounded-xl">
-                            <svg class="w-5 h-5 md:w-6 md:h-6 text-blue-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
-                            </svg>
-                        </div>
-                    </div>
-                </div>
+                <x-ui.stat accent libelle="Total classes" :valeur="($classes->total())" />
 
                 <!-- Capacité totale -->
-                <div class="bg-white rounded-xl md:rounded-2xl shadow p-4 md:p-5 border-l-4 border-emerald-500 hover:shadow-lg transition">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <p class="text-[10px] md:text-xs text-gray-500 font-medium uppercase">Capacité totale</p>
-                            <p class="text-xl md:text-2xl font-bold text-gray-900 mt-1">{{ $classes->sum('capacite') }}</p>
-                        </div>
-                        <div class="p-2 md:p-3 bg-emerald-100 rounded-lg md:rounded-xl">
-                            <svg class="w-5 h-5 md:w-6 md:h-6 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                            </svg>
-                        </div>
-                    </div>
-                </div>
+                <x-ui.stat libelle="Capacité totale" :valeur="($classes->sum('capacite'))" />
 
                 <!-- Élèves inscrits -->
-                <div class="bg-white rounded-xl md:rounded-2xl shadow p-4 md:p-5 border-l-4 border-blue-500 hover:shadow-lg transition">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <p class="text-[10px] md:text-xs text-gray-500 font-medium uppercase">Élèves inscrits</p>
-                            <p class="text-xl md:text-2xl font-bold text-gray-900 mt-1">{{ $classes->sum('eleves_count') }}</p>
-                        </div>
-                        <div class="p-2 md:p-3 bg-blue-100 rounded-lg md:rounded-xl">
-                            <svg class="w-5 h-5 md:w-6 md:h-6 text-blue-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1z"></path>
-                            </svg>
-                        </div>
-                    </div>
-                </div>
+                <x-ui.stat libelle="Élèves inscrits" :valeur="($classes->sum('eleves_count'))" />
 
                 <!-- Taux d'occupation -->
-                <div class="bg-white rounded-xl md:rounded-2xl shadow p-4 md:p-5 border-l-4 border-amber-500 hover:shadow-lg transition">
-                    @php
+                @php
                         $totalCapacite = $classes->sum('capacite');
                         $totalEleves = $classes->sum('eleves_count');
                         $tauxOccupation = $totalCapacite > 0 ? round(($totalEleves / $totalCapacite) * 100) : 0;
                     @endphp
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <p class="text-[10px] md:text-xs text-gray-500 font-medium uppercase">Taux Occupation</p>
-                            <p class="text-xl md:text-2xl font-bold text-gray-900 mt-1">{{ $tauxOccupation }}%</p>
-                        </div>
-                        <div class="p-2 md:p-3 bg-amber-100 rounded-lg md:rounded-xl">
-                            <svg class="w-5 h-5 md:w-6 md:h-6 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2z"></path>
-                            </svg>
-                        </div>
-                    </div>
-                </div>
+                <x-ui.stat libelle="Taux occupation" :valeur="($tauxOccupation) . '%'" />
             </div>
 
             <!-- Filtres -->
@@ -185,7 +137,7 @@
                         </div>
                         <div class="mt-4 flex flex-col sm:flex-row gap-2 sm:justify-end">
                             <a href="{{ route('admin.classes.index') }}" class="w-full sm:w-auto px-4 py-2 bg-gray-100 text-gray-600 rounded-lg text-sm text-center hover:bg-gray-200">Réinitialiser</a>
-                            <button type="submit" class="w-full sm:w-auto px-4 py-2 bg-blue-900 text-white rounded-lg text-sm hover:bg-blue-800 shadow">Filtrer</button>
+                            <button type="submit" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">Filtrer</button>
                         </div>
                     </form>
                 </div>
@@ -277,7 +229,7 @@
                                 <tr>
                                     <td colspan="7" class="text-center py-10">
                                         <p class="text-gray-500 mb-4">Aucune classe trouvée</p>
-                                        <a href="{{ route('admin.classes.create') }}" class="px-4 py-2 bg-blue-900 text-white text-sm rounded-lg">Créer une classe</a>
+                                        <a href="{{ route('admin.classes.create') }}" class="inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">Créer une classe</a>
                                     </td>
                                 </tr>
                             @endforelse

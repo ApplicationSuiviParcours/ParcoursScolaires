@@ -5,7 +5,7 @@
 @php($champ = 'w-full px-4 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-900 bg-white')
 
 @section('content')
-<div class="py-6 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-6">
+<div class="space-y-6">
     <a href="{{ route('plateforme.etablissements.index') }}" class="inline-block text-sm font-medium text-blue-900 dark:text-blue-200 hover:underline">← Tous les établissements</a>
 
     <section class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 sm:p-6">
@@ -15,7 +15,7 @@
                 <div class="mt-2">@include('plateforme.etat', ['actif' => $etablissement->actif])</div>
             </div>
             <div class="flex flex-wrap gap-2">
-                <a href="{{ route('plateforme.etablissements.edit', $etablissement) }}" class="px-4 py-2 text-sm font-semibold bg-blue-900 text-white rounded-lg hover:bg-blue-800">Modifier</a>
+                <a href="{{ route('plateforme.etablissements.edit', $etablissement) }}" class="inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">Modifier</a>
                 <form method="POST" action="{{ route('plateforme.etablissements.basculer', $etablissement) }}"
                     @if($etablissement->actif) onsubmit="return confirm('Désactiver cet établissement ? Tous ses utilisateurs perdront l\'accès immédiatement. Les données sont conservées.')" @endif>
                     @csrf @method('PATCH')
@@ -93,7 +93,7 @@
                     </select>
                     @error('role', 'compte')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
                 </div>
-                <button class="w-full px-4 py-2.5 text-sm font-semibold bg-blue-900 text-white rounded-lg hover:bg-blue-800">Créer le compte</button>
+                <button class="w-full inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">Créer le compte</button>
                 <p class="text-xs text-gray-600">Un mot de passe provisoire s'affichera une seule fois, à transmettre à la personne.</p>
             </form>
         </section>

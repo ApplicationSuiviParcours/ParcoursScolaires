@@ -61,7 +61,7 @@
 @endsection
 
 @section('content')
-<div class="container mx-auto px-4 py-10 bg-gray-50">
+<div class="">
     <div class="max-w-3xl mx-auto">
         <!-- Formulaire d'import -->
         <div class="bg-white rounded-3xl shadow-xl overflow-hidden mb-8">
@@ -187,7 +187,7 @@ matricule,note,observation
                                 Annuler
                             </a>
                             <button type="submit" 
-                                    class="px-8 py-3 bg-blue-900 hover:from-purple-600 hover:to-pink-700 text-white font-semibold rounded-xl transition-all duration-300 transform hover:scale-105 hover:shadow-xl">
+                                    class="inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                                 <svg class="w-5 h-5 mr-2 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0l-4 4m4-4v12"></path>
                                 </svg>

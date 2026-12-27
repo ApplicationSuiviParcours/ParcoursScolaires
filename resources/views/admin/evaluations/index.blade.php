@@ -40,68 +40,17 @@
 @endsection
 
 @section('content')
-<div class="min-h-screen bg-transparent py-8">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<div class="">
+    <div class="">
 
         <!-- En-tête avec animation -->
 
         <!-- Statistiques : 2 colonnes sur mobile, 4 sur md+ -->
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 mb-8 animate__animated animate__fadeInUp">
-            <div class="bg-white/80 backdrop-blur-lg rounded-xl shadow-lg p-4 sm:p-6 border border-white/20 transform hover:scale-105 transition-transform duration-300">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-xs sm:text-sm text-gray-600 font-medium">Total évaluations</p>
-                        <p class="text-xl sm:text-2xl font-bold text-gray-800">{{ $totalEvaluations ?? $evaluations->total() }}</p>
-                    </div>
-                    <div class="p-2 sm:p-3 bg-blue-100 rounded-lg">
-                        <svg class="w-6 h-6 sm:w-8 sm:h-8 text-blue-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-                        </svg>
-                    </div>
-                </div>
-            </div>
-
-            <div class="bg-white/80 backdrop-blur-lg rounded-xl shadow-lg p-4 sm:p-6 border border-white/20 transform hover:scale-105 transition-transform duration-300">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-xs sm:text-sm text-gray-600 font-medium">À venir</p>
-                        <p class="text-xl sm:text-2xl font-bold text-gray-800">{{ $upcomingCount ?? 0 }}</p>
-                    </div>
-                    <div class="p-2 sm:p-3 bg-green-100 rounded-lg">
-                        <svg class="w-6 h-6 sm:w-8 sm:h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                        </svg>
-                    </div>
-                </div>
-            </div>
-
-            <div class="bg-white/80 backdrop-blur-lg rounded-xl shadow-lg p-4 sm:p-6 border border-white/20 transform hover:scale-105 transition-transform duration-300">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-xs sm:text-sm text-gray-600 font-medium">Passées</p>
-                        <p class="text-xl sm:text-2xl font-bold text-gray-800">{{ $pastCount ?? 0 }}</p>
-                    </div>
-                    <div class="p-2 sm:p-3 bg-gray-100 rounded-lg">
-                        <svg class="w-6 h-6 sm:w-8 sm:h-8 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                        </svg>
-                    </div>
-                </div>
-            </div>
-
-            <div class="bg-white/80 backdrop-blur-lg rounded-xl shadow-lg p-4 sm:p-6 border border-white/20 transform hover:scale-105 transition-transform duration-300">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-xs sm:text-sm text-gray-600 font-medium">Période active</p>
-                        <p class="text-xl sm:text-2xl font-bold text-gray-800">{{ \App\Models\Etablissement::courant()->periodeActuelle() }}</p>
-                    </div>
-                    <div class="p-2 sm:p-3 bg-blue-100 rounded-lg">
-                        <svg class="w-6 h-6 sm:w-8 sm:h-8 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                        </svg>
-                    </div>
-                </div>
-            </div>
+        <div class="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 mb-6">
+            <x-ui.stat accent libelle="Évaluations" :valeur="$totalEvaluations ?? $evaluations->total()" aide="Toutes celles de l'année" />
+            <x-ui.stat libelle="À venir" :valeur="$upcomingCount ?? 0" />
+            <x-ui.stat libelle="Passées" :valeur="$pastCount ?? 0" />
+            <x-ui.stat libelle="Période en cours" :valeur="\App\Models\Etablissement::courant()->periodeActuelle()" />
         </div>
 
         <!-- Alertes -->
@@ -272,7 +221,7 @@
                     <!-- Boutons filtre -->
                     <div class="flex flex-wrap gap-3 pt-2">
                         <button type="submit"
-                                class="inline-flex items-center px-5 py-2.5 bg-blue-900 text-white font-medium rounded-xl hover:bg-blue-800 hover:shadow-lg transform hover:-translate-y-0.5 transition-all duration-300 text-sm">
+                                class="inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                             <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path>
                             </svg>
@@ -297,19 +246,19 @@
                 <!-- VUE TABLEAU — visible sur lg+ -->
                 <div class="hidden lg:block overflow-x-auto">
                     <table class="min-w-full divide-y divide-gray-200">
-                        <thead class="bg-blue-900">
+                        <thead class="bg-gray-50">
                             <tr>
-                                <th class="px-6 py-4 text-left text-xs font-medium text-white uppercase tracking-wider">ID</th>
-                                <th class="px-6 py-4 text-left text-xs font-medium text-white uppercase tracking-wider">Nom</th>
-                                <th class="px-6 py-4 text-left text-xs font-medium text-white uppercase tracking-wider">Type</th>
-                                <th class="px-6 py-4 text-left text-xs font-medium text-white uppercase tracking-wider">Classe</th>
-                                <th class="px-6 py-4 text-left text-xs font-medium text-white uppercase tracking-wider">Matière</th>
-                                <th class="px-6 py-4 text-left text-xs font-medium text-white uppercase tracking-wider">Date</th>
-                                <th class="px-6 py-4 text-left text-xs font-medium text-white uppercase tracking-wider">Coef.</th>
-                                <th class="px-6 py-4 text-left text-xs font-medium text-white uppercase tracking-wider">Barème</th>
-                                <th class="px-6 py-4 text-left text-xs font-medium text-white uppercase tracking-wider">Notes</th>
-                                <th class="px-6 py-4 text-left text-xs font-medium text-white uppercase tracking-wider">Statut</th>
-                                <th class="px-6 py-4 text-left text-xs font-medium text-white uppercase tracking-wider">Actions</th>
+                                <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
+                                <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nom</th>
+                                <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
+                                <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Classe</th>
+                                <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Matière</th>
+                                <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                                <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Coef.</th>
+                                <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Barème</th>
+                                <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Notes</th>
+                                <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Statut</th>
+                                <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-200">

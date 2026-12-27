@@ -34,7 +34,7 @@
 @endsection
 
 @section('content')
-<div class="container mx-auto px-4 py-6 md:py-10 bg-gray-50">
+<div class="">
 
     {{-- Alerts --}}
     @if(session('success'))
@@ -159,7 +159,7 @@
                     {{-- Bouton --}}
                     <div class="pt-2">
                         <button type="submit"
-                                class="w-full inline-flex items-center justify-center gap-2 px-6 py-3 bg-blue-900 hover:from-violet-700 hover:to-purple-800 text-white font-bold rounded-xl transition-all duration-300 transform hover:scale-[1.02] shadow-lg hover:shadow-purple-300">
+                                class="w-full inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
                             Envoyer la notification
                         </button>

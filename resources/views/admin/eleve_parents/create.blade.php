@@ -41,48 +41,18 @@
 @endsection
 
 @section('content')
-    <div class="container mx-auto px-3 sm:px-4 md:px-6 py-3 sm:py-4 md:py-6 lg:py-8 overflow-x-hidden">
+    <div class="overflow-x-hidden">
         
         <!-- Statistiques rapides - Responsive Grid -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3 md:gap-4 lg:gap-6 mb-3 sm:mb-4 md:mb-6 lg:mb-8">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mb-6">
             <!-- Total élèves -->
-            <div class="bg-white rounded-lg sm:rounded-xl md:rounded-2xl shadow p-2.5 sm:p-3 md:p-4 lg:p-6 border-l-4 border-blue-900 hover:shadow-lg transition-shadow">
-                <div class="flex items-center justify-between">
-                    <div class="min-w-0">
-                        <p class="text-[8px] sm:text-[9px] md:text-xs lg:text-sm font-medium text-gray-500 uppercase">Élèves</p>
-                        <p class="text-sm sm:text-base md:text-xl lg:text-3xl font-bold text-gray-800 mt-0.5">{{ \App\Models\Eleve::count() }}</p>
-                    </div>
-                    <div class="p-1.5 sm:p-2 md:p-3 lg:p-4 bg-blue-100 rounded-lg md:rounded-xl flex-shrink-0 ml-2">
-                        <i class="fas fa-child text-sm sm:text-base md:text-lg lg:text-3xl text-blue-900"></i>
-                    </div>
-                </div>
-            </div>
+            <x-ui.stat accent libelle="Élèves" :valeur="(\App\Models\Eleve::count())" />
 
             <!-- Total parents -->
-            <div class="bg-white rounded-lg sm:rounded-xl md:rounded-2xl shadow p-2.5 sm:p-3 md:p-4 lg:p-6 border-l-4 border-green-500 hover:shadow-lg transition-shadow">
-                <div class="flex items-center justify-between">
-                    <div class="min-w-0">
-                        <p class="text-[8px] sm:text-[9px] md:text-xs lg:text-sm font-medium text-gray-500 uppercase">Parents</p>
-                        <p class="text-sm sm:text-base md:text-xl lg:text-3xl font-bold text-gray-800 mt-0.5">{{ \App\Models\ParentEleve::count() }}</p>
-                    </div>
-                    <div class="p-1.5 sm:p-2 md:p-3 lg:p-4 bg-green-100 rounded-lg md:rounded-xl flex-shrink-0 ml-2">
-                        <i class="fas fa-user-tie text-sm sm:text-base md:text-lg lg:text-3xl text-green-600"></i>
-                    </div>
-                </div>
-            </div>
+            <x-ui.stat libelle="Parents" :valeur="(\App\Models\ParentEleve::count())" />
 
             <!-- Relations existantes -->
-            <div class="bg-white rounded-lg sm:rounded-xl md:rounded-2xl shadow p-2.5 sm:p-3 md:p-4 lg:p-6 border-l-4 border-blue-900 hover:shadow-lg transition-shadow">
-                <div class="flex items-center justify-between">
-                    <div class="min-w-0">
-                        <p class="text-[8px] sm:text-[9px] md:text-xs lg:text-sm font-medium text-gray-500 uppercase">Relations</p>
-                        <p class="text-sm sm:text-base md:text-xl lg:text-3xl font-bold text-gray-800 mt-0.5">{{ \App\Models\EleveParent::count() }}</p>
-                    </div>
-                    <div class="p-1.5 sm:p-2 md:p-3 lg:p-4 bg-blue-100 rounded-lg md:rounded-xl flex-shrink-0 ml-2">
-                        <i class="fas fa-handshake text-sm sm:text-base md:text-lg lg:text-3xl text-yellow-600"></i>
-                    </div>
-                </div>
-            </div>
+            <x-ui.stat libelle="Relations" :valeur="(\App\Models\EleveParent::count())" />
         </div>
 
         <!-- Message d'information - Responsive -->

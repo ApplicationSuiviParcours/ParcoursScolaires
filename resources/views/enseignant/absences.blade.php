@@ -31,8 +31,8 @@
 @endsection
 
 @section('content')
-<div class="py-6 sm:py-12">
-    <div class="px-4 mx-auto max-w-7xl sm:px-6 lg:px-8">
+<div class="">
+    <div class="">
         <!-- Header avec bouton de création -->
 
         <!-- Filtres de recherche -->

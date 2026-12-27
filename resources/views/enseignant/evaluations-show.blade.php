@@ -11,8 +11,8 @@
 @endsection
 
 @section('content')
-<div class="py-12 bg-gradient-to-br from-indigo-50 via-white to-purple-50 min-h-screen">
-    <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
+<div class="bg-gradient-to-br from-indigo-50 via-white to-purple-50">
+    <div class="space-y-6">
         <!-- Header Section -->
         <div class="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden">
             <div class="bg-blue-900 px-6 py-8 sm:px-8 text-white flex justify-between items-center">

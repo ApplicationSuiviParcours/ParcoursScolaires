@@ -2,7 +2,7 @@
 @section('title', 'Journal des actions')
 @php $champ = 'px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-900 bg-white'; @endphp
 @section('content')
-<div class="py-6 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-6">
+<div class="space-y-6">
     <p class="text-sm text-gray-700 dark:text-gray-300">Suppressions, paiements, annulations, réductions, notes corrigées, comptes et rôles. Personne ne peut modifier ce journal depuis l'application.</p>
     <form method="GET" class="flex flex-wrap items-end gap-3 text-sm text-gray-700 dark:text-gray-300">
         @if($plateforme)
@@ -13,11 +13,11 @@
         <label>Du<br><input type="date" name="du" value="{{ $filtres['du'] }}" class="{{ $champ }}"></label>
         <label>Au<br><input type="date" name="au" value="{{ $filtres['au'] }}" class="{{ $champ }}"></label>
         <label>Recherche<br><input name="q" value="{{ $filtres['q'] }}" placeholder="Élève, reçu, auteur" class="{{ $champ }}"></label>
-        <button class="px-4 py-2 bg-blue-900 text-white font-semibold rounded-lg hover:bg-blue-800">Afficher</button>
+        <button class="inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">Afficher</button>
     </form>
     <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-x-auto">
         <table class="w-full text-sm text-left text-gray-800">
-            <thead class="bg-blue-900 text-white text-xs uppercase"><tr><th class="px-4 py-3">Date</th><th class="px-4 py-3">Auteur</th>@if($plateforme)<th class="px-4 py-3">École</th>@endif<th class="px-4 py-3">Action</th><th class="px-4 py-3">Sur</th><th class="px-4 py-3">Détail</th></tr></thead>
+            <thead class="bg-gray-50 text-gray-500 text-xs uppercase"><tr><th class="px-4 py-3">Date</th><th class="px-4 py-3">Auteur</th>@if($plateforme)<th class="px-4 py-3">École</th>@endif<th class="px-4 py-3">Action</th><th class="px-4 py-3">Sur</th><th class="px-4 py-3">Détail</th></tr></thead>
             <tbody class="divide-y divide-gray-100">
                 @forelse($lignes as $l)
                     <tr class="align-top">

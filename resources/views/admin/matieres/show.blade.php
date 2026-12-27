@@ -80,7 +80,7 @@
 @endsection
 
 @section('content')
-<div class="container mx-auto px-4 py-6 md:py-10 bg-gray-50">
+<div class="">
     <!-- Badge d'identité flottant (Masqué sur mobile pour éviter les chevauchements) -->
     <div class="relative mb-8 hidden lg:block">
         <div class="absolute -top-12 right-0">

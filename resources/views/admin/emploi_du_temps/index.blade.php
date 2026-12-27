@@ -40,8 +40,8 @@
 @endsection
 
 @section('content')
-<div class="min-h-screen bg-transparent py-8">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<div class="">
+    <div class="">
 
         <!-- En-tête -->
 
@@ -138,7 +138,7 @@
                         <div class="flex items-end sm:col-span-2 lg:col-span-1">
                             <div class="flex flex-wrap gap-2 w-full">
                                 <button type="submit"
-                                        class="flex-1 sm:flex-none inline-flex items-center justify-center px-5 py-2.5 bg-blue-900 text-white font-medium rounded-xl hover:shadow-lg transform hover:-translate-y-0.5 transition-all duration-300 text-sm">
+                                        class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                                     <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path>
                                     </svg>
@@ -159,62 +159,11 @@
         </div>
 
         <!-- Statistiques : 2 colonnes mobile → 4 colonnes md+ -->
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 mb-8 animate__animated animate__fadeInUp">
-            <div class="bg-white/80 backdrop-blur-lg rounded-xl shadow-lg p-4 sm:p-6 border border-white/20 transform hover:scale-105 transition-transform duration-300">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-xs sm:text-sm text-gray-600 font-medium">Total cours</p>
-                        <p class="text-xl sm:text-2xl font-bold text-gray-800">{{ $emplois->count() }}</p>
-                    </div>
-                    <div class="p-2 sm:p-3 bg-blue-100 rounded-lg">
-                        <svg class="w-6 h-6 sm:w-8 sm:h-8 text-blue-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
-                        </svg>
-                    </div>
-                </div>
-            </div>
-
-            <div class="bg-white/80 backdrop-blur-lg rounded-xl shadow-lg p-4 sm:p-6 border border-white/20 transform hover:scale-105 transition-transform duration-300">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-xs sm:text-sm text-gray-600 font-medium">Classes</p>
-                        <p class="text-xl sm:text-2xl font-bold text-gray-800">{{ $emplois->groupBy('classe_id')->count() }}</p>
-                    </div>
-                    <div class="p-2 sm:p-3 bg-green-100 rounded-lg">
-                        <svg class="w-6 h-6 sm:w-8 sm:h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
-                        </svg>
-                    </div>
-                </div>
-            </div>
-
-            <div class="bg-white/80 backdrop-blur-lg rounded-xl shadow-lg p-4 sm:p-6 border border-white/20 transform hover:scale-105 transition-transform duration-300">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-xs sm:text-sm text-gray-600 font-medium">Enseignants</p>
-                        <p class="text-xl sm:text-2xl font-bold text-gray-800">{{ $emplois->groupBy('enseignant_id')->count() }}</p>
-                    </div>
-                    <div class="p-2 sm:p-3 bg-blue-100 rounded-lg">
-                        <svg class="w-6 h-6 sm:w-8 sm:h-8 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
-                        </svg>
-                    </div>
-                </div>
-            </div>
-
-            <div class="bg-white/80 backdrop-blur-lg rounded-xl shadow-lg p-4 sm:p-6 border border-white/20 transform hover:scale-105 transition-transform duration-300">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-xs sm:text-sm text-gray-600 font-medium">Jours actifs</p>
-                        <p class="text-xl sm:text-2xl font-bold text-gray-800">{{ $emplois->groupBy('jour')->count() }}</p>
-                    </div>
-                    <div class="p-2 sm:p-3 bg-yellow-100 rounded-lg">
-                        <svg class="w-6 h-6 sm:w-8 sm:h-8 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                        </svg>
-                    </div>
-                </div>
-            </div>
+        <div class="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 mb-6">
+            <x-ui.stat accent libelle="Cours" :valeur="$emplois->count()" aide="Créneaux de la semaine" />
+            <x-ui.stat libelle="Classes" :valeur="$emplois->groupBy('classe_id')->count()" />
+            <x-ui.stat libelle="Enseignants" :valeur="$emplois->groupBy('enseignant_id')->count()" />
+            <x-ui.stat libelle="Jours de cours" :valeur="$emplois->groupBy('jour')->count()" />
         </div>
 
         <!-- Liste des emplois du temps -->

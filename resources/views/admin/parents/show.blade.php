@@ -98,7 +98,7 @@
 @endsection
 
 @section('content')
-    <div class="container mx-auto px-4 py-6 md:py-10 bg-gray-50">
+    <div class="">
         <!-- Badges de statut flottants (Masqués sur mobile pour éviter les chevauchements) -->
         <div class="relative mb-8 hidden lg:block">
             <div class="absolute -top-12 right-0 flex space-x-2">
@@ -354,76 +354,14 @@
         </div>
 
         <!-- Statistiques du parent -->
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-            <div class="bg-white rounded-2xl shadow-lg p-4 border-l-4 border-blue-500">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-xs text-gray-500">Enfants</p>
-                        <p class="text-xl md:text-2xl font-bold text-gray-800">{{ $parent->enfants_count }}</p>
-                    </div>
-                    <div class="bg-blue-100 rounded-xl p-2">
-                        <svg class="w-5 h-5 md:w-6 md:h-6 text-blue-900" fill="none" stroke="currentColor"
-                            viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z">
-                            </path>
-                        </svg>
-                    </div>
-                </div>
-            </div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mb-6">
+            <x-ui.stat accent libelle="Enfants" :valeur="($parent->enfants_count)" />
 
-            <div class="bg-white rounded-2xl shadow-lg p-4 border-l-4 border-green-500">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-xs text-gray-500">Notes</p>
-                        <p class="text-xl md:text-2xl font-bold text-gray-800">
-                            {{ $parent->eleves->sum(fn($e) => $e->notes->count()) }}</p>
-                    </div>
-                    <div class="bg-green-100 rounded-xl p-2">
-                        <svg class="w-5 h-5 md:w-6 md:h-6 text-green-600" fill="none" stroke="currentColor"
-                            viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2">
-                            </path>
-                        </svg>
-                    </div>
-                </div>
-            </div>
+            <x-ui.stat libelle="Notes" :valeur="($parent->eleves->sum(fn($e) => $e->notes->count()))" />
 
-            <div class="bg-white rounded-2xl shadow-lg p-4 border-l-4 border-yellow-500">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-xs text-gray-500">Absences</p>
-                        <p class="text-xl md:text-2xl font-bold text-gray-800">
-                            {{ $parent->eleves->sum(fn($e) => $e->absences->count()) }}</p>
-                    </div>
-                    <div class="bg-yellow-100 rounded-xl p-2">
-                        <svg class="w-5 h-5 md:w-6 md:h-6 text-yellow-600" fill="none" stroke="currentColor"
-                            viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                        </svg>
-                    </div>
-                </div>
-            </div>
+            <x-ui.stat libelle="Absences" :valeur="($parent->eleves->sum(fn($e) => $e->absences->count()))" />
 
-            <div class="bg-white rounded-2xl shadow-lg p-4 border-l-4 border-blue-900">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-xs text-gray-500">Bulletins</p>
-                        <p class="text-xl md:text-2xl font-bold text-gray-800">
-                            {{ $parent->eleves->sum(fn($e) => $e->bulletins->count()) }}</p>
-                    </div>
-                    <div class="bg-blue-100 rounded-xl p-2">
-                        <svg class="w-5 h-5 md:w-6 md:h-6 text-yellow-600" fill="none" stroke="currentColor"
-                            viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
-                            </path>
-                        </svg>
-                    </div>
-                </div>
-            </div>
+            <x-ui.stat libelle="Bulletins" :valeur="($parent->eleves->sum(fn($e) => $e->bulletins->count()))" />
         </div>
 
         <!-- Liste des enfants -->
@@ -617,7 +555,7 @@
         <!-- Actions supplémentaires -->
         <div class="mt-8 flex flex-col sm:flex-row justify-center sm:justify-end space-y-3 sm:space-y-0 sm:space-x-4">
             <button onclick="window.print()"
-                class="w-full sm:w-auto px-6 py-3 bg-blue-900 hover:from-gray-700 hover:to-gray-800 text-white font-medium rounded-xl transition-all duration-300 transform hover:scale-105 hover:shadow-xl flex items-center justify-center">
+                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                 <svg class="w-5 h-5 mr-2 group-hover:animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                         d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z">

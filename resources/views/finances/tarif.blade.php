@@ -9,7 +9,7 @@
         : [['libelle' => 'Tranche 1', 'montant' => '', 'date_limite' => '']]));
 @endphp
 @section('content')
-<div class="py-6 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
+<div class="max-w-4xl mx-auto">
     <form method="POST" action="{{ $grille->exists ? route('finances.tarifs.update', $grille) : route('finances.tarifs.store') }}" class="bg-white rounded-xl border border-gray-200 shadow-sm"
           x-data="{ portee: @js($portee), tranches: @js($tranches), total() { return this.tranches.reduce((s, t) => s + (parseInt(t.montant) || 0), 0).toLocaleString('fr-FR') } }">
         @csrf @if($grille->exists) @method('PUT') @endif
@@ -56,7 +56,7 @@
         <div class="px-5 sm:px-6 py-4 border-t border-gray-200 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-3">
             @if($grille->exists)<p class="sm:mr-auto text-xs text-gray-600">Les sommes dues seront recalculées. Les versements déjà reçus sont conservés.</p>@endif
             <a href="{{ route('finances.tarifs', ['annee' => $annee->id]) }}" class="px-5 py-2.5 text-center text-sm font-semibold text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50">Annuler</a>
-            <button class="px-5 py-2.5 text-sm font-semibold bg-blue-900 text-white rounded-lg hover:bg-blue-800">Enregistrer et appliquer</button>
+            <button class="inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">Enregistrer et appliquer</button>
         </div>
     </form>
 </div>

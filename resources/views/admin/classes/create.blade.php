@@ -8,8 +8,8 @@
 @endsection
 
 @section('content')
-<div class="py-6 md:py-12">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+<div class="">
+    <div class="max-w-4xl mx-auto">
 
         <!-- Messages flash -->
         @if(session('error'))

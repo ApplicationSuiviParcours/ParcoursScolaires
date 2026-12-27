@@ -97,7 +97,7 @@
 @endsection
 
 @section('content')
-<div class="container mx-auto px-4 py-6 md:py-10 bg-gray-50">
+<div class="">
     <!-- Informations principales -->
     <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 md:gap-8 mb-8">
         <!-- Carte Élève -->

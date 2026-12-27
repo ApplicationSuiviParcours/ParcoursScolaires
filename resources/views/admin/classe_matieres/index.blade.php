@@ -51,7 +51,7 @@
 @endsection
 
 @section('content')
-<div class="container mx-auto px-4 py-6 sm:py-10 bg-gray-50">
+<div class="">
 
     <!-- Messages de notification -->
     @if(session('success'))
@@ -92,74 +92,15 @@
     @endif
 
     <!-- Statistiques rapides -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 mb-6 sm:mb-8">
-        <div class="bg-white rounded-xl sm:rounded-2xl shadow-lg p-4 sm:p-6 border-l-4 border-blue-900 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 group">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-xs sm:text-sm text-gray-500 font-medium uppercase">Total</p>
-                    <p class="text-xl sm:text-3xl font-bold text-gray-800 group-hover:text-blue-900 transition-colors duration-300">{{ $stats['total_assignations'] }}</p>
-                </div>
-                <div class="bg-blue-100 rounded-lg sm:rounded-xl p-2 sm:p-3 group-hover:scale-110 transition-transform duration-300">
-                    <svg class="w-5 h-5 sm:w-8 sm:h-8 text-blue-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l5 5a2 2 0 01.586 1.414V19a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2z"></path>
-                    </svg>
-                </div>
-            </div>
-            <div class="mt-3 sm:mt-4 flex items-center text-xs sm:text-sm text-gray-600">
-                <span class="text-green-600 font-medium">{{ $stats['total_assignations'] }}</span>
-                <span class="ml-1 sm:mx-2">assignations</span>
-            </div>
-        </div>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
+        <x-ui.stat accent libelle="Total" :valeur="($stats['total_assignations'])" />
 
-        <div class="bg-white rounded-xl sm:rounded-2xl shadow-lg p-4 sm:p-6 border-l-4 border-green-500 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 group">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-xs sm:text-sm text-gray-500 font-medium uppercase">Classes</p>
-                    <p class="text-xl sm:text-3xl font-bold text-gray-800 group-hover:text-green-600 transition-colors duration-300">{{ $stats['classes_avec_matieres'] }}/{{ $stats['total_classes'] }}</p>
-                </div>
-                <div class="bg-green-100 rounded-lg sm:rounded-xl p-2 sm:p-3 group-hover:scale-110 transition-transform duration-300">
-                    <svg class="w-5 h-5 sm:w-8 sm:h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"></path>
-                    </svg>
-                </div>
-            </div>
-            <div class="mt-2 w-full bg-gray-200 rounded-full h-2 overflow-hidden">
-                @php $pourcentage = $stats['total_classes'] > 0 ? round(($stats['classes_avec_matieres'] / $stats['total_classes']) * 100) : 0; @endphp
-                <div class="bg-green-500 h-2 rounded-full" style="width: {{ $pourcentage }}%"></div>
-            </div>
-        </div>
+        @php $pourcentage = $stats['total_classes'] > 0 ? round(($stats['classes_avec_matieres'] / $stats['total_classes']) * 100) : 0; @endphp
+        <x-ui.stat libelle="Classes" :valeur="($stats['classes_avec_matieres']) . '/' . ($stats['total_classes'])" />
 
-        <div class="bg-white rounded-xl sm:rounded-2xl shadow-lg p-4 sm:p-6 border-l-4 border-blue-500 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 group">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-xs sm:text-sm text-gray-500 font-medium uppercase">Coeff. Moyen</p>
-                    <p class="text-xl sm:text-3xl font-bold text-gray-800 group-hover:text-blue-900 transition-colors duration-300">{{ $stats['moyenne_coefficient'] }}</p>
-                </div>
-                <div class="bg-blue-100 rounded-lg sm:rounded-xl p-2 sm:p-3 group-hover:scale-110 transition-transform duration-300">
-                    <svg class="w-5 h-5 sm:w-8 sm:h-8 text-blue-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
-                    </svg>
-                </div>
-            </div>
-            <div class="mt-3 sm:mt-4 flex items-center justify-between text-xs sm:text-sm">
-                <span class="text-yellow-600">Min: {{ $stats['coefficient_min'] ?? 0 }}</span>
-                <span class="text-orange-600">Max: {{ $stats['coefficient_max'] ?? 0 }}</span>
-            </div>
-        </div>
+        <x-ui.stat libelle="Coeff. moyen" :valeur="($stats['moyenne_coefficient'])" />
 
-        <div class="bg-white rounded-xl sm:rounded-2xl shadow-lg p-4 sm:p-6 border-l-4 border-orange-500 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 group">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-xs sm:text-sm text-gray-500 font-medium uppercase">Total Classes</p>
-                    <p class="text-xl sm:text-3xl font-bold text-gray-800 group-hover:text-orange-600 transition-colors duration-300">{{ $stats['total_classes'] }}</p>
-                </div>
-                <div class="bg-orange-100 rounded-lg sm:rounded-xl p-2 sm:p-3 group-hover:scale-110 transition-transform duration-300">
-                    <svg class="w-5 h-5 sm:w-8 sm:h-8 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>
-                    </svg>
-                </div>
-            </div>
-        </div>
+        <x-ui.stat libelle="Total classes" :valeur="($stats['total_classes'])" />
     </div>
 
     <!-- Filtres et recherche -->
@@ -194,7 +135,7 @@
                            class="w-full pl-10 sm:pl-12 pr-4 py-2.5 sm:py-3 rounded-lg sm:rounded-xl border-2 border-gray-200 focus:border-blue-900 focus:ring-2 focus:ring-indigo-200 transition-all duration-300 text-sm">
                 </div>
                 <button type="submit" 
-                        class="w-full sm:w-auto px-6 py-2.5 sm:py-3 bg-blue-900 hover:from-indigo-700 hover:to-purple-700 text-white font-semibold rounded-lg sm:rounded-xl transition-all duration-300 transform hover:scale-105 text-sm">
+                        class="w-full sm:w-auto sm:py-3 sm:rounded-xl inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                     Rechercher
                 </button>
             </div>
@@ -363,7 +304,7 @@
                 <h3 class="text-xl sm:text-2xl font-bold text-gray-800 mb-3">Aucune classe trouvée</h3>
                 <p class="text-gray-500 text-sm sm:text-base mb-6 sm:mb-8">Commencez par créer des classes.</p>
                 <a href="{{ route('admin.classes.create') }}" 
-                   class="inline-flex items-center px-6 sm:px-8 py-3 sm:py-4 bg-blue-900 text-white font-bold rounded-lg sm:rounded-xl text-sm sm:text-base">
+                   class="sm:px-8 sm:py-4 sm:rounded-xl sm:text-base inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                     Créer une classe
                 </a>
             </div>

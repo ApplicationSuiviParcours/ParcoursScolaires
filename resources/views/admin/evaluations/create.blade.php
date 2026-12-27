@@ -3,8 +3,8 @@
 @section('title', 'Nouvelle évaluation')
 
 @section('content')
-<div class="min-h-screen bg-transparent py-8">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+<div class="">
+    <div class="max-w-4xl mx-auto">
         <!-- En-tête avec animation -->
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 space-y-4 sm:space-y-0 animate__animated animate__fadeInDown">
             <div class="flex items-center space-x-3">

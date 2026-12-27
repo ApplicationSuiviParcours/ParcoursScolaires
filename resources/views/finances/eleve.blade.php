@@ -6,7 +6,7 @@
     $admin = auth()->user()->isAdmin();
 @endphp
 @section('content')
-<div class="py-6 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-6">
+<div class="space-y-6">
     @include('finances._onglets')
     <p class="text-sm text-gray-700 dark:text-gray-300">{{ $eleve->matricule }}, {{ $inscription?->classe?->nom ?? 'non inscrit cette année' }}, {{ $annee->nom }}</p>
 
@@ -49,7 +49,7 @@
                                             @csrf @method('PUT')
                                             <div><label for="r{{ $f->id }}" class="block mb-1 text-xs font-semibold text-gray-700">Réduction sur {{ $ecole->montant($f->montant) }}</label><input id="r{{ $f->id }}" name="reduction" type="number" min="0" max="{{ $f->montant }}" value="{{ $f->reduction }}" required class="{{ $champ }}"></div>
                                             <div class="flex-1"><label for="mo{{ $f->id }}" class="block mb-1 text-xs font-semibold text-gray-700">Motif</label><input id="mo{{ $f->id }}" name="motif_reduction" value="{{ $f->motif_reduction }}" maxlength="255" placeholder="Fratrie, enfant du personnel, bourse…" class="{{ $champ }}"></div>
-                                            <button class="px-4 py-2.5 text-sm font-semibold bg-blue-900 text-white rounded-lg hover:bg-blue-800">Appliquer</button>
+                                            <button class="inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">Appliquer</button>
                                         </form>
                                     </td></tr>
                                 @endif
@@ -104,7 +104,7 @@
                 <div x-show="mode !== 'especes'"><label for="reference" class="block mb-1 text-sm font-semibold text-gray-700">Référence</label><input id="reference" name="reference" maxlength="100" :required="mode !== 'especes'" value="{{ old('reference') }}" class="{{ $champ }}"></div>
                 <div><label for="payeur" class="block mb-1 text-sm font-semibold text-gray-700">Versé par</label><input id="payeur" name="payeur" maxlength="150" value="{{ old('payeur') }}" class="{{ $champ }}"></div>
                 <label class="flex items-start gap-2 text-sm text-gray-700"><input type="checkbox" name="avance" value="1" @checked(old('avance')) class="mt-0.5 rounded border-gray-300"> Accepter une avance si le montant dépasse le reste dû</label>
-                <button :disabled="envoi" class="w-full px-5 py-2.5 text-sm font-semibold bg-blue-900 text-white rounded-lg hover:bg-blue-800 disabled:opacity-60">Enregistrer le versement</button>
+                <button :disabled="envoi" class="w-full disabled:opacity-60 inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">Enregistrer le versement</button>
             </form>
 
             <section class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 space-y-5">

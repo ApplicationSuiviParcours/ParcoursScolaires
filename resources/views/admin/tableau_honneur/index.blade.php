@@ -33,7 +33,7 @@
 @endsection
 
 @section('content')
-    <div class="container mx-auto px-4 py-6 md:py-10 bg-gray-50">
+    <div class="">
 
         <div class="bg-white rounded-2xl md:rounded-3xl shadow-xl overflow-hidden mb-6 md:mb-8">
             <div class="bg-blue-900 px-4 md:px-8 py-4 md:py-6">
@@ -104,7 +104,7 @@
                             </div>
 
                             <div class="w-full md:w-auto">
-                                <button type="submit" class="w-full md:w-auto px-6 py-2.5 md:py-3 bg-blue-900 hover:from-indigo-700 hover:to-violet-700 text-white font-semibold rounded-xl transition-all duration-300 transform hover:scale-105 text-sm">
+                                <button type="submit" class="w-full md:w-auto md:py-3 inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                                     Afficher
                                 </button>
                             </div>

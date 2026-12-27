@@ -8,8 +8,8 @@
 @endsection
 
 @section('content')
-    <div class="py-6 sm:py-8 md:py-12 overflow-x-hidden">
-        <div class="max-w-5xl mx-auto px-3 sm:px-4 lg:px-6">
+    <div class="overflow-x-hidden">
+        <div class="max-w-5xl mx-auto">
             <!-- Fil d'Ariane - Responsive -->
             <div class="mb-3 sm:mb-4 flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm text-gray-500 animate-fade-in flex-wrap">
                 <a href="{{ route('admin.users.index') }}" class="hover:text-blue-900 transition-colors">Utilisateurs</a>
@@ -551,7 +551,7 @@
                                 Retour
                             </a>
                             <a href="{{ route('admin.users.edit', $user) }}" 
-                               class="flex-1 sm:flex-none px-3 sm:px-4 md:px-5 py-1.5 sm:py-2 md:py-2.5 bg-blue-900 hover:from-yellow-600 hover:to-yellow-700 text-white rounded-lg sm:rounded-xl transition-all duration-300 transform hover:scale-105 flex items-center justify-center gap-1.5 sm:gap-2 shadow-md hover:shadow-lg text-xs sm:text-sm">
+                               class="flex-1 sm:flex-none sm:px-4 md:px-5 sm:py-2 md:py-2.5 sm:rounded-xl sm:gap-2 sm:text-sm inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                                 <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
                                 </svg>

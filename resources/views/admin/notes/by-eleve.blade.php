@@ -5,8 +5,8 @@
     </h2>
 @endsection
 @section('content')
-<div class="py-6 sm:py-12">
-    <div class="px-4 mx-auto max-w-5xl sm:px-6 lg:px-8">
+<div class="">
+    <div class="mx-auto max-w-5xl">
 
         {{-- En-tête élève --}}
         <div class="bg-blue-900 rounded-3xl p-6 mb-8 shadow-2xl">

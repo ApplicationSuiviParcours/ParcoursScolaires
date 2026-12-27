@@ -7,8 +7,8 @@
 @endsection
 
 @section('content')
-<div class="py-6 sm:py-10">
-    <div class="mx-auto max-w-6xl px-3 sm:px-6 lg:px-8 space-y-5">
+<div class="">
+    <div class="space-y-5">
 
 
         <div class="bg-white rounded-xl shadow p-5">
@@ -34,7 +34,7 @@
                         @endforeach
                     </select>
                 </label>
-                <noscript><button class="px-4 py-2 rounded-md bg-blue-900 text-white text-sm">Afficher</button></noscript>
+                <noscript><button class="inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">Afficher</button></noscript>
             </form>
         </div>
 
@@ -105,7 +105,7 @@
                         </table>
                     </div>
                     <div class="p-4 border-t">
-                        <button class="px-5 py-2 rounded-md bg-blue-900 text-white text-sm font-semibold hover:bg-blue-800">Enregistrer les décisions</button>
+                        <button class="inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">Enregistrer les décisions</button>
                     </div>
                 @endif
             </form>

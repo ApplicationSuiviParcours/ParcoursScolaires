@@ -9,8 +9,8 @@
 @endsection
 
 @section('content')
-<div class="py-6 sm:py-12">
-    <div class="px-4 mx-auto max-w-6xl sm:px-6 lg:px-8">
+<div class="">
+    <div class="">
 
 
         <div class="bg-white shadow-lg rounded-2xl overflow-hidden">

@@ -50,7 +50,7 @@
 @endsection
 
 @section('content')
-<div class="container mx-auto px-4 py-6 md:py-10 bg-gray-50">
+<div class="">
 
     <!-- Messages de notification -->
     @if(session('success'))
@@ -90,65 +90,14 @@
     @endif
 
     <!-- Statistiques rapides -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-6 md:mb-8">
-        <div class="bg-white rounded-xl md:rounded-2xl shadow-lg p-4 md:p-6 border-l-4 border-blue-900 hover:shadow-xl transition-all duration-300">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-xs text-gray-500 font-medium uppercase">Total</p>
-                    <p class="text-xl md:text-3xl font-bold text-gray-800">{{ $stats['total'] }}</p>
-                </div>
-                <div class="bg-blue-100 rounded-lg md:rounded-xl p-2 md:p-3">
-                    <svg class="w-5 h-5 md:w-8 md:h-8 text-blue-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
-                    </svg>
-                </div>
-            </div>
-            <div class="mt-2 text-xs text-gray-500">
-                <span class="font-medium">{{ $stats['total_enseignants'] }}</span> enseignants
-            </div>
-        </div>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
+        <x-ui.stat accent libelle="Total" :valeur="($stats['total'])" />
 
-        <div class="bg-white rounded-xl md:rounded-2xl shadow-lg p-4 md:p-6 border-l-4 border-green-500 hover:shadow-xl transition-all duration-300">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-xs text-gray-500 font-medium uppercase">Classes</p>
-                    <p class="text-xl md:text-3xl font-bold text-gray-800">{{ $stats['total_classes'] }}</p>
-                </div>
-                <div class="bg-green-100 rounded-lg md:rounded-xl p-2 md:p-3">
-                    <svg class="w-5 h-5 md:w-8 md:h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"></path>
-                    </svg>
-                </div>
-            </div>
-        </div>
+        <x-ui.stat libelle="Classes" :valeur="($stats['total_classes'])" />
 
-        <div class="bg-white rounded-xl md:rounded-2xl shadow-lg p-4 md:p-6 border-l-4 border-blue-500 hover:shadow-xl transition-all duration-300">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-xs text-gray-500 font-medium uppercase">Matières</p>
-                    <p class="text-xl md:text-3xl font-bold text-gray-800">{{ $stats['total_matieres'] }}</p>
-                </div>
-                <div class="bg-blue-100 rounded-lg md:rounded-xl p-2 md:p-3">
-                    <svg class="w-5 h-5 md:w-8 md:h-8 text-blue-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
-                    </svg>
-                </div>
-            </div>
-        </div>
+        <x-ui.stat libelle="Matières" :valeur="($stats['total_matieres'])" />
 
-        <div class="bg-white rounded-xl md:rounded-2xl shadow-lg p-4 md:p-6 border-l-4 border-yellow-500 hover:shadow-xl transition-all duration-300">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-xs text-gray-500 font-medium uppercase">Années</p>
-                    <p class="text-xl md:text-3xl font-bold text-gray-800">{{ $stats['total_annees'] }}</p>
-                </div>
-                <div class="bg-yellow-100 rounded-lg md:rounded-xl p-2 md:p-3">
-                    <svg class="w-5 h-5 md:w-8 md:h-8 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                    </svg>
-                </div>
-            </div>
-        </div>
+        <x-ui.stat libelle="Années" :valeur="($stats['total_annees'])" />
     </div>
 
     <!-- Filtres -->
@@ -183,7 +132,7 @@
                            class="w-full pl-12 pr-4 py-2.5 md:py-3 rounded-xl border-2 border-gray-200 focus:border-blue-900 focus:ring-2 focus:ring-indigo-200 transition-all duration-300 text-sm">
                 </div>
                 <button type="submit" 
-                        class="w-full sm:w-auto px-6 py-2.5 md:py-3 bg-blue-900 hover:from-indigo-700 hover:to-purple-700 text-white font-semibold rounded-xl transition-all duration-300 transform hover:scale-105 text-sm">
+                        class="w-full sm:w-auto md:py-3 inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                     Rechercher
                 </button>
             </div>
@@ -252,15 +201,15 @@
     <div class="bg-white rounded-2xl md:rounded-3xl shadow-xl overflow-hidden">
         <div class="overflow-x-auto">
             <table class="min-w-full divide-y divide-gray-200">
-                <thead class="bg-blue-900">
+                <thead class="bg-gray-50">
                     <tr>
                         <!-- Colonne sticky -->
-                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-[10px] md:text-xs font-semibold text-white uppercase tracking-wider sticky left-0 bg-blue-900 z-10 min-w-[150px] md:min-w-[200px]">Enseignant</th>
-                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-[10px] md:text-xs font-semibold text-white uppercase tracking-wider min-w-[100px]">Matière</th>
-                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-[10px] md:text-xs font-semibold text-white uppercase tracking-wider min-w-[80px]">Classe</th>
-                        <th class="hidden md:table-cell px-6 py-4 text-left text-xs font-semibold text-white uppercase tracking-wider">Année scolaire</th>
-                        <th class="hidden sm:table-cell px-6 py-4 text-left text-xs font-semibold text-white uppercase tracking-wider">Date</th>
-                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-[10px] md:text-xs font-semibold text-white uppercase tracking-wider">Actions</th>
+                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-[10px] md:text-xs font-semibold text-gray-500 uppercase tracking-wider sticky left-0 bg-blue-900 z-10 min-w-[150px] md:min-w-[200px]">Enseignant</th>
+                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-[10px] md:text-xs font-semibold text-gray-500 uppercase tracking-wider min-w-[100px]">Matière</th>
+                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-[10px] md:text-xs font-semibold text-gray-500 uppercase tracking-wider min-w-[80px]">Classe</th>
+                        <th class="hidden md:table-cell px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Année scolaire</th>
+                        <th class="hidden sm:table-cell px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Date</th>
+                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-[10px] md:text-xs font-semibold text-gray-500 uppercase tracking-wider">Actions</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-200">

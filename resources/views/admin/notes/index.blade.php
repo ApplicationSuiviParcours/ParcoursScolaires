@@ -58,7 +58,7 @@
 @endsection
 
 @section('content')
-<div class="container mx-auto px-4 py-6 md:py-10 bg-gray-50">
+<div class="">
 
     <!-- Messages de notification -->
     @if(session('success'))
@@ -98,62 +98,14 @@
     @endif
 
     <!-- Statistiques rapides -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-6 md:mb-8">
-        <div class="bg-white rounded-2xl shadow-lg p-4 md:p-6 border-l-4 border-blue-500 hover:shadow-xl transition-all duration-300">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-xs text-gray-500 font-medium uppercase">Total notes</p>
-                    <p class="text-xl md:text-3xl font-bold text-gray-800">{{ $stats['total'] }}</p>
-                </div>
-                <div class="bg-blue-100 rounded-xl p-2 md:p-3">
-                    <svg class="w-5 h-5 md:w-8 md:h-8 text-blue-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
-                    </svg>
-                </div>
-            </div>
-        </div>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
+        <x-ui.stat accent libelle="Total notes" :valeur="($stats['total'])" />
 
-        <div class="bg-white rounded-2xl shadow-lg p-4 md:p-6 border-l-4 border-green-500 hover:shadow-xl transition-all duration-300">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-xs text-gray-500 font-medium uppercase">Moyenne</p>
-                    <p class="text-xl md:text-3xl font-bold text-gray-800">{{ $stats['moyenne_generale'] }}</p>
-                </div>
-                <div class="bg-green-100 rounded-xl p-2 md:p-3">
-                    <svg class="w-5 h-5 md:w-8 md:h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
-                    </svg>
-                </div>
-            </div>
-        </div>
+        <x-ui.stat libelle="Moyenne" :valeur="($stats['moyenne_generale'])" />
 
-        <div class="bg-white rounded-2xl shadow-lg p-4 md:p-6 border-l-4 border-emerald-500 hover:shadow-xl transition-all duration-300">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-xs text-gray-500 font-medium uppercase">Réussites</p>
-                    <p class="text-xl md:text-3xl font-bold text-green-600">{{ $stats['reussites'] }}</p>
-                </div>
-                <div class="bg-green-100 rounded-xl p-2 md:p-3">
-                    <svg class="w-5 h-5 md:w-8 md:h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                    </svg>
-                </div>
-            </div>
-        </div>
+        <x-ui.stat libelle="Réussites" :valeur="($stats['reussites'])" />
 
-        <div class="bg-white rounded-2xl shadow-lg p-4 md:p-6 border-l-4 border-red-500 hover:shadow-xl transition-all duration-300">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-xs text-gray-500 font-medium uppercase">Échecs</p>
-                    <p class="text-xl md:text-3xl font-bold text-red-600">{{ $stats['echecs'] }}</p>
-                </div>
-                <div class="bg-red-100 rounded-xl p-2 md:p-3">
-                    <svg class="w-5 h-5 md:w-8 md:h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                    </svg>
-                </div>
-            </div>
-        </div>
+        <x-ui.stat libelle="Échecs" :valeur="($stats['echecs'])" />
     </div>
 
     <!-- Filtres et recherche -->
@@ -187,7 +139,7 @@
                            class="w-full pl-12 pr-4 py-2.5 md:py-3 rounded-xl border-2 border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all duration-300 text-sm">
                 </div>
                 <button type="submit" 
-                        class="w-full sm:w-auto px-6 py-2.5 md:py-3 bg-blue-900 hover:from-blue-700 hover:to-indigo-700 text-white font-semibold rounded-xl transition-all duration-300 transform hover:scale-105 text-sm">
+                        class="w-full sm:w-auto md:py-3 inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                     Rechercher
                 </button>
             </div>
@@ -264,15 +216,15 @@
     <div class="bg-white rounded-2xl md:rounded-3xl shadow-xl overflow-hidden">
         <div class="overflow-x-auto">
             <table class="min-w-full divide-y divide-gray-200">
-                <thead class="bg-blue-900">
+                <thead class="bg-gray-50">
                     <tr>
-                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-xs font-semibold text-white uppercase tracking-wider">Élève</th>
-                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-xs font-semibold text-white uppercase tracking-wider">Matière</th>
-                        <th class="hidden md:table-cell px-6 py-4 text-left text-xs font-semibold text-white uppercase tracking-wider">Évaluation</th>
-                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-xs font-semibold text-white uppercase tracking-wider">Note</th>
-                        <th class="hidden lg:table-cell px-6 py-4 text-left text-xs font-semibold text-white uppercase tracking-wider">Appréciation</th>
-                        <th class="hidden sm:table-cell px-3 md:px-6 py-3 md:py-4 text-left text-xs font-semibold text-white uppercase tracking-wider">Date</th>
-                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-xs font-semibold text-white uppercase tracking-wider">Actions</th>
+                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Élève</th>
+                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Matière</th>
+                        <th class="hidden md:table-cell px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Évaluation</th>
+                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Note</th>
+                        <th class="hidden lg:table-cell px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Appréciation</th>
+                        <th class="hidden sm:table-cell px-3 md:px-6 py-3 md:py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Date</th>
+                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Actions</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-200">

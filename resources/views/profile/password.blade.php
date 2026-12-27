@@ -3,7 +3,7 @@
 @section('title', 'Changer mon mot de passe')
 
 @section('content')
-<div class="container mx-auto px-3 sm:px-4 py-4 sm:py-6 md:py-8 overflow-x-hidden">
+<div class="overflow-x-hidden">
     <div class="max-w-3xl mx-auto">
         <!-- En-tête - Responsive -->
         <div class="mb-4 sm:mb-5 md:mb-6">
@@ -103,7 +103,7 @@
                             Annuler
                         </a>
                         <button type="submit"
-                                class="w-full sm:w-auto px-4 sm:px-5 md:px-6 py-1.5 sm:py-2 bg-blue-900 text-white rounded-lg hover:bg-blue-800 transition duration-200 text-sm sm:text-base">
+                                class="w-full sm:w-auto sm:px-5 md:px-6 sm:py-2 sm:text-base inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                             Changer le mot de passe
                         </button>
                     </div>

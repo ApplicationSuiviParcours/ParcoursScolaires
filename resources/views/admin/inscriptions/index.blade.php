@@ -7,8 +7,8 @@
 @endsection
 
 @section('content')
-    <div class="py-6 sm:py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+    <div class="">
+        <div class="">
 
             @php
                 // Solution temporaire : récupérer les données si elles ne sont pas fournies par le contrôleur
@@ -38,62 +38,11 @@
             @endif
 
             <!-- Statistiques rapides -->
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
-                <div class="bg-white rounded-xl shadow-md p-4 sm:p-6 transform hover:scale-105 transition-transform duration-200">
-                    <div class="flex items-center">
-                        <div class="p-2 sm:p-3 bg-green-100 rounded-full">
-                            <svg class="w-5 h-5 sm:w-8 sm:h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                            </svg>
-                        </div>
-                        <div class="ml-3 sm:ml-4">
-                            <p class="text-xs sm:text-sm font-medium text-gray-500">Total</p>
-                            <p class="text-lg sm:text-2xl font-semibold text-gray-900">{{ $inscriptions->total() }}</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="bg-white rounded-xl shadow-md p-4 sm:p-6 transform hover:scale-105 transition-transform duration-200">
-                    <div class="flex items-center">
-                        <div class="p-2 sm:p-3 bg-blue-100 rounded-full">
-                            <svg class="w-5 h-5 sm:w-8 sm:h-8 text-blue-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
-                            </svg>
-                        </div>
-                        <div class="ml-3 sm:ml-4">
-                            <p class="text-xs sm:text-sm font-medium text-gray-500">Classes</p>
-                            <p class="text-lg sm:text-2xl font-semibold text-gray-900">{{ $classes->count() }}</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="bg-white rounded-xl shadow-md p-4 sm:p-6 transform hover:scale-105 transition-transform duration-200">
-                    <div class="flex items-center">
-                        <div class="p-2 sm:p-3 bg-yellow-100 rounded-full">
-                            <svg class="w-5 h-5 sm:w-8 sm:h-8 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                            </svg>
-                        </div>
-                        <div class="ml-3 sm:ml-4">
-                            <p class="text-xs sm:text-sm font-medium text-gray-500">Actives</p>
-                            <p class="text-lg sm:text-2xl font-semibold text-gray-900">{{ $inscriptions->where('statut', true)->count() }}</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="bg-white rounded-xl shadow-md p-4 sm:p-6 transform hover:scale-105 transition-transform duration-200">
-                    <div class="flex items-center">
-                        <div class="p-2 sm:p-3 bg-blue-100 rounded-full">
-                            <svg class="w-5 h-5 sm:w-8 sm:h-8 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                            </svg>
-                        </div>
-                        <div class="ml-3 sm:ml-4">
-                            <p class="text-xs sm:text-sm font-medium text-gray-500">Années</p>
-                            <p class="text-lg sm:text-2xl font-semibold text-gray-900">{{ $anneesScolaires->count() }}</p>
-                        </div>
-                    </div>
-                </div>
+            <div class="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 mb-6">
+                <x-ui.stat accent libelle="Inscriptions" :valeur="$inscriptions->total()" aide="Selon les filtres choisis" />
+                <x-ui.stat libelle="Classes" :valeur="$classes->count()" />
+                <x-ui.stat libelle="Actives sur cette page" :valeur="$inscriptions->filter(fn ($i) => $i->estActive())->count()" />
+                <x-ui.stat libelle="Années scolaires" :valeur="$anneesScolaires->count()" />
             </div>
 
             <!-- En-tête avec filtres -->

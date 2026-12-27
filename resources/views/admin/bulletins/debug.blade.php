@@ -3,8 +3,8 @@
     <h2 class="text-sm font-semibold leading-tight text-gray-800">Debug Bulletin #{{ $bulletin->id }}</h2>
 @endsection
 @section('content')
-<div class="py-6 sm:py-12">
-    <div class="px-4 mx-auto max-w-5xl sm:px-6 lg:px-8">
+<div class="">
+    <div class="mx-auto max-w-5xl">
 
         <div class="bg-blue-900 rounded-3xl p-6 mb-6 shadow-2xl">
             <h1 class="text-xl font-bold text-white font-mono">Debug — Bulletin #{{ $bulletin->id }}</h1>

@@ -91,7 +91,7 @@
 @endsection
 
 @section('content')
-<div class="container mx-auto px-4 py-6 sm:py-10 bg-gray-50">
+<div class="">
     <div class="max-w-3xl mx-auto">
         <!-- Formulaire -->
         <div class="bg-white rounded-2xl sm:rounded-3xl shadow-xl overflow-hidden">
@@ -273,7 +273,7 @@
                                 Annuler
                             </a>
                             <button type="submit" 
-                                    class="w-full sm:w-auto px-6 sm:px-8 py-2.5 sm:py-3 bg-blue-900 hover:from-amber-600 hover:to-orange-700 text-white font-semibold text-sm rounded-lg sm:rounded-xl transition-all duration-300 transform hover:scale-105 hover:shadow-xl">
+                                    class="w-full sm:w-auto sm:px-8 sm:py-3 sm:rounded-xl inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                                 <svg class="w-4 h-4 sm:w-5 sm:h-5 mr-2 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path>
                                 </svg>

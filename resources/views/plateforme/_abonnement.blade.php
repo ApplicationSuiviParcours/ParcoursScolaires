@@ -30,7 +30,7 @@
             <label class="text-xs font-semibold text-gray-700">Montant reçu<input name="montant" type="number" min="0" required x-model="montant" class="mt-1 {{ $champ }}"></label>
             <label class="text-xs font-semibold text-gray-700">Mode<select name="mode" class="mt-1 {{ $champ }}">@foreach(\App\Models\Abonnement::MODES as $v => $l)<option value="{{ $v }}" @selected(old('mode') === $v)>{{ $l }}</option>@endforeach</select></label>
             <label class="text-xs font-semibold text-gray-700">Référence<input name="reference" maxlength="100" value="{{ old('reference') }}" class="mt-1 {{ $champ }}"></label>
-            <button class="px-4 py-2.5 text-sm font-semibold bg-blue-900 text-white rounded-lg hover:bg-blue-800">Enregistrer</button>
+            <button class="inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">Enregistrer</button>
         </form>
     @endif
 </section>

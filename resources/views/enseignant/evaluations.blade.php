@@ -30,8 +30,8 @@
 @endsection
 
 @section('content')
-<div class="py-6 sm:py-12">
-    <div class="px-4 mx-auto max-w-7xl sm:px-6 lg:px-8">
+<div class="">
+    <div class="">
         <!-- Header avec bouton de création -->
 
         <!-- Stats Cards -->
@@ -229,7 +229,7 @@
                             Annuler
                         </button>
                         <button type="submit" 
-                                class="px-3 py-1.5 sm:px-4 sm:py-2 text-sm sm:text-base text-white transition-colors bg-blue-900 rounded-lg hover:bg-blue-800">
+                                class="sm:px-4 sm:py-2 sm:text-base inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                             Créer l'évaluation
                         </button>
                     </div>
@@ -347,7 +347,7 @@
                                 </svg>
                                 <p class="text-lg">Aucune évaluation trouvée</p>
                                 <p class="mt-2 text-sm">Commencez par créer votre première évaluation</p>
-                                <button onclick="openCreateModal()" class="px-4 py-2 mt-4 text-sm text-white bg-blue-900 rounded-lg hover:bg-blue-800">
+                                <button onclick="openCreateModal()" class="mt-4 inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                                     Créer une évaluation
                                 </button>
                             </td>

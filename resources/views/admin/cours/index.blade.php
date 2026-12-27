@@ -2,13 +2,13 @@
 @section('title', 'Cours')
 @php $champ = 'px-3 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-900 bg-white'; @endphp
 @section('content')
-<div class="py-6 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-6">
+<div class="space-y-6">
     <form method="GET" class="flex flex-wrap items-end gap-2">
         <input type="search" name="q" value="{{ request('q') }}" placeholder="Titre ou description" aria-label="Rechercher un cours" class="{{ $champ }} flex-1 min-w-[12rem]">
         <select name="matiere" aria-label="Matière" class="{{ $champ }}"><option value="">Toutes les matières</option>@foreach($matieres as $m)<option value="{{ $m->id }}" @selected(request('matiere') == $m->id)>{{ $m->nom }}</option>@endforeach</select>
         <select name="classe" aria-label="Classe" class="{{ $champ }}"><option value="">Toutes les classes</option>@foreach($classes as $c)<option value="{{ $c->id }}" @selected(request('classe') == $c->id)>{{ $c->nom }}</option>@endforeach</select>
         <select name="etat" aria-label="État" class="{{ $champ }}"><option value="">Tous</option><option value="masque" @selected(request('etat') === 'masque')>Masqués</option></select>
-        <button class="px-4 py-2.5 text-sm font-semibold bg-blue-900 text-white rounded-lg hover:bg-blue-800">Filtrer</button>
+        <button class="inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">Filtrer</button>
     </form>
     @error('motif')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
     <section class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-x-auto" x-data="{ masquer: null }">

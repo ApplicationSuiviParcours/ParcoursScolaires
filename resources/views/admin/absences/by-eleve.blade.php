@@ -78,7 +78,7 @@
 @endsection
 
 @section('content')
-<div class="container mx-auto px-4 py-10 bg-gray-50">
+<div class="">
 
     <!-- Messages de notification -->
     @if(session('success'))
@@ -103,7 +103,7 @@
     @endif
 
     <!-- Filtre par année scolaire -->
-    <div class="bg-white rounded-2xl shadow-lg p-6 mb-8">
+    <div class="bg-white rounded-2xl shadow-lg mb-8">
         <form method="GET" action="{{ route('admin.absences.byEleve', $eleve) }}" class="flex flex-col md:flex-row gap-4 items-end">
             <div class="flex-1">
                 <label class="block text-sm font-semibold text-gray-700 mb-2">Année scolaire</label>
@@ -116,55 +116,19 @@
                     @endforeach
                 </select>
             </div>
-            <button type="submit" class="px-8 py-3 bg-blue-900 hover:bg-blue-800 text-white font-semibold rounded-xl transition-all duration-300 transform hover:scale-105">
+            <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                 Filtrer
             </button>
         </form>
     </div>
 
     <!-- Statistiques de l'élève -->
-    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-        <div class="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-blue-900 hover:shadow-xl transition-all duration-300">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-sm text-gray-500 font-medium uppercase">Total absences</p>
-                    <p class="text-3xl font-bold text-gray-800">{{ $stats['total'] }}</p>
-                </div>
-                <div class="bg-blue-100 rounded-xl p-3">
-                    <svg class="w-8 h-8 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                    </svg>
-                </div>
-            </div>
-        </div>
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-3 sm:gap-4 mb-6">
+        <x-ui.stat accent libelle="Total absences" :valeur="($stats['total'])" />
 
-        <div class="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-green-500 hover:shadow-xl transition-all duration-300">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-sm text-gray-500 font-medium uppercase">Justifiées</p>
-                    <p class="text-3xl font-bold text-green-600">{{ $stats['justifiees'] }}</p>
-                </div>
-                <div class="bg-green-100 rounded-xl p-3">
-                    <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                    </svg>
-                </div>
-            </div>
-        </div>
+        <x-ui.stat libelle="Justifiées" :valeur="($stats['justifiees'])" />
 
-        <div class="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-red-500 hover:shadow-xl transition-all duration-300">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-sm text-gray-500 font-medium uppercase">Non justifiées</p>
-                    <p class="text-3xl font-bold text-red-600">{{ $stats['non_justifiees'] }}</p>
-                </div>
-                <div class="bg-red-100 rounded-xl p-3">
-                    <svg class="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                    </svg>
-                </div>
-            </div>
-        </div>
+        <x-ui.stat libelle="Non justifiées" :valeur="($stats['non_justifiees'])" />
 
         <div class="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-blue-500 hover:shadow-xl transition-all duration-300">
             <div class="flex items-center justify-between">

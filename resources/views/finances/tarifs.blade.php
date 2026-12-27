@@ -2,7 +2,7 @@
 @section('title', 'Tarifs')
 @php $ecole = \App\Models\Etablissement::courant(); $champ = 'w-full px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-900 bg-white'; @endphp
 @section('content')
-<div class="py-6 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-6">
+<div class="space-y-6">
     @include('finances._onglets')
 
     <section class="bg-white rounded-xl border border-gray-200 shadow-sm">

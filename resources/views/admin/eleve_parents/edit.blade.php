@@ -40,9 +40,9 @@
 @endsection
 
 @section('content')
-    <div class="container mx-auto px-6 py-8">
+    <div class="">
         <!-- En-tête avec aperçu de la relation -->
-        <div class="bg-white rounded-2xl shadow-lg p-6 mb-8">
+        <div class="bg-white rounded-2xl shadow-lg mb-8">
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <div class="flex items-center space-x-4">
                     <div class="p-4 bg-amber-100 rounded-2xl">
@@ -55,7 +55,7 @@
                 </div>
                 <div class="flex items-center space-x-3">
                     <a href="{{ route('admin.eleve-parents.show', $eleveParent) }}" 
-                       class="inline-flex items-center px-6 py-3 bg-blue-900 text-white text-sm font-medium rounded-xl hover:bg-blue-800 focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200 shadow-lg shadow-indigo-200 group">
+                       class="group inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                         <i class="fas fa-eye mr-2 group-hover:scale-110 transition-transform duration-200"></i>
                         Voir les détails
                     </a>
@@ -319,7 +319,7 @@
                             Annuler
                         </a>
                         <button type="submit" 
-                                class="inline-flex items-center px-8 py-3 bg-blue-900 text-white text-sm font-medium rounded-xl hover:from-amber-700 hover:to-amber-800 focus:ring-2 focus:ring-offset-2 focus:ring-amber-500 transition-all duration-200 shadow-lg shadow-amber-200 group">
+                                class="group inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                             <i class="fas fa-save mr-2 group-hover:scale-110 transition-transform duration-200"></i>
                             Mettre à jour la relation
                         </button>

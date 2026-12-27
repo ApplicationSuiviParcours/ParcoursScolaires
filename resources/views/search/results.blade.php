@@ -4,8 +4,8 @@
 @section('title', 'Résultats de recherche')
 
 @section('content')
-<div class="py-6 sm:py-8 md:py-12 overflow-x-hidden">
-    <div class="mx-auto max-w-7xl px-3 sm:px-4 lg:px-6">
+<div class="overflow-x-hidden">
+    <div class="">
         <!-- En-tête - Responsive -->
         <div class="mb-4 sm:mb-6 md:mb-8">
             <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">Résultats de recherche</h1>

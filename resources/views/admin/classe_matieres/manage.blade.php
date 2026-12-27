@@ -71,7 +71,7 @@
 @endsection
 
 @section('content')
-<div class="container mx-auto px-4 py-6 sm:py-10 bg-gray-50">
+<div class="">
 
     <!-- Messages de notification -->
     @if(session('success'))
@@ -147,7 +147,7 @@
                     <a href="{{ route('admin.classe_matieres.manage') }}" class="w-full sm:w-auto text-center px-4 sm:px-6 py-2.5 sm:py-3 bg-gray-100 text-gray-700 rounded-lg sm:rounded-xl hover:bg-gray-200 transition-all duration-300 text-sm">
                         Réinitialiser
                     </a>
-                    <button type="submit" class="w-full sm:w-auto px-4 sm:px-6 py-2.5 sm:py-3 bg-blue-900 hover:from-teal-600 hover:to-cyan-700 text-white font-semibold rounded-lg sm:rounded-xl transition-all duration-300 text-sm">
+                    <button type="submit" class="w-full sm:w-auto sm:px-6 sm:py-3 sm:rounded-xl inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                         Afficher
                     </button>
                 </div>

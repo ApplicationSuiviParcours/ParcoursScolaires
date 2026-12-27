@@ -14,7 +14,7 @@
     $heure = fn ($h) => substr((string) $h, 0, 5);
 @endphp
 
-<div class="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+<div class="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 mb-6">
     <x-ui.stat accent libelle="Mes classes" :valeur="$classesCount" :lien="route('enseignant.classes')"
                :aide="$elevesCount . ' élève' . ($elevesCount > 1 ? 's' : '') . ' au total'" />
     <x-ui.stat libelle="Notes à saisir" :valeur="$notesASaisirCount" :lien="route('enseignant.notes.index')"

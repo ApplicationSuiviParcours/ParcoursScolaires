@@ -2,7 +2,7 @@
 @section('title', 'Retards de paiement')
 @php $ecole = \App\Models\Etablissement::courant(); @endphp
 @section('content')
-<div class="py-6 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-6">
+<div class="space-y-6">
     @include('finances._onglets')
     <div class="flex flex-col sm:flex-row sm:items-center gap-3">
         <p class="text-sm text-gray-700 dark:text-gray-300">{{ $eleves->total() }} élève(s) en retard. Total de l'école : <strong>{{ $ecole->montant($total) }}</strong></p>
@@ -17,7 +17,7 @@
         @error('eleves')<p class="mb-3 text-sm text-red-600">{{ $message }}</p>@enderror
         <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-x-auto">
             <table class="w-full text-sm text-left text-gray-800">
-                <thead class="bg-blue-900 text-white text-xs uppercase"><tr>
+                <thead class="bg-gray-50 text-gray-500 text-xs uppercase"><tr>
                     <th class="px-4 py-3"><input type="checkbox" checked aria-label="Tout cocher" @change="$root.querySelectorAll('input[name=\'eleves[]\']').forEach(c => c.checked = $event.target.checked)" class="rounded"></th>
                     <th class="px-4 py-3">Élève</th><th class="px-4 py-3">Classe</th><th class="px-4 py-3 text-right">En retard</th><th class="px-4 py-3 text-right">Jours</th><th class="px-4 py-3">Parents</th>
                 </tr></thead>
@@ -37,7 +37,7 @@
                 </tbody>
             </table>
         </div>
-        @if($eleves->isNotEmpty())<button onclick="return confirm('Envoyer une relance aux parents des élèves cochés ?')" class="mt-4 px-5 py-2.5 text-sm font-semibold bg-blue-900 text-white rounded-lg hover:bg-blue-800">Relancer les parents cochés</button>@endif
+        @if($eleves->isNotEmpty())<button onclick="return confirm('Envoyer une relance aux parents des élèves cochés ?')" class="mt-4 inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">Relancer les parents cochés</button>@endif
     </form>
     {{ $eleves->links() }}
 </div>

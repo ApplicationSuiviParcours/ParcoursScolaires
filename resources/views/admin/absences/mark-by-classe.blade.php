@@ -25,7 +25,7 @@
 @endsection
 
 @section('content')
-<div class="container mx-auto px-4 py-6 md:py-10 bg-gray-50">
+<div class="">
 
     @if(session('success'))
         <div class="mb-6 bg-green-100 border-l-4 border-green-500 text-green-700 p-3 md:p-4 rounded-lg shadow-md" role="alert">
@@ -107,7 +107,7 @@
                 </div>
 
                 <div class="md:col-span-4 flex flex-col md:flex-row gap-3 items-end">
-                    <button type="submit" class="flex-1 px-6 py-2.5 md:py-3 bg-blue-900 hover:from-indigo-700 hover:to-violet-700 text-white font-semibold rounded-xl transition-all duration-300 text-sm">
+                    <button type="submit" class="flex-1 md:py-3 inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                         Charger la liste
                     </button>
                     @if($classeId && $anneeScolaireId)
@@ -247,7 +247,7 @@
                                 </a>
                             @endif
 
-                            <button type="submit" class="px-6 py-2.5 md:py-3 bg-blue-900 hover:from-indigo-700 hover:to-violet-700 text-white font-semibold rounded-xl transition-all duration-300 text-sm">
+                            <button type="submit" class="md:py-3 inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                                 Enregistrer
                             </button>
                         </div>

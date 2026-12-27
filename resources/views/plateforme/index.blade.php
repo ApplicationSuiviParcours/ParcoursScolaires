@@ -2,51 +2,41 @@
 
 @section('title', 'Établissements')
 
+@section('sous-titre', $total . ' établissement' . ($total > 1 ? 's' : '') . ', dont ' . $actifs . ' actif' . ($actifs > 1 ? 's' : '') . '.')
+@section('actions')
+    <x-ui.bouton icone="plus" :href="route('plateforme.etablissements.create')">Nouvel établissement</x-ui.bouton>
+@endsection
+
 @section('content')
-<div class="py-6 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-6">
-    <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
-        <p class="text-sm text-gray-600 dark:text-gray-300">{{ $total }} établissement(s), dont {{ $actifs }} actif(s)</p>
-        <a href="{{ route('plateforme.etablissements.create') }}" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-900 text-white text-sm font-semibold rounded-lg hover:bg-blue-800">
-            + Nouvel établissement
-        </a>
+<div class="space-y-4">
+    <div class="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+        <x-ui.stat accent libelle="Établissements" :valeur="$total" :aide="$actifs . ' actif' . ($actifs > 1 ? 's' : '')" />
+        <x-ui.stat libelle="Élèves inscrits" :valeur="number_format($totaux['inscrits'], 0, ',', ' ')" aide="Année active de chaque école" />
+        <x-ui.stat libelle="Enseignants" :valeur="$totaux['enseignants']" :aide="$totaux['classes'] . ' classes'" />
+        <x-ui.stat libelle="Taux de réussite" :valeur="$totaux['reussite'] === null ? '–' : $totaux['reussite'] . ' %'" aide="Moyenne des bulletins au seuil de passage" />
     </div>
 
-    <dl class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        @foreach([
-            'Élèves inscrits' => $totaux['inscrits'],
-            'Enseignants' => $totaux['enseignants'],
-            'Classes' => $totaux['classes'],
-            'Taux de réussite' => $totaux['reussite'] === null ? '—' : $totaux['reussite'] . ' %',
-        ] as $libelle => $valeur)
-            <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-4">
-                <dt class="text-sm text-gray-600">{{ $libelle }}</dt>
-                <dd class="mt-1 text-2xl font-bold text-gray-900 tabular-nums">{{ $valeur }}</dd>
-            </div>
-        @endforeach
-    </dl>
-    <p class="text-xs text-gray-600 dark:text-gray-300">Année scolaire active de chaque école. Taux de réussite : part des élèves dont la moyenne des bulletins atteint la moyenne de passage de leur école.</p>
-
-    <p role="status" class="px-4 py-3 text-sm rounded-lg border {{ $sauvegarde['a_jour'] ? 'bg-green-50 border-green-200 text-green-900' : 'bg-red-50 border-red-200 text-red-900' }}">
-        @if($sauvegarde['a_jour'])
-            Dernière sauvegarde automatique : {{ $sauvegarde['date']->format('d/m/Y à H:i') }}.
-        @else
-            <strong>{{ $sauvegarde['date'] ? 'Dernière sauvegarde réussie : ' . $sauvegarde['date']->format('d/m/Y à H:i') . '.' : 'Aucune sauvegarde automatique pour le moment.' }}</strong>
+    @if($sauvegarde['a_jour'])
+        <x-ui.alerte type="succes">Dernière sauvegarde automatique : {{ $sauvegarde['date']->format('d/m/Y à H:i') }}.</x-ui.alerte>
+    @else
+        <x-ui.alerte type="erreur" :titre="$sauvegarde['date'] ? 'Dernière sauvegarde réussie : ' . $sauvegarde['date']->format('d/m/Y à H:i') . '.' : 'Aucune sauvegarde automatique pour le moment.'">
             {{ $sauvegarde['erreur'] ?: 'Vérifiez que la tâche planifiée est installée sur le serveur.' }}
-        @endif
-    </p>
+        </x-ui.alerte>
+    @endif
 
-    <form method="GET" class="flex gap-2 max-w-xl">
-        <label for="q" class="sr-only">Rechercher</label>
-        <input id="q" name="q" value="{{ $recherche }}" placeholder="Nom, sigle, ville ou préfixe" class="flex-1 min-w-0 px-4 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-900 bg-white">
-        <button class="px-4 py-2.5 bg-blue-900 text-white text-sm font-semibold rounded-lg hover:bg-blue-800">Rechercher</button>
-    </form>
-
-    <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-x-auto">
-        <table class="w-full text-sm text-left text-gray-800">
-            <thead class="bg-blue-900 text-white text-xs uppercase">
+    <x-ui.carte serre>
+        <x-slot:action>
+            <form method="GET" class="flex w-full gap-2 sm:w-auto">
+                <label for="q" class="sr-only">Rechercher</label>
+                <input id="q" name="q" value="{{ $recherche }}" placeholder="Nom, sigle, ville ou préfixe" class="{{ \App\Support\Ui::CHAMP }} sm:w-72">
+                <x-ui.bouton type="submit" genre="secondaire">Rechercher</x-ui.bouton>
+            </form>
+        </x-slot:action>
+    <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm text-gray-700">
+            <thead class="border-y border-gray-100 bg-gray-50 text-xs font-medium uppercase tracking-wide text-gray-500">
                 <tr>
-                    <th class="px-4 py-3">Établissement</th>
-                    <th class="px-4 py-3">Préfixe</th>
+                    <th class="px-5 py-3">Établissement</th>
                     <th class="px-4 py-3">Année active</th>
                     <th class="px-4 py-3 text-right">Inscrits</th>
                     <th class="px-4 py-3 text-right">Enseignants</th>
@@ -60,11 +50,10 @@
             <tbody class="divide-y divide-gray-100">
                 @forelse($etablissements as $etablissement)
                     <tr class="hover:bg-gray-50">
-                        <td class="px-4 py-3">
-                            <a href="{{ route('plateforme.etablissements.show', $etablissement) }}" class="font-semibold text-blue-900 hover:underline">{{ $etablissement->nom }}</a>
-                            <p class="text-xs text-gray-600">{{ collect([$etablissement->sigle, $etablissement->type_libelle, $etablissement->ville])->filter()->implode(' · ') }}</p>
+                        <td class="px-5 py-3">
+                            <a href="{{ route('plateforme.etablissements.show', $etablissement) }}" class="font-medium text-gray-900 hover:text-primary-700 hover:underline">{{ $etablissement->nom }}</a>
+                            <p class="text-xs text-gray-500"><span class="font-mono">{{ $etablissement->prefixe_matricule }}</span>{{ collect([$etablissement->sigle, $etablissement->type_libelle, $etablissement->ville])->filter()->map(fn ($t) => ' · ' . $t)->implode('') }}</p>
                         </td>
-                        <td class="px-4 py-3 font-mono">{{ $etablissement->prefixe_matricule }}</td>
                         <td class="px-4 py-3 whitespace-nowrap">{{ $bilan[$etablissement->id]['annee'] ?? '—' }}</td>
                         <td class="px-4 py-3 text-right tabular-nums">{{ $bilan[$etablissement->id]['inscrits'] }}</td>
                         <td class="px-4 py-3 text-right tabular-nums">{{ $etablissement->enseignants_count }}</td>
@@ -72,14 +61,15 @@
                         <td class="px-4 py-3 text-right tabular-nums">{{ $bilan[$etablissement->id]['reussite'] === null ? '—' : $bilan[$etablissement->id]['reussite'] . ' %' }}</td>
                         <td class="px-4 py-3">@include('plateforme._abonnement-etat', ['s' => $abonnements[$etablissement->id]])</td>
                         <td class="px-4 py-3">@include('plateforme.etat', ['actif' => $etablissement->actif])</td>
-                        <td class="px-4 py-3 text-right"><a href="{{ route('plateforme.etablissements.edit', $etablissement) }}" class="text-blue-900 font-medium hover:underline">Modifier</a></td>
+                        <td class="px-5 py-3 text-right"><x-ui.bouton genre="secondaire" taille="petit" :href="route('plateforme.etablissements.edit', $etablissement)">Modifier</x-ui.bouton></td>
                     </tr>
                 @empty
-                    <tr><td colspan="10" class="px-4 py-10 text-center text-gray-600">Aucun établissement ne correspond à cette recherche.</td></tr>
+                    <tr><td colspan="9"><x-ui.vide titre="Aucun établissement" texte="Aucune école ne correspond à cette recherche." /></td></tr>
                 @endforelse
             </tbody>
         </table>
     </div>
+    </x-ui.carte>
 
     {{ $etablissements->links() }}
 </div>

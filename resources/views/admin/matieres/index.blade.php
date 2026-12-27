@@ -50,7 +50,7 @@
 @endsection
 
 @section('content')
-<div class="container mx-auto px-4 py-6 md:py-10 bg-gray-50">
+<div class="">
 
     <!-- Messages de notification -->
     @if(session('success'))
@@ -108,79 +108,16 @@
     @endif
 
     <!-- Statistiques rapides -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-6 md:mb-8">
-        <div class="bg-white rounded-2xl shadow-lg p-4 md:p-6 border-l-4 border-blue-900 hover:shadow-xl transition-all duration-300">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-xs text-gray-500 font-medium uppercase">Total matières</p>
-                    <p class="text-xl md:text-3xl font-bold text-gray-800">{{ $stats['total'] }}</p>
-                </div>
-                <div class="bg-blue-100 rounded-xl p-2 md:p-3">
-                    <svg class="w-6 h-6 md:w-8 md:h-8 text-blue-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
-                    </svg>
-                </div>
-            </div>
-            <div class="mt-2 md:mt-4 flex items-center text-xs md:text-sm text-gray-600">
-                <span class="text-green-600 font-medium">{{ $stats['avec_evaluations'] }}</span>
-                <span class="mx-1 md:mx-2">avec évaluations</span>
-            </div>
-        </div>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
+        <x-ui.stat accent libelle="Total matières" :valeur="($stats['total'])" />
 
-        <div class="bg-white rounded-2xl shadow-lg p-4 md:p-6 border-l-4 border-green-500 hover:shadow-xl transition-all duration-300">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-xs text-gray-500 font-medium uppercase">Coef. moyen</p>
-                    <p class="text-xl md:text-3xl font-bold text-gray-800">{{ $stats['coefficient_moyen'] }}</p>
-                </div>
-                <div class="bg-green-100 rounded-xl p-2 md:p-3">
-                    <svg class="w-6 h-6 md:w-8 md:h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
-                    </svg>
-                </div>
-            </div>
-            <div class="mt-2 md:mt-4 flex items-center text-xs md:text-sm text-gray-600">
-                <span class="text-yellow-600 font-medium">Min: {{ $stats['coefficient_min'] }}</span>
-                <span class="mx-1">•</span>
-                <span class="text-orange-600 font-medium">Max: {{ $stats['coefficient_max'] }}</span>
-            </div>
-        </div>
+        <x-ui.stat libelle="Coef. moyen" :valeur="($stats['coefficient_moyen'])" />
 
-        <div class="bg-white rounded-2xl shadow-lg p-4 md:p-6 border-l-4 border-blue-500 hover:shadow-xl transition-all duration-300">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-xs text-gray-500 font-medium uppercase">Évaluations</p>
-                    <p class="text-xl md:text-3xl font-bold text-gray-800">{{ $stats['avec_evaluations'] }}</p>
-                </div>
-                <div class="bg-blue-100 rounded-xl p-2 md:p-3">
-                    <svg class="w-6 h-6 md:w-8 md:h-8 text-blue-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
-                    </svg>
-                </div>
-            </div>
-            <div class="mt-2 md:mt-4 w-full bg-gray-200 rounded-full h-2">
-                @php $pourcentage = $stats['total'] > 0 ? round(($stats['avec_evaluations'] / $stats['total']) * 100) : 0; @endphp
-                <div class="bg-blue-500 h-2 rounded-full" style="width: {{ $pourcentage }}%"></div>
-            </div>
-        </div>
+        @php $pourcentage = $stats['total'] > 0 ? round(($stats['avec_evaluations'] / $stats['total']) * 100) : 0; @endphp
+        <x-ui.stat libelle="Évaluations" :valeur="($stats['avec_evaluations'])" />
 
-        <div class="bg-white rounded-2xl shadow-lg p-4 md:p-6 border-l-4 border-orange-500 hover:shadow-xl transition-all duration-300">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-xs text-gray-500 font-medium uppercase">Avec absences</p>
-                    <p class="text-xl md:text-3xl font-bold text-gray-800">{{ $stats['avec_absences'] }}</p>
-                </div>
-                <div class="bg-orange-100 rounded-xl p-2 md:p-3">
-                    <svg class="w-6 h-6 md:w-8 md:h-8 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                    </svg>
-                </div>
-            </div>
-            <div class="mt-2 md:mt-4 w-full bg-gray-200 rounded-full h-2">
-                @php $pourcentageAbs = $stats['total'] > 0 ? round(($stats['avec_absences'] / $stats['total']) * 100) : 0; @endphp
-                <div class="bg-orange-500 h-2 rounded-full" style="width: {{ $pourcentageAbs }}%"></div>
-            </div>
-        </div>
+        @php $pourcentageAbs = $stats['total'] > 0 ? round(($stats['avec_absences'] / $stats['total']) * 100) : 0; @endphp
+        <x-ui.stat libelle="Avec absences" :valeur="($stats['avec_absences'])" />
     </div>
 
     <!-- Filtres et recherche -->
@@ -215,7 +152,7 @@
                            class="w-full pl-12 pr-4 py-2.5 md:py-3 rounded-xl border-2 border-gray-200 focus:border-blue-900 focus:ring-2 focus:ring-indigo-200 transition-all duration-300 text-sm">
                 </div>
                 <button type="submit" 
-                        class="w-full sm:w-auto px-6 py-2.5 md:py-3 bg-blue-900 hover:from-indigo-700 hover:to-purple-700 text-white font-semibold rounded-xl transition-all duration-300 transform hover:scale-105 text-sm">
+                        class="w-full sm:w-auto md:py-3 inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                     Rechercher
                 </button>
             </div>
@@ -281,14 +218,14 @@
     <div class="bg-white rounded-3xl shadow-xl overflow-hidden">
         <div class="overflow-x-auto">
             <table class="min-w-full divide-y divide-gray-200">
-                <thead class="bg-blue-900">
+                <thead class="bg-gray-50">
                     <tr>
-                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-xs font-semibold text-white uppercase tracking-wider">Code</th>
-                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-xs font-semibold text-white uppercase tracking-wider">Nom</th>
-                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-xs font-semibold text-white uppercase tracking-wider">Coef.</th>
-                        <th class="hidden lg:table-cell px-6 py-4 text-left text-xs font-semibold text-white uppercase tracking-wider">Description</th>
-                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-xs font-semibold text-white uppercase tracking-wider">Stats</th>
-                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-xs font-semibold text-white uppercase tracking-wider">Actions</th>
+                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Code</th>
+                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Nom</th>
+                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Coef.</th>
+                        <th class="hidden lg:table-cell px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Description</th>
+                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Stats</th>
+                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Actions</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-200 bg-white">

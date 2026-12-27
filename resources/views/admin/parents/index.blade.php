@@ -53,98 +53,25 @@
 @endsection
 
 @section('content')
-<div class="container mx-auto px-3 sm:px-4 lg:px-6 py-8 sm:py-10 bg-gray-50">
+<div class="">
 
     {{-- ── STATISTIQUES ─────────────────────────────────────────────
          xs/sm → 2 colonnes
          lg    → 4 colonnes
     ──────────────────────────────────────────────────────────────── --}}
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-6 sm:mb-8">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
 
         <!-- Total parents -->
-        <div class="bg-white rounded-2xl shadow-lg p-4 sm:p-6 border-l-4 border-blue-900 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
-            <div class="flex items-center justify-between">
-                <div class="min-w-0">
-                    <p class="text-xs sm:text-sm text-gray-500 font-medium uppercase tracking-wider leading-tight">Total parents</p>
-                        <p class="text-2xl sm:text-3xl font-bold text-gray-800 mt-1">{{ $stats['total'] ?? $parents->total() }} <span class="text-sm text-gray-500 ml-1">({{ $stats['total_matricules'] ?? $parents->whereNotNull('matricule')->count() }} avec matricule)</span></p>
-
-                    <p class="text-xs text-gray-500 mt-1 hidden sm:block">Tous les parents inscrits</p>
-                </div>
-                <div class="bg-blue-100 rounded-xl p-2 sm:p-3 flex-shrink-0 ml-2">
-                    <svg class="w-6 h-6 sm:w-8 sm:h-8 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
-                    </svg>
-                </div>
-            </div>
-            <div class="mt-3 flex items-center text-xs flex-wrap gap-1">
-                <span class="text-green-600 font-medium">+{{ $stats['actifs'] ?? 0 }} actifs</span>
-                <span class="text-gray-400">•</span>
-                <span class="text-red-600 font-medium">{{ $stats['inactifs'] ?? 0 }} inactifs</span>
-            </div>
-        </div>
+        <x-ui.stat accent libelle="Parents" :valeur="$stats['total'] ?? $parents->total()" :aide="($stats['total_matricules'] ?? $parents->whereNotNull('matricule')->count()) . ' avec matricule'" />
 
         <!-- Avec compte -->
-        <div class="bg-white rounded-2xl shadow-lg p-4 sm:p-6 border-l-4 border-green-500 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
-            <div class="flex items-center justify-between">
-                <div class="min-w-0">
-                    <p class="text-xs sm:text-sm text-gray-500 font-medium uppercase tracking-wider leading-tight">Avec compte</p>
-                    <p class="text-2xl sm:text-3xl font-bold text-gray-800 mt-1">{{ $stats['avec_compte'] ?? $parents->where('user_id', '!=', null)->count() }}</p>
-                    <p class="text-xs text-gray-500 mt-1 hidden sm:block">Ont un compte utilisateur</p>
-                </div>
-                <div class="bg-green-100 rounded-xl p-2 sm:p-3 flex-shrink-0 ml-2">
-                    <svg class="w-6 h-6 sm:w-8 sm:h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                    </svg>
-                </div>
-            </div>
-            <div class="mt-3 w-full bg-gray-200 rounded-full h-1.5 sm:h-2">
-                @php $pourcentageCompte = ($stats['total'] ?? 1) > 0 ? round((($stats['avec_compte'] ?? 0) / ($stats['total'] ?? 1)) * 100) : 0; @endphp
-                <div class="bg-green-500 h-full rounded-full" style="width: {{ $pourcentageCompte }}%"></div>
-            </div>
-        </div>
+        @php $pourcentageCompte = ($stats['total'] ?? 1) > 0 ? round((($stats['avec_compte'] ?? 0) / ($stats['total'] ?? 1)) * 100) : 0; @endphp
+        <x-ui.stat libelle="Avec compte" :valeur="($stats['avec_compte'] ?? $parents->where('user_id', '!=', null)->count())" :aide="'Ont un compte utilisateur'" />
 
         <!-- Avec enfants -->
-        <div class="bg-white rounded-2xl shadow-lg p-4 sm:p-6 border-l-4 border-blue-500 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
-            <div class="flex items-center justify-between">
-                <div class="min-w-0">
-                    <p class="text-xs sm:text-sm text-gray-500 font-medium uppercase tracking-wider leading-tight">Avec enfants</p>
-                    <p class="text-2xl sm:text-3xl font-bold text-gray-800 mt-1">{{ $stats['avec_enfants'] ?? $parents->filter(fn($p) => $p->eleves()->count() > 0)->count() }}</p>
-                    <p class="text-xs text-gray-500 mt-1 hidden sm:block">Ont des enfants inscrits</p>
-                </div>
-                <div class="bg-blue-100 rounded-xl p-2 sm:p-3 flex-shrink-0 ml-2">
-                    <svg class="w-6 h-6 sm:w-8 sm:h-8 text-blue-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
-                    </svg>
-                </div>
-            </div>
-            <div class="mt-2 flex items-center text-xs text-gray-600 gap-1">
-                <svg class="w-3.5 h-3.5 text-blue-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
-                </svg>
-                <span class="truncate">Moy. {{ $stats['moyenne_enfants'] ?? '2.3' }} enfants</span>
-            </div>
-        </div>
+        <x-ui.stat libelle="Avec enfants" :valeur="($stats['avec_enfants'] ?? $parents->filter(fn($p) => $p->eleves()->count() > 0)->count())" :aide="'Ont des enfants inscrits'" />
 
-        <!-- Sans compte -->
-        <div class="bg-white rounded-2xl shadow-lg p-4 sm:p-6 border-l-4 border-yellow-500 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
-            <div class="flex items-center justify-between">
-                <div class="min-w-0">
-                    <p class="text-xs sm:text-sm text-gray-500 font-medium uppercase tracking-wider leading-tight">Sans compte</p>
-                    <p class="text-2xl sm:text-3xl font-bold text-gray-800 mt-1">{{ $stats['inactifs'] ?? $parents->where('user_id', null)->count() }}</p>
-                    <p class="text-xs text-gray-500 mt-1 hidden sm:block">N'ont pas de compte</p>
-                </div>
-                <div class="bg-yellow-100 rounded-xl p-2 sm:p-3 flex-shrink-0 ml-2">
-                    <svg class="w-6 h-6 sm:w-8 sm:h-8 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
-                    </svg>
-                </div>
-            </div>
-            <div class="mt-3 sm:mt-4">
-                <a href="#" class="text-xs sm:text-sm text-yellow-600 hover:text-purple-800 font-medium">
-                    + Créer des comptes →
-                </a>
-            </div>
-        </div>
+        <x-ui.stat libelle="Sans compte" :valeur="$stats['inactifs'] ?? $parents->where('user_id', null)->count()" :ton="($stats['inactifs'] ?? 0) ? 'attention' : 'bon'" aide="N'ont pas encore de compte" />
     </div>
 
     {{-- ── FILTRES ──────────────────────────────────────────────────── --}}
@@ -181,11 +108,7 @@
                                   transition-all duration-300 text-sm">
                 </div>
                 <button type="submit"
-                        class="inline-flex items-center justify-center px-6 sm:px-8 py-2.5 sm:py-3
-                               bg-blue-900
-                               hover:from-purple-700 hover:to-indigo-700
-                               text-white font-semibold rounded-xl
-                               transition-all duration-300 transform hover:scale-105 hover:shadow-lg text-sm">
+                        class="sm:px-8 sm:py-3 inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                     Rechercher
                 </button>
             </div>
@@ -245,14 +168,14 @@
         {{-- TABLEAU — visible sur lg+ --}}
         <div class="hidden lg:block overflow-x-auto">
             <table class="min-w-full divide-y divide-gray-200">
-                <thead class="bg-blue-900">
+                <thead class="bg-gray-50">
                     <tr>
-                        <th class="px-6 py-4 text-left text-xs font-semibold text-white uppercase tracking-wider">Parent</th>
-                        <th class="px-6 py-4 text-left text-xs font-semibold text-white uppercase tracking-wider">Contact</th>
-                        <th class="px-6 py-4 text-left text-xs font-semibold text-white uppercase tracking-wider">Informations</th>
-                        <th class="px-6 py-4 text-left text-xs font-semibold text-white uppercase tracking-wider">Enfants</th>
-                        <th class="px-6 py-4 text-left text-xs font-semibold text-white uppercase tracking-wider">Statut</th>
-                        <th class="px-6 py-4 text-left text-xs font-semibold text-white uppercase tracking-wider">Actions</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Parent</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Contact</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Informations</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Enfants</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Statut</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Actions</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-200">

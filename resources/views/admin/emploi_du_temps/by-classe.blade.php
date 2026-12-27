@@ -3,8 +3,8 @@
 @section('title', 'Emploi du temps par classe')
 
 @section('content')
-<div class="min-h-screen bg-transparent py-8">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<div class="">
+    <div class="">
 
         <!-- En-tête -->
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 space-y-4 sm:space-y-0 animate__animated animate__fadeInDown">
@@ -77,7 +77,7 @@
                         <!-- Boutons filtre -->
                         <div class="flex items-end">
                             <button type="submit"
-                                    class="w-full inline-flex items-center justify-center px-5 py-2.5 bg-blue-900 text-white font-medium rounded-xl hover:shadow-lg transform hover:-translate-y-0.5 transition-all duration-300 text-sm">
+                                    class="w-full inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                                 Afficher l'emploi du temps
                             </button>
                         </div>

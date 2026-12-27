@@ -56,146 +56,18 @@
 @endsection
 
 @section('content')
-    <div class="container mx-auto px-3 sm:px-4 lg:px-6 py-6 sm:py-8 md:py-12 bg-gray-50 overflow-x-hidden">
+    <div class="overflow-x-hidden">
 
         {{-- ── STATISTIQUES ─────────────────────────────────────────────
         xs → 1 col
         sm → 2 col
         lg → 4 col
         ──────────────────────────────────────────────────────────────── --}}
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-5 lg:gap-6 mb-6 sm:mb-8 md:mb-10">
-
-            <!-- Carte 1 : Total -->
-            <div class="group cursor-pointer">
-                <div
-                    class="relative bg-white rounded-xl sm:rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-500 transform hover:-translate-y-2 overflow-hidden">
-                    <div
-                        class="absolute inset-0 bg-blue-900 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-                    </div>
-                    <div class="relative p-3 sm:p-4 md:p-5 lg:p-6">
-                        <div class="flex items-center justify-between mb-2 sm:mb-3 md:mb-4">
-                            <div
-                                class="w-9 h-9 sm:w-10 sm:h-10 md:w-11 md:h-11 lg:w-12 lg:h-12 bg-blue-100 rounded-lg sm:rounded-xl flex items-center justify-center group-hover:scale-110 group-hover:bg-white/20 transition-all duration-300">
-                                <svg class="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6 text-blue-900 group-hover:text-white transition-colors duration-300"
-                                    fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-                                </svg>
-                            </div>
-                            <span
-                                class="text-[10px] sm:text-xs font-medium text-gray-400 group-hover:text-white/70 transition-colors duration-300">Total</span>
-                        </div>
-                        <div class="flex items-baseline justify-between">
-                            <h3
-                                class="text-xl sm:text-2xl md:text-3xl font-bold text-gray-800 group-hover:text-white transition-colors duration-300">
-                                {{ $reinscriptions->total() }}</h3>
-                        </div>
-                        <div class="mt-2 sm:mt-3 md:mt-4 h-1.5 bg-gray-200 rounded-full overflow-hidden">
-                            <div class="h-full bg-blue-900 rounded-full animate-progress"
-                                style="width: 75%"></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Carte 2 : Confirmées -->
-            <div class="group cursor-pointer">
-                <div
-                    class="relative bg-white rounded-xl sm:rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-500 transform hover:-translate-y-2 overflow-hidden">
-                    <div
-                        class="absolute inset-0 bg-blue-900 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-                    </div>
-                    <div class="relative p-3 sm:p-4 md:p-5 lg:p-6">
-                        <div class="flex items-center justify-between mb-2 sm:mb-3 md:mb-4">
-                            <div
-                                class="w-9 h-9 sm:w-10 sm:h-10 md:w-11 md:h-11 lg:w-12 lg:h-12 bg-green-100 rounded-lg sm:rounded-xl flex items-center justify-center group-hover:scale-110 group-hover:bg-white/20 transition-all duration-300">
-                                <svg class="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6 text-green-600 group-hover:text-white transition-colors duration-300"
-                                    fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                </svg>
-                            </div>
-                        </div>
-                        <h3
-                            class="text-xl sm:text-2xl md:text-3xl font-bold text-gray-800 group-hover:text-white transition-colors duration-300 mb-1 sm:mb-2">
-                            {{ $reinscriptions->where('statut', 'confirmee')->count() }}</h3>
-                        <p class="text-[10px] sm:text-xs text-gray-500 group-hover:text-white/70 transition-colors duration-300">Confirmées
-                        </p>
-                        <div
-                            class="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-900 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left">
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Carte 3 : En attente -->
-            <div class="group cursor-pointer">
-                <div
-                    class="relative bg-white rounded-xl sm:rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-500 transform hover:-translate-y-2 overflow-hidden">
-                    <div
-                        class="absolute inset-0 bg-blue-900 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-                    </div>
-                    <div class="relative p-3 sm:p-4 md:p-5 lg:p-6">
-                        <div class="flex items-center justify-between mb-2 sm:mb-3 md:mb-4">
-                            <div
-                                class="w-9 h-9 sm:w-10 sm:h-10 md:w-11 md:h-11 lg:w-12 lg:h-12 bg-yellow-100 rounded-lg sm:rounded-xl flex items-center justify-center group-hover:scale-110 group-hover:bg-white/20 transition-all duration-300">
-                                <svg class="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6 text-yellow-600 group-hover:text-white transition-colors duration-300"
-                                    fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                </svg>
-                            </div>
-                        </div>
-                        <h3
-                            class="text-xl sm:text-2xl md:text-3xl font-bold text-gray-800 group-hover:text-white transition-colors duration-300 mb-1 sm:mb-2">
-                            {{ $reinscriptions->where('statut', 'en_attente')->count() }}</h3>
-                        <p class="text-[10px] sm:text-xs text-gray-500 group-hover:text-white/70 transition-colors duration-300">En attente
-                        </p>
-                        <div class="mt-2 sm:mt-3 md:mt-4 flex space-x-1">
-                            @for($i = 0; $i < 3; $i++)
-                                <div class="h-1 w-full bg-yellow-200 rounded-full overflow-hidden">
-                                    <div class="h-full bg-yellow-500 animate-pulse" style="width: {{ rand(60, 90) }}%"></div>
-                                </div>
-                            @endfor
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Carte 4 : Annulées -->
-            <div class="group cursor-pointer">
-                <div
-                    class="relative bg-white rounded-xl sm:rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-500 transform hover:-translate-y-2 overflow-hidden">
-                    <div
-                        class="absolute inset-0 bg-blue-900 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-                    </div>
-                    <div class="relative p-3 sm:p-4 md:p-5 lg:p-6">
-                        <div class="flex items-center justify-between mb-2 sm:mb-3 md:mb-4">
-                            <div
-                                class="w-9 h-9 sm:w-10 sm:h-10 md:w-11 md:h-11 lg:w-12 lg:h-12 bg-red-100 rounded-lg sm:rounded-xl flex items-center justify-center group-hover:scale-110 group-hover:bg-white/20 transition-all duration-300">
-                                <svg class="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6 text-red-600 group-hover:text-white transition-colors duration-300"
-                                    fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                </svg>
-                            </div>
-                        </div>
-                        <h3
-                            class="text-xl sm:text-2xl md:text-3xl font-bold text-gray-800 group-hover:text-white transition-colors duration-300 mb-1 sm:mb-2">
-                            {{ $reinscriptions->where('statut', 'annulee')->count() }}</h3>
-                        <p class="text-[10px] sm:text-xs text-gray-500 group-hover:text-white/70 transition-colors duration-300">Annulées
-                        </p>
-                        <div class="absolute top-1 right-1 sm:top-2 sm:right-2 w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14">
-                            <svg class="w-full h-full text-red-200 group-hover:text-white/20 transition-colors duration-300"
-                                viewBox="0 0 20 20" fill="currentColor">
-                                <path fill-rule="evenodd"
-                                    d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
-                                    clip-rule="evenodd" />
-                            </svg>
-                        </div>
-                    </div>
-                </div>
-            </div>
+        <div class="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 mb-6">
+            <x-ui.stat accent libelle="Réinscriptions" :valeur="$reinscriptions->total()" />
+            <x-ui.stat libelle="Confirmées" :valeur="$reinscriptions->where('statut', 'confirmee')->count()" ton="bon" aide="Sur cette page" />
+            <x-ui.stat libelle="En attente" :valeur="$reinscriptions->where('statut', 'en_attente')->count()" ton="attention" aide="Sur cette page" />
+            <x-ui.stat libelle="Annulées" :valeur="$reinscriptions->where('statut', 'annulee')->count()" aide="Sur cette page" />
         </div>
 
         {{-- ── FILTRES ──────────────────────────────────────────────────── --}}

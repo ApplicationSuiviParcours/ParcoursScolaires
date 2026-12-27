@@ -26,7 +26,7 @@
     @endphp
 
     {{-- Chiffres clés --}}
-    <div class="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+    <div class="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 mb-6">
         <x-ui.stat accent libelle="Élèves inscrits" :valeur="$eleves" :lien="route('admin.eleves.index')"
                    :aide="$nouveauxMois ? '+' . $nouveauxMois . ' inscription' . ($nouveauxMois > 1 ? 's' : '') . ' ce mois' : $classes . ' classes, ' . $enseignants . ' enseignants'" />
 

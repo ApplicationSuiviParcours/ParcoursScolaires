@@ -79,7 +79,7 @@
 @endsection
 
 @section('content')
-<div class="container mx-auto px-4 py-6 sm:py-10 bg-gray-50">
+<div class="">
     <!-- Badge de statut -->
     <!-- Modification : Position relative sur mobile, absolute sur desktop -->
     <div class="relative mb-4 md:mb-8">

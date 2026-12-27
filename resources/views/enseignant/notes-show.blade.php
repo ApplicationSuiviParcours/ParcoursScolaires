@@ -11,8 +11,8 @@
 @endsection
 
 @section('content')
-<div class="py-12 bg-gradient-to-br from-indigo-50 via-white to-purple-50 min-h-screen">
-    <div class="max-w-4xl mx-auto sm:px-6 lg:px-8">
+<div class="bg-gradient-to-br from-indigo-50 via-white to-purple-50">
+    <div class="max-w-4xl mx-auto">
         
         <div class="bg-white/80 backdrop-blur-xl overflow-hidden shadow-2xl sm:rounded-3xl border border-white/50">
             

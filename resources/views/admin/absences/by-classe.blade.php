@@ -86,7 +86,7 @@
 @endsection
 
 @section('content')
-    <div class="container mx-auto px-4 py-6 md:py-10 bg-gray-50">
+    <div class="">
         <!-- Formulaire de sélection -->
         <div class="bg-white rounded-2xl md:rounded-3xl shadow-xl overflow-hidden mb-6 md:mb-8">
             <div class="bg-blue-900 px-4 md:px-8 py-4 md:py-6">
@@ -142,7 +142,7 @@
                             Reinitialiser
                         </a>
                         <button type="submit"
-                            class="flex-1 px-4 py-2.5 md:py-3 bg-blue-900 hover:from-teal-600 hover:to-cyan-700 text-white font-semibold rounded-xl transition-all duration-300 transform hover:scale-105 text-sm md:text-base">
+                            class="flex-1 md:py-3 md:text-base inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                             Afficher
                         </button>
                     </div>
@@ -152,76 +152,14 @@
 
         @if($classeId && $anneeScolaireId && isset($eleves) && $eleves->isNotEmpty())
             <!-- Statistiques globales -->
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-6 md:mb-8">
-                <div
-                    class="bg-white rounded-xl md:rounded-2xl shadow-lg p-4 md:p-6 border-l-4 border-teal-500 hover:shadow-xl transition-all duration-300">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <p class="text-xs text-gray-500 font-medium uppercase">Total élèves</p>
-                            <p class="text-xl md:text-3xl font-bold text-gray-800">{{ $stats['total_eleves'] }}</p>
-                        </div>
-                        <div class="bg-teal-100 rounded-lg md:rounded-xl p-2 md:p-3">
-                            <svg class="w-5 h-5 md:w-8 md:h-8 text-teal-600" fill="none" stroke="currentColor"
-                                viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z">
-                                </path>
-                            </svg>
-                        </div>
-                    </div>
-                </div>
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
+                <x-ui.stat accent libelle="Total élèves" :valeur="($stats['total_eleves'])" />
 
-                <div
-                    class="bg-white rounded-xl md:rounded-2xl shadow-lg p-4 md:p-6 border-l-4 border-orange-500 hover:shadow-xl transition-all duration-300">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <p class="text-xs text-gray-500 font-medium uppercase">Total absences</p>
-                            <p class="text-xl md:text-3xl font-bold text-gray-800">{{ $stats['total_absences'] }}</p>
-                        </div>
-                        <div class="bg-orange-100 rounded-lg md:rounded-xl p-2 md:p-3">
-                            <svg class="w-5 h-5 md:w-8 md:h-8 text-orange-600" fill="none" stroke="currentColor"
-                                viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                            </svg>
-                        </div>
-                    </div>
-                </div>
+                <x-ui.stat libelle="Total absences" :valeur="($stats['total_absences'])" />
 
-                <div
-                    class="bg-white rounded-xl md:rounded-2xl shadow-lg p-4 md:p-6 border-l-4 border-blue-500 hover:shadow-xl transition-all duration-300">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <p class="text-xs text-gray-500 font-medium uppercase">Moyenne/élève</p>
-                            <p class="text-xl md:text-3xl font-bold text-gray-800">{{ $stats['moyenne_par_eleve'] }}</p>
-                        </div>
-                        <div class="bg-blue-100 rounded-lg md:rounded-xl p-2 md:p-3">
-                            <svg class="w-5 h-5 md:w-8 md:h-8 text-blue-900" fill="none" stroke="currentColor"
-                                viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z">
-                                </path>
-                            </svg>
-                        </div>
-                    </div>
-                </div>
+                <x-ui.stat libelle="Moyenne/élève" :valeur="($stats['moyenne_par_eleve'])" />
 
-                <div
-                    class="bg-white rounded-xl md:rounded-2xl shadow-lg p-4 md:p-6 border-l-4 border-green-500 hover:shadow-xl transition-all duration-300">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <p class="text-xs text-gray-500 font-medium uppercase">Taux justif.</p>
-                            <p class="text-xl md:text-3xl font-bold text-green-600">{{ $stats['taux_justification'] }}%</p>
-                        </div>
-                        <div class="bg-green-100 rounded-lg md:rounded-xl p-2 md:p-3">
-                            <svg class="w-5 h-5 md:w-8 md:h-8 text-green-600" fill="none" stroke="currentColor"
-                                viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                            </svg>
-                        </div>
-                    </div>
-                </div>
+                <x-ui.stat libelle="Taux justif." :valeur="($stats['taux_justification']) . '%'" />
             </div>
 
             <!-- Tableau des absences par élève -->

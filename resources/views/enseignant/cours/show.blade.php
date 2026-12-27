@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title', $cours->titre)
 @section('content')
-<div class="py-6 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-6">
+<div class="space-y-6">
     <a href="{{ route('enseignant.cours.index', $cours->estModifiable() ? [] : ['annee' => $cours->annee_scolaire_id]) }}" class="text-sm font-medium text-blue-900 hover:underline">Retour à mes cours</a>
     <section class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 sm:p-6 space-y-3 text-sm text-gray-800">
         <div class="flex flex-wrap items-center gap-3"><p class="font-semibold">{{ $cours->matiere->nom }}, {{ $cours->classes->pluck('nom')->implode(', ') }}, {{ $cours->anneeScolaire->nom }}</p>@include('enseignant.cours._etat', ['c' => $cours])</div>

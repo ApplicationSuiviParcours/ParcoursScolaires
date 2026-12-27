@@ -38,10 +38,10 @@
 @endsection
 
 @section('content')
-    <div class="container mx-auto px-4 md:px-6 py-6 md:py-8">
+    <div class="">
         
         <!-- En-tête avec actions -->
-        <div class="bg-white rounded-xl md:rounded-2xl shadow-lg p-4 md:p-6 mb-6 md:mb-8 transition-shadow duration-300 hover:shadow-xl">
+        <div class="bg-white rounded-xl md:rounded-2xl shadow-lg mb-6 md:mb-8 transition-shadow duration-300 hover:shadow-xl">
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div class="flex items-center space-x-3 md:space-x-4">
                     <div class="p-2 md:p-4 bg-blue-100 rounded-xl md:rounded-2xl transition-transform duration-300 hover:rotate-6">

@@ -5,8 +5,8 @@
     </h2>
 @endsection
 @section('content')
-<div class="py-6 sm:py-12">
-    <div class="px-4 mx-auto max-w-6xl sm:px-6 lg:px-8">
+<div class="">
+    <div class="">
 
         <div class="bg-blue-900 rounded-3xl p-6 mb-8 shadow-2xl">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -81,7 +81,7 @@
             </svg>
             <p class="text-gray-500 text-lg mb-4">Aucun emploi du temps configuré pour cette classe.</p>
             <a href="{{ route('admin.emploi_du_temps.create') }}"
-                class="px-6 py-3 bg-blue-900 text-white font-semibold rounded-xl hover:bg-blue-800 transition-colors">
+                class="inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                 Créer un créneau
             </a>
         </div>

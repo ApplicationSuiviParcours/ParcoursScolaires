@@ -7,8 +7,8 @@
 @endsection
 
 @section('content')
-<div class="py-6 sm:py-12">
-    <div class="px-4 mx-auto max-w-4xl sm:px-6 lg:px-8">
+<div class="">
+    <div class="mx-auto max-w-4xl">
 
         {{-- En-tête profil --}}
         <div class="relative overflow-hidden mb-8 bg-blue-900 rounded-3xl shadow-2xl">
@@ -117,7 +117,7 @@
                     </div>
                 </div>
                 <div class="mt-6">
-                    <a href="{{ route('profile.edit') }}" class="inline-flex items-center px-4 py-2 bg-blue-900 text-white rounded-xl hover:bg-blue-800 transition-colors">
+                    <a href="{{ route('profile.edit') }}" class="inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                         <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
                         </svg>

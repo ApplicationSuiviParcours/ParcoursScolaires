@@ -3,8 +3,8 @@
 @section('title', 'Modifier mon profil')
 
 @section('content')
-<div class="min-h-screen py-10 bg-gradient-to-br from-indigo-50 via-white to-purple-50">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+<div class="bg-gradient-to-br from-indigo-50 via-white to-purple-50">
+    <div class="max-w-4xl mx-auto">
         
         <!-- En-tête -->
         <div class="mb-8 relative">
@@ -127,7 +127,7 @@
                         <a href="{{ route('profile.show') }}" class="w-full justify-center sm:w-auto inline-flex items-center px-6 py-3 border-2 border-gray-200 text-gray-600 font-bold rounded-xl hover:bg-gray-50 hover:border-gray-300 hover:text-gray-900 transition-all focus:ring-4 focus:ring-gray-100">
                             Annuler
                         </a>
-                        <button type="submit" class="w-full justify-center sm:w-auto inline-flex items-center px-8 py-3 bg-blue-900 text-white font-bold rounded-xl shadow-lg shadow-indigo-500/30 hover:shadow-indigo-500/50 hover:scale-[1.02] transform transition-all focus:ring-4 focus:ring-indigo-200">
+                        <button type="submit" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                             Sauvegarder
                         </button>
                     </div>

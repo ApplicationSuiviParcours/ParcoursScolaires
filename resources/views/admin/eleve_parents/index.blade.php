@@ -35,50 +35,18 @@
 @endsection
 
 @section('content')
-    <div class="container mx-auto px-3 sm:px-4 md:px-6 py-3 sm:py-4 md:py-6 lg:py-8 overflow-x-hidden">
+    <div class="overflow-x-hidden">
         
         <!-- Statistiques rapides - Responsive Grid -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 md:gap-5 lg:gap-6 mb-4 sm:mb-6 md:mb-8">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 mb-6">
             <!-- Total relations -->
-            <div class="bg-white rounded-lg sm:rounded-xl md:rounded-2xl shadow p-3 sm:p-4 md:p-5 lg:p-6 border-l-4 border-blue-900 hover:shadow-lg transition-shadow">
-                <div class="flex items-center justify-between">
-                    <div class="min-w-0">
-                        <p class="text-[8px] sm:text-[9px] md:text-xs lg:text-sm font-medium text-gray-500 uppercase">Total relations</p>
-                        <p class="text-base sm:text-lg md:text-xl lg:text-3xl font-bold text-gray-800 mt-0.5 sm:mt-1">{{ $relations->total() }}</p>
-                    </div>
-                    <div class="p-1.5 sm:p-2 md:p-3 lg:p-4 bg-blue-900 rounded-lg md:rounded-xl lg:rounded-2xl shadow-inner flex-shrink-0 ml-2">
-                        <i class="fas fa-users text-sm sm:text-base md:text-lg lg:text-2xl text-white"></i>
-                    </div>
-                </div>
-            </div>
+            <x-ui.stat accent libelle="Total relations" :valeur="($relations->total())" />
 
             <!-- Élèves concernés -->
-            <div class="bg-white rounded-lg sm:rounded-xl md:rounded-2xl shadow p-3 sm:p-4 md:p-5 lg:p-6 border-l-4 border-green-500 hover:shadow-lg transition-shadow">
-                <div class="flex items-center justify-between">
-                    <div class="min-w-0">
-                        <p class="text-[8px] sm:text-[9px] md:text-xs lg:text-sm font-medium text-gray-500 uppercase">Élèves concernés</p>
-                        <p class="text-base sm:text-lg md:text-xl lg:text-3xl font-bold text-gray-800 mt-0.5 sm:mt-1">{{ \App\Models\Eleve::has('parents')->count() }}</p>
-                        <p class="text-[7px] sm:text-[8px] md:text-[9px] lg:text-xs text-gray-400 mt-0.5 hidden sm:block">{{ \App\Models\Eleve::count() }} inscrits</p>
-                    </div>
-                    <div class="p-1.5 sm:p-2 md:p-3 lg:p-4 bg-green-600 rounded-lg md:rounded-xl lg:rounded-2xl shadow-inner flex-shrink-0 ml-2">
-                        <i class="fas fa-child text-sm sm:text-base md:text-lg lg:text-2xl text-white"></i>
-                    </div>
-                </div>
-            </div>
+            <x-ui.stat libelle="Élèves concernés" :valeur="(\App\Models\Eleve::has('parents')->count())" :aide="(\App\Models\Eleve::count()) . ' inscrits'" />
 
             <!-- Parents actifs -->
-            <div class="bg-white rounded-lg sm:rounded-xl md:rounded-2xl shadow p-3 sm:p-4 md:p-5 lg:p-6 border-l-4 border-blue-500 hover:shadow-lg transition-shadow sm:col-span-2 lg:col-span-1">
-                <div class="flex items-center justify-between">
-                    <div class="min-w-0">
-                        <p class="text-[8px] sm:text-[9px] md:text-xs lg:text-sm font-medium text-gray-500 uppercase">Parents actifs</p>
-                        <p class="text-base sm:text-lg md:text-xl lg:text-3xl font-bold text-gray-800 mt-0.5 sm:mt-1">{{ \App\Models\ParentEleve::has('eleves')->count() }}</p>
-                        <p class="text-[7px] sm:text-[8px] md:text-[9px] lg:text-xs text-gray-400 mt-0.5 hidden sm:block">{{ \App\Models\ParentEleve::count() }} inscrits</p>
-                    </div>
-                    <div class="p-1.5 sm:p-2 md:p-3 lg:p-4 bg-blue-600 rounded-lg md:rounded-xl lg:rounded-2xl shadow-inner flex-shrink-0 ml-2">
-                        <i class="fas fa-user-tie text-sm sm:text-base md:text-lg lg:text-2xl text-white"></i>
-                    </div>
-                </div>
-            </div>
+            <x-ui.stat libelle="Parents actifs" :valeur="(\App\Models\ParentEleve::has('eleves')->count())" :aide="(\App\Models\ParentEleve::count()) . ' inscrits'" />
         </div>
 
         <!-- Filtres avancés - Responsive -->
@@ -144,7 +112,7 @@
                             <span class="hidden sm:inline">Excel</span>
                         </a>
                         <a href="{{ route('admin.eleve-parents.create') }}" 
-                           class="flex-1 sm:flex-none inline-flex items-center justify-center px-3 sm:px-4 md:px-5 lg:px-6 py-1.5 sm:py-2 md:py-2.5 lg:py-3 bg-blue-900 text-white text-[9px] sm:text-[10px] md:text-xs lg:text-sm font-medium rounded-lg md:rounded-xl shadow hover:bg-blue-800">
+                           class="flex-1 sm:flex-none sm:px-4 md:px-5 lg:px-6 sm:py-2 md:py-2.5 lg:py-3 sm:text-[10px] md:text-xs lg:text-sm md:rounded-xl inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                             <i class="fas fa-plus-circle mr-0.5 sm:mr-1 text-[8px] sm:text-[9px]"></i>
                             Nouvelle relation
                         </a>
@@ -322,7 +290,7 @@
                 </form>
                 <div class="px-3 sm:px-4 py-2 sm:py-2.5 md:py-3 bg-gray-50 flex justify-end gap-1.5 sm:gap-2">
                     <button type="button" class="px-2 sm:px-2.5 md:px-3 py-1 sm:py-1.5 text-[8px] sm:text-[9px] md:text-xs border rounded-lg close-modal">Annuler</button>
-                    <button type="submit" form="messageForm" class="px-2 sm:px-2.5 md:px-3 py-1 sm:py-1.5 text-[8px] sm:text-[9px] md:text-xs bg-blue-900 text-white rounded-lg">Envoyer</button>
+                    <button type="submit" form="messageForm" class="sm:px-2.5 md:px-3 sm:py-1.5 sm:text-[9px] md:text-xs inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">Envoyer</button>
                 </div>
             </div>
         </div>

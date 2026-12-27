@@ -26,7 +26,7 @@
             Parcours scolaire de {{ $eleve->nom_complet }}
         </h2>
         <div class="flex flex-wrap gap-2">
-            <a href="{{ $lienLivret }}" class="inline-flex items-center px-3 py-2 bg-blue-900 rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-blue-800">
+            <a href="{{ $lienLivret }}" class="inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                 Livret de parcours (PDF)
             </a>
             @if($admin)
@@ -39,8 +39,8 @@
 @endsection
 
 @section('content')
-<div class="py-6 sm:py-10">
-    <div class="mx-auto max-w-6xl px-3 sm:px-6 lg:px-8 space-y-6">
+<div class="">
+    <div class="space-y-6">
 
 
         {{-- Identité et chiffres clés --}}
@@ -210,7 +210,7 @@
                         <input name="observation" value="{{ old('observation') }}" maxlength="255" class="mt-1 w-full rounded-md border-gray-300">
                     </label>
                     <div class="sm:col-span-2 lg:col-span-4">
-                        <button class="px-4 py-2 rounded-md bg-blue-900 text-white text-sm font-semibold hover:bg-blue-800">Enregistrer</button>
+                        <button class="inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">Enregistrer</button>
                     </div>
                 </form>
             </div>

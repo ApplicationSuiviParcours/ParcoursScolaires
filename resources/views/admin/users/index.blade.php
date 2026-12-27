@@ -22,7 +22,7 @@
                     Exporter (Excel)
                 </a>
                 <a href="{{ route('admin.users.create') }}"
-                    class="group inline-flex items-center justify-center px-4 sm:px-5 md:px-6 py-2 sm:py-2.5 md:py-3 bg-blue-900 hover:from-emerald-600 hover:to-green-700 text-white text-xs sm:text-sm font-medium rounded-xl shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-300">
+                    class="group sm:px-5 md:px-6 sm:py-2.5 md:py-3 sm:text-sm inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                     <svg class="w-4 h-4 sm:w-5 sm:h-5 mr-1.5 sm:mr-2 group-hover:rotate-90 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
                     </svg>
@@ -32,8 +32,8 @@
 @endsection
 
 @section('content')
-    <div class="py-6 sm:py-8 md:py-12 overflow-x-hidden">
-        <div class="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6">
+    <div class="overflow-x-hidden">
+        <div class="">
             <!-- Messages flash pour les notifications -->
             @if(session('success'))
                 <div class="mb-4 bg-green-100 border-l-4 border-green-500 text-green-700 px-3 sm:px-4 py-2 sm:py-3 rounded-lg shadow-md animate-fade-in-down" role="alert">
@@ -86,104 +86,14 @@
             <!-- Header avec animation -->
 
             <!-- Statistiques avec animations -->
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3 sm:gap-4 md:gap-5 mb-6 sm:mb-8">
-                <!-- Total Users Card -->
-                <div class="group bg-white rounded-xl sm:rounded-2xl border border-gray-100 p-2.5 sm:p-3 md:p-4 shadow-sm hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 animate-fade-in-up" style="animation-delay: 0.1s">
-                    <div class="flex flex-col items-center text-center">
-                        <div class="bg-blue-50 rounded-full p-1.5 sm:p-2 md:p-3 group-hover:bg-blue-100 transition-colors duration-300 mb-1 sm:mb-2">
-                            <svg class="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6 text-blue-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
-                            </svg>
-                        </div>
-                        <p class="text-base sm:text-lg md:text-2xl font-bold text-gray-900">{{ $totalUsers }}</p>
-                        <p class="text-[10px] sm:text-xs text-gray-500">Total</p>
-                        <p class="text-[8px] sm:text-[9px] md:text-xs text-gray-400 mt-0.5">100%</p>
-                    </div>
-                </div>
-
-                <!-- Active Users Card -->
-                <div class="group bg-white rounded-xl sm:rounded-2xl border border-gray-100 p-2.5 sm:p-3 md:p-4 shadow-sm hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 animate-fade-in-up" style="animation-delay: 0.2s">
-                    <div class="flex flex-col items-center text-center">
-                        <div class="bg-green-50 rounded-full p-1.5 sm:p-2 md:p-3 group-hover:bg-green-100 transition-colors duration-300 mb-1 sm:mb-2">
-                            <svg class="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
-                            </svg>
-                        </div>
-                        <p class="text-base sm:text-lg md:text-2xl font-bold text-gray-900">{{ $activeUsers }}</p>
-                        <p class="text-[10px] sm:text-xs text-gray-500">Actifs</p>
-                        <p class="text-[8px] sm:text-[9px] md:text-xs text-green-700 mt-0.5">{{ round(($activeUsers / max($totalUsers, 1)) * 100) }}%</p>
-                    </div>
-                </div>
-
-                <!-- Inactive Users Card -->
-                <div class="group bg-white rounded-xl sm:rounded-2xl border border-gray-100 p-2.5 sm:p-3 md:p-4 shadow-sm hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 animate-fade-in-up" style="animation-delay: 0.25s">
-                    <div class="flex flex-col items-center text-center">
-                        <div class="bg-red-50 rounded-full p-1.5 sm:p-2 md:p-3 group-hover:bg-red-100 transition-colors duration-300 mb-1 sm:mb-2">
-                            <svg class="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                            </svg>
-                        </div>
-                        <p class="text-base sm:text-lg md:text-2xl font-bold text-gray-900">{{ $inactiveUsers }}</p>
-                        <p class="text-[10px] sm:text-xs text-gray-500">Inactifs</p>
-                        <p class="text-[8px] sm:text-[9px] md:text-xs text-red-700 mt-0.5">{{ round(($inactiveUsers / max($totalUsers, 1)) * 100) }}%</p>
-                    </div>
-                </div>
-
-                <!-- Admins Card -->
-                <div class="group bg-white rounded-xl sm:rounded-2xl border border-gray-100 p-2.5 sm:p-3 md:p-4 shadow-sm hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 animate-fade-in-up" style="animation-delay: 0.3s">
-                    <div class="flex flex-col items-center text-center">
-                        <div class="bg-purple-50 rounded-full p-1.5 sm:p-2 md:p-3 group-hover:bg-blue-100 transition-colors duration-300 mb-1 sm:mb-2">
-                            <svg class="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                            </svg>
-                        </div>
-                        <p class="text-base sm:text-lg md:text-2xl font-bold text-gray-900">{{ $adminUsers }}</p>
-                        <p class="text-[10px] sm:text-xs text-gray-500">Admins</p>
-                        <p class="text-[8px] sm:text-[9px] md:text-xs text-purple-700 mt-0.5">{{ round(($adminUsers / max($totalUsers, 1)) * 100) }}%</p>
-                    </div>
-                </div>
-
-                <!-- Teachers Card -->
-                <div class="group bg-white rounded-xl sm:rounded-2xl border border-gray-100 p-2.5 sm:p-3 md:p-4 shadow-sm hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 animate-fade-in-up" style="animation-delay: 0.4s">
-                    <div class="flex flex-col items-center text-center">
-                        <div class="bg-blue-50 rounded-full p-1.5 sm:p-2 md:p-3 group-hover:bg-blue-100 transition-colors duration-300 mb-1 sm:mb-2">
-                            <svg class="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6 text-blue-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
-                            </svg>
-                        </div>
-                        <p class="text-base sm:text-lg md:text-2xl font-bold text-gray-900">{{ $enseignantUsers }}</p>
-                        <p class="text-[10px] sm:text-xs text-gray-500">Enseignants</p>
-                        <p class="text-[8px] sm:text-[9px] md:text-xs text-blue-700 mt-0.5">{{ round(($enseignantUsers / max($totalUsers, 1)) * 100) }}%</p>
-                    </div>
-                </div>
-
-                <!-- Students Card -->
-                <div class="group bg-white rounded-xl sm:rounded-2xl border border-gray-100 p-2.5 sm:p-3 md:p-4 shadow-sm hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 animate-fade-in-up" style="animation-delay: 0.5s">
-                    <div class="flex flex-col items-center text-center">
-                        <div class="bg-green-50 rounded-full p-1.5 sm:p-2 md:p-3 group-hover:bg-green-100 transition-colors duration-300 mb-1 sm:mb-2">
-                            <svg class="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
-                            </svg>
-                        </div>
-                        <p class="text-base sm:text-lg md:text-2xl font-bold text-gray-900">{{ $eleveUsers }}</p>
-                        <p class="text-[10px] sm:text-xs text-gray-500">Élèves</p>
-                        <p class="text-[8px] sm:text-[9px] md:text-xs text-green-700 mt-0.5">{{ round(($eleveUsers / max($totalUsers, 1)) * 100) }}%</p>
-                    </div>
-                </div>
-
-                <!-- Parents Card -->
-                <div class="group bg-white rounded-xl sm:rounded-2xl border border-gray-100 p-2.5 sm:p-3 md:p-4 shadow-sm hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 animate-fade-in-up" style="animation-delay: 0.6s">
-                    <div class="flex flex-col items-center text-center">
-                        <div class="bg-yellow-50 rounded-full p-1.5 sm:p-2 md:p-3 group-hover:bg-yellow-100 transition-colors duration-300 mb-1 sm:mb-2">
-                            <svg class="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                            </svg>
-                        </div>
-                        <p class="text-base sm:text-lg md:text-2xl font-bold text-gray-900">{{ $parentUsers }}</p>
-                        <p class="text-[10px] sm:text-xs text-gray-500">Parents</p>
-                        <p class="text-[8px] sm:text-[9px] md:text-xs text-yellow-700 mt-0.5">{{ round(($parentUsers / max($totalUsers, 1)) * 100) }}%</p>
-                    </div>
-                </div>
+            @php $part = fn ($n) => round(100 * $n / max($totalUsers, 1)) . ' % des comptes'; @endphp
+            <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3 sm:gap-4 mb-6">
+                <x-ui.stat accent libelle="Comptes" :valeur="$totalUsers" :aide="$activeUsers . ' actifs, ' . $inactiveUsers . ' désactivés'" />
+                <x-ui.stat libelle="Administrateurs" :valeur="$adminUsers" :aide="$part($adminUsers)" />
+                <x-ui.stat libelle="Enseignants" :valeur="$enseignantUsers" :aide="$part($enseignantUsers)" />
+                <x-ui.stat libelle="Élèves" :valeur="$eleveUsers" :aide="$part($eleveUsers)" />
+                <x-ui.stat libelle="Parents" :valeur="$parentUsers" :aide="$part($parentUsers)" />
+                <x-ui.stat libelle="Désactivés" :valeur="$inactiveUsers" :ton="$inactiveUsers ? 'attention' : null" :aide="$inactiveUsers ? 'Ne peuvent plus se connecter' : 'Aucun'" />
             </div>
 
             <!-- Filtres avec design amélioré -->
@@ -249,7 +159,7 @@
 
                             <div class="sm:col-span-2 lg:col-span-2 flex gap-2 sm:gap-3">
                                 <button type="submit"
-                                    class="flex-1 px-3 sm:px-4 md:px-5 lg:px-6 py-2 sm:py-2.5 md:py-3 bg-blue-900 hover:from-blue-700 hover:to-blue-800 text-white font-medium rounded-lg sm:rounded-xl shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-300 flex items-center justify-center gap-1.5 sm:gap-2 group text-xs sm:text-sm">
+                                    class="flex-1 sm:px-4 md:px-5 lg:px-6 sm:py-2.5 md:py-3 sm:rounded-xl sm:gap-2 group sm:text-sm inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                                     <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 md:w-5 md:h-5 group-hover:scale-110 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path>
                                     </svg>
@@ -275,15 +185,15 @@
             <div class="bg-white rounded-xl sm:rounded-2xl shadow-lg border border-gray-100 overflow-hidden hover:shadow-xl transition-shadow duration-300 animate-fade-in-up" style="animation-delay: 0.8s">
                 <div class="overflow-x-auto">
                     <table class="min-w-full divide-y divide-gray-200">
-                        <thead class="bg-blue-900">
+                        <thead class="bg-gray-50">
                             <tr>
-                                <th class="px-2 sm:px-3 md:px-4 lg:px-6 py-2 sm:py-3 md:py-4 text-left text-[10px] sm:text-xs font-semibold text-white uppercase tracking-wider">Utilisateur</th>
-                                <th class="px-2 sm:px-3 md:px-4 lg:px-6 py-2 sm:py-3 md:py-4 text-left text-[10px] sm:text-xs font-semibold text-white uppercase tracking-wider">Rôle(s)</th>
-                                <th class="px-2 sm:px-3 md:px-4 lg:px-6 py-2 sm:py-3 md:py-4 text-left text-[10px] sm:text-xs font-semibold text-white uppercase tracking-wider">Statut</th>
-                                <th class="hidden md:table-cell px-2 sm:px-3 md:px-4 lg:px-6 py-2 sm:py-3 md:py-4 text-left text-[10px] sm:text-xs font-semibold text-white uppercase tracking-wider">Email vérifié</th>
-                                <th class="hidden lg:table-cell px-2 sm:px-3 md:px-4 lg:px-6 py-2 sm:py-3 md:py-4 text-left text-[10px] sm:text-xs font-semibold text-white uppercase tracking-wider">Inscription</th>
-                                <th class="hidden xl:table-cell px-2 sm:px-3 md:px-4 lg:px-6 py-2 sm:py-3 md:py-4 text-left text-[10px] sm:text-xs font-semibold text-white uppercase tracking-wider">Dernière connexion</th>
-                                <th class="px-2 sm:px-3 md:px-4 lg:px-6 py-2 sm:py-3 md:py-4 text-left text-[10px] sm:text-xs font-semibold text-white uppercase tracking-wider">Actions</th>
+                                <th class="px-2 sm:px-3 md:px-4 lg:px-6 py-2 sm:py-3 md:py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-500 uppercase tracking-wider">Utilisateur</th>
+                                <th class="px-2 sm:px-3 md:px-4 lg:px-6 py-2 sm:py-3 md:py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-500 uppercase tracking-wider">Rôle(s)</th>
+                                <th class="px-2 sm:px-3 md:px-4 lg:px-6 py-2 sm:py-3 md:py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-500 uppercase tracking-wider">Statut</th>
+                                <th class="hidden md:table-cell px-2 sm:px-3 md:px-4 lg:px-6 py-2 sm:py-3 md:py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-500 uppercase tracking-wider">Email vérifié</th>
+                                <th class="hidden lg:table-cell px-2 sm:px-3 md:px-4 lg:px-6 py-2 sm:py-3 md:py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-500 uppercase tracking-wider">Inscription</th>
+                                <th class="hidden xl:table-cell px-2 sm:px-3 md:px-4 lg:px-6 py-2 sm:py-3 md:py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-500 uppercase tracking-wider">Dernière connexion</th>
+                                <th class="px-2 sm:px-3 md:px-4 lg:px-6 py-2 sm:py-3 md:py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-500 uppercase tracking-wider">Actions</th>
                             </tr>
                         </thead>
                         <tbody class="bg-white divide-y divide-gray-200">
@@ -479,7 +389,7 @@
                                             </svg>
                                             <p class="text-sm sm:text-base text-gray-500 font-medium">Aucun utilisateur trouvé</p>
                                             <p class="text-xs sm:text-sm text-gray-400 mt-1">Essayez de modifier vos filtres ou créez un nouvel utilisateur</p>
-                                            <a href="{{ route('admin.users.create') }}" class="mt-3 sm:mt-4 px-3 sm:px-4 md:px-5 lg:px-6 py-1.5 sm:py-2 md:py-2.5 bg-blue-900 hover:from-blue-700 hover:to-blue-800 text-white text-xs sm:text-sm rounded-lg sm:rounded-xl shadow-lg hover:shadow-xl transition-all duration-200">
+                                            <a href="{{ route('admin.users.create') }}" class="mt-3 sm:mt-4 sm:px-4 md:px-5 lg:px-6 sm:py-2 md:py-2.5 sm:text-sm sm:rounded-xl inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                                                 Créer un utilisateur
                                             </a>
                                         </div>

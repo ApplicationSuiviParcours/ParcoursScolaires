@@ -3,7 +3,7 @@
 @section('title', 'Mon profil')
 
 @section('content')
-<div class="container mx-auto px-3 sm:px-4 py-4 sm:py-6 md:py-8 overflow-x-hidden">
+<div class="overflow-x-hidden">
     <div class="max-w-4xl mx-auto">
         <!-- En-tête avec titre - Responsive -->
         <div class="mb-4 sm:mb-5 md:mb-6">
@@ -117,7 +117,7 @@
                 <!-- Actions du profil - Responsive -->
                 <div class="mt-6 sm:mt-8 flex flex-col sm:flex-row flex-wrap gap-3 sm:gap-4">
                     <a href="{{ route('profile.edit') }}" 
-                       class="inline-flex items-center justify-center px-4 sm:px-5 md:px-6 py-2 sm:py-2.5 md:py-3 bg-blue-900 text-white font-medium rounded-lg hover:bg-blue-800 transition duration-200 shadow-md hover:shadow-lg text-sm sm:text-base">
+                       class="sm:px-5 md:px-6 sm:py-2.5 md:py-3 sm:text-base inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                         <svg class="w-4 h-4 sm:w-5 sm:h-5 mr-1.5 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                         </svg>

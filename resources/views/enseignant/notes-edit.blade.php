@@ -13,8 +13,8 @@
 @endsection
 
 @section('content')
-<div class="py-12 bg-gradient-to-br from-emerald-50 via-white to-teal-50 min-h-screen">
-    <div class="max-w-4xl mx-auto sm:px-6 lg:px-8">
+<div class="bg-gradient-to-br from-emerald-50 via-white to-teal-50">
+    <div class="max-w-4xl mx-auto">
         
         <!-- Main Form Card -->
         <div class="bg-white/80 backdrop-blur-xl overflow-hidden shadow-2xl sm:rounded-3xl border border-white/50">
@@ -125,7 +125,7 @@
                             Annuler
                         </a>
                         <button type="submit" 
-                            class="px-8 py-3 bg-blue-900 text-white font-bold rounded-xl shadow-lg shadow-blue-500/30 hover:shadow-xl hover:from-blue-600 hover:to-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transform hover:-translate-y-0.5 transition-all duration-300 flex items-center justify-center">
+                            class="inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                             <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
                             </svg>

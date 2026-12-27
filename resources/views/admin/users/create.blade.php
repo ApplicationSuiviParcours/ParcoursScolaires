@@ -8,8 +8,8 @@
 @endsection
 
 @section('content')
-    <div class="py-6 sm:py-8 md:py-12 overflow-x-hidden">
-        <div class="max-w-3xl mx-auto px-3 sm:px-4 lg:px-6">
+    <div class="overflow-x-hidden">
+        <div class="max-w-3xl mx-auto">
             <div class="bg-white rounded-xl sm:rounded-2xl shadow-lg border border-gray-100 overflow-hidden hover:shadow-xl transition-shadow duration-300">
                 <!-- En-tête avec animation - Responsive -->
                 <div class="px-4 sm:px-5 md:px-6 py-3 sm:py-4 md:py-5 bg-blue-50 border-b border-gray-100">

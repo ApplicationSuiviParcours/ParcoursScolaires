@@ -7,8 +7,8 @@
 @endsection
 
 @section('content')
-<div class="py-12">
-    <div class="max-w-3xl mx-auto sm:px-6 lg:px-8">
+<div class="">
+    <div class="max-w-3xl mx-auto">
         <!-- Header avec bouton retour -->
         <div class="p-6 mb-8 shadow-lg bg-blue-900 rounded-xl">
             <div class="flex items-center justify-between">

@@ -8,8 +8,8 @@
 
 @section('content')
     {{-- Padding réduit sur mobile --}}
-    <div class="py-6 md:py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+    <div class="">
+        <div class="">
 
             <!-- Messages flash -->
             @if(session('success'))
@@ -81,7 +81,7 @@
                             </a>
 
                             <a href="{{ route('admin.eleves.parcours', $eleve) }}" 
-                               class="w-full sm:w-auto inline-flex items-center justify-center px-3 md:px-4 py-1.5 md:py-2 bg-blue-800 text-white hover:bg-blue-900 text-xs md:text-sm font-medium rounded-lg transition-colors">
+                               class="w-full sm:w-auto md:px-4 md:py-2 md:text-sm inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                                 <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                                 </svg>

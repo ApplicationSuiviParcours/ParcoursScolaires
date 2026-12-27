@@ -7,7 +7,7 @@
 @endphp
 
 @section('content')
-<div class="py-6 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
+<div class="max-w-4xl mx-auto">
     <form method="POST" action="{{ $etablissement->exists ? route('plateforme.etablissements.update', $etablissement) : route('plateforme.etablissements.store') }}" class="bg-white rounded-xl border border-gray-200 shadow-sm">
         @csrf
         @if($etablissement->exists) @method('PUT') @endif
@@ -25,7 +25,7 @@
 
         <div class="px-5 sm:px-6 py-4 border-t border-gray-200 flex flex-col-reverse sm:flex-row sm:justify-end gap-3">
             <a href="{{ $etablissement->exists ? route('plateforme.etablissements.show', $etablissement) : route('plateforme.etablissements.index') }}" class="px-5 py-2.5 text-center text-sm font-semibold text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50">Annuler</a>
-            <button class="px-5 py-2.5 text-sm font-semibold bg-blue-900 text-white rounded-lg hover:bg-blue-800">Enregistrer</button>
+            <button class="inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">Enregistrer</button>
         </div>
     </form>
 </div>

@@ -7,8 +7,8 @@
 @endsection
 
 @section('content')
-    <div class="py-12">
-        <div class="max-w-4xl mx-auto sm:px-6 lg:px-8">
+    <div class="">
+        <div class="max-w-4xl mx-auto">
             <!-- En-tête moderne avec dégradé -->
             <div class="bg-blue-900 rounded-2xl shadow-2xl mb-8 overflow-hidden relative group">
                 <!-- Éléments décoratifs animés -->
@@ -387,7 +387,7 @@
                                 Annuler
                             </a>
                             <button type="submit"
-                                    class="px-8 py-3 bg-blue-900 text-white rounded-xl hover:bg-blue-800 transition-all duration-200 font-medium text-sm shadow-lg shadow-blue-200 flex items-center group">
+                                    class="group inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                                 <svg class="w-5 h-5 mr-2 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path>
                                 </svg>

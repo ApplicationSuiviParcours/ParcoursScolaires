@@ -26,8 +26,8 @@
 @endsection
 
 @section('content')
-<div class="py-12">
-    <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+<div class="">
+    <div class="">
         <!-- Header avec titre et actions modernisé -->
 
         <!-- Filtres et recherche avancée - Design moderne -->
@@ -113,7 +113,7 @@
                         <!-- Boutons d'action modernisés -->
                         <div class="md:col-span-2 flex items-end gap-2">
                             <button type="submit" 
-                                    class="flex-1 px-5 py-3.5 bg-blue-900 hover:from-blue-700 hover:to-indigo-700 text-white text-sm font-semibold rounded-xl shadow-md hover:shadow-lg transition-all duration-200 transform hover:-translate-y-0.5 flex items-center justify-center group">
+                                    class="flex-1 group inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                                 <svg class="w-5 h-5 mr-2 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                                 </svg>
@@ -193,101 +193,18 @@
         </div>
 
         <!-- Statistiques rapides - Design moderne avec cartes -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
-            <!-- Total enseignants -->
-            <div class="group bg-white rounded-xl border border-gray-100 p-5 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-sm font-medium text-gray-500 mb-1">Total enseignants</p>
-                        <p class="text-3xl font-bold text-gray-900">{{ $enseignants->total() }}</p>
-                    </div>
-                    <div class="w-12 h-12 bg-blue-900 rounded-xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300">
-                        <svg class="w-6 h-6 text-yellow-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>
-                        </svg>
-                    </div>
-                </div>
-                <div class="mt-3 h-1 w-full bg-gray-100 rounded-full overflow-hidden">
-                    <div class="h-full w-3/4 bg-blue-900 rounded-full"></div>
-                </div>
-            </div>
-            
-            <!-- Enseignants actifs -->
-            <div class="group bg-white rounded-xl border border-gray-100 p-5 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-sm font-medium text-gray-500 mb-1">Actifs</p>
-                        <p class="text-3xl font-bold text-gray-900">{{ $enseignantsActifs ?? $enseignants->where('statut', true)->count() }}</p>
-                        <p class="text-xs text-green-600 mt-2 flex items-center">
-                            <span class="w-2 h-2 bg-green-500 rounded-full mr-2 animate-pulse"></span>
-                            En ligne maintenant
-                        </p>
-                    </div>
-                    <div class="w-12 h-12 bg-blue-900 rounded-xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300">
-                        <svg class="w-6 h-6 text-yellow-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
-                        </svg>
-                    </div>
-                </div>
-                <div class="mt-3 h-1 w-full bg-gray-100 rounded-full overflow-hidden">
-                    <div class="h-full w-2/3 bg-blue-900 rounded-full"></div>
-                </div>
-            </div>
-            
-            <!-- Spécialités -->
-            <div class="group bg-white rounded-xl border border-gray-100 p-5 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-sm font-medium text-gray-500 mb-1">Spécialités</p>
-                        <p class="text-3xl font-bold text-gray-900">{{ count($specialites) }}</p>
-                        <p class="text-xs text-yellow-600 mt-2 flex items-center">
-                            <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l5 5a2 2 0 01.586 1.414V19a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2z"></path>
-                            </svg>
-                            Différentes disciplines
-                        </p>
-                    </div>
-                    <div class="w-12 h-12 bg-blue-900 rounded-xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300">
-                        <svg class="w-6 h-6 text-yellow-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
-                        </svg>
-                    </div>
-                </div>
-                <div class="mt-3 h-1 w-full bg-gray-100 rounded-full overflow-hidden">
-                    <div class="h-full w-full bg-blue-900 rounded-full"></div>
-                </div>
-            </div>
-            
-            <!-- Avec spécialité -->
-            <div class="group bg-white rounded-xl border border-gray-100 p-5 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-sm font-medium text-gray-500 mb-1">Avec spécialité</p>
-                        <p class="text-3xl font-bold text-gray-900">{{ $enseignantsAvecSpecialite }}</p>
-                        <p class="text-xs text-amber-600 mt-2 flex items-center">
-                            <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"></path>
-                            </svg>
-                            Experts certifiés
-                        </p>
-                    </div>
-                    <div class="w-12 h-12 bg-blue-900 rounded-xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300">
-                        <svg class="w-6 h-6 text-yellow-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
-                        </svg>
-                    </div>
-                </div>
-                <div class="mt-3 h-1 w-full bg-gray-100 rounded-full overflow-hidden">
-                    <div class="h-full w-1/2 bg-blue-900 rounded-full"></div>
-                </div>
-            </div>
+        <div class="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 mb-6">
+            <x-ui.stat accent libelle="Enseignants" :valeur="$enseignants->total()" />
+            <x-ui.stat libelle="Actifs" :valeur="$enseignantsActifs ?? $enseignants->where('statut', true)->count()" />
+            <x-ui.stat libelle="Spécialités" :valeur="count($specialites)" aide="Disciplines différentes" />
+            <x-ui.stat libelle="Avec spécialité" :valeur="$enseignantsAvecSpecialite" />
         </div>
 
         <!-- Tableau des enseignants - Design moderne -->
         <div class="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden backdrop-blur-sm backdrop-filter">
             <div class="overflow-x-auto">
                 <table class="min-w-full divide-y divide-gray-200">
-                    <thead class="bg-blue-900">
+                    <thead class="bg-gray-50">
                         <tr>
                             <th class="px-6 py-5 text-left">
                                 <span class="text-xs font-semibold text-white uppercase tracking-wider">Matricule</span>
@@ -440,7 +357,7 @@
                                         </div>
                                         <p class="text-gray-600 text-lg font-semibold">Aucun enseignant trouvé</p>
                                         <p class="text-gray-400 text-sm mt-1">Commencez par ajouter un nouvel enseignant</p>
-                                        <a href="{{ route('admin.enseignants.create') }}" class="mt-6 inline-flex items-center px-6 py-3 bg-blue-900 hover:from-blue-700 hover:to-indigo-700 text-white text-sm font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-200 transform hover:-translate-y-1">
+                                        <a href="{{ route('admin.enseignants.create') }}" class="mt-6 inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                                             <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
                                             </svg>

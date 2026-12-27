@@ -3,8 +3,8 @@
     <h2 class="text-sm font-semibold leading-tight text-gray-800">Créer une évaluation</h2>
 @endsection
 @section('content')
-<div class="py-6 sm:py-12">
-    <div class="px-4 mx-auto max-w-3xl sm:px-6 lg:px-8">
+<div class="">
+    <div class="mx-auto max-w-3xl">
 
 
 

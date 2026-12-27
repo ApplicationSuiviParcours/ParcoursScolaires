@@ -7,8 +7,8 @@
 @endsection
 
 @section('content')
-<div class="py-4 md:py-8 lg:py-12">
-    <div class="max-w-4xl mx-auto px-2 sm:px-4 lg:px-8">
+<div class="">
+    <div class="max-w-4xl mx-auto">
 
         <!-- Messages flash -->
         @if(session('error'))
@@ -345,7 +345,7 @@
                             Annuler
                         </a>
                         <button type="submit"
-                                class="w-full sm:w-auto px-4 md:px-6 py-2.5 md:py-3 bg-blue-900 text-white hover:bg-blue-800 text-xs md:text-sm font-medium rounded-lg shadow-sm transition-colors">
+                                class="w-full sm:w-auto md:px-6 md:py-3 md:text-sm inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
                             Mettre à jour
                         </button>
                     </div>

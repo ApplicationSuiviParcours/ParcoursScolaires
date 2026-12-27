@@ -9,8 +9,8 @@
 @endsection
 
 @section('content')
-<div class="py-6 sm:py-12">
-    <div class="px-4 mx-auto max-w-6xl sm:px-6 lg:px-8">
+<div class="">
+    <div class="">
 
         <form method="GET" class="mb-6 flex flex-wrap items-center gap-3">
             <label for="periode" class="text-sm font-medium text-gray-700 dark:text-gray-200">Période</label>
@@ -20,7 +20,7 @@
                     <option value="{{ $p }}" @selected($periode === $p)>{{ $p }}</option>
                 @endforeach
             </select>
-            <noscript><button class="px-4 py-2 bg-blue-900 text-white rounded-xl text-sm">Afficher</button></noscript>
+            <noscript><button class="inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">Afficher</button></noscript>
         </form>
 
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
@@ -68,7 +68,7 @@
         </div>
 
         <div class="mt-6 flex flex-wrap gap-4">
-            <a href="{{ route('enseignant.evaluations.index') }}" class="px-4 py-2 bg-blue-900 text-white rounded-xl hover:bg-blue-800">Mes évaluations</a>
+            <a href="{{ route('enseignant.evaluations.index') }}" class="inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">Mes évaluations</a>
             <a href="{{ route('enseignant.notes.index') }}" class="px-4 py-2 bg-green-600 text-white rounded-xl hover:bg-green-700">Mes notes</a>
             <a href="{{ route('enseignant.absences.statistiques') }}" class="px-4 py-2 bg-red-600 text-white rounded-xl hover:bg-red-700">Absences</a>
         </div>

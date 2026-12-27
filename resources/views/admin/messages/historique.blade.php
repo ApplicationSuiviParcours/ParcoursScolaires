@@ -3,7 +3,7 @@
 @section('title', 'Historique des Notifications')
 
 @section('content')
-<div class="container mx-auto px-4 py-6 md:py-10 bg-gray-50 min-h-screen">
+<div class="">
 
     <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div>
@@ -13,7 +13,7 @@
             </h1>
             <p class="text-sm text-gray-500 mt-1">{{ $notifications->total() }} notification(s) au total</p>
         </div>
-        <a href="{{ route('admin.messages.index') }}" class="inline-flex items-center gap-2 px-4 py-2 bg-blue-900 hover:bg-blue-800 text-white rounded-xl text-sm font-semibold transition-all">
+        <a href="{{ route('admin.messages.index') }}" class="inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
             Envoyer
         </a>
@@ -45,7 +45,7 @@
                 <input type="text" name="search" value="{{ request('search') }}" placeholder="Titre ou message..."
                        class="rounded-xl border-2 border-gray-200 focus:border-blue-900 px-3 py-2 text-sm w-48">
             </div>
-            <button type="submit" class="px-4 py-2 bg-blue-900 hover:bg-blue-800 text-white rounded-xl text-sm font-semibold transition-all">Filtrer</button>
+            <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">Filtrer</button>
             <a href="{{ route('admin.messages.historique') }}" class="px-4 py-2 bg-gray-100 text-gray-600 rounded-xl text-sm hover:bg-gray-200 transition-all">Reset</a>
         </form>
     </div>
@@ -54,14 +54,14 @@
     <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
         <div class="overflow-x-auto">
             <table class="min-w-full divide-y divide-gray-200">
-                <thead class="bg-blue-900">
+                <thead class="bg-gray-50">
                     <tr>
-                        <th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase">Destinataire</th>
-                        <th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase">Type</th>
-                        <th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase">Titre</th>
-                        <th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase hidden md:table-cell">Message</th>
-                        <th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase">Statut</th>
-                        <th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase">Date</th>
+                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Destinataire</th>
+                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Type</th>
+                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Titre</th>
+                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase hidden md:table-cell">Message</th>
+                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Statut</th>
+                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Date</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">

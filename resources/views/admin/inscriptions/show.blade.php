@@ -7,8 +7,8 @@
 @endsection
 
 @section('content')
-    <div class="py-6 sm:py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+    <div class="">
+        <div class="">
             <div class="bg-white rounded-xl shadow-md overflow-hidden">
                 <!-- En-tête -->
                 <div class="bg-blue-900 px-4 sm:px-6 py-4 sm:py-5">
