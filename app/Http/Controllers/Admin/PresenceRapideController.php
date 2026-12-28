@@ -176,6 +176,19 @@ class PresenceRapideController extends Controller
                 Absence::insert($payloads);
             }
 
+            // L'appel est gardé, même si tout le monde est présent (suivi des appels).
+            $appel = \App\Models\Appel::query()->where('classe_id', $classeId)->whereDate('date', $date)
+                ->when($matiereId, fn ($q) => $q->where('matiere_id', $matiereId), fn ($q) => $q->whereNull('matiere_id'))
+                ->first() ?? new \App\Models\Appel(['classe_id' => $classeId, 'matiere_id' => $matiereId, 'date' => $date]);
+            $appel->fill([
+                'annee_scolaire_id' => $anneeScolaireId,
+                'heure_debut' => substr($heureDebut, 0, 5) . ':00',
+                'heure_fin' => $heureFin ? substr($heureFin, 0, 5) . ':00' : null,
+                'enseignant_id' => $enseignantId ?: $appel->enseignant_id,
+                'absents' => count($payloads),
+                'fait_par' => $request->user()?->id,
+            ])->save();
+
             DB::commit();
 
             $query = [

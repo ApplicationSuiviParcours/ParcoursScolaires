@@ -513,6 +513,12 @@
                         </span>
                     </div>
                 @endforeach
+                @if (!empty($absences))
+                    <div class="label" style="margin:7px 0 3px; padding-top:5px; border-top:1px solid #bbb;">ABSENCES DE LA PÉRIODE</div>
+                    <div style="margin-top:2px;"><span>TOTAL</span><span style="float:right; font-weight:bold;">{{ \App\Support\BilanAbsences::heures($absences['heures']) }}</span></div>
+                    <div style="margin-top:2px;"><span>JUSTIFIÉES</span><span style="float:right;">{{ \App\Support\BilanAbsences::heures($absences['justifiees']) }}</span></div>
+                    <div style="margin-top:2px;"><span>NON JUSTIFIÉES</span><span style="float:right; font-weight:bold;">{{ \App\Support\BilanAbsences::heures($absences['non_justifiees']) }}</span></div>
+                @endif
             </div>
 
             <div class="footer-col observation-box" style="width: 35%;">

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Enseignant;
 use App\Http\Resources\AbsenceResource;
 use App\Models\Absence;
 use App\Models\Inscription;
+use App\Services\AppelService;
 use App\Services\NotificationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -26,22 +27,49 @@ class AbsenceController extends EspaceEnseignantController
 
     public function store(Request $request, NotificationService $notifications): JsonResponse
     {
-        $donnees = $request->validate($this->regles() + ['eleve_id' => ['required', 'integer', 'exists:eleves,id'], 'justifiee' => ['boolean'], 'motif' => ['nullable', 'string', 'max:255']]);
+        $donnees = $request->validate($this->regles() + ['eleve_id' => ['required', 'integer', 'exists:eleves,id'], 'justifiee' => ['boolean'], 'motif' => ['nullable', 'string', 'max:255']], AppelService::messagesDate('date_absence'));
 
         return $this->enregistrer($donnees, [$donnees], $notifications);
     }
 
-    /** Appel d'une classe : seuls les absents sont envoyés. */
-    public function bulkStore(Request $request, NotificationService $notifications): JsonResponse
+    /**
+     * Appel d'une classe : seuls les absents sont envoyés. L'appel est gardé même si tout le monde est présent
+     * (avec classe_id). Les anciennes versions de l'application, sans classe_id, restent acceptées.
+     */
+    public function bulkStore(Request $request, AppelService $appels): JsonResponse
     {
         $donnees = $request->validate($this->regles() + [
-            'absences' => ['required', 'array', 'max:500'],
+            'classe_id' => ['nullable', 'integer', 'exists:classes,id'],
+            'absences' => ['required_without:classe_id', 'array', 'max:500'],
             'absences.*.eleve_id' => ['required', 'integer', 'distinct', 'exists:eleves,id'],
             'absences.*.justifiee' => ['boolean'],
             'absences.*.motif' => ['nullable', 'string', 'max:255'],
-        ]);
+        ], AppelService::messagesDate('date_absence'));
+        $lignes = $donnees['absences'] ?? [];
+        $enseignant = $this->enseignant();
+        $matiereId = (int) $donnees['matiere_id'];
 
-        return $this->enregistrer($donnees, $donnees['absences'], $notifications);
+        foreach ($lignes as $ligne) {
+            if (!$enseignant->enseigneA((int) $ligne['eleve_id'], $matiereId)) {
+                throw ValidationException::withMessages(['eleve_id' => 'Vous n\'enseignez pas cette matière à un des élèves choisis.']);
+            }
+        }
+
+        $classes = $this->affectations()->where('matiere_id', $matiereId)->pluck('classe_id')->map(fn ($id) => (int) $id);
+        $classeId = isset($donnees['classe_id']) ? (int) $donnees['classe_id']
+            : (int) Inscription::query()->actives()->where('eleve_id', $lignes[0]['eleve_id'])->whereIn('classe_id', $classes)->value('classe_id');
+
+        if (!$classes->contains($classeId)) {
+            throw ValidationException::withMessages(['classe_id' => 'Vous n\'enseignez pas cette matière dans cette classe.']);
+        }
+
+        $resultat = $appels->faire($classeId, $matiereId, $enseignant, $request->user(), $donnees['date_absence'], $donnees['heure_debut'], $donnees['heure_fin'], $lignes, false, $this->annee());
+
+        return response()->json([
+            'message' => AppelService::message($resultat),
+            'enregistrees' => $resultat['ajoutees'],
+            'deja_signalees' => $resultat['deja'],
+        ], 201);
     }
 
     /** Corriger une erreur d'appel. */
@@ -94,7 +122,7 @@ class AbsenceController extends EspaceEnseignantController
     {
         return [
             'matiere_id' => ['required', 'integer', 'exists:matieres,id'],
-            'date_absence' => ['required', 'date_format:Y-m-d', 'after_or_equal:today'],
+            'date_absence' => AppelService::regleDate(),
             'heure_debut' => ['required', 'date_format:H:i'],
             'heure_fin' => ['required', 'date_format:H:i', 'after:heure_debut'],
         ];

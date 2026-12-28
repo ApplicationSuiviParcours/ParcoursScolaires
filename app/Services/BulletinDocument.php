@@ -24,6 +24,7 @@ class BulletinDocument
             'moyenneGenerale' => $bulletin->moyenne_generale ?? $resultat['moyenne'] ?? 0,
             'totalPoints' => $resultat['total_points'],
             'totalCoeffs' => $resultat['total_coefficients'],
+            'absences' => $bulletin->anneeScolaire ? \App\Support\BilanAbsences::pour((int) $bulletin->eleve_id, $bulletin->anneeScolaire, (string) $bulletin->periode) : null,
         ];
     }
 

@@ -22,6 +22,7 @@ class Journal
     public const OBJETS = [
         Models\Abonnement::class => 'Abonnement',
         Models\Absence::class => 'Absence',
+        Models\Appel::class => 'Appel',
         Models\AnneeScolaire::class => 'Année scolaire',
         Models\Bulletin::class => 'Bulletin',
         Models\CartePerdue::class => 'Carte scolaire',
@@ -148,6 +149,7 @@ class Journal
             Models\EleveParent::class => "{$eleve()}, " . trim("{$m->parentEleve?->nom} {$m->parentEleve?->prenom}"),
             Models\Inscription::class, Models\Reinscription::class => "{$eleve()}, {$m->classe?->nom} {$m->anneeScolaire?->nom}",
             Models\EmploiDuTemps::class => trim("{$m->classe?->nom} {$m->matiere?->nom}"),
+            Models\Appel::class => trim("{$m->classe?->nom} {$m->matiere?->nom}") . ', ' . $m->date?->format('d/m/Y') . ", $m->absents absent(s)",
             default => class_basename($m) . ' n° ' . $m->getKey(),
         };
     }

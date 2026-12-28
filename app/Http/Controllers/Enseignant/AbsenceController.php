@@ -137,13 +137,14 @@ class AbsenceController extends Controller
         $request->validate([
             'eleve_id' => 'required|exists:eleves,id',
             'matiere_id' => 'required|exists:matieres,id',
-            'date_absence' => 'required|date|after_or_equal:today',
+            'date_absence' => \App\Services\AppelService::regleDate(),
             'heure_debut' => 'required|date_format:H:i',
             'heure_fin' => 'required|date_format:H:i|after:heure_debut',
             'motif' => 'nullable|string|max:255',
             'justifie' => 'sometimes|boolean'
         ], [
-            'date_absence.after_or_equal' => 'La date d\'absence ne peut pas être dans le passé.',
+            'date_absence.after_or_equal' => 'Une absence ne peut être rattrapée que pour les ' . \App\Services\AppelService::JOURS_RATTRAPAGE . ' derniers jours.',
+            'date_absence.before_or_equal' => 'Une absence ne peut pas être notée pour un jour qui n\'est pas encore arrivé.',
             'heure_fin.after' => 'L\'heure de fin doit être après l\'heure de début.'
         ]);
 

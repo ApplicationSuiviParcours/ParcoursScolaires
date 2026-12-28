@@ -314,6 +314,7 @@ Route::middleware(['auth', 'role:administrateur'])->group(function () {
     Route::get('/admin/tableau-honneur/print', [TableauHonneurController::class, 'print'])->name('admin.tableau_honneur.print');
 
     // Saisie rapide présences (absences cochées)
+    Route::get('/admin/appels', [\App\Http\Controllers\Admin\SuiviAppelController::class, 'index'])->name('admin.appels.index');
     Route::get('/admin/presences-rapides', [PresenceRapideController::class, 'create'])->name('admin.presences_rapides.create');
     Route::post('/admin/presences-rapides', [PresenceRapideController::class, 'store'])->name('admin.presences_rapides.store');
     Route::get('/admin/presences-rapides/print', [PresenceRapideController::class, 'print'])->name('admin.presences_rapides.print');
@@ -447,6 +448,10 @@ Route::middleware(['auth', 'role:administrateur'])->group(function () {
         Route::post('/quick/{evaluation}', 'quickStore')->name('quick.store');
         Route::get('/export/{evaluation}', 'export')->name('export');
     });
+
+    // APPEL D'UNE CLASSE
+    Route::get('/appel', [\App\Http\Controllers\Enseignant\AppelController::class, 'create'])->name('appel.create');
+    Route::post('/appel', [\App\Http\Controllers\Enseignant\AppelController::class, 'store'])->name('appel.store');
 
     // GESTION DES ABSENCES
     Route::controller(EnseignantAbsenceController::class)->prefix('absences')->name('absences.')->group(function () {

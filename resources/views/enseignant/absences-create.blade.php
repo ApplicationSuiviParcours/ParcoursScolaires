@@ -94,7 +94,7 @@
                             Date de l'absence <span class="text-red-500">*</span>
                         </label>
                         <input type="date" name="date_absence" value="{{ old('date_absence', date('Y-m-d')) }}" 
-                               min="{{ date('Y-m-d') }}" 
+                               min="{{ now()->subDays(\App\Services\AppelService::JOURS_RATTRAPAGE)->toDateString() }}" max="{{ date('Y-m-d') }}" 
                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 @error('date_absence') border-red-500 @enderror"
                                required>
                         @error('date_absence')

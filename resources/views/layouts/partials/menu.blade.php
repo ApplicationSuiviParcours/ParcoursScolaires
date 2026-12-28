@@ -44,6 +44,7 @@
             ['Mes évaluations', 'enseignant.evaluations.index', ['enseignant.evaluations*'], 'evaluations'],
             ['Saisir les notes', 'enseignant.notes.index', ['enseignant.notes*'], 'notes'],
             ['Mes cours', 'enseignant.cours.index', ['enseignant.cours.*'], 'cours'],
+            ['Faire l\'appel', 'enseignant.appel.create', ['enseignant.appel.*'], 'absences'],
             ['Absences', 'enseignant.absences.index', ['enseignant.absences*'], 'absences'],
             ['Emploi du temps', 'enseignant.emploi-du-temps', ['enseignant.emploi-du-temps'], 'calendrier'],
             ['Statistiques', 'enseignant.statistiques', ['enseignant.statistiques'], 'statistiques'],
@@ -71,6 +72,7 @@
             ]],
             ['groupe' => 'Vie scolaire', 'icone' => 'calendrier', 'liens' => [
                 ['Absences', 'admin.absences.index', ['admin.absences.*', 'admin.absence.*']],
+                ['Suivi des appels', 'admin.appels.index', ['admin.appels.*']],
                 ['Présences rapides', 'admin.presences_rapides.create', ['admin.presences_rapides.*']],
                 ['Cours en ligne', 'admin.cours.index', ['admin.cours.*']],
             ]],
