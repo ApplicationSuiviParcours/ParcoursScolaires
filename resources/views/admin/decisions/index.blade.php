@@ -1,115 +1,107 @@
 @extends('layouts.app')
 
-@section('title', "Décisions de fin d'année")
+@php
+    use App\Support\Ui;
+    use App\Models\Inscription;
+    $max = (float) ($ecole->note_max ?: 20);
+    $nombre = fn ($v) => rtrim(rtrim(number_format((float) $v, 2, ',', ''), '0'), ',');
+    $note = fn ($sur20) => $nombre($sur20 * $max / 20) . ' / ' . $nombre($max);
+    $decidees = $classe ? $lignes->filter(fn ($l) => filled($l['inscription']->decision))->count() : 0;
+@endphp
 
-@section('header')
-    <h2 class="text-lg sm:text-xl font-semibold leading-tight text-gray-800">Décisions de fin d'année</h2>
-@endsection
+@section('title', 'Décisions de fin d\'année')
+@section('sous-titre', 'Le système propose « Admis » si la moyenne annuelle atteint ' . $note($ecole->seuil_sur20) . ', sinon « Redouble ». Vous validez ou corrigez ; la décision paraît dans le parcours, décide du certificat de réussite et guide la réinscription.')
 
 @section('content')
-<div class="">
-    <div class="space-y-5">
+<form method="GET" class="{{ Ui::CARTE }} mb-6 grid grid-cols-1 gap-4 p-4 sm:grid-cols-3">
+    <x-ui.champ label="Année scolaire" nom="annee_scolaire_id">
+        <select id="annee_scolaire_id" name="annee_scolaire_id" onchange="this.form.classe_id.value=''; this.form.submit()" class="{{ Ui::CHAMP }}">
+            @foreach($annees as $a)<option value="{{ $a->id }}" @selected($annee?->id === $a->id)>{{ $a->nom }}{{ $a->active ? ' (active)' : '' }}</option>@endforeach
+        </select>
+    </x-ui.champ>
+    <x-ui.champ label="Classe" nom="classe_id">
+        <select id="classe_id" name="classe_id" onchange="this.form.submit()" class="{{ Ui::CHAMP }}">
+            <option value="">Choisir…</option>
+            @foreach($classes as $c)<option value="{{ $c->id }}" @selected($classe?->id === $c->id)>{{ $c->nom }}</option>@endforeach
+        </select>
+    </x-ui.champ>
+    <noscript><x-ui.bouton type="submit">Afficher</x-ui.bouton></noscript>
+</form>
 
-
-        <div class="bg-white rounded-xl shadow p-5">
-            <p class="text-sm text-gray-600 mb-4">
-                Choisissez une classe. Le système propose « Admis » si la moyenne annuelle atteint
-                {{ $ecole->noteAvecMax($ecole->seuil_sur20) }}, sinon « Redouble ». Vous validez ou corrigez
-                (orienté, transféré, exclu, abandon). La décision paraît dans le parcours, décide du certificat de réussite
-                et guide la réinscription.
-            </p>
-            <form method="GET" class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
-                <label class="text-sm">Année scolaire
-                    <select name="annee_scolaire_id" onchange="this.form.classe_id.value=''; this.form.submit()" class="mt-1 w-full rounded-md border-gray-300">
-                        @foreach($annees as $a)
-                            <option value="{{ $a->id }}" @selected($annee?->id === $a->id)>{{ $a->nom }}{{ $a->active ? ' (active)' : '' }}</option>
-                        @endforeach
-                    </select>
-                </label>
-                <label class="text-sm">Classe
-                    <select name="classe_id" onchange="this.form.submit()" class="mt-1 w-full rounded-md border-gray-300">
-                        <option value="">Choisir…</option>
-                        @foreach($classes as $c)
-                            <option value="{{ $c->id }}" @selected($classe?->id === $c->id)>{{ $c->nom }}</option>
-                        @endforeach
-                    </select>
-                </label>
-                <noscript><button class="inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">Afficher</button></noscript>
-            </form>
+@if(! $classe)
+    <div class="{{ Ui::CARTE }}"><x-ui.vide titre="Choisissez une classe" texte="Ses élèves s'affichent avec leur moyenne annuelle et la décision proposée." /></div>
+@else
+    @if($lignes->isNotEmpty())
+        <div class="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+            <x-ui.stat libelle="Élèves" :valeur="$lignes->count()" />
+            <x-ui.stat libelle="Décisions validées" :valeur="$decidees . ' / ' . $lignes->count()" :ton="$decidees < $lignes->count() ? 'attention' : 'bon'" :aide="$decidees < $lignes->count() ? ($lignes->count() - $decidees) . ' à décider' : 'tout est décidé'" />
+            <x-ui.stat libelle="Proposés admis" :valeur="$lignes->where('proposition', 'admis')->count()" />
+            <x-ui.stat libelle="Sans bulletin" :valeur="$lignes->whereNull('moyenne')->count()" />
         </div>
+    @endif
 
-        @if($classe)
-            <form method="POST" action="{{ route('admin.decisions.store') }}" class="bg-white rounded-xl shadow" x-data>
-                @csrf
-                <input type="hidden" name="classe_id" value="{{ $classe->id }}">
-                <input type="hidden" name="annee_scolaire_id" value="{{ $annee->id }}">
+    <form method="POST" action="{{ route('admin.decisions.store') }}" x-data>
+        @csrf
+        <input type="hidden" name="classe_id" value="{{ $classe->id }}">
+        <input type="hidden" name="annee_scolaire_id" value="{{ $annee->id }}">
 
-                <div class="p-4 border-b flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                    <h3 class="font-bold text-gray-800">{{ $classe->nom }} · {{ $annee->nom }} · {{ $lignes->count() }} élève(s)</h3>
-                    @if($lignes->isNotEmpty())
-                        <button type="button" class="text-sm font-semibold text-blue-900 hover:underline"
-                                @click="$root.querySelectorAll('select[data-proposition]').forEach(s => { if (!s.value && s.dataset.proposition) s.value = s.dataset.proposition })">
-                            Remplir les cases vides avec les propositions
-                        </button>
-                    @endif
-                </div>
-
-                @if($lignes->isEmpty())
-                    <p class="p-8 text-center text-gray-500">Aucun élève inscrit dans cette classe pour cette année.</p>
-                @else
-                    <div class="overflow-x-auto">
-                        <table class="min-w-full text-sm">
-                            <thead class="bg-gray-50 text-left text-xs uppercase text-gray-500">
-                                <tr>
-                                    <th class="px-4 py-3">Élève</th>
-                                    <th class="px-4 py-3">Moyenne annuelle</th>
-                                    <th class="px-4 py-3">Proposition</th>
-                                    <th class="px-4 py-3">Décision</th>
-                                    <th class="px-4 py-3">Motif (facultatif)</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y">
-                                @foreach($lignes as $l)
-                                    @php $i = $l['inscription']; @endphp
-                                    <tr>
-                                        <td class="px-4 py-3">
-                                            <a href="{{ route('admin.eleves.parcours', $l['eleve']) }}" class="font-semibold text-gray-900 hover:underline">{{ $l['eleve']->nom }} {{ $l['eleve']->prenom }}</a>
-                                            <span class="block text-xs text-gray-500">{{ $l['eleve']->matricule }}</span>
-                                        </td>
-                                        <td class="px-4 py-3 whitespace-nowrap">
-                                            @if($l['moyenne'] !== null)
-                                                <span class="font-bold {{ $l['moyenne'] >= $ecole->seuil_sur20 ? 'text-green-700' : 'text-amber-700' }}">{{ $ecole->noteAvecMax($l['moyenne']) }}</span>
-                                                <span class="block text-xs text-gray-500">{{ $l['bulletins'] }} bulletin(s)</span>
-                                            @else
-                                                <span class="text-gray-400">Pas de bulletin</span>
-                                            @endif
-                                        </td>
-                                        <td class="px-4 py-3 text-gray-600">{{ \App\Models\Inscription::DECISIONS[$l['proposition']] ?? '--' }}</td>
-                                        <td class="px-4 py-3">
-                                            <select name="decisions[{{ $i->id }}][decision]" data-proposition="{{ $l['proposition'] }}" class="w-full min-w-[11rem] rounded-md border-gray-300 text-sm">
-                                                <option value="">À décider</option>
-                                                @foreach(\App\Models\Inscription::DECISIONS as $code => $libelle)
-                                                    <option value="{{ $code }}" @selected(old("decisions.$i->id.decision", $i->decision) === $code)>{{ $libelle }}</option>
-                                                @endforeach
-                                            </select>
-                                            @if($i->decision_le)
-                                                <span class="block text-xs text-gray-500 mt-1">Validée le {{ $i->decision_le->format('d/m/Y') }}</span>
-                                            @endif
-                                        </td>
-                                        <td class="px-4 py-3">
-                                            <input name="decisions[{{ $i->id }}][motif]" value="{{ old("decisions.$i->id.motif", $i->decision_motif) }}" maxlength="255" class="w-full min-w-[10rem] rounded-md border-gray-300 text-sm">
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-                    <div class="p-4 border-t">
-                        <button class="inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">Enregistrer les décisions</button>
-                    </div>
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+            <h2 class="text-base font-semibold text-gray-900 dark:text-white">{{ $classe->nom }} · {{ $annee->nom }}</h2>
+                @if($lignes->isNotEmpty())
+                    <x-ui.bouton genre="secondaire" taille="petit"
+                                 @click="$root.querySelectorAll('select[data-proposition]').forEach(s => { if (!s.value && s.dataset.proposition) s.value = s.dataset.proposition })">
+                        Remplir les cases vides avec les propositions
+                    </x-ui.bouton>
                 @endif
-            </form>
+        </div>
+        <x-ui.tableau>
+            <x-slot:tete>
+                <th class="{{ Ui::TH }}">Élève</th>
+                <th class="{{ Ui::TH }}">Moyenne annuelle</th>
+                <th class="{{ Ui::TH }} hidden md:table-cell">Proposition</th>
+                <th class="{{ Ui::TH }}">Décision</th>
+                <th class="{{ Ui::TH }} hidden lg:table-cell">Motif (facultatif)</th>
+            </x-slot:tete>
+            @foreach($lignes as $l)
+                @php $i = $l['inscription']; @endphp
+                <tr>
+                    <td class="{{ Ui::TD }}">
+                        <a href="{{ route('admin.eleves.parcours', $l['eleve']) }}" class="font-medium text-gray-900 hover:text-primary-700 dark:text-white dark:hover:text-primary-300">{{ $l['eleve']->nom }} {{ $l['eleve']->prenom }}</a>
+                        <span class="block text-xs text-gray-500">{{ $l['eleve']->matricule }}</span>
+                    </td>
+                    <td class="{{ Ui::TD }} whitespace-nowrap">
+                        @if($l['moyenne'] !== null)
+                            <span class="font-medium tabular-nums {{ $l['moyenne'] >= $ecole->seuil_sur20 ? 'text-gray-900 dark:text-white' : 'text-red-600 dark:text-red-400' }}">{{ $note($l['moyenne']) }}</span>
+                            <span class="block text-xs text-gray-500">{{ $l['bulletins'] }} bulletin(s)</span>
+                        @else
+                            <span class="text-gray-400">Pas de bulletin</span>
+                        @endif
+                    </td>
+                    <td class="{{ Ui::TD }} hidden md:table-cell">
+                        @if($l['proposition'])<x-ui.badge :couleur="$l['proposition'] === 'admis' ? 'vert' : 'orange'">{{ Inscription::DECISIONS[$l['proposition']] ?? $l['proposition'] }}</x-ui.badge>@else<span class="text-gray-400">—</span>@endif
+                    </td>
+                    <td class="{{ Ui::TD }}">
+                        <label for="decision-{{ $i->id }}" class="sr-only">Décision pour {{ $l['eleve']->prenom }}</label>
+                        <div class="min-w-[11rem]">
+                            <select id="decision-{{ $i->id }}" name="decisions[{{ $i->id }}][decision]" data-proposition="{{ $l['proposition'] }}" class="{{ Ui::CHAMP }}">
+                                <option value="">À décider</option>
+                                @foreach(Inscription::DECISIONS as $code => $libelle)<option value="{{ $code }}" @selected(old("decisions.$i->id.decision", $i->decision) === $code)>{{ $libelle }}</option>@endforeach
+                            </select>
+                        </div>
+                        @if($i->decision_le)<span class="mt-1 block text-xs text-gray-500">Validée le {{ $i->decision_le->format('d/m/Y') }}</span>@endif
+                    </td>
+                    <td class="{{ Ui::TD }} hidden lg:table-cell">
+                        <label for="motif-{{ $i->id }}" class="sr-only">Motif pour {{ $l['eleve']->prenom }}</label>
+                        <div class="min-w-[10rem]"><input id="motif-{{ $i->id }}" name="decisions[{{ $i->id }}][motif]" value="{{ old("decisions.$i->id.motif", $i->decision_motif) }}" maxlength="255" class="{{ Ui::CHAMP }}"></div>
+                    </td>
+                </tr>
+            @endforeach
+            <x-slot:vide><x-ui.vide titre="Aucun élève" texte="Aucun élève inscrit dans cette classe pour cette année." /></x-slot:vide>
+        </x-ui.tableau>
+
+        @if($lignes->isNotEmpty())
+            <div class="mt-6 flex justify-end"><x-ui.bouton type="submit">Enregistrer les décisions</x-ui.bouton></div>
         @endif
-    </div>
-</div>
+    </form>
+@endif
 @endsection

@@ -19,7 +19,7 @@ class TableauHonneurController extends Controller
 
         return view('admin.tableau_honneur.index', [
             'anneeScolaires' => AnneeScolaire::orderBy('nom', 'desc')->get(),
-            'classes' => Classe::orderBy('nom')->get(),
+            'classes' => Classe::query()->when($anneeScolaireId, fn ($q) => $q->where('annee_scolaire_id', $anneeScolaireId))->orderBy('nom')->get(),
             'classeId' => $classeId,
             'anneeScolaireId' => $anneeScolaireId,
             'periode' => $periode,
@@ -48,7 +48,10 @@ class TableauHonneurController extends Controller
         $periode = in_array($request->query('periode'), $periodes, true) ? $request->query('periode') : $periodes[0];
         $top = filter_var($request->query('top'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: null;
 
-        return [$request->integer('classe_id') ?: null, $request->integer('annee_scolaire_id') ?: null, $periode, $top];
+        // L'année active par défaut
+        $annee = $request->integer('annee_scolaire_id') ?: AnneeScolaire::query()->where('active', true)->value('id');
+
+        return [$request->integer('classe_id') ?: null, $annee, $periode, $top];
     }
 
     /** Meilleure moyenne en premier ; un bulletin sans moyenne n'est pas classé. */

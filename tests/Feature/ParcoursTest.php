@@ -129,7 +129,7 @@ class ParcoursTest extends TestCase
     public function test_la_decision_validee_commande_le_certificat_et_le_journal(): void
     {
         $this->get(route('admin.decisions.index', ['annee_scolaire_id' => $this->passee->id, 'classe_id' => $this->cm2->id]))
-            ->assertOk()->assertSee('Nkouka')->assertSee('11.00/20');
+            ->assertOk()->assertSee('Nkouka')->assertSee('11 / 20');
         // L'élève a quitté CM2 B en cours d'année : il n'y figure pas
         $this->get(route('admin.decisions.index', ['annee_scolaire_id' => $this->passee->id, 'classe_id' => $this->cm2b->id]))
             ->assertOk()->assertDontSee('Nkouka');
