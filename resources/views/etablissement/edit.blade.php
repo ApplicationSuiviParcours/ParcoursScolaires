@@ -155,7 +155,7 @@
                     <input id="carte_couleur" name="carte_couleur" type="color" x-model.lazy="c1" class="h-10 w-20 cursor-pointer rounded-lg border border-gray-300 bg-white p-1">
                     @error('carte_couleur', 'carte')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
                 </div>
-                <div x-show="modele !== 'classique'">
+                <div>
                     <label for="carte_couleur2" class="block mb-1 text-sm font-semibold text-gray-700">Couleur d'accent</label>
                     <input id="carte_couleur2" name="carte_couleur2" type="color" x-model.lazy="c2" class="h-10 w-20 cursor-pointer rounded-lg border border-gray-300 bg-white p-1">
                     @error('carte_couleur2', 'carte')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror

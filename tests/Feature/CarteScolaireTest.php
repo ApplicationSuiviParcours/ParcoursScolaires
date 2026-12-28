@@ -160,7 +160,7 @@ class CarteScolaireTest extends TestCase
         }
 
         // Les fonds sont gardés en cache, un par face et par couleur
-        $this->assertCount(6, Storage::disk('local')->files('cartes/fonds'));
+        $this->assertCount(8, Storage::disk('local')->files('cartes/fonds'));
     }
 
     public function test_photo_ronde_transparente_autour_du_cercle(): void

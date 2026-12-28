@@ -22,13 +22,14 @@ class FondCarte
     ];
 
     /** À changer quand un dessin change, pour refaire les fonds en cache. */
-    private const VERSION = 2;
+    private const VERSION = 3;
 
     private const PX_PAR_MM = 12;
     private const SURECHANTILLON = 2;
 
     private \GdImage $image;
     private float $echelle;
+    private float $largeurMm = 54;
     private int $largeurPx;
     private int $hauteurPx;
 
@@ -37,10 +38,10 @@ class FondCarte
         return (self::MODELES[$modele][1] ?? 'horizontal') === 'vertical';
     }
 
-    /** Fond prêt à mettre dans src="…", ou null pour le modèle classique (sans fond dessiné). */
+    /** Fond prêt à mettre dans src="…", ou null pour un modèle inconnu. */
     public static function enLigne(string $modele, string $face, string $c1, string $c2, bool $garder = true): ?string
     {
-        if (!self::vertical($modele)) {
+        if (!isset(self::MODELES[$modele])) {
             return null;
         }
 
@@ -98,7 +99,8 @@ class FondCarte
 
     public function dessiner(string $modele, string $face, string $c1, string $c2): string
     {
-        $l = 54; $h = 85.6;
+        [$l, $h] = self::vertical($modele) ? [54, 85.6] : [85.6, 54];
+        $this->largeurMm = $l;
         $this->echelle = self::PX_PAR_MM * self::SURECHANTILLON;
         $this->largeurPx = (int) round($l * $this->echelle);
         $this->hauteurPx = (int) round($h * $this->echelle);
@@ -117,6 +119,33 @@ class FondCarte
         imagepng($final, null, 6);
 
         return (string) ob_get_clean();
+    }
+
+    // --- Modèle « Classique » (horizontal) : volet coloré à bord courbe, photo ronde sur le volet
+
+    private function classiqueRecto(string $c1, string $c2, string $fonce, string $clair): void
+    {
+        $this->fond('#ffffff');
+        $this->forme([['M', 85.6, 54], ['L', 85.6, 41], ['C', 81, 44, 78, 50, 71, 54], ['Z']], [$clair, $clair], 'diagonale');
+        $this->forme([['M', 85.6, 54], ['L', 85.6, 46.5], ['C', 82.5, 48.5, 80.5, 51.5, 77, 54], ['Z']], [$c2, $c1], 'diagonale');
+        $this->points(76.5, 3.5, 4, 3, $c1, 0.28);
+        $this->forme([['M', 31, 0], ['C', 37, 15, 27, 37, 33.5, 54], ['L', 36, 54], ['C', 29.5, 37, 39.5, 15, 33.6, 0], ['Z']], [$c2, $c1], 'horizontale');
+        $this->forme([['M', 0, 0], ['L', 31, 0], ['C', 37, 15, 27, 37, 33.5, 54], ['L', 0, 54], ['Z']], [$fonce, $c1], 'diagonale');
+        $this->lignesVagues(3, 32, 54, '#ffffff', 0.1);
+        $this->points(3.2, 3.2, 3, 3, '#ffffff', 0.35);
+        $this->cercle(16, 20, 11.3, '#ffffff');
+        $this->anneau(16, 20, 10.5, 0.3, $c2);
+    }
+
+    private function classiqueVerso(string $c1, string $c2, string $fonce, string $clair): void
+    {
+        $this->fond($clair);
+        $this->anneau(0, 54, 18, 0.25, $c1, 0.22);
+        $this->anneau(0, 54, 21, 0.25, $c1, 0.15);
+        $this->forme([['M', 59.6, 0], ['C', 54.6, 16, 63.6, 37, 57.4, 54], ['L', 55, 54], ['C', 61.2, 37, 52.2, 16, 57.2, 0], ['Z']], [$c2, $c1], 'horizontale');
+        $this->forme([['M', 85.6, 0], ['L', 59.6, 0], ['C', 54.6, 16, 63.6, 37, 57.4, 54], ['L', 85.6, 54], ['Z']], [$c1, $fonce], 'diagonale');
+        $this->points(79, 46, 3, 3, '#ffffff', 0.35);
+        $this->cercle(52, 5, 1.1, $c2);
     }
 
     // --- Modèle « Vagues » : bandeau sombre ondulé, photo ronde sur la vague, coins colorés
@@ -313,8 +342,8 @@ class FondCarte
         for ($n = 0; $n < $nombre; $n++) {
             $base = $haut + ($bas - $haut) * ($n + 0.5) / $nombre - ($bas - $haut) * 0.35;
             $precedent = null;
-            for ($x = 0; $x <= 54; $x += 0.6) {
-                $y = $base + 3.2 * sin(($x / 54) * 2 * M_PI * 1.2 + $n * 1.3) + 1.2 * sin(($x / 54) * 2 * M_PI * 3 + $n);
+            for ($x = 0; $x <= $this->largeurMm; $x += 0.6) {
+                $y = $base + 3.2 * sin(($x / $this->largeurMm) * 2 * M_PI * 1.2 + $n * 1.3) + 1.2 * sin(($x / $this->largeurMm) * 2 * M_PI * 3 + $n);
                 $point = [$this->px($x), $this->px($y)];
                 if ($precedent) {
                     imageline($this->image, $precedent[0], $precedent[1], $point[0], $point[1], $c);

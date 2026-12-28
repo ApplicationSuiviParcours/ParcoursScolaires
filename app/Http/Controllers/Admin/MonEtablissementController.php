@@ -150,7 +150,6 @@ class MonEtablissementController extends Controller
                 'matricule' => 'EX-0001',
                 'classe' => '6e A',
                 'naissance' => '01/01/2014',
-                'photo' => null,
                 'photo_ronde' => null,
                 'initiales' => 'EX',
                 'qr' => $cartes->qr('Exemple fictif : cette carte n\'est pas valable.'),

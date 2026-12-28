@@ -9,7 +9,6 @@ use App\Models\Etablissement;
 use App\Models\Inscription;
 use App\Support\EtablissementCourant;
 use App\Support\FondCarte;
-use App\Support\ImageDocument;
 use Barryvdh\DomPDF\Facade\Pdf;
 use chillerlan\QRCode\Common\EccLevel;
 use chillerlan\QRCode\Output\QROutputInterface;
@@ -73,9 +72,7 @@ class CarteScolaireService
     public function pdf(Collection $eleves, AnneeScolaire $annee, ?Classe $classe = null): \Barryvdh\DomPDF\PDF
     {
         $ecole = Etablissement::duDocument($eleves->first());
-        $vertical = FondCarte::vertical($ecole->carteModele());
-
-        $cartes = $eleves->map(function (Eleve $eleve) use ($annee, $classe, $vertical) {
+        $cartes = $eleves->map(function (Eleve $eleve) use ($annee, $classe) {
             $nomClasse = $classe?->nom ?? $this->inscription($eleve, $annee)?->classe?->nom;
 
             return [
@@ -84,8 +81,7 @@ class CarteScolaireService
                 'matricule' => $eleve->matricule,
                 'classe' => $nomClasse,
                 'naissance' => $eleve->date_naissance ? \Illuminate\Support\Carbon::parse($eleve->date_naissance)->format('d/m/Y') : null,
-                'photo' => $vertical ? null : ImageDocument::enLigne($eleve->photo, 'public'),
-                'photo_ronde' => $vertical ? $this->photoRonde($eleve->photo) : null,
+                'photo_ronde' => $this->photoRonde($eleve->photo),
                 'initiales' => Str::upper(mb_substr((string) $eleve->prenom, 0, 1) . mb_substr((string) $eleve->nom, 0, 1)),
                 'qr' => $this->qr($this->adresseVerification($eleve, $annee)),
             ];
