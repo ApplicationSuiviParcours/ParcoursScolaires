@@ -132,9 +132,8 @@ class ClasseMatiereController extends Controller
      */
     public function show(ClasseMatiere $classeMatiere)
     {
-        $classeMatiere->load(['classe', 'matiere']);
-        
-        return view('admin.classe_matieres.show', compact('classeMatiere'));
+        // Le détail d'un rattachement se lit sur la page de la classe
+        return redirect()->route('admin.classe_matieres.manage', ['classe_id' => $classeMatiere->classe_id]);
     }
 
     /**

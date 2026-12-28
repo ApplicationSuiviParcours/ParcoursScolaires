@@ -38,8 +38,9 @@ class MatiereController extends Controller
         }
 
         // Tri
-        $orderBy = $request->get('order_by', 'nom');
-        $orderDir = $request->get('order_dir', 'asc');
+        // Seules ces colonnes peuvent servir au tri (la valeur vient de l'adresse)
+        $orderBy = in_array($request->get('order_by'), ['nom', 'code', 'coefficient', 'created_at'], true) ? $request->get('order_by') : 'nom';
+        $orderDir = $request->get('order_dir') === 'desc' ? 'desc' : 'asc';
         $query->orderBy($orderBy, $orderDir);
 
         $matieres = $query->withCount(['evaluations', 'absences', 'classeMatieres'])
@@ -64,7 +65,7 @@ class MatiereController extends Controller
      */
     public function create()
     {
-        return view('admin.matieres.create');
+        return view('admin.matieres.formulaire', ['matiere' => new Matiere(), 'stats' => []]);
     }
 
     /**
@@ -267,7 +268,7 @@ class MatiereController extends Controller
             'total_heures_cours' => $matiere->emploiDuTemps()->count(),
         ];
 
-        return view('admin.matieres.edit', compact('matiere', 'stats'));
+        return view('admin.matieres.formulaire', compact('matiere', 'stats'));
     }
 
     /**
