@@ -417,6 +417,21 @@ class InscriptionsEtImportTest extends TestCase
 
         $this->actingAs($this->admin);
         $this->get('/admin/absences')->assertOk()->assertSee('Matière non précisée');
+
+        // Saisie, justification et suppression d'une absence par l'administration
+        \Illuminate\Support\Facades\Notification::fake();
+        $donnees = ['eleve_id' => $eleve->id, 'matiere_id' => $this->evaluation->matiere_id, 'annee_scolaire_id' => $this->annee->id, 'date_absence' => '2026-11-04', 'heure_debut' => '10:00'];
+        $this->post(route('admin.absences.store'), $donnees)->assertRedirect(route('admin.absences.byEleve', $eleve));
+        $absence = \App\Models\Absence::query()->where('date_absence', 'like', '2026-11-04%')->sole();
+        $this->get(route('admin.absences.show', $absence))->assertRedirect(route('admin.absences.edit', $absence));
+        $this->get(route('admin.absences.edit', $absence))->assertOk()->assertSee('value="10:00"', false);
+        $this->put(route('admin.absences.update', $absence), $donnees + ['justifiee' => '1', 'motif' => 'Certificat médical'])->assertSessionHasNoErrors();
+        $this->assertTrue($absence->fresh()->justifiee);
+        $this->get(route('admin.absences.index', ['justifiee' => 'oui']))->assertOk()->assertSee('Certificat médical');
+        $this->get(route('admin.absences.byClasse', ['classe_id' => $this->classe->id]))->assertOk()->assertSee($eleve->nom);
+        $this->get(route('admin.absences.byEleve', $eleve))->assertOk()->assertSee('Matière non précisée');
+        $this->from(route('admin.absences.edit', $absence))->delete(route('admin.absences.destroy', $absence))->assertRedirect(route('admin.absences.byEleve', $eleve));
+        $this->assertModelMissing($absence);
         $this->get('/admin/eleve-parents/export/pdf')->assertOk();
 
         $this->actingAs($parent, 'sanctum')->get("/api/parent/eleve/{$eleve->id}/parcours/{$this->annee->id}/certificat")->assertOk();

@@ -52,6 +52,12 @@ class AbsenceController extends Controller
             $query->where('matiere_id', $request->matiere_id);
         }
 
+        if ($request->filled('search')) {
+            $mot = $request->search;
+            $query->whereHas('eleve', fn ($q) => $q->where(fn ($q) => $q->where('nom', 'like', "%{$mot}%")
+                ->orWhere('prenom', 'like', "%{$mot}%")->orWhere('matricule', 'like', "%{$mot}%")));
+        }
+
         // Filtre par statut (justifiée/non justifiée)
         if ($request->filled('justifiee')) {
             $query->where('justifiee', $request->justifiee === 'oui');
@@ -84,7 +90,7 @@ class AbsenceController extends Controller
         $absences->withQueryString();
 
         // Données pour les filtres
-        $anneeScolaires = AnneeScolaire::orderBy('nom', 'desc')->get();
+        $anneeScolaires = AnneeScolaire::orderBy('date_debut', 'desc')->get();
         $classes = Classe::orderBy('nom')->get();
         $matieres = Matiere::orderBy('nom')->get();
 
@@ -103,12 +109,12 @@ class AbsenceController extends Controller
     public function byClasse(Request $request)
     {
         $classeId = $request->get('classe_id');
-        $anneeScolaireId = $request->get('annee_scolaire_id');
-        
-        $anneeScolaires = AnneeScolaire::orderBy('nom', 'desc')->get();
+        $anneeScolaireId = $request->get('annee_scolaire_id') ?: AnneeScolaire::where('active', true)->value('id');
+
+        $anneeScolaires = AnneeScolaire::orderBy('date_debut', 'desc')->get();
         $classes = Classe::orderBy('nom')->get();
-        
-        $eleves = [];
+
+        $eleves = collect();
         $absencesParEleve = [];
         $stats = [];
         
@@ -134,21 +140,14 @@ class AbsenceController extends Controller
                 ->where('justifiee', true)
                 ->count();
             
-            // Compter les absences par élève
+            // Compter les absences par élève, en une requête
+            $comptes = Absence::whereIn('eleve_id', $eleveIds)->where('annee_scolaire_id', $anneeScolaireId)
+                ->selectRaw('eleve_id, count(*) as total, sum(case when justifiee then 1 else 0 end) as justifiees')
+                ->groupBy('eleve_id')->get()->keyBy('eleve_id');
             foreach ($eleves as $eleve) {
-                $absencesParEleve[$eleve->id] = [
-                    'total' => Absence::where('eleve_id', $eleve->id)
-                        ->where('annee_scolaire_id', $anneeScolaireId)
-                        ->count(),
-                    'justifiees' => Absence::where('eleve_id', $eleve->id)
-                        ->where('annee_scolaire_id', $anneeScolaireId)
-                        ->where('justifiee', true)
-                        ->count(),
-                    'non_justifiees' => Absence::where('eleve_id', $eleve->id)
-                        ->where('annee_scolaire_id', $anneeScolaireId)
-                        ->where('justifiee', false)
-                        ->count(),
-                ];
+                $total = (int) ($comptes[$eleve->id]->total ?? 0);
+                $justifiees = (int) ($comptes[$eleve->id]->justifiees ?? 0);
+                $absencesParEleve[$eleve->id] = ['total' => $total, 'justifiees' => $justifiees, 'non_justifiees' => $total - $justifiees];
             }
             
             $stats = [
@@ -176,9 +175,9 @@ class AbsenceController extends Controller
     public function byEleve(Request $request, Eleve $eleve)
     {
         $anneeScolaireId = $request->get('annee_scolaire_id');
-        
-        $anneeScolaires = AnneeScolaire::orderBy('nom', 'desc')->get();
-        
+
+        $anneeScolaires = AnneeScolaire::orderBy('date_debut', 'desc')->get();
+
         $query = Absence::query()->where('eleve_id', $eleve->id)
             ->with(['matiere', 'anneeScolaire']);
         
@@ -217,11 +216,24 @@ class AbsenceController extends Controller
      */
     public function create()
     {
-        $eleves = Eleve::orderBy('nom')->orderBy('prenom')->get();
-        $matieres = Matiere::orderBy('nom')->get();
-        $anneeScolaires = AnneeScolaire::orderBy('nom', 'desc')->get();
-        
-        return view('admin.absences.create', compact('eleves', 'matieres', 'anneeScolaires'));
+        $absence = new Absence([
+            'eleve_id' => request('eleve_id'),
+            'annee_scolaire_id' => AnneeScolaire::where('active', true)->value('id'),
+            'date_absence' => today(),
+            'justifiee' => false,
+        ]);
+
+        return view('admin.absences.formulaire', $this->donneesFormulaire($absence));
+    }
+
+    private function donneesFormulaire(Absence $absence): array
+    {
+        return [
+            'absence' => $absence,
+            'eleves' => Eleve::orderBy('nom')->orderBy('prenom')->get(),
+            'matieres' => Matiere::orderBy('nom')->get(),
+            'anneeScolaires' => AnneeScolaire::orderBy('date_debut', 'desc')->get(),
+        ];
     }
 
     /**
@@ -252,7 +264,7 @@ class AbsenceController extends Controller
             $this->notificationService->notifierParentsDeAbsence($absence);
 
             return redirect()
-                ->route('admin.absences.index')
+                ->route('admin.absences.byEleve', $absence->eleve_id)
                 ->with('success', 'Absence enregistrée avec succès. Les parents ont été notifiés.');
 
         } catch (\Exception $e) {
@@ -267,9 +279,8 @@ class AbsenceController extends Controller
      */
     public function show(Absence $absence)
     {
-        $absence->load(['eleve', 'matiere', 'anneeScolaire']);
-        
-        return view('admin.absences.show', compact('absence'));
+        // Une absence se lit, se justifie et se corrige au même endroit
+        return redirect()->route('admin.absences.edit', $absence);
     }
 
     /**
@@ -277,11 +288,7 @@ class AbsenceController extends Controller
      */
     public function edit(Absence $absence)
     {
-        $eleves = Eleve::orderBy('nom')->orderBy('prenom')->get();
-        $matieres = Matiere::orderBy('nom')->get();
-        $anneeScolaires = AnneeScolaire::orderBy('nom', 'desc')->get();
-        
-        return view('admin.absences.edit', compact('absence', 'eleves', 'matieres', 'anneeScolaires'));
+        return view('admin.absences.formulaire', $this->donneesFormulaire($absence->load(['eleve', 'matiere'])));
     }
 
     /**
@@ -304,7 +311,7 @@ class AbsenceController extends Controller
             $absence->update($validated);
 
             return redirect()
-                ->route('admin.absences.show', $absence)
+                ->route('admin.absences.byEleve', $absence->eleve_id)
                 ->with('success', 'Absence mise à jour avec succès.');
 
         } catch (\Exception $e) {
@@ -345,10 +352,10 @@ class AbsenceController extends Controller
     public function destroy(Absence $absence)
     {
         try {
+            $depuisSaFiche = url()->previous() === route('admin.absences.edit', $absence);
             $absence->delete();
 
-            return redirect()
-                ->route('admin.absences.index')
+            return ($depuisSaFiche ? redirect()->route('admin.absences.byEleve', $absence->eleve_id) : back())
                 ->with('success', 'Absence supprimée avec succès.');
 
         } catch (\Exception $e) {
