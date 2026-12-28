@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Models\ParentEleve;
 use App\Models\User;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\LoginRequest;
@@ -19,61 +20,88 @@ use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
+    /** Nom des deux applications, pour orienter quelqu'un qui s'est trompé d'application. */
+    private const APPLICATIONS = ['eleve' => "GEST'PARC Élèves", 'parent' => "GEST'PARC Parents"];
+
     /**
-     * Connexion par matricule (ou email pour un administrateur) et mot de passe.
+     * Connexion aux applications mobiles.
+     * - Élève : le QR code de sa carte scolaire seul, ou son matricule et sa date de naissance.
+     * - Parent : son numéro de téléphone et son mot de passe.
+     * Le personnel (administration, enseignants) se connecte sur le site, pas ici.
      */
     public function login(LoginRequest $request, ConnexionService $connexion, CarteScolaireService $cartes): JsonResponse
     {
-        // Avec la carte scolaire, le QR code remplace le matricule ; le mot de passe reste demandé.
-        $carte = $request->filled('carte') ? $cartes->compteDepuisLien((string) $request->input('carte')) : null;
+        $role = $request->input('role');
 
-        if ($carte && !isset($carte['user'])) {
-            throw ValidationException::withMessages(['carte' => [$carte['message']]]);
+        if ($request->filled('carte')) {
+            $carte = $cartes->compteDepuisLien((string) $request->input('carte'));
+            if (! isset($carte['user'])) {
+                throw ValidationException::withMessages(['carte' => [$carte['message']]]);
+            }
+
+            return $this->ouvrirSession($carte['user'], $role, 'carte');
         }
 
-        $champ = $carte ? 'carte' : 'credential';
-        $identifiant = $carte ? 'carte-' . $carte['eleve']->id : trim((string) $request->input('credential'));
-        $cle = 'api-login|' . Str::lower($identifiant) . '|' . $request->ip();
-
-        if (RateLimiter::tooManyAttempts($cle, 5)) {
-            throw ValidationException::withMessages([
-                $champ => ['Trop de tentatives. Réessayez dans ' . RateLimiter::availableIn($cle) . ' secondes.'],
-            ]);
+        if ($role === 'eleve') {
+            $matricule = trim((string) $request->input('matricule', $request->input('credential')));
+            // Par matricule, sans l'adresse IP : on ne peut pas essayer toutes les dates depuis plusieurs appareils.
+            $cle = 'api-login|eleve|' . Str::lower($matricule);
+            $this->limiter($cle, 'matricule', 5, 900);
+            $user = $connexion->eleveParMatricule($matricule, (string) $request->input('date_naissance'));
+            $this->echec($user, $cle, 'matricule', 'Matricule ou date de naissance incorrect.', 900);
+        } else {
+            $numero = (string) ParentEleve::normaliserTelephone((string) $request->input('telephone', $request->input('credential')));
+            $cle = 'api-login|parent|' . $numero . '|' . $request->ip();
+            $this->limiter($cle, 'telephone', 5, 60);
+            $user = $connexion->parentParTelephone($numero, (string) $request->input('password'));
+            $this->echec($user, $cle, 'telephone', 'Numéro de téléphone ou mot de passe incorrect.', 60);
         }
 
-        $user = $carte
-            ? (Hash::check((string) $request->input('password'), $carte['user']->password) ? $carte['user'] : null)
-            : $connexion->verifier($request->input('role'), $identifiant, $request->input('password'));
+        RateLimiter::clear($cle);
 
-        if (!$user) {
-            RateLimiter::hit($cle, 60);
+        return $this->ouvrirSession($user, $role, $role === 'eleve' ? 'matricule' : 'telephone');
+    }
 
-            throw ValidationException::withMessages([
-                $champ => [$carte ? 'Mot de passe incorrect.' : 'Identifiant ou mot de passe incorrect.'],
-            ]);
+    private function limiter(string $cle, string $champ, int $essais, int $duree): void
+    {
+        if (RateLimiter::tooManyAttempts($cle, $essais)) {
+            $minutes = (int) ceil(RateLimiter::availableIn($cle) / 60);
+            throw ValidationException::withMessages([$champ => ["Trop de tentatives. Réessayez dans $minutes minute" . ($minutes > 1 ? 's' : '') . '.']]);
+        }
+    }
+
+    /** @phpstan-assert User $user */
+    private function echec(?User $user, string $cle, string $champ, string $message, int $duree): void
+    {
+        if (! $user) {
+            RateLimiter::hit($cle, $duree);
+            throw ValidationException::withMessages([$champ => [$message]]);
+        }
+    }
+
+    private function ouvrirSession(User $user, string $role, string $champ): JsonResponse
+    {
+        if (! $user->hasRole($role)) {
+            $autre = $user->hasRole('eleve') ? 'eleve' : ($user->hasRole('parent') ? 'parent' : null);
+            throw ValidationException::withMessages([$champ => [$autre
+                ? 'Ce compte s\'utilise dans l\'application ' . self::APPLICATIONS[$autre] . '.'
+                : 'Ce compte s\'utilise sur le site web de l\'école, pas dans l\'application.']]);
         }
 
-        if (!$user->is_active) {
-            throw ValidationException::withMessages([
-                $champ => ['Votre compte est désactivé. Contactez l\'administration.'],
-            ]);
-        }
-
-        if (!$user->hasAnyRole(['administrateur', 'enseignant', 'eleve', 'parent'])) {
-            throw ValidationException::withMessages([$champ => ['Ce compte s\'utilise sur le site web, pas dans l\'application mobile.']]);
+        if (! $user->is_active) {
+            throw ValidationException::withMessages([$champ => ['Votre compte est désactivé. Contactez l\'administration.']]);
         }
 
         if ($user->etablissementDesactive()) {
             throw ValidationException::withMessages([$champ => [User::MESSAGE_ETABLISSEMENT_DESACTIVE]]);
         }
 
-        RateLimiter::clear($cle);
         $user->update(['last_login_at' => now()]);
 
         return response()->json([
             'message' => 'Connexion réussie',
             'user' => new UserResource($user),
-            'token' => $user->createToken('mobile-app')->plainTextToken,
+            'token' => $user->createToken('mobile-' . $role)->plainTextToken,
             'token_type' => 'Bearer',
         ]);
     }

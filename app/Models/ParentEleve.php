@@ -99,6 +99,35 @@ class ParentEleve extends Model
         'updated_at' => 'datetime',
     ];
 
+    protected static function booted(): void
+    {
+        // Le numéro sert d'identifiant dans l'application des parents
+        static::saving(fn (self $parent) => $parent->telephone_normalise = self::normaliserTelephone($parent->telephone));
+    }
+
+    /** Seulement les chiffres du numéro, sans le « 00 » international : « +242 06 906 08 93 » → « 242069060893 ». */
+    public static function normaliserTelephone(?string $telephone): ?string
+    {
+        $chiffres = preg_replace('/\D+/', '', (string) $telephone);
+        $chiffres = str_starts_with($chiffres, '00') ? substr($chiffres, 2) : $chiffres;
+
+        return $chiffres === '' ? null : $chiffres;
+    }
+
+    /**
+     * Même numéro, écrit avec ou sans indicatif du pays : l'un finit par l'autre,
+     * et la partie commune compte au moins 8 chiffres.
+     */
+    public static function memeTelephone(?string $a, ?string $b): bool
+    {
+        if (! $a || ! $b) {
+            return false;
+        }
+        [$court, $long] = strlen($a) <= strlen($b) ? [$a, $b] : [$b, $a];
+
+        return strlen($court) >= 8 && str_ends_with($long, $court);
+    }
+
     protected $appends = [
         'full_name',
         'initiales',

@@ -7,10 +7,13 @@ Prévoyez une heure, un soir ou un week-end. Le site n'est fermé que quelques m
 
 **À savoir avant de choisir la date**
 
-- Après la mise à jour, tout le monde se connecte avec un **mot de passe**. Aujourd'hui, un matricule suffit. Personne ne pourra entrer avant d'avoir reçu son mot de passe provisoire.
-- Le site ne sert plus qu'au personnel. Les **enseignants** s'y connectent avec leur **adresse e-mail** sur `/enseignant/login`, l'administration sur `/admin/login` (adresse à ne pas diffuser). Élèves et parents passent par l'application mobile.
+- Après la mise à jour :
+  - les **élèves** entrent dans l'application **GEST'PARC Élèves** en scannant le QR code de leur carte scolaire, ou avec leur matricule et leur date de naissance (pas de mot de passe) ;
+  - les **parents** entrent dans l'application **GEST'PARC Parents** avec leur numéro de téléphone et un mot de passe provisoire, à changer à la première connexion ;
+  - les **enseignants** passent par le site, avec leur e-mail et un mot de passe provisoire.
+- Le site ne sert plus qu'au personnel. Les **enseignants** s'y connectent avec leur **adresse e-mail** sur `/enseignant/login`, l'administration sur `/admin/login` (adresse à ne pas diffuser). Élèves et parents passent par leur application mobile ; les enseignants n'ont plus d'application.
 - L'adresse principale (`/`) devient le **site de présentation** de GEST'PARC, avec la page « Demander une démo ».
-- L'application mobile déjà installée sur les téléphones n'a pas de mot de passe : elle **ne pourra plus se connecter**. La nouvelle version doit être prête à distribuer le même jour.
+- L'ancienne application mobile **ne pourra plus se connecter**. Les deux nouvelles (Élèves et Parents) doivent être prêtes à distribuer le même jour.
 - Le site doit passer de PHP 8.3 à **PHP 8.4** (étape 1).
 
 **Ce qu'il vous faut**
@@ -116,7 +119,7 @@ php artisan comptes:mots-de-passe-provisoires
 ```
 
 1. La première commande crée le compte qui gère les écoles et les abonnements.
-2. La seconde crée la liste des mots de passe provisoires dans `storage/app/`. Distribuez-la, puis **supprimez ce fichier**. Chacun choisit son propre mot de passe à la première connexion.
+2. La seconde crée la liste des mots de passe provisoires des parents (identifiant : leur téléphone) et des enseignants (identifiant : leur e-mail) dans `storage/app/`. Distribuez-la, puis **supprimez ce fichier**. Chacun choisit son propre mot de passe à la première connexion. Les élèves n'en ont pas besoin. Vérifiez que chaque parent a un numéro de téléphone juste (8 chiffres au moins) et que chaque élève a sa date de naissance.
 3. Connectez-vous en administrateur et complétez la fiche de l'école : nom, ville, pays, logo, préfixe des matricules.
 4. Décidez avec l'école s'il faut corriger les anciens bulletins. Certains sont déjà publiés, leur moyenne et leur rang peuvent changer :
 
@@ -137,7 +140,7 @@ php artisan bulletins:recalculer --appliquer   # corrige
 php artisan sauvegarde:creer
 ```
 
-7. Publiez la nouvelle application mobile.
+7. Publiez les deux applications mobiles, GEST'PARC Élèves et GEST'PARC Parents.
 
 **À vérifier :** la page d'accueil et une demande de démo ; la connexion d'un administrateur (`/admin/login`), d'un enseignant (`/enseignant/login`), d'un parent et d'un élève (application mobile) ; une photo d'élève ; un bulletin ; un PDF de cours.
 

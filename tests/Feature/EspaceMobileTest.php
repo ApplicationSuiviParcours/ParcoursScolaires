@@ -77,9 +77,10 @@ class EspaceMobileTest extends TestCase
 
         $this->post('/login', ['credential' => 'ELV-1', 'password' => 'password', 'role' => 'user'])->assertSessionHasErrors('credential');
         $this->assertGuest();
-        $this->postJson('/api/login', ['credential' => 'ELV-1', 'password' => 'password'])->assertOk()->assertJsonStructure(['token']);
-        // L'application mobile garde le matricule pour l'enseignant
-        $this->postJson('/api/login', ['credential' => 'ENS-1', 'password' => 'password'])->assertOk()->assertJsonStructure(['token']);
+        $naissance = \App\Models\Eleve::where('matricule', 'ELV-1')->value('date_naissance')->format('Y-m-d');
+        $this->postJson('/api/login', ['role' => 'eleve', 'matricule' => 'ELV-1', 'date_naissance' => $naissance])->assertOk()->assertJsonStructure(['token']);
+        // L'enseignant n'a plus d'espace dans les applications : le site seulement
+        $this->postJson('/api/login', ['role' => 'enseignant', 'credential' => 'ENS-1', 'password' => 'password'])->assertJsonValidationErrors('role');
     }
 
     public function test_mot_de_passe_oublie_depuis_l_application(): void

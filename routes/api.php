@@ -11,7 +11,7 @@ use App\Http\Controllers\Api\AuthController;
 */
 
 // Public routes
-Route::post('/login', [AuthController::class, 'login']);
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:30,1');
 Route::post('/carte/identifier', [AuthController::class, 'identifierCarte'])->middleware('throttle:20,1');
 Route::post('/mot-de-passe-oublie', [AuthController::class, 'motDePasseOublie'])->middleware('throttle:5,1');
 

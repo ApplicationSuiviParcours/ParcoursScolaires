@@ -8,13 +8,14 @@ use Illuminate\Console\Command;
 class GenererMotsDePasseProvisoires extends Command
 {
     protected $signature = 'comptes:mots-de-passe-provisoires
-                            {--role= : Limiter à un rôle (eleve, enseignant ou parent)}';
+                            {--role= : Limiter à un rôle (parent ou enseignant)}';
 
-    protected $description = 'Attribue un mot de passe provisoire aux comptes qui n\'ont pas encore choisi le leur, et produit la liste à distribuer';
+    protected $description = 'Attribue un mot de passe provisoire aux parents et enseignants qui n\'ont pas encore choisi le leur, et produit la liste à distribuer (les élèves n\'ont pas de mot de passe)';
 
     public function handle(): int
     {
-        $roles = ['eleve', 'enseignant', 'parent'];
+        // L'élève se connecte avec sa carte, ou son matricule et sa date de naissance : pas de mot de passe
+        $roles = ['enseignant', 'parent'];
 
         if ($role = $this->option('role')) {
             if (!in_array($role, $roles, true)) {
@@ -27,7 +28,7 @@ class GenererMotsDePasseProvisoires extends Command
         $comptes = User::query()
             ->where('must_change_password', true)
             ->whereHas('roles', fn ($q) => $q->whereIn('name', $roles))
-            ->whereDoesntHave('roles', fn ($q) => $q->where('name', 'administrateur'))
+            ->whereDoesntHave('roles', fn ($q) => $q->whereIn('name', ['administrateur', 'eleve']))
             ->with(['eleve', 'enseignant', 'parentEleve', 'roles']);
 
         $total = $comptes->count();
@@ -48,20 +49,22 @@ class GenererMotsDePasseProvisoires extends Command
         chmod($chemin, 0600);
         $fichier = fopen($chemin, 'w');
         fwrite($fichier, "\xEF\xBB\xBF");
-        fputcsv($fichier, ['Nom', 'Rôle', 'Matricule', 'Mot de passe provisoire'], ';', '"', '');
+        fputcsv($fichier, ['Nom', 'Rôle', 'Identifiant', 'Où se connecter', 'Mot de passe provisoire'], ';', '"', '');
 
-        $sansMatricule = 0;
+        $sansIdentifiant = 0;
 
-        $comptes->lazyById(100)->each(function (User $user) use ($fichier, &$sansMatricule) {
-            $matricule = $user->matriculeDeConnexion();
+        $comptes->lazyById(100)->each(function (User $user) use ($fichier, &$sansIdentifiant) {
+            [$identifiant, $ou] = $user->hasRole('parent')
+                ? [$user->parentEleve?->telephone, "Application GEST'PARC Parents"]
+                : [$user->email, 'Site, page de connexion des enseignants'];
 
-            if (!$matricule) {
-                $sansMatricule++;
+            if (!$identifiant) {
+                $sansIdentifiant++;
                 return;
             }
 
             $motDePasse = $user->attribuerMotDePasseProvisoire();
-            fputcsv($fichier, [$user->name, $user->roles->pluck('name')->implode(', '), $matricule, $motDePasse], ';', '"', '');
+            fputcsv($fichier, [$user->name, $user->roles->pluck('name')->implode(', '), $identifiant, $ou, $motDePasse], ';', '"', '');
         });
 
         fclose($fichier);
@@ -69,8 +72,8 @@ class GenererMotsDePasseProvisoires extends Command
         $this->info("Liste créée : $chemin");
         $this->warn('Supprimez ce fichier dès que les mots de passe sont distribués.');
 
-        if ($sansMatricule) {
-            $this->warn("$sansMatricule compte(s) ignoré(s) : aucun matricule, donc connexion impossible.");
+        if ($sansIdentifiant) {
+            $this->warn("$sansIdentifiant compte(s) ignoré(s) : ni téléphone (parent) ni e-mail (enseignant), donc connexion impossible.");
         }
 
         return self::SUCCESS;

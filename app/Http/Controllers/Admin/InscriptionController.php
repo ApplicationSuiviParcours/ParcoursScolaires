@@ -129,7 +129,7 @@ class InscriptionController extends Controller
             'parent_nom' => 'required_if:is_new_parent,1|nullable|string|max:255',
             'parent_prenom' => 'required_if:is_new_parent,1|nullable|string|max:255',
             'parent_genre' => 'required_if:is_new_parent,1|nullable|in:m,f',
-            'parent_telephone' => 'required_if:is_new_parent,1|nullable|string|max:20',
+            'parent_telephone' => ['required_if:is_new_parent,1', 'nullable', 'string', 'max:20', new \App\Rules\TelephoneDeConnexion],
             'parent_adresse' => 'required_if:is_new_parent,1|nullable|string|max:500',
             'parent_email' => 'nullable|email|max:255|unique:parent_eleves,email',
             'parent_profession' => 'nullable|string|max:255',
@@ -224,7 +224,8 @@ class InscriptionController extends Controller
                                     $parentEmail,
                                     $motDePasseParent,
                                     'parent',
-                                    $parent->matricule ?? 'N/A'
+                                    $parent->matricule ?? 'N/A',
+                                    $parent->telephone
                                 ));
                             } catch (\Exception $mailException) {
                                 \Log::warning('Email parent non envoyé pour ' . $parentEmail . ' : ' . $mailException->getMessage());

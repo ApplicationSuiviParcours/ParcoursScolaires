@@ -257,13 +257,14 @@ class EtablissementTest extends TestCase
     public function test_etablissement_desactive_bloque_connexion_et_sessions(): void
     {
         $eleve = $this->b['eleve'];
-        $this->postJson('/api/login', ['credential' => $eleve->matricule, 'password' => 'password'])->assertOk();
+        $acces = ['role' => 'eleve', 'matricule' => $eleve->matricule, 'date_naissance' => $eleve->date_naissance->format('Y-m-d')];
+        $this->postJson('/api/login', $acces)->assertOk();
         $jeton = ['Authorization' => 'Bearer ' . $eleve->user->createToken('t')->plainTextToken];
         $this->b['etablissement']->update(['actif' => false]);
 
         $this->post('/login', ['credential' => $eleve->matricule, 'password' => 'password'])->assertSessionHasErrors(['credential' => User::MESSAGE_ETABLISSEMENT_DESACTIVE]);
         $this->assertGuest();
-        $this->postJson('/api/login', ['credential' => $eleve->matricule, 'password' => 'password'])->assertStatus(422);
+        $this->postJson('/api/login', $acces)->assertStatus(422);
         $this->getJson('/api/eleve/notes', $jeton)->assertForbidden()->assertJsonPath('code', 'etablissement_desactive');
 
         $this->app['auth']->forgetGuards();

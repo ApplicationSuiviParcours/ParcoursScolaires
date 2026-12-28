@@ -17,6 +17,7 @@ class CompteUtilisateurCree extends Mailable
     public string $motDePasse;
     public string $role;
     public string $matricule;
+    public ?string $telephone;
 
     /**
      * @param string $nomComplet   Prénom + Nom de l'utilisateur
@@ -24,25 +25,28 @@ class CompteUtilisateurCree extends Mailable
      * @param string $motDePasse   Mot de passe en clair (avant hashage)
      * @param string $role         eleve | enseignant | parent
      * @param string $matricule    Matricule de l'utilisateur
+     * @param string|null $telephone  Téléphone du parent : son identifiant dans l'application
      */
     public function __construct(
         string $nomComplet,
         string $email,
         string $motDePasse,
         string $role,
-        string $matricule
+        string $matricule,
+        ?string $telephone = null
     ) {
         $this->nomComplet  = $nomComplet;
         $this->email       = $email;
         $this->motDePasse  = $motDePasse;
         $this->role        = $role;
         $this->matricule   = $matricule;
+        $this->telephone   = $telephone;
     }
 
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Votre compte Scolaire Parcours a été créé',
+            subject: "Votre compte GEST'PARC a été créé",
         );
     }
 

@@ -80,7 +80,7 @@ class ParentAdminController extends Controller
             'prenom' => 'required|string|max:255',
             'genre' => 'required|in:m,f',
             'profession' => 'nullable|string|max:255',
-            'telephone' => ['required', 'regex:/^[0-9\s\+\-]{6,20}$/'],
+            'telephone' => ['required', 'regex:/^[0-9\s\+\-]{6,20}$/', new \App\Rules\TelephoneDeConnexion],
             'email' => 'nullable|email|max:255|unique:parent_eleves,email',
             'adresse' => 'required|string|max:500',
             'photo' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
@@ -141,7 +141,8 @@ class ParentAdminController extends Controller
                     $email,
                     $motDePasse,
                     'parent',
-                    $parent->matricule ?? 'N/A'
+                    $parent->matricule ?? 'N/A',
+                    $parent->telephone
                 ));
                 session()->flash('email_success', $email);
             } catch (\Exception $mailException) {
@@ -232,7 +233,7 @@ class ParentAdminController extends Controller
             'prenom' => 'required|string|max:255',
             'genre' => 'required|in:m,f',
             'profession' => 'nullable|string|max:255',
-            'telephone' => ['required', 'regex:/^[0-9\s\+\-]{6,20}$/'],
+            'telephone' => ['required', 'regex:/^[0-9\s\+\-]{6,20}$/', new \App\Rules\TelephoneDeConnexion],
             'email' => 'nullable|email|max:255|unique:parent_eleves,email,' . $parent->id,
             'adresse' => 'required|string|max:500',
             'photo' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',

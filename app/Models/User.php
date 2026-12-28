@@ -272,21 +272,28 @@ class User extends Authenticatable
     }
 
     /**
-     * Affiche une seule fois le mot de passe provisoire à l'administrateur, sur la page suivante.
+     * Affiche une seule fois les accès à transmettre à l'administrateur, sur la page suivante.
+     * L'élève n'a pas de mot de passe (carte scolaire, ou matricule et date de naissance) ;
+     * le parent se connecte avec son téléphone, l'enseignant avec son e-mail sur le site.
      */
     public function signalerMotDePasseProvisoire(string $motDePasse, ?string $identifiant = null): void
     {
-        $identifiant ??= $this->matriculeDeConnexion() ?? $this->email;
-        // L'enseignant se connecte au site avec son e-mail, à l'application avec son matricule
-        if ($this->hasRole('enseignant') && $this->email && $identifiant !== $this->email) {
-            $identifiant = "{$this->email} (site) · {$identifiant} (application)";
-        }
+        [$identifiant, $motDePasse, $note] = match (true) {
+            $this->hasRole('eleve') => [$this->eleve?->matricule ?? $identifiant, null,
+                "Pas de mot de passe : dans l'application GEST'PARC Élèves, l'élève scanne sa carte scolaire, ou saisit son matricule et sa date de naissance."],
+            $this->hasRole('parent') => [$this->parentEleve?->telephone ?: $identifiant, $motDePasse,
+                "Numéro de téléphone et mot de passe, dans l'application GEST'PARC Parents. Le mot de passe est à changer à la première connexion."],
+            $this->hasRole('enseignant') => [$this->email ?: $identifiant, $motDePasse,
+                "Sur le site de l'école, page de connexion des enseignants. Le mot de passe est à changer à la première connexion."],
+            default => [$identifiant ?? $this->email, $motDePasse, "Le mot de passe est à changer à la première connexion."],
+        };
 
         $liste = request()->attributes->get('mots_de_passe', []);
         $liste[] = [
             'nom' => $this->name,
             'identifiant' => $identifiant,
             'mot_de_passe' => $motDePasse,
+            'note' => $note,
         ];
 
         request()->attributes->set('mots_de_passe', $liste);

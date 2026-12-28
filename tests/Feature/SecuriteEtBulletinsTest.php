@@ -45,9 +45,9 @@ class SecuriteEtBulletinsTest extends TestCase
         ]);
         Inscription::create(['eleve_id' => $this->eleve->id, 'classe_id' => $this->classe->id, 'annee_scolaire_id' => $this->annee->id, 'date_inscription' => '2026-10-01', 'statut' => 'inscrit']);
 
-        $this->parent = $this->compteParent();
+        $this->parent = $this->compteParent('+242 06 906 08 93');
         $this->eleve->parents()->attach(ParentEleve::where('user_id', $this->parent->id)->value('id'), ['lien_parental' => 'Parent']);
-        $this->autreParent = $this->compteParent();
+        $this->autreParent = $this->compteParent('06 111 22 33');
     }
 
     private function compte(string $role): User
@@ -59,10 +59,10 @@ class SecuriteEtBulletinsTest extends TestCase
         return $user;
     }
 
-    private function compteParent(): User
+    private function compteParent(string $telephone): User
     {
         $user = $this->compte('parent');
-        ParentEleve::create(['user_id' => $user->id, 'nom' => 'Zed', 'prenom' => 'Zoé', 'genre' => 'f', 'telephone' => '1', 'adresse' => 'x', 'email' => $user->email, 'statut' => true]);
+        ParentEleve::create(['user_id' => $user->id, 'nom' => 'Zed', 'prenom' => 'Zoé', 'genre' => 'f', 'telephone' => $telephone, 'adresse' => 'x', 'email' => $user->email, 'statut' => true]);
 
         return $user;
     }
@@ -92,20 +92,22 @@ class SecuriteEtBulletinsTest extends TestCase
 
     // ---------- Connexion ----------
 
+    private const ELEVE = ['role' => 'eleve', 'matricule' => '2026A0001', 'date_naissance' => '2012-01-01'];
+
     public function test_le_matricule_seul_ne_suffit_plus(): void
     {
         $this->post('/login', ['credential' => '2026A0001', 'role' => 'user'])->assertSessionHasErrors('password');
         $this->post('/login', ['credential' => '2026A0001', 'password' => 'faux'])->assertSessionHasErrors('credential');
         $this->assertGuest();
 
-        $this->postJson('/api/login', ['credential' => '2026A0001'])->assertStatus(422);
-        $this->postJson('/api/login', ['credential' => '2026A0001', 'password' => 'faux'])->assertStatus(422);
+        $this->postJson('/api/login', ['role' => 'eleve', 'matricule' => '2026A0001'])->assertStatus(422);
+        $this->postJson('/api/login', ['role' => 'eleve', 'matricule' => '2026A0001', 'date_naissance' => '2012-01-02'])->assertStatus(422);
+        $this->postJson('/api/login', ['credential' => '2026A0001', 'password' => 'password'])->assertJsonValidationErrors('role');
     }
 
-    public function test_connexion_avec_matricule_et_mot_de_passe(): void
+    public function test_connexion_de_l_eleve_avec_sa_date_de_naissance(): void
     {
-        $this->postJson('/api/login', ['credential' => '2026A0001', 'password' => 'password'])
-            ->assertOk()->assertJsonPath('user.must_change_password', false)->assertJsonStructure(['token']);
+        $this->postJson('/api/login', self::ELEVE)->assertOk()->assertJsonStructure(['token']);
 
         // Sur le site, l'élève est renvoyé vers l'application mobile
         $this->post('/login', ['credential' => '2026A0001', 'password' => 'password'])
@@ -113,22 +115,39 @@ class SecuriteEtBulletinsTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_connexion_du_parent_par_telephone(): void
+    {
+        // Le numéro, écrit avec ou sans indicatif, espaces ou « 00 »
+        foreach (['069060893', '+242069060893', '00242 06 906 08 93', '06-906-08-93'] as $numero) {
+            $this->postJson('/api/login', ['role' => 'parent', 'telephone' => $numero, 'password' => 'password'])
+                ->assertOk()->assertJsonPath('user.id', $this->parent->id);
+        }
+        $this->postJson('/api/login', ['role' => 'parent', 'telephone' => '069060893', 'password' => 'faux'])->assertJsonValidationErrors('telephone');
+        $this->postJson('/api/login', ['role' => 'parent', 'telephone' => '0893', 'password' => 'password'])->assertJsonValidationErrors('telephone');
+        $this->postJson('/api/login', ['role' => 'parent', 'telephone' => ParentEleve::where('user_id', $this->parent->id)->value('matricule'), 'password' => 'password'])->assertStatus(422);
+
+        // Deux fiches avec le même numéro (un couple) : le mot de passe désigne le bon compte
+        $conjoint = $this->compteParent('069060893');
+        $conjoint->update(['password' => 'AutreSecret9']);
+        $this->postJson('/api/login', ['role' => 'parent', 'telephone' => '069060893', 'password' => 'AutreSecret9'])->assertOk()->assertJsonPath('user.id', $conjoint->id);
+        $this->postJson('/api/login', ['role' => 'parent', 'telephone' => '069060893', 'password' => 'password'])->assertOk()->assertJsonPath('user.id', $this->parent->id);
+    }
+
     public function test_un_nom_accentue_ne_bloque_pas_la_connexion(): void
     {
         $this->eleve->user->update(['name' => 'Élodie Émile']);
 
-        $this->postJson('/api/login', ['credential' => '2026A0001', 'password' => 'password'])
-            ->assertOk()->assertJsonPath('user.initials', 'ÉÉ');
+        $this->postJson('/api/login', self::ELEVE)->assertOk()->assertJsonPath('user.initials', 'ÉÉ');
     }
 
     public function test_blocage_apres_cinq_echecs(): void
     {
         foreach (range(1, 5) as $i) {
-            $this->postJson('/api/login', ['credential' => '2026A0001', 'password' => 'faux']);
+            $this->postJson('/api/login', ['role' => 'parent', 'telephone' => '069060893', 'password' => 'faux']);
             $this->post('/login', ['credential' => '2026A0001', 'password' => 'faux']);
         }
 
-        $this->postJson('/api/login', ['credential' => '2026A0001', 'password' => 'password'])->assertStatus(422);
+        $this->postJson('/api/login', ['role' => 'parent', 'telephone' => '069060893', 'password' => 'password'])->assertStatus(422);
         $this->post('/login', ['credential' => '2026A0001', 'password' => 'password']);
         $this->assertGuest();
     }
@@ -151,32 +170,47 @@ class SecuriteEtBulletinsTest extends TestCase
 
     public function test_mot_de_passe_provisoire_a_changer_sur_l_api(): void
     {
-        $provisoire = $this->eleve->user->attribuerMotDePasseProvisoire();
-        $token = $this->postJson('/api/login', ['credential' => '2026A0001', 'password' => $provisoire])
+        $provisoire = $this->parent->attribuerMotDePasseProvisoire();
+        $token = $this->postJson('/api/login', ['role' => 'parent', 'telephone' => '069060893', 'password' => $provisoire])
             ->assertJsonPath('user.must_change_password', true)->json('token');
 
-        $this->withToken($token)->getJson('/api/eleve/dashboard')->assertStatus(403)->assertJsonPath('code', 'password_change_required');
+        $this->withToken($token)->getJson('/api/parent/dashboard')->assertStatus(403)->assertJsonPath('code', 'password_change_required');
         $this->withToken($token)->postJson('/api/change-password', ['current_password' => $provisoire, 'password' => 'MonSecret9', 'password_confirmation' => 'MonSecret9'])
             ->assertOk()->assertJsonPath('user.must_change_password', false);
 
         $this->app['auth']->forgetGuards();
-        $this->withToken($token)->getJson('/api/eleve/dashboard')->assertOk();
+        $this->withToken($token)->getJson('/api/parent/dashboard')->assertOk();
+
+        // L'élève n'a pas de mot de passe à changer, même si son compte en porte un provisoire
+        $this->eleve->user->forceFill(['must_change_password' => true])->save();
+        $jeton = $this->postJson('/api/login', self::ELEVE)->json('token');
+        $this->app['auth']->forgetGuards();
+        $this->withToken($jeton)->getJson('/api/eleve/dashboard')->assertOk();
     }
 
     public function test_l_admin_genere_un_mot_de_passe_affiche_une_fois(): void
     {
-        $user = $this->eleve->user;
+        $user = $this->parent;
         $this->actingAs($this->admin)->from("/admin/users/{$user->id}")->post("/admin/users/{$user->id}/reset-password");
         $acces = session('mots_de_passe')[0];
 
-        $this->get("/admin/users/{$user->id}")->assertOk()->assertSee($acces['mot_de_passe'])->assertSee('2026A0001');
+        $this->assertSame('+242 06 906 08 93', $acces['identifiant']);
+        $this->get("/admin/users/{$user->id}")->assertOk()->assertSee($acces['mot_de_passe'])->assertSee("GEST'PARC Parents");
         $this->get("/admin/users/{$user->id}")->assertDontSee($acces['mot_de_passe']);
         $this->assertTrue($user->fresh()->must_change_password);
+
+        // Pour un élève : pas de mot de passe à transmettre, seulement comment se connecter
+        $eleve = $this->eleve->user;
+        $this->from("/admin/users/{$eleve->id}")->post("/admin/users/{$eleve->id}/reset-password");
+        $acces = session('mots_de_passe')[0];
+        $this->assertNull($acces['mot_de_passe']);
+        $this->get("/admin/users/{$eleve->id}")->assertSee('2026A0001')->assertSee('date de naissance');
     }
 
     public function test_commande_de_distribution(): void
     {
         $this->eleve->user->attribuerMotDePasseProvisoire();
+        $this->parent->attribuerMotDePasseProvisoire();
         $avant = glob(storage_path('app/mots-de-passe-*.csv'));
         $this->artisan('comptes:mots-de-passe-provisoires')->expectsConfirmation('Continuer ?', 'yes')->assertSuccessful();
 
@@ -184,9 +218,10 @@ class SecuriteEtBulletinsTest extends TestCase
         $lignes = file($fichier, FILE_IGNORE_NEW_LINES);
         unlink($fichier);
 
-        $this->assertCount(2, $lignes); // en-tête + le seul compte au mot de passe provisoire
-        $motDePasse = str_getcsv($lignes[1], ';', '"', '')[3];
-        $this->postJson('/api/login', ['credential' => '2026A0001', 'password' => $motDePasse])->assertOk();
+        $this->assertCount(2, $lignes); // en-tête + le parent ; l'élève n'a pas de mot de passe
+        $ligne = str_getcsv($lignes[1], ';', '"', '');
+        $this->assertSame('+242 06 906 08 93', $ligne[2]);
+        $this->postJson('/api/login', ['role' => 'parent', 'telephone' => $ligne[2], 'password' => $ligne[4]])->assertOk();
     }
 
     // ---------- Accès ----------

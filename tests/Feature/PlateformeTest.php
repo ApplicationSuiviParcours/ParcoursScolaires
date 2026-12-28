@@ -237,7 +237,8 @@ class PlateformeTest extends TestCase
     public function test_application_mobile_refuse_les_comptes_sans_espace_mobile(): void
     {
         $this->postJson('/api/login', ['role' => 'administrateur', 'credential' => $this->super->email, 'password' => 'password'])->assertStatus(422);
-        $this->postJson('/api/login', ['role' => 'administrateur', 'credential' => $this->admin->email, 'password' => 'password'])->assertOk();
+        // L'administration aussi passe par le site : les applications sont pour les élèves et les parents
+        $this->postJson('/api/login', ['role' => 'administrateur', 'credential' => $this->admin->email, 'password' => 'password'])->assertJsonValidationErrors('role');
     }
 
     public function test_tableau_de_bord_de_la_plateforme(): void

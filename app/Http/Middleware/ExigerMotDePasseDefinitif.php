@@ -13,7 +13,8 @@ class ExigerMotDePasseDefinitif
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if (!$request->user()?->must_change_password
+        // L'élève n'a pas de mot de passe : il se connecte avec sa carte ou sa date de naissance
+        if (!$request->user()?->must_change_password || $request->user()->hasRole('eleve')
             || $request->routeIs('profile.password', 'profile.password.update', 'logout')
             || $request->is('api/user', 'api/logout', 'api/change-password')) {
             return $next($request);

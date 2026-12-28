@@ -56,4 +56,39 @@ class ConnexionService
 
         return null;
     }
+
+    /**
+     * Application des élèves : le matricule et la date de naissance, sans mot de passe.
+     * La date n'est pas imprimée sur la carte, donc le matricule seul ne suffit pas.
+     */
+    public function eleveParMatricule(string $matricule, string $dateNaissance): ?User
+    {
+        $eleve = Eleve::query()->where('matricule', $matricule)->whereNotNull('user_id')->with('user')->first();
+
+        if (! $eleve?->date_naissance || $eleve->date_naissance->format('Y-m-d') !== $dateNaissance) {
+            return null;
+        }
+
+        return $eleve->user;
+    }
+
+    /**
+     * Application des parents : le numéro de téléphone (avec ou sans indicatif) et le mot de passe.
+     * Deux fiches peuvent porter le même numéro : seule celle dont le mot de passe correspond ouvre une session.
+     */
+    public function parentParTelephone(string $telephone, string $motDePasse): ?User
+    {
+        $numero = ParentEleve::normaliserTelephone($telephone);
+
+        if (! $numero || strlen($numero) < 8) {
+            return null;
+        }
+
+        return ParentEleve::query()->with('user')->whereNotNull('user_id')
+            ->where('telephone_normalise', 'like', '%' . substr($numero, -8))
+            ->get()
+            ->filter(fn (ParentEleve $p) => ParentEleve::memeTelephone($p->telephone_normalise, $numero))
+            ->pluck('user')->filter()->unique('id')
+            ->first(fn (User $user) => Hash::check($motDePasse, $user->password));
+    }
 }

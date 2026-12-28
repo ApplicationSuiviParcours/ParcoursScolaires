@@ -82,25 +82,35 @@
         <div class="greeting">Bonjour, {{ $nomComplet }} !</div>
         <p class="intro">
             Votre compte sur la plateforme <strong>GEST'PARC</strong> vient d'être créé par l'administration.
-            Vous trouverez ci-dessous vos identifiants de connexion. Veuillez les conserver précieusement.
+            Voici comment vous connecter. Conservez ce message précieusement.
         </p>
 
-        {{-- Credentials : toujours afficher email + mot de passe --}}
+        {{-- Accès selon le profil : l'élève n'a pas de mot de passe, le parent se connecte avec son téléphone --}}
         <div class="credentials-box">
-            <h3>Vos identifiants de connexion</h3>
-            <div class="cred-item">
-                <span class="cred-label">Email</span>
-                <span class="cred-value">{{ $email }}</span>
-            </div>
-            <div class="cred-item">
-                <span class="cred-label">Mot de passe</span>
-                <span class="cred-value password">{{ $motDePasse }}</span>
-            </div>
-            @if($matricule && $matricule !== 'N/A')
-            <div class="cred-item">
-                <span class="cred-label">Matricule</span>
-                <span class="cred-value">{{ $matricule }}</span>
-            </div>
+            <h3>Pour vous connecter</h3>
+            @if($role === 'eleve')
+                <p style="font-size:14px; color:#334155; line-height:1.7; margin-bottom:14px;">
+                    Dans l'application <strong>GEST'PARC Élèves</strong>, scannez le QR code de votre carte scolaire.
+                    Sans la carte, saisissez votre matricule et votre date de naissance. Il n'y a pas de mot de passe.
+                </p>
+                <div class="cred-item">
+                    <span class="cred-label">Matricule</span>
+                    <span class="cred-value">{{ $matricule }}</span>
+                </div>
+            @else
+                @if($role === 'parent')
+                    <p style="font-size:14px; color:#334155; line-height:1.7; margin-bottom:14px;">
+                        Dans l'application <strong>GEST'PARC Parents</strong>, avec votre numéro de téléphone.
+                    </p>
+                @endif
+                <div class="cred-item">
+                    <span class="cred-label">{{ $role === 'parent' ? 'Téléphone' : 'Email' }}</span>
+                    <span class="cred-value">{{ $role === 'parent' ? ($telephone ?: $email) : $email }}</span>
+                </div>
+                <div class="cred-item">
+                    <span class="cred-label">Mot de passe</span>
+                    <span class="cred-value password">{{ $motDePasse }}</span>
+                </div>
             @endif
         </div>
 
@@ -116,16 +126,15 @@
             </div>
         </div>
 
-        {{-- CTA --}}
+        {{-- Bouton : seulement pour ceux qui se connectent sur le site --}}
+        @if(in_array($role, ['administrateur', 'enseignant'], true))
         <div class="cta-wrapper">
-            @if($role === 'administrateur')
-                <a href="{{ url('/admin/login') }}" class="cta-btn">Se connecter à la plateforme →</a>
-            @else
-                <a href="{{ $role === 'enseignant' ? route('login.enseignant') : url('/login') }}" class="cta-btn">Se connecter à la plateforme →</a>
-            @endif
+            <a href="{{ $role === 'enseignant' ? route('login.enseignant') : url('/admin/login') }}" class="cta-btn">Se connecter →</a>
         </div>
+        @endif
 
         {{-- Warning --}}
+        @if($role !== 'eleve')
         <div class="warning-box">
             <span class="warning-icon"></span>
             <div class="warning-text">
@@ -134,6 +143,7 @@
                 Ne partagez jamais ce mot de passe avec qui que ce soit.
             </div>
         </div>
+        @endif
 
         <div class="divider"></div>
         <p style="font-size:13px; color:#64748b; line-height:1.7;">
