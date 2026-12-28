@@ -95,7 +95,10 @@ class UserController extends Controller
     public function create()
     {
         $roles = Role::query()->where('name', '!=', 'super_admin')->get();
-        return view('admin.users.create', compact('roles'));
+        $user = new User(['is_active' => true]);
+        $userRoles = [];
+
+        return view('admin.users.formulaire', compact('user', 'roles', 'userRoles'));
     }
 
     /**
@@ -103,7 +106,11 @@ class UserController extends Controller
      */
     public function store(Request $request)
     {
-        try {
+        // Les fiches élève et enseignant exigent une date de naissance ; toutes les fiches, un genre
+        $nomsRoles = Role::query()->whereIn('id', (array) $request->input('roles', []))->pluck('name')->all();
+        $fiche = array_intersect($nomsRoles, ['eleve', 'enseignant', 'parent']) !== [];
+        $naissance = array_intersect($nomsRoles, ['eleve', 'enseignant']) !== [];
+
             $request->validate([
                 'name' => ['required', 'string', 'max:255'],
                 'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
@@ -114,15 +121,16 @@ class UserController extends Controller
                 'photo' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif', 'max:2048'],
                 
                 // Champs optionnels pour les profils
-                'date_naissance' => ['nullable', 'date'],
+                'date_naissance' => [$naissance ? 'required' : 'nullable', 'date', 'before:today'],
                 'lieu_naissance' => ['nullable', 'string', 'max:255'],
-                'genre' => ['nullable', 'in:m,f'],
+                'genre' => [$fiche ? 'required' : 'nullable', 'in:m,f'],
                 'telephone' => ['nullable', 'regex:/^[0-9\s\+\-]{6,20}$/'],
                 'adresse' => ['nullable', 'string', 'max:500'],
                 'specialite' => ['nullable', 'string', 'max:255'],
                 'profession' => ['nullable', 'string', 'max:255'],
             ]);
 
+        try {
             // Génération automatique d'un mot de passe sécurisé (jamais visible par l'admin)
             $plainPassword = User::genererMotDePasseProvisoire();
 
@@ -171,7 +179,7 @@ class UserController extends Controller
             $user->refresh()->signalerMotDePasseProvisoire($plainPassword);
 
             return redirect()
-                ->route('admin.users.index')
+                ->route('admin.users.show', $user)
                 ->with('success', 'Utilisateur créé avec succès.');
 
         } catch (\Exception $e) {
@@ -336,7 +344,9 @@ class UserController extends Controller
 
         $unreadNotificationsCount = $user->unreadNotifications()->count();
 
-        return view('admin.users.show', compact('user', 'unreadNotificationsCount'));
+        $dernierAdmin = $this->dernierAdministrateur($user);
+
+        return view('admin.users.show', compact('user', 'unreadNotificationsCount', 'dernierAdmin'));
     }
 
     /**
@@ -347,19 +357,18 @@ class UserController extends Controller
         $roles = Role::query()->where('name', '!=', 'super_admin')->get();
         $userRoles = $user->roles->pluck('id')->toArray();
 
-        // ✅ Nécessaire pour la vue
-        $adminCount = User::role('administrateur')->count();
-
         // ✅ Optionnel mais utile
         $hasEnseignant = $user->enseignant()->exists();
         $hasEleve = $user->eleve()->exists();
         $hasParent = $user->parentEleve()->exists();
 
-        return view('admin.users.edit', compact(
+        $dernierAdmin = $this->dernierAdministrateur($user);
+
+        return view('admin.users.formulaire', compact(
             'user',
             'roles',
             'userRoles',
-            'adminCount',
+            'dernierAdmin',
             'hasEnseignant',
             'hasEleve',
             'hasParent'
@@ -382,6 +391,14 @@ class UserController extends Controller
             'photo' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif', 'max:2048'],
             'remove_photo' => ['sometimes', 'boolean'],
         ]);
+
+        // L'école garde toujours un administrateur actif
+        if ($this->dernierAdministrateur($user)) {
+            $adminId = Role::query()->where('name', 'administrateur')->value('id');
+            if (!in_array($adminId, array_map('intval', $request->roles)) || !$request->boolean('is_active', true)) {
+                return back()->withInput()->withErrors(['roles' => 'C\'est le dernier administrateur actif de l\'école : il garde son rôle et reste actif.']);
+            }
+        }
 
         $data = [
             'name' => $request->name,
@@ -473,6 +490,13 @@ class UserController extends Controller
      */
     public function destroy(User $user)
     {
+        if ($user->is(auth()->user())) {
+            return back()->with('error', 'Vous ne pouvez pas supprimer votre propre compte.');
+        }
+        if ($this->dernierAdministrateur($user)) {
+            return back()->with('error', 'C\'est le dernier administrateur actif de l\'école : il ne peut pas être supprimé.');
+        }
+
         try {
             // Supprimer la photo si elle existe
             if ($user->photo) {
@@ -546,6 +570,10 @@ class UserController extends Controller
      */
     public function toggleStatus(User $user)
     {
+        if ($user->is_active && ($user->is(auth()->user()) || $this->dernierAdministrateur($user))) {
+            return back()->with('error', 'Ce compte ne peut pas être désactivé : vous perdriez l\'accès à l\'administration.');
+        }
+
         try {
             $newStatus = !$user->is_active;
             $user->update(['is_active' => $newStatus]);
@@ -596,6 +624,9 @@ class UserController extends Controller
         if (!$user->is_active) {
             return redirect()->back()->with('info', 'L\'utilisateur est déjà inactif.');
         }
+        if ($user->is(auth()->user()) || $this->dernierAdministrateur($user)) {
+            return back()->with('error', 'Ce compte ne peut pas être désactivé : vous perdriez l\'accès à l\'administration.');
+        }
         
         $user->update(['is_active' => false]);
         
@@ -630,6 +661,13 @@ class UserController extends Controller
         }
         $user->sendEmailVerificationNotification();
         return redirect()->back()->with('success', 'Email de vérification renvoyé.');
+    }
+
+    /** Seul administrateur actif de l'école : on ne peut ni le désactiver, ni le supprimer, ni lui retirer son rôle. */
+    private function dernierAdministrateur(User $user): bool
+    {
+        return $user->isAdmin() && $user->is_active
+            && User::role('administrateur')->where('is_active', true)->count() <= 1;
     }
 
     /**

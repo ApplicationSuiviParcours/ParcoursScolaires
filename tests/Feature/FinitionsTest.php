@@ -114,6 +114,35 @@ class FinitionsTest extends TestCase
         $this->assertArrayNotHasKey('password', $ligne->details);
     }
 
+    public function test_les_comptes_utilisateurs_et_le_dernier_administrateur(): void
+    {
+        $roles = fn (string ...$noms) => Role::query()->whereIn('name', $noms)->pluck('id')->all();
+
+        $this->get(route('admin.users.index', ['role' => 'administrateur', 'status' => 'active']))->assertOk()->assertSee($this->admin->email);
+        $this->get(route('admin.users.create'))->assertOk()->assertSee('Créer l\'utilisateur');
+        $this->get(route('admin.users.edit', $this->admin))->assertOk()->assertSee('dernier administrateur actif');
+        $this->get(route('admin.users.show', $this->admin))->assertOk()->assertSee('Vous ne pouvez ni désactiver ni supprimer');
+
+        // Sans date de naissance ni genre, la fiche enseignant ne pourrait pas être créée : le compte est refusé
+        $this->post(route('admin.users.store'), ['name' => 'Sans Fiche', 'email' => 'sans.fiche@exemple.test', 'roles' => $roles('enseignant')])->assertSessionHasErrors(['date_naissance', 'genre']);
+        $this->assertFalse(User::query()->where('email', 'sans.fiche@exemple.test')->exists());
+
+        $reponse = $this->post(route('admin.users.store'), ['name' => 'Nouveau Prof', 'email' => 'nouveau.prof@exemple.test', 'roles' => $roles('enseignant'), 'is_active' => 1, 'specialite' => 'Maths', 'genre' => 'f', 'date_naissance' => '1990-05-01']);
+        $prof = User::query()->where('email', 'nouveau.prof@exemple.test')->sole();
+        $reponse->assertRedirect(route('admin.users.show', $prof));
+        $this->get(route('admin.users.show', $prof))->assertOk()->assertSee('Fiche enseignant');
+
+        // Le dernier administrateur actif garde son rôle, son compte et ne se supprime pas
+        $this->put(route('admin.users.update', $this->admin), ['name' => $this->admin->name, 'email' => $this->admin->email, 'is_active' => 1, 'roles' => $roles('comptable')])->assertSessionHasErrors('roles');
+        $this->put(route('admin.users.update', $this->admin), ['name' => $this->admin->name, 'email' => $this->admin->email, 'is_active' => 0, 'roles' => $roles('administrateur')])->assertSessionHasErrors('roles');
+        $this->delete(route('admin.users.destroy', $this->admin))->assertSessionHas('error');
+        $this->patch(route('admin.users.toggle-status', $this->admin))->assertSessionHas('error');
+        $this->assertTrue($this->admin->fresh()->is_active && $this->admin->fresh()->hasRole('administrateur'));
+
+        $this->delete(route('admin.users.destroy', $prof))->assertRedirect();
+        $this->assertNull(User::find($prof->id));
+    }
+
     public function test_chacun_lit_le_journal_de_son_ecole(): void
     {
         $this->eleve('Secretalpha')->inscriptions()->first()->delete();
