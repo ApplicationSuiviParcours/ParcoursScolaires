@@ -141,6 +141,32 @@ php artisan sauvegarde:creer
 
 **À vérifier :** la page d'accueil et une demande de démo ; la connexion d'un administrateur (`/admin/login`), d'un enseignant (`/enseignant/login`), d'un parent et d'un élève (application mobile) ; une photo d'élève ; un bulletin ; un PDF de cours.
 
+## Éditeur de documents (OnlyOffice)
+
+Le menu « Documents » marche sans OnlyOffice (envoi, téléchargement, versions). Pour modifier les fichiers Word et Excel dans GEST'PARC, il faut OnlyOffice Docs (édition Community, gratuite) sur un serveur qui accepte Docker (VPS) : prévoir au moins 4 Go de mémoire et 2 cœurs. Un hébergement mutualisé simple ne suffit pas.
+
+1. Sur le VPS, lancer le conteneur avec un secret long et aléatoire (le même que dans `.env`) :
+
+   ```
+   docker run -d --name gestparc-onlyoffice --restart unless-stopped -p 127.0.0.1:8080:80 \
+     -e JWT_ENABLED=true -e JWT_SECRET='LE_SECRET' -e JWT_HEADER=Authorization \
+     -v onlyoffice-donnees:/var/www/onlyoffice/Data -v onlyoffice-journaux:/var/log/onlyoffice \
+     onlyoffice/documentserver
+   ```
+
+2. Le rendre accessible en https sur une adresse à lui (ex. `docs.mon-domaine.com`) par le serveur web du VPS, en renvoyant vers `127.0.0.1:8080`.
+3. Dans le `.env` de GEST'PARC :
+
+   ```
+   ONLYOFFICE_URL=https://docs.mon-domaine.com
+   ONLYOFFICE_URL_INTERNE=https://docs.mon-domaine.com
+   ONLYOFFICE_URL_APPLICATION=
+   ONLYOFFICE_SECRET=LE_SECRET
+   ```
+
+   `ONLYOFFICE_URL_APPLICATION` reste vide si OnlyOffice joint GEST'PARC par son adresse publique.
+4. Contrôler : `https://docs.mon-domaine.com/healthcheck` répond `true`, puis créer un document dans « Documents », l'ouvrir, taper un mot, fermer l'onglet : une dizaine de secondes plus tard, la fiche du document indique « version 2 ».
+
 ## Revenir en arrière
 
 ```bash
