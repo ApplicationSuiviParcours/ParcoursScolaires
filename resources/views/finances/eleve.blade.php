@@ -8,7 +8,7 @@
 @section('content')
 <div class="space-y-6">
     @include('finances._onglets')
-    <p class="text-sm text-gray-700 dark:text-gray-300">{{ $eleve->matricule }}, {{ $inscription?->classe?->nom ?? 'non inscrit cette année' }}, {{ $annee->nom }}</p>
+    <p class="text-sm text-gray-700 dark:text-gray-300">{{ $eleve->matricule }}, {{ $inscription?->classe?->nom ?? 'non inscrit cette année' }}, {{ $annee->nom }}@if($admin) · <a href="{{ route('admin.eleves.show', $eleve) }}" class="font-medium text-primary-700 hover:underline dark:text-primary-300">Fiche de l'élève</a>@endif</p>
 
     @if(session('recu'))
         <a href="{{ route('finances.paiements.recu', session('recu')) }}" target="_blank" class="inline-block px-4 py-2.5 bg-primary-600 text-white text-sm font-semibold rounded-full hover:bg-primary-700">Ouvrir le reçu à imprimer</a>
@@ -93,7 +93,7 @@
         </div>
 
         <div class="order-first 2xl:order-none grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-1 gap-6 items-start">
-            <form method="POST" action="{{ route('finances.paiements.store', ['eleve' => $eleve, 'annee' => $annee->id]) }}" class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 space-y-4" x-data="{ mode: @js(old('mode', 'especes')), envoi: false }" @submit="envoi = true">
+            <form id="encaisser" method="POST" action="{{ route('finances.paiements.store', ['eleve' => $eleve, 'annee' => $annee->id]) }}" class="scroll-mt-32 bg-white rounded-xl border border-gray-200 shadow-sm p-5 space-y-4" x-data="{ mode: @js(old('mode', 'especes')), envoi: false }" @submit="envoi = true">
                 @csrf
                 <input type="hidden" name="cle_saisie" value="{{ $cle }}">
                 <h2 class="text-base font-bold text-gray-900">Encaisser un versement</h2>

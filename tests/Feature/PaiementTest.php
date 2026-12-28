@@ -158,6 +158,23 @@ class PaiementTest extends TestCase
         $this->assertSame([50000, 30000, 20000, 10000], $this->payes($eleve));
     }
 
+    public function test_la_fiche_eleve_montre_les_frais_et_mene_a_la_caisse(): void
+    {
+        $this->tarif();
+        $eleve = $this->eleve();
+        $this->verser($eleve, 60000)->assertSessionHasNoErrors();
+
+        $caisse = route('finances.eleves.show', ['eleve' => $eleve, 'annee' => $this->annee->id]);
+        $this->actingAs($this->admin)->get(route('admin.eleves.show', $eleve))->assertOk()
+            ->assertSee('Frais de scolarité')
+            ->assertSee($this->ecole->montant(100000))->assertSee($this->ecole->montant(60000))->assertSee($this->ecole->montant(40000))
+            ->assertSee($caisse . '#encaisser', false);
+
+        $this->get($caisse)->assertOk()->assertSee('id="encaisser"', false)->assertSee(route('admin.eleves.show', $eleve), false);
+        // Le comptable encaisse, mais n'a pas accès à la fiche de l'élève
+        $this->actingAs($this->comptable)->get($caisse)->assertOk()->assertDontSee(route('admin.eleves.show', $eleve), false);
+    }
+
     public function test_un_formulaire_envoye_deux_fois_ne_compte_qu_une_fois(): void
     {
         $this->tarif();

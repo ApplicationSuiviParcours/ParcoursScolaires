@@ -302,7 +302,11 @@ class EleveAdminController extends Controller
         $inscriptionActive = $eleve->inscriptions()->whereIn('statut', ['inscrit', 'active', '1', 1, true])->with('classe')->latest()->first();
         $classeActuelle = $inscriptionActive?->classe;
 
-        return view('admin.eleves.show', compact('eleve', 'stats', 'classeActuelle'));
+        // Frais de scolarité de l'année en cours, pour le raccourci vers la caisse
+        $anneeFinances = AnneeScolaire::query()->where('active', true)->first() ?? AnneeScolaire::query()->orderByDesc('date_debut')->first();
+        $finances = $anneeFinances ? app(\App\Services\FraisService::class)->situation($eleve->id, $anneeFinances->id) : null;
+
+        return view('admin.eleves.show', compact('eleve', 'stats', 'classeActuelle', 'anneeFinances', 'finances'));
     }
 
     /**

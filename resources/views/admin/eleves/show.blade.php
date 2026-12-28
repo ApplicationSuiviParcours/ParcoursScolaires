@@ -550,6 +550,38 @@
 
                 <!-- Colonne latérale (1/3) -->
                 <div class="space-y-4 md:space-y-6">
+                    <!-- Carte Frais de scolarité : raccourci vers la caisse -->
+                    @if($anneeFinances)
+                        @php $ecole = \App\Models\Etablissement::courant(); @endphp
+                        <div class="bg-white shadow-lg border border-gray-200 rounded-lg md:rounded-xl overflow-hidden dark:bg-gray-900">
+                            <div class="flex items-center justify-between gap-3 px-4 md:px-6 py-3 md:py-4">
+                                <h3 class="text-sm md:text-lg font-semibold text-gray-800">Frais de scolarité</h3>
+                                <span class="text-xs text-gray-500">{{ $anneeFinances->nom }}</span>
+                            </div>
+                            <div class="px-4 md:px-6 pb-4 md:pb-6">
+                                @if($finances['lignes']->isEmpty() && $finances['paiements']->isEmpty())
+                                    <p class="text-sm text-gray-600">Aucun frais pour cette année.</p>
+                                @else
+                                    <dl class="space-y-2 text-sm">
+                                        <div class="flex justify-between gap-4"><dt class="text-gray-600">Total dû</dt><dd class="font-medium tabular-nums">{{ $ecole->montant($finances['du']) }}</dd></div>
+                                        <div class="flex justify-between gap-4"><dt class="text-gray-600">Versé</dt><dd class="font-medium tabular-nums text-green-700">{{ $ecole->montant($finances['paye']) }}</dd></div>
+                                        @if($finances['retard'] > 0)
+                                            <div class="flex justify-between gap-4"><dt class="text-gray-600">En retard</dt><dd class="font-medium tabular-nums text-red-700">{{ $ecole->montant($finances['retard']) }}</dd></div>
+                                        @endif
+                                    </dl>
+                                    <p class="mt-3 flex items-baseline justify-between gap-4 rounded-lg bg-gray-50 px-3 py-3 dark:bg-white/5">
+                                        <span class="text-sm font-semibold text-gray-800">Reste à payer</span>
+                                        <span class="text-lg font-bold tabular-nums {{ $finances['reste'] > 0 ? 'text-gray-900' : 'text-green-700' }}">{{ $finances['reste'] > 0 ? $ecole->montant($finances['reste']) : 'Soldé' }}</span>
+                                    </p>
+                                @endif
+                                <div class="mt-4 flex flex-col gap-2">
+                                    <a href="{{ route('finances.eleves.show', ['eleve' => $eleve, 'annee' => $anneeFinances->id]) }}#encaisser" class="inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 dark:bg-primary-500 dark:hover:bg-primary-400">Encaisser un paiement</a>
+                                    <a href="{{ route('finances.eleves.show', ['eleve' => $eleve, 'annee' => $anneeFinances->id]) }}" class="text-center text-sm font-medium text-primary-700 hover:underline dark:text-primary-300">Voir le détail des frais et des reçus</a>
+                                </div>
+                            </div>
+                        </div>
+                    @endif
+
                     <!-- Carte Photo -->
                     <div class="bg-white shadow-lg border border-gray-200 rounded-lg md:rounded-xl overflow-hidden">
                         <div class="border-b border-gray-200 px-4 md:px-6 py-3 md:py-4 bg-gradient-to-r from-gray-50 to-white">
