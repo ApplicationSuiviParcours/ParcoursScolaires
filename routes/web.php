@@ -157,6 +157,8 @@ Route::middleware(['auth', 'role:administrateur'])->group(function () {
     Route::put('/admin/cours/reglages', [\App\Http\Controllers\CoursController::class, 'reglages'])->name('admin.cours.reglages');
     Route::patch('/admin/cours/{cours}/masquer', [\App\Http\Controllers\CoursController::class, 'masquer'])->name('admin.cours.masquer');
     Route::put('/admin/etablissement/reglages', [MonEtablissementController::class, 'reglages'])->name('admin.etablissement.reglages');
+    Route::put('/admin/etablissement/carte', [MonEtablissementController::class, 'carte'])->name('admin.etablissement.carte');
+    Route::get('/admin/etablissement/carte/apercu', [MonEtablissementController::class, 'apercuCarte'])->name('admin.etablissement.carte.apercu');
 
     // ========== NOUVELLES ROUTES UTILISATEURS ==========
     Route::get('/admin/users', [UserController::class, 'index'])->name('admin.users.index');

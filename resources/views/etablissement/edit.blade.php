@@ -107,6 +107,76 @@
         </div>
     </form>
 
+    @php
+        [$carteC1, $carteC2] = $etablissement->carteCouleurs();
+        $carteDefaut = ['c1' => strtolower($etablissement->couleurPrincipale()), 'c2' => \App\Support\FondCarte::accentPar($etablissement->couleurPrincipale())];
+    @endphp
+    <form method="POST" action="{{ route('admin.etablissement.carte') }}" id="carte" class="bg-white rounded-xl border border-gray-200 shadow-sm scroll-mt-32"
+          x-data="{
+              modele: @js(old('carte_modele', $etablissement->carteModele())),
+              c1: @js(old('carte_couleur', $carteC1)),
+              c2: @js(old('carte_couleur2', $carteC2)),
+              defaut: @js($carteDefaut),
+              src: '',
+              minuteur: null,
+              base: @js(route('admin.etablissement.carte.apercu')),
+              actualiser() {
+                  clearTimeout(this.minuteur);
+                  this.minuteur = setTimeout(() => { this.src = this.base + '?' + new URLSearchParams({ modele: this.modele, c1: this.c1, c2: this.c2 }); }, 350);
+              },
+          }"
+          x-init="src = base + '?' + new URLSearchParams({ modele, c1, c2 }); $watch('modele', () => actualiser()); $watch('c1', () => actualiser()); $watch('c2', () => actualiser())">
+        @csrf
+        @method('PUT')
+        <div class="p-5 sm:p-6 space-y-5">
+            <div>
+                <h2 class="text-base font-bold text-gray-900">Carte scolaire</h2>
+                <p class="mt-1 text-sm text-gray-600">Modèle et couleurs des cartes imprimées depuis la fiche d'un élève ou d'une classe.</p>
+            </div>
+
+            <fieldset>
+                <legend class="mb-2 text-sm font-semibold text-gray-700">Modèle</legend>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    @foreach(\App\Support\FondCarte::MODELES as $cle => [$nomModele, $sens])
+                        <label class="cursor-pointer rounded-lg border px-3 py-2.5 text-sm transition"
+                               :class="modele === @js($cle) ? 'border-primary-600 bg-primary-50 text-primary-800 dark:bg-primary-500/10 dark:text-primary-200' : 'border-gray-300 text-gray-700 hover:bg-gray-50'">
+                            <input type="radio" name="carte_modele" value="{{ $cle }}" x-model="modele" class="sr-only">
+                            <span class="block font-semibold">{{ $nomModele }}</span>
+                            <span class="block text-xs opacity-75">{{ $sens === 'vertical' ? 'Verticale' : 'Horizontale' }}</span>
+                        </label>
+                    @endforeach
+                </div>
+                @error('carte_modele', 'carte')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+            </fieldset>
+
+            <div class="flex flex-wrap items-end gap-5">
+                <div>
+                    <label for="carte_couleur" class="block mb-1 text-sm font-semibold text-gray-700">Couleur principale</label>
+                    <input id="carte_couleur" name="carte_couleur" type="color" x-model.lazy="c1" class="h-10 w-20 cursor-pointer rounded-lg border border-gray-300 bg-white p-1">
+                    @error('carte_couleur', 'carte')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+                </div>
+                <div x-show="modele !== 'classique'">
+                    <label for="carte_couleur2" class="block mb-1 text-sm font-semibold text-gray-700">Couleur d'accent</label>
+                    <input id="carte_couleur2" name="carte_couleur2" type="color" x-model.lazy="c2" class="h-10 w-20 cursor-pointer rounded-lg border border-gray-300 bg-white p-1">
+                    @error('carte_couleur2', 'carte')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+                </div>
+                <button type="button" x-show="c1 !== defaut.c1 || c2 !== defaut.c2" @click="c1 = defaut.c1; c2 = defaut.c2"
+                        class="text-sm font-medium text-primary-700 hover:underline dark:text-primary-300">Reprendre les couleurs de l'école</button>
+            </div>
+
+            <div>
+                <p class="mb-2 text-sm font-semibold text-gray-700">Aperçu <span class="font-normal text-gray-600">(exemple fictif)</span></p>
+                <div class="rounded-lg bg-gray-100 dark:bg-gray-800">
+                    <iframe :src="src" title="Aperçu de la carte scolaire" class="block w-full h-[22rem] sm:h-[28rem]" loading="lazy"></iframe>
+                </div>
+                <p class="mt-2 text-xs text-gray-600">Le rendu imprimé peut varier légèrement. Les cartes sont toujours recto-verso, avec un QR code de vérification.</p>
+            </div>
+        </div>
+        <div class="px-5 sm:px-6 py-4 border-t border-gray-200 flex justify-end">
+            <button class="inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">Enregistrer la carte</button>
+        </div>
+    </form>
+
     @php $abonnement = app(\App\Services\AbonnementService::class)->situation($etablissement->id); @endphp
     @if($abonnement['etat'] !== 'libre')
         <section class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 sm:p-6 space-y-2 text-sm text-gray-800">

@@ -41,6 +41,7 @@ class Etablissement extends Model
         'telephone', 'email', 'site_web', 'numero_autorisation', 'responsable_nom', 'responsable_titre',
         'prefixe_matricule', 'actif', 'systeme_periodes', 'note_max', 'seuil_passage', 'monnaie',
         'relance_jours', 'bloquer_bulletin', 'bloquer_reinscription', 'cours_notifier_parents',
+        'carte_modele', 'carte_couleur', 'carte_couleur2',
     ];
 
     /** Chemins de fichiers privés : jamais exposés par l'API. */
@@ -246,6 +247,21 @@ class Etablissement extends Model
     public function couleurPrincipale(): string
     {
         return \App\Support\Palette::valide($this->couleur) ? strtolower($this->couleur) : \App\Support\Palette::DEFAUT;
+    }
+
+    /** Modèle de carte scolaire choisi (classique par défaut). */
+    public function carteModele(): string
+    {
+        return array_key_exists((string) $this->carte_modele, \App\Support\FondCarte::MODELES) ? $this->carte_modele : 'classique';
+    }
+
+    /** Couleurs de la carte : la principale (celle de l'école par défaut) et l'accent. */
+    public function carteCouleurs(): array
+    {
+        $c1 = \App\Support\Palette::valide($this->carte_couleur) ? strtolower($this->carte_couleur) : strtolower($this->couleurPrincipale());
+        $c2 = \App\Support\Palette::valide($this->carte_couleur2) ? strtolower($this->carte_couleur2) : \App\Support\FondCarte::accentPar($c1);
+
+        return [$c1, $c2];
     }
 
     /** Image intégrable dans un document, ou null si l'école ne l'a pas fournie. */

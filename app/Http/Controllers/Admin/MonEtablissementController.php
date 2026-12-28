@@ -3,10 +3,15 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\AnneeScolaire;
 use App\Models\Etablissement;
+use App\Services\CarteScolaireService;
+use App\Support\FondCarte;
 use App\Support\ImageDocument;
+use App\Support\Palette;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -98,6 +103,59 @@ class MonEtablissementController extends Controller
         $etablissement->update($donnees);
 
         return redirect()->route('admin.etablissement.edit')->with('success', 'Réglages enregistrés.');
+    }
+
+    /** Modèle et couleurs des cartes scolaires. */
+    public function carte(Request $request): RedirectResponse
+    {
+        $etablissement = $this->etablissement($request);
+
+        $donnees = $request->validateWithBag('carte', [
+            'carte_modele' => ['required', Rule::in(array_keys(FondCarte::MODELES))],
+            'carte_couleur' => ['required', 'regex:/^#[0-9a-fA-F]{6}$/'],
+            'carte_couleur2' => ['required', 'regex:/^#[0-9a-fA-F]{6}$/'],
+        ], [
+            'carte_couleur.regex' => 'Choisissez une couleur dans la liste.',
+            'carte_couleur2.regex' => 'Choisissez une couleur dans la liste.',
+        ]);
+
+        // Une couleur laissée à sa valeur par défaut suit celle de l'école si elle change.
+        $c1 = strtolower($donnees['carte_couleur']);
+        $c2 = strtolower($donnees['carte_couleur2']);
+        $etablissement->update([
+            'carte_modele' => $donnees['carte_modele'],
+            'carte_couleur' => $c1 === strtolower($etablissement->couleurPrincipale()) ? null : $c1,
+            'carte_couleur2' => $c2 === FondCarte::accentPar($c1) ? null : $c2,
+        ]);
+
+        return redirect()->to(route('admin.etablissement.edit') . '#carte')->with('success', 'Carte scolaire enregistrée. Les prochaines cartes utiliseront ce modèle.');
+    }
+
+    /** Aperçu d'une carte fictive, pour essayer un modèle et des couleurs avant de les enregistrer. */
+    public function apercuCarte(Request $request, CarteScolaireService $cartes): Response
+    {
+        $etablissement = $this->etablissement($request);
+        [$c1, $c2] = $etablissement->carteCouleurs();
+
+        $modele = array_key_exists((string) $request->query('modele'), FondCarte::MODELES) ? (string) $request->query('modele') : $etablissement->carteModele();
+        $c1 = Palette::valide($request->query('c1')) ? strtolower($request->query('c1')) : $c1;
+        $c2 = Palette::valide($request->query('c2')) ? strtolower($request->query('c2')) : $c2;
+
+        $annee = $cartes->anneeEnCours() ?? new AnneeScolaire(['nom' => now()->year . '-' . (now()->year + 1)]);
+
+        return response()->view('cartes.apercu', $cartes->donneesGabarit($etablissement, $annee, $modele, $c1, $c2, false) + [
+            'carte' => [
+                'nom' => 'EXEMPLE',
+                'prenom' => 'Exemple fictif',
+                'matricule' => 'EX-0001',
+                'classe' => '6e A',
+                'naissance' => '01/01/2014',
+                'photo' => null,
+                'photo_ronde' => null,
+                'initiales' => 'EX',
+                'qr' => $cartes->qr('Exemple fictif : cette carte n\'est pas valable.'),
+            ],
+        ])->header('X-Robots-Tag', 'noindex');
     }
 
     private function etablissement(Request $request): Etablissement

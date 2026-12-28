@@ -8,6 +8,7 @@ use App\Models\Eleve;
 use App\Models\Etablissement;
 use App\Models\Inscription;
 use App\Support\EtablissementCourant;
+use App\Support\FondCarte;
 use App\Support\ImageDocument;
 use Barryvdh\DomPDF\Facade\Pdf;
 use chillerlan\QRCode\Common\EccLevel;
@@ -15,6 +16,7 @@ use chillerlan\QRCode\Output\QROutputInterface;
 use chillerlan\QRCode\QRCode;
 use chillerlan\QRCode\QROptions;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
@@ -25,8 +27,12 @@ use Illuminate\Support\Str;
  */
 class CarteScolaireService
 {
-    /** Cartes par planche A4 : 2 colonnes, 5 rangées. */
+    /** Cartes par planche A4 : 2 colonnes × 5 rangées (horizontal), 3 × 3 (vertical). */
     public const PAR_PAGE = 10;
+    public const PAR_PAGE_VERTICAL = 9;
+
+    /** Côté de la photo ronde, en pixels. */
+    private const PHOTO_PX = 360;
 
     public function empreinte(int $eleveId, int $anneeId): string
     {
@@ -67,8 +73,9 @@ class CarteScolaireService
     public function pdf(Collection $eleves, AnneeScolaire $annee, ?Classe $classe = null): \Barryvdh\DomPDF\PDF
     {
         $ecole = Etablissement::duDocument($eleves->first());
+        $vertical = FondCarte::vertical($ecole->carteModele());
 
-        $cartes = $eleves->map(function (Eleve $eleve) use ($annee, $classe) {
+        $cartes = $eleves->map(function (Eleve $eleve) use ($annee, $classe, $vertical) {
             $nomClasse = $classe?->nom ?? $this->inscription($eleve, $annee)?->classe?->nom;
 
             return [
@@ -77,21 +84,102 @@ class CarteScolaireService
                 'matricule' => $eleve->matricule,
                 'classe' => $nomClasse,
                 'naissance' => $eleve->date_naissance ? \Illuminate\Support\Carbon::parse($eleve->date_naissance)->format('d/m/Y') : null,
-                'photo' => ImageDocument::enLigne($eleve->photo, 'public'),
+                'photo' => $vertical ? null : ImageDocument::enLigne($eleve->photo, 'public'),
+                'photo_ronde' => $vertical ? $this->photoRonde($eleve->photo) : null,
                 'initiales' => Str::upper(mb_substr((string) $eleve->prenom, 0, 1) . mb_substr((string) $eleve->nom, 0, 1)),
                 'qr' => $this->qr($this->adresseVerification($eleve, $annee)),
             ];
         })->values();
 
-        return Pdf::loadView('cartes.planches', [
-            'pages' => $cartes->chunk(self::PAR_PAGE)->map->values(),
+        return $this->planches($cartes, $ecole, $annee, $ecole->carteModele(), ...$ecole->carteCouleurs());
+    }
+
+    /**
+     * Planches d'un modèle et de couleurs données.
+     *
+     * @param  Collection<int, array<string, mixed>>  $cartes
+     */
+    public function planches(Collection $cartes, Etablissement $ecole, AnneeScolaire $annee, string $modele, string $c1, string $c2): \Barryvdh\DomPDF\PDF
+    {
+        $vertical = FondCarte::vertical($modele);
+
+        return Pdf::loadView('cartes.planches', $this->donneesGabarit($ecole, $annee, $modele, $c1, $c2) + [
+            'pages' => $cartes->chunk($vertical ? self::PAR_PAGE_VERTICAL : self::PAR_PAGE)->map->values(),
+        ])->setPaper('A4');
+    }
+
+    /**
+     * Ce dont les gabarits de carte ont besoin, hors données de l'élève.
+     *
+     * @return array<string, mixed>
+     */
+    public function donneesGabarit(Etablissement $ecole, AnneeScolaire $annee, string $modele, string $c1, string $c2, bool $garderFonds = true): array
+    {
+        return [
             'ecole' => $ecole,
             'annee' => $annee,
-            'couleur' => $ecole->couleurPrincipale(),
+            'modele' => $modele,
+            'c1' => $c1,
+            'c2' => $c2,
+            'fonce' => FondCarte::melange($c1, '#000000', 0.38),
+            'fonds' => [
+                'recto' => FondCarte::enLigne($modele, 'recto', $c1, $c2, $garderFonds),
+                'verso' => FondCarte::enLigne($modele, 'verso', $c1, $c2, $garderFonds),
+            ],
             'logo' => $ecole->image('logo'),
             'cachet' => $ecole->image('cachet'),
             'signature' => $ecole->image('signature'),
-        ])->setPaper('A4');
+            'lieu' => collect([$ecole->boite_postale ? 'BP ' . $ecole->boite_postale : null, $ecole->ville, $ecole->pays])->filter()->implode(', '),
+        ];
+    }
+
+    /**
+     * Photo découpée en cercle, sur fond transparent : le générateur de PDF
+     * ne sait pas arrondir une image. Dessinée deux fois plus grande puis réduite pour lisser le bord.
+     */
+    public function photoRonde(?string $chemin): ?string
+    {
+        if (!$chemin || !Storage::disk('public')->exists($chemin)) {
+            return null;
+        }
+
+        $source = @imagecreatefromstring((string) Storage::disk('public')->get($chemin));
+
+        if ($source === false) {
+            return null;
+        }
+
+        $grand = self::PHOTO_PX * 2;
+        $cote = min(imagesx($source), imagesy($source));
+        $photo = imagecreatetruecolor($grand, $grand);
+        imagecopyresampled($photo, $source, 0, 0, intdiv(imagesx($source) - $cote, 2), intdiv(imagesy($source) - $cote, 2), $grand, $grand, $cote, $cote);
+
+        // Tout ce qui est hors du cercle prend une couleur repère, rendue transparente à la copie.
+        $masque = imagecreatetruecolor($grand, $grand);
+        $repere = imagecolorallocate($masque, 255, 0, 254);
+        $trou = imagecolorallocate($masque, 0, 255, 1);
+        imagefill($masque, 0, 0, $repere);
+        imagefilledellipse($masque, intdiv($grand, 2), intdiv($grand, 2), $grand, $grand, $trou);
+        imagecolortransparent($masque, $trou);
+        imagecopy($photo, $masque, 0, 0, 0, 0, $grand, $grand);
+        imagecolortransparent($photo, imagecolorallocate($photo, 255, 0, 254));
+
+        $detoure = imagecreatetruecolor($grand, $grand);
+        imagealphablending($detoure, false);
+        imagesavealpha($detoure, true);
+        imagefill($detoure, 0, 0, imagecolorallocatealpha($detoure, 255, 255, 255, 127));
+        imagecopy($detoure, $photo, 0, 0, 0, 0, $grand, $grand);
+
+        $rond = imagecreatetruecolor(self::PHOTO_PX, self::PHOTO_PX);
+        imagealphablending($rond, false);
+        imagesavealpha($rond, true);
+        imagefill($rond, 0, 0, imagecolorallocatealpha($rond, 255, 255, 255, 127));
+        imagecopyresampled($rond, $detoure, 0, 0, 0, 0, self::PHOTO_PX, self::PHOTO_PX, $grand, $grand);
+
+        ob_start();
+        imagepng($rond);
+
+        return 'data:image/png;base64,' . base64_encode((string) ob_get_clean());
     }
 
     /** QR code en image PNG intégrée. */

@@ -5,6 +5,9 @@ namespace Tests\Feature;
 use App\Models\{AnneeScolaire, Classe, Eleve, Etablissement, Inscription, User};
 use App\Services\CarteScolaireService;
 use App\Support\EtablissementCourant;
+use App\Support\FondCarte;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -136,5 +139,76 @@ class CarteScolaireTest extends TestCase
         $qr = app(CarteScolaireService::class)->qr('https://exemple.test/carte/1/1/0123456789abcdef');
 
         $this->assertStringStartsWith('data:image/png;base64,', $qr);
+    }
+
+    public function test_chaque_modele_donne_un_pdf_avec_photo_ronde(): void
+    {
+        Storage::fake('local');
+        Storage::fake('public');
+        $eleve = $this->eleve();
+        $eleve->update(['photo' => UploadedFile::fake()->image('p.jpg', 300, 400)->store('eleves', 'public')]);
+        foreach (range(1, 9) as $i) {
+            $this->eleve();
+        }
+
+        foreach (array_keys(FondCarte::MODELES) as $modele) {
+            $this->ecole->update(['carte_modele' => $modele, 'carte_couleur' => '#b91c1c']);
+            $reponse = $this->get(route('admin.classes.cartes', $this->classe))->assertOk();
+            $this->assertSame('application/pdf', $reponse->headers->get('content-type'), $modele);
+            // 10 élèves : 2 planches (rectos + versos) en vertical (9 par feuille), 1 en horizontal (10)
+            $this->assertStringContainsString(FondCarte::vertical($modele) ? '/Count 4' : '/Count 2', $reponse->getContent(), $modele);
+        }
+
+        // Les fonds sont gardés en cache, un par face et par couleur
+        $this->assertCount(6, Storage::disk('local')->files('cartes/fonds'));
+    }
+
+    public function test_photo_ronde_transparente_autour_du_cercle(): void
+    {
+        Storage::fake('public');
+        $chemin = UploadedFile::fake()->image('p.jpg', 300, 400)->store('eleves', 'public');
+
+        $png = app(CarteScolaireService::class)->photoRonde($chemin);
+        $image = imagecreatefromstring(base64_decode(substr($png, strlen('data:image/png;base64,'))));
+
+        $this->assertSame(127, (imagecolorat($image, 2, 2) >> 24) & 0x7F, 'coin transparent');
+        $this->assertSame(0, (imagecolorat($image, 180, 180) >> 24) & 0x7F, 'centre opaque');
+        $this->assertNull(app(CarteScolaireService::class)->photoRonde('eleves/absente.jpg'));
+    }
+
+    public function test_choix_du_modele_et_des_couleurs(): void
+    {
+        $this->get(route('admin.etablissement.edit'))->assertOk()->assertSee('Carte scolaire')->assertSee('etablissement\\/carte\\/apercu', false);
+
+        $this->put(route('admin.etablissement.carte'), ['carte_modele' => 'vagues', 'carte_couleur' => '#B91C1C', 'carte_couleur2' => '#0f766e'])
+            ->assertRedirect(route('admin.etablissement.edit') . '#carte');
+        $this->ecole->refresh();
+        $this->assertSame('vagues', $this->ecole->carteModele());
+        $this->assertSame(['#b91c1c', '#0f766e'], $this->ecole->carteCouleurs());
+
+        // Couleurs laissées à leur valeur par défaut : elles suivront la couleur de l'école
+        $defaut = strtolower($this->ecole->couleurPrincipale());
+        $this->put(route('admin.etablissement.carte'), ['carte_modele' => 'fluide', 'carte_couleur' => $defaut, 'carte_couleur2' => FondCarte::accentPar($defaut)]);
+        $this->ecole->refresh();
+        $this->assertNull($this->ecole->carte_couleur);
+        $this->assertNull($this->ecole->carte_couleur2);
+
+        $this->put(route('admin.etablissement.carte'), ['carte_modele' => 'inconnu', 'carte_couleur' => 'rouge', 'carte_couleur2' => '#000000'])
+            ->assertSessionHasErrorsIn('carte', ['carte_modele', 'carte_couleur']);
+        $this->assertSame('fluide', $this->ecole->refresh()->carteModele());
+    }
+
+    public function test_apercu_d_une_carte_fictive(): void
+    {
+        $this->get(route('admin.etablissement.carte.apercu', ['modele' => 'courbe', 'c1' => '#b91c1c', 'c2' => 'pas-une-couleur']))
+            ->assertOk()->assertHeader('X-Robots-Tag', 'noindex')
+            ->assertSee('Exemple fictif')->assertSee('#b91c1c')->assertSee('data:image/png;base64,', false);
+
+        // Modèle inconnu : celui de l'école
+        $this->get(route('admin.etablissement.carte.apercu', ['modele' => '../x']))->assertOk()->assertSee('Exemple fictif');
+
+        $this->actingAs($this->compte('enseignant'));
+        $this->get(route('admin.etablissement.carte.apercu'))->assertForbidden();
+        $this->put(route('admin.etablissement.carte'), ['carte_modele' => 'vagues', 'carte_couleur' => '#000000', 'carte_couleur2' => '#000000'])->assertForbidden();
     }
 }
