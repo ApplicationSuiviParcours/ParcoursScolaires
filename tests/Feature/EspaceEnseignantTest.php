@@ -47,6 +47,30 @@ class EspaceEnseignantTest extends TestCase
         $this->monde($this->ecole);
     }
 
+    public function test_administration_des_enseignants_et_de_leurs_affectations(): void
+    {
+        $admin = $this->compte('administrateur');
+        $prof = Enseignant::query()->where('user_id', $this->prof->id)->sole();
+        $this->actingAs($admin);
+
+        $this->get(route('admin.enseignants.index'))->assertOk()->assertSee($prof->nom);
+        $this->get(route('admin.enseignants.create'))->assertOk();
+        $this->get(route('admin.enseignants.edit', $prof))->assertOk();
+        $this->get(route('admin.enseignants.show', $prof))->assertOk()->assertSee('6e A')->assertSee('Réinitialiser le mot de passe');
+
+        $this->get(route('admin.enseignant_matiere_classes.create', ['enseignant_id' => $prof->id]))->assertOk();
+        $donnees = ['enseignant_id' => $prof->id, 'matiere_id' => $this->maths->id, 'classe_id' => $this->b->id, 'annee_scolaire_id' => $this->annee->id];
+        $this->post(route('admin.enseignant_matiere_classes.store'), $donnees)->assertRedirect(route('admin.enseignants.show', $prof));
+        $this->assertTrue($prof->enseigneA(Eleve::query()->where("user_id", $this->eleveB->id)->value("id"), $this->maths->id));
+
+        // Pas de doublon
+        $this->post(route('admin.enseignant_matiere_classes.store'), $donnees)->assertSessionHas('error');
+        $affectation = EnseignantMatiereClasse::query()->where($donnees)->sole();
+        $this->get(route('admin.enseignant_matiere_classes.index', ['classe_id' => $this->b->id]))->assertOk()->assertSee('Filtres actifs');
+        $this->get(route('admin.enseignant_matiere_classes.show', $affectation))->assertRedirect(route('admin.enseignants.show', $prof));
+        $this->get(route('admin.enseignant_matiere_classes.edit', $affectation))->assertOk();
+    }
+
     /** Une année, deux classes, un enseignant de maths en classe A, un élève par classe. */
     private function monde(Etablissement $ecole, string $x = 'A'): void
     {

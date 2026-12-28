@@ -124,10 +124,10 @@ class EnseignantMatiereClasseAdminController extends Controller
         $matieres = Matiere::orderBy('nom')->get();
         
         $anneeScolaires = AnneeScolaire::orderBy('nom', 'desc')->get();
-        $preselectedEnseignantId = request('enseignant_id');
+        $affectation = new EnseignantMatiereClasse(['enseignant_id' => request('enseignant_id')]);
 
-        return view('admin.enseignant_matiere_classes.create', compact(
-            'enseignants', 'classes', 'matieres', 'anneeScolaires', 'preselectedEnseignantId'
+        return view('admin.enseignant_matiere_classes.formulaire', compact(
+            'affectation', 'enseignants', 'classes', 'matieres', 'anneeScolaires'
         ));
     }
 
@@ -159,7 +159,7 @@ class EnseignantMatiereClasseAdminController extends Controller
         try {
             EnseignantMatiereClasse::create($validated);
 
-            return redirect()->route('admin.enseignant_matiere_classes.index')
+            return redirect()->route('admin.enseignants.show', $validated['enseignant_id'])
                 ->with('success', 'Affectation créée avec succès.');
 
         } catch (\Exception $e) {
@@ -174,24 +174,8 @@ class EnseignantMatiereClasseAdminController extends Controller
      */
     public function show(EnseignantMatiereClasse $enseignantMatiereClasse)
     {
-        $enseignantMatiereClasse->load([
-            'enseignant.user', 
-            'matiere', 
-            'classe', 
-            'anneeScolaire'
-        ]);
-        
-        // Vérifier si l'enseignant a d'autres affectations
-        $autresAffectations = EnseignantMatiereClasse::where('enseignant_id', $enseignantMatiereClasse->enseignant_id)
-            ->where('id', '!=', $enseignantMatiereClasse->id)
-            ->with(['matiere', 'classe', 'anneeScolaire'])
-            ->limit(5)
-            ->get();
-
-        return view('admin.enseignant_matiere_classes.show', compact(
-            'enseignantMatiereClasse', 
-            'autresAffectations'
-        ));
+        // Les affectations se consultent sur la fiche de l'enseignant.
+        return redirect()->route('admin.enseignants.show', $enseignantMatiereClasse->enseignant_id);
     }
 
     /**
@@ -209,8 +193,10 @@ class EnseignantMatiereClasseAdminController extends Controller
         
         $anneeScolaires = AnneeScolaire::orderBy('nom', 'desc')->get();
 
-        return view('admin.enseignant_matiere_classes.edit', compact(
-            'enseignantMatiereClasse', 
+        $affectation = $enseignantMatiereClasse;
+
+        return view('admin.enseignant_matiere_classes.formulaire', compact(
+            'affectation',
             'enseignants', 
             'classes', 
             'matieres', 
@@ -247,7 +233,7 @@ class EnseignantMatiereClasseAdminController extends Controller
         try {
             $enseignantMatiereClasse->update($validated);
 
-            return redirect()->route('admin.enseignant_matiere_classes.show', $enseignantMatiereClasse)
+            return redirect()->route('admin.enseignants.show', $enseignantMatiereClasse->enseignant_id)
                 ->with('success', 'Affectation mise à jour avec succès.');
 
         } catch (\Exception $e) {
