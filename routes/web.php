@@ -266,7 +266,6 @@ Route::middleware(['auth', 'role:administrateur'])->group(function () {
     Route::post('/admin/bulletins/publication', [BulletinController::class, 'publicationClasse'])->name('admin.bulletins.publication-classe');
     Route::patch('/admin/bulletins/{bulletin}/publication', [BulletinController::class, 'publication'])->name('admin.bulletins.publication');
     Route::get('/admin/bulletins/{bulletin}', [BulletinController::class, 'show'])->name('admin.bulletins.show');
-    Route::get('/admin/bulletins/{bulletin}/debug', [BulletinController::class, 'showDebug'])->name('admin.bulletins.debug');
     Route::put('/admin/bulletins/{bulletin}', [BulletinController::class, 'update'])->name('admin.bulletins.update');
     Route::delete('/admin/bulletins/{bulletin}', [BulletinController::class, 'destroy'])->name('admin.bulletins.destroy');
     Route::get('/admin/bulletins/{bulletin}/edit', [BulletinController::class, 'edit'])->name('admin.bulletins.edit');

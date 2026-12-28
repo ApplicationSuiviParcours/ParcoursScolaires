@@ -317,15 +317,6 @@ class MatiereController extends Controller
             $countEmplois = $matiere->emploiDuTemps()->count();
             $countEnseignants = $matiere->enseignantMatiereClasses()->count();
 
-            // Afficher les comptes dans la session pour déboguer
-            session()->flash('debug', [
-                'evaluations' => $countEvaluations,
-                'absences' => $countAbsences,
-                'classes' => $countClasses,
-                'emplois' => $countEmplois,
-                'enseignants' => $countEnseignants,
-            ]);
-
             if ($countEvaluations > 0 || $countAbsences > 0 || $countClasses > 0 || $countEmplois > 0 || $countEnseignants > 0) {
                 return back()->with('error', 'Cette matière a des dépendances et ne peut pas être supprimée.');
             }

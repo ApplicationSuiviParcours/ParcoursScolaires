@@ -25,21 +25,17 @@ class DashboardController extends Controller
             return redirect()->route('finances.tableau');
         }
 
-        // Log pour le débogage
         $roles = $user->roles->pluck('name')->implode(', ');
         $dbRole = $user->role;
-        Log::info('DashboardController - User: ' . $user->id . ', Roles: [' . $roles . '], DB role: ' . $dbRole . ', Matricule: ' . ($user->eleve?->matricule ?? $user->enseignant?->matricule ?? $user->parentEleve?->matricule ?? 'N/A'));
 
         $effectiveRole = $roles ?: $dbRole;
 
         // Priorité: Spatie > DB column
         if (in_array('administrateur', explode(',', $roles)) || $effectiveRole === 'administrateur') {
-            Log::info('Redirecting to admin.dashboard');
             return redirect()->route('admin.dashboard');
         }
 
         if (in_array('enseignant', explode(',', $roles)) || $effectiveRole === 'enseignant') {
-            Log::info('Redirecting to enseignant.dashboard');
             return redirect()->route('enseignant.dashboard');
         }
 

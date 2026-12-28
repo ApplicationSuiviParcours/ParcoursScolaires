@@ -734,8 +734,9 @@ class EleveAdminController extends Controller
      */
     public function calendrierAbsences(Eleve $eleve, Request $request)
     {
-        $mois = $request->get('mois', now()->month);
-        $annee = $request->get('annee', now()->year);
+        // Un mois ou une année invalide dans l'adresse revient au mois en cours
+        $mois = filter_var($request->query('mois'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 12]]) ?: now()->month;
+        $annee = filter_var($request->query('annee'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 2000, 'max_range' => 2100]]) ?: now()->year;
 
         $absences = $eleve->absences()
             ->with('matiere')
@@ -752,18 +753,31 @@ class EleveAdminController extends Controller
      */
     public function releveNotes(Eleve $eleve, Request $request)
     {
-        $periode = $request->get('periode', \App\Models\Etablissement::courant()->periodes()[0]);
+        [$notes, $periode, $anneeScolaire] = $this->notesDuReleve($eleve, $request);
+        $moyenne = app(CalculBulletinService::class)->moyenneGenerale($notes);
+
+        return view('admin.eleves.releve-notes', compact('eleve', 'notes', 'moyenne', 'periode', 'anneeScolaire'));
+    }
+
+    /**
+     * Notes du relevé : une période d'une seule année scolaire (l'année active par défaut).
+     *
+     * @return array{0: \Illuminate\Support\Collection, 1: string, 2: ?\App\Models\AnneeScolaire}
+     */
+    private function notesDuReleve(Eleve $eleve, Request $request): array
+    {
+        $periodes = \App\Models\Etablissement::courant()->periodes();
+        $periode = in_array($request->query('periode'), $periodes, true) ? $request->query('periode') : $periodes[0];
+        $anneeScolaire = ($request->filled('annee_scolaire_id') ? AnneeScolaire::find($request->integer('annee_scolaire_id')) : null)
+            ?? AnneeScolaire::query()->where('active', true)->first();
 
         $notes = $eleve->notes()
             ->with(['evaluation.matiere', 'evaluation.classe'])
-            ->whereHas('evaluation', function($q) use ($periode) {
-                $q->where('periode', $periode);
-            })
+            ->whereHas('evaluation', fn ($q) => $q->where('periode', $periode)
+                ->when($anneeScolaire, fn ($q) => $q->where('annee_scolaire_id', $anneeScolaire->id)))
             ->get();
 
-        $moyenne = app(CalculBulletinService::class)->moyenneGenerale($notes);
-
-        return view('admin.eleves.releve-notes', compact('eleve', 'notes', 'moyenne', 'periode'));
+        return [$notes, $periode, $anneeScolaire];
     }
 
     public function parcours(Eleve $eleve, \App\Services\ParcoursService $parcours)
@@ -907,14 +921,7 @@ class EleveAdminController extends Controller
     public function exportReleveNotesPdf(Eleve $eleve, Request $request)
     {
         try {
-            $periode = $request->get('periode', \App\Models\Etablissement::courant()->periodes()[0]);
-
-            $notes = $eleve->notes()
-                ->with(['evaluation.matiere', 'evaluation.classe'])
-                ->whereHas('evaluation', function($q) use ($periode) {
-                    $q->where('periode', $periode);
-                })
-                ->get();
+            [$notes, $periode] = $this->notesDuReleve($eleve, $request);
 
             $moyenne = app(CalculBulletinService::class)->moyenneGenerale($notes);
 

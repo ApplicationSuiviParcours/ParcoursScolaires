@@ -9,7 +9,6 @@ use App\Models\Bulletin;
 use App\Models\Eleve;
 use App\Models\Classe;
 use App\Models\AnneeScolaire;
-use App\Models\Note;
 use App\Models\Matiere;
 use App\Models\Inscription;
 use App\Services\CalculBulletinService;
@@ -260,57 +259,6 @@ class BulletinController extends Controller
         return $publier
             ? "{$aModifier->count()} bulletin(s) publié(s), {$notifies} parent(s) notifié(s)."
             : "{$aModifier->count()} bulletin(s) repassé(s) en brouillon.";
-    }
-
-    /**
-     * Display the specified bulletin - DEBUG VERSION
-     */
-    public function showDebug(Bulletin $bulletin)
-    {
-        $bulletin->load([
-            'eleve',
-            'classe',
-            'anneeScolaire'
-        ]);
-
-        // Debug: Afficher les infos du bulletin
-        $debugInfo = [
-            'bulletin_id' => $bulletin->id,
-            'eleve_id' => $bulletin->eleve_id,
-            'classe_id' => $bulletin->classe_id,
-            'annee_scolaire_id' => $bulletin->annee_scolaire_id,
-            'periode' => $bulletin->periode,
-        ];
-
-        // Récupérer les notes avec debug
-        $notes = Note::where('eleve_id', $bulletin->eleve_id)
-            ->whereHas('evaluation', function($q) use ($bulletin) {
-                $q->where('annee_scolaire_id', $bulletin->annee_scolaire_id)
-                  ->where('classe_id', $bulletin->classe_id)
-                  ->where('periode', $bulletin->periode);
-            })
-            ->with(['evaluation.matiere', 'evaluation.classe'])
-            ->get();
-        
-        $debugInfo['notes_count'] = $notes->count();
-        
-        // Afficher les détails de chaque note
-        $notesDetails = [];
-        foreach ($notes as $note) {
-            $notesDetails[] = [
-                'note_id' => $note->id,
-                'note_value' => $note->note,
-                'evaluation_id' => $note->evaluation_id,
-                'evaluation_periode' => $note->evaluation?->periode,
-                'evaluation_classe_id' => $note->evaluation?->classe_id,
-                'matiere_id' => $note->evaluation?->matiere_id,
-                'matiere_nom' => $note->evaluation?->matiere?->nom,
-            ];
-        }
-        
-        $debugInfo['notes_details'] = $notesDetails;
-
-        return response()->json($debugInfo);
     }
 
     /**

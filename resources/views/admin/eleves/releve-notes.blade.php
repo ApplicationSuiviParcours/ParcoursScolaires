@@ -21,11 +21,17 @@
                 
                 <!-- Filtre de période -->
                 <div class="mb-6">
-                    <form method="GET" action="{{ route('admin.eleves.releve-notes', $eleve) }}" class="flex items-center gap-4">
+                    <form method="GET" action="{{ route('admin.eleves.releve-notes', $eleve) }}" class="flex flex-wrap items-center gap-4">
                         <label for="periode" class="text-sm font-medium text-gray-700">Sélectionner la période :</label>
                         <select name="periode" id="periode" onchange="this.form.submit()" class="rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50">
                             @foreach(\App\Models\Etablissement::courant()->periodes() as $p)
                                 <option value="{{ $p }}" @selected(($periode) == $p)>{{ $p }}</option>
+                            @endforeach
+                        </select>
+                        <label for="annee_scolaire_id" class="text-sm font-medium text-gray-700">Année :</label>
+                        <select name="annee_scolaire_id" id="annee_scolaire_id" onchange="this.form.submit()" class="rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50">
+                            @foreach(\App\Models\AnneeScolaire::orderByDesc('date_debut')->get() as $a)
+                                <option value="{{ $a->id }}" @selected($anneeScolaire?->id === $a->id)>{{ $a->nom }}</option>
                             @endforeach
                         </select>
                     </form>
@@ -33,10 +39,10 @@
 
                 <div class="mb-6 flex justify-between items-center">
                     <div>
-                        <h3 class="text-lg font-bold text-gray-800">{{ $periode }}</h3>
+                        <h3 class="text-lg font-bold text-gray-800">{{ $periode }}@if($anneeScolaire) · {{ $anneeScolaire->nom }}@endif</h3>
                         <p class="text-sm text-gray-500">Moyenne de la période : <span class="font-bold text-blue-900">{{ $moyenne ? number_format($moyenne, 2) : '--' }}/20</span></p>
                     </div>
-                    <a href="{{ route('admin.eleves.releve-notes-pdf', ['eleve' => $eleve->id, 'periode' => $periode]) }}" class="inline-flex items-center px-4 py-2 bg-primary-600 text-white rounded-md text-xs font-bold uppercase tracking-widest hover:bg-primary-700 transition-colors">
+                    <a href="{{ route('admin.eleves.releve-notes-pdf', ['eleve' => $eleve->id, 'periode' => $periode, 'annee_scolaire_id' => $anneeScolaire?->id]) }}" class="inline-flex items-center px-4 py-2 bg-primary-600 text-white rounded-md text-xs font-bold uppercase tracking-widest hover:bg-primary-700 transition-colors">
                         Télécharger PDF
                     </a>
                 </div>
