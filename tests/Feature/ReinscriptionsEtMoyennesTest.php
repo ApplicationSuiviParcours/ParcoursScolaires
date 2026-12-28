@@ -195,6 +195,14 @@ class ReinscriptionsEtMoyennesTest extends TestCase
 
         $notes = $this->actingAs($this->admin)->get('/admin/notes?note_min=10')->assertOk()->viewData('notes');
         $this->assertSame([8.0], $notes->pluck('note')->all());
-        $this->get('/admin/notes/create')->assertOk()->assertSee('data-bareme="40"', false);
+        // Le formulaire connaît le barème de chaque évaluation, et la note dépassant le barème est refusée
+        $this->get('/admin/notes/create')->assertOk()->assertSee('bareme\\u0022:40', false);
+        $eleve = $evaluation->notes()->first()->eleve_id;
+        $evaluation->notes()->delete();
+        $this->post('/admin/notes', ['eleve_id' => $eleve, 'evaluation_id' => $evaluation->id, 'note' => 41])->assertSessionHasErrors('note');
+        $this->post('/admin/notes', ['eleve_id' => $eleve, 'evaluation_id' => $evaluation->id, 'note' => 32])->assertRedirect(route('admin.evaluations.show', $evaluation));
+        $this->get('/admin/notes/by-classe?classe_id=' . $evaluation->classe_id . '&periode=' . urlencode($evaluation->periode))->assertOk()->assertSee('32');
+        $this->get(route('admin.notes.by-eleve', $eleve))->assertOk()->assertSee('/ 40');
+        $this->get(route('admin.notes.import'))->assertOk();
     }
 }

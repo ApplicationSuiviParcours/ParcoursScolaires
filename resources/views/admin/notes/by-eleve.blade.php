@@ -1,160 +1,80 @@
 @extends('layouts.app')
-@section('header')
-    <h2 class="text-sm font-semibold leading-tight text-gray-800">
-        Notes — {{ $eleve->prenom }} {{ $eleve->nom }}
-    </h2>
+
+@php
+    use App\Support\Ui;
+    $ecole = \App\Models\Etablissement::courant();
+    $max = $ecole->note_max ?: 20;
+    $nombre = fn ($v) => rtrim(rtrim(number_format((float) $v, 2, ',', ''), '0'), ',');
+    $echelle = fn ($sur20) => $nombre($sur20 * $max / 20);
+    $calcul = app(\App\Services\CalculBulletinService::class);
+    $filtre = $anneeScolaireId || $periode || $matiereId;
+@endphp
+
+@section('title', 'Notes de ' . $eleve->prenom . ' ' . $eleve->nom)
+@section('sous-titre', 'Matricule ' . $eleve->matricule)
+@section('actions')
+    <x-ui.bouton genre="secondaire" :href="route('admin.eleves.show', $eleve)">Fiche de l'élève</x-ui.bouton>
+    <x-ui.bouton genre="secondaire" :href="route('admin.notes.index', ['eleve_id' => $eleve->id])">En liste</x-ui.bouton>
 @endsection
+
 @section('content')
-<div class="">
-    <div class="mx-auto max-w-5xl">
+<form method="GET" class="{{ Ui::CARTE }} mb-6 grid grid-cols-1 gap-4 p-4 sm:grid-cols-3 lg:items-end">
+    <x-ui.champ label="Année scolaire" nom="annee_scolaire_id">
+        <select id="annee_scolaire_id" name="annee_scolaire_id" class="{{ Ui::CHAMP }}" onchange="this.form.submit()"><option value="">Toutes</option>
+            @foreach($anneeScolaires as $a)<option value="{{ $a->id }}" @selected($anneeScolaireId == $a->id)>{{ $a->nom }}{{ $a->active ? ' (active)' : '' }}</option>@endforeach
+        </select>
+    </x-ui.champ>
+    <x-ui.champ label="Période" nom="periode">
+        <select id="periode" name="periode" class="{{ Ui::CHAMP }}" onchange="this.form.submit()"><option value="">Toutes</option>
+            @foreach($periodes as $p)<option @selected($periode === $p)>{{ $p }}</option>@endforeach
+        </select>
+    </x-ui.champ>
+    <x-ui.champ label="Matière" nom="matiere_id">
+        <select id="matiere_id" name="matiere_id" class="{{ Ui::CHAMP }}" onchange="this.form.submit()"><option value="">Toutes</option>
+            @foreach($matieres as $m)<option value="{{ $m->id }}" @selected($matiereId == $m->id)>{{ $m->nom }}</option>@endforeach
+        </select>
+    </x-ui.champ>
+    <noscript><x-ui.bouton type="submit">Afficher</x-ui.bouton></noscript>
+</form>
 
-        {{-- En-tête élève --}}
-        <div class="rounded-3xl p-6 mb-8 border-b border-gray-100 bg-white">
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                <div class="flex items-center gap-4">
-                    <div class="w-16 h-16 bg-primary-50 text-primary-700 rounded-2xl flex items-center justify-center text-3xl font-bold text-gray-900">
-                        {{ mb_strtoupper(mb_substr($eleve->prenom, 0, 1)) }}{{ mb_strtoupper(mb_substr($eleve->nom, 0, 1)) }}
-                    </div>
-                    <div>
-                        <h1 class="text-2xl font-bold text-gray-900">Notes de {{ $eleve->prenom }} {{ $eleve->nom }}</h1>
-                        <p class="text-gray-500 mt-1">{{ $eleve->matricule ?? 'N/A' }}</p>
-                    </div>
-                </div>
-                <a href="{{ route('admin.eleves.show', $eleve) }}"
-                    class="px-4 py-2 bg-primary-50 text-primary-700 rounded-xl hover:bg-primary-50 text-primary-700 transition-colors self-start sm:self-center">
-                    ← Retour à la fiche
-                </a>
-            </div>
-        </div>
-
-        {{-- Filtres --}}
-        <form method="GET" class="bg-white shadow-lg rounded-2xl p-6 mb-6">
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Année scolaire</label>
-                    <select name="annee_scolaire_id" class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500">
-                        <option value="">Toutes les années</option>
-                        @foreach($anneeScolaires as $annee)
-                        <option value="{{ $annee->id }}" {{ $anneeScolaireId == $annee->id ? 'selected' : '' }}>
-                            {{ $annee->nom }}
-                        </option>
-                        @endforeach
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Période</label>
-                    <select name="periode" class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500">
-                        <option value="">Toutes les périodes</option>
-                        @foreach($periodes as $p)
-                        <option value="{{ $p }}" {{ $periode == $p ? 'selected' : '' }}>{{ $p }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Matière</label>
-                    <select name="matiere_id" class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500">
-                        <option value="">Toutes les matières</option>
-                        @foreach($matieres as $matiere)
-                        <option value="{{ $matiere->id }}" {{ $matiereId == $matiere->id ? 'selected' : '' }}>{{ $matiere->nom }}</option>
-                        @endforeach
-                    </select>
-                </div>
-            </div>
-            <div class="mt-4 flex gap-3">
-                <button type="submit" class="px-6 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors">
-                    Filtrer
-                </button>
-                <a href="{{ route('admin.notes.by-eleve', $eleve) }}" class="px-6 py-2 bg-gray-100 text-gray-700 rounded-xl hover:bg-gray-200 transition-colors">
-                    Réinitialiser
-                </a>
-            </div>
-        </form>
-
-        {{-- Statistiques --}}
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 mb-6">
-            <div class="bg-white shadow-lg rounded-2xl p-4 text-center">
-                <p class="text-xs text-gray-500 uppercase font-semibold">Notes</p>
-                <p class="text-2xl font-bold text-gray-900 mt-1">{{ $stats['total_notes'] }}</p>
-            </div>
-            <div class="bg-white shadow-lg rounded-2xl p-4 text-center">
-                <p class="text-xs text-gray-500 uppercase font-semibold">Moyenne</p>
-                <p class="text-2xl font-bold {{ $stats['moyenne_generale'] >= 10 ? 'text-green-600' : 'text-red-600' }} mt-1">
-                    {{ number_format($stats['moyenne_generale'], 2) }}
-                </p>
-            </div>
-            <div class="bg-white shadow-lg rounded-2xl p-4 text-center">
-                <p class="text-xs text-gray-500 uppercase font-semibold">Max</p>
-                <p class="text-2xl font-bold text-green-600 mt-1">{{ number_format($stats['note_max'], 1) }}</p>
-            </div>
-            <div class="bg-white shadow-lg rounded-2xl p-4 text-center">
-                <p class="text-xs text-gray-500 uppercase font-semibold">Min</p>
-                <p class="text-2xl font-bold text-red-600 mt-1">{{ number_format($stats['note_min'], 1) }}</p>
-            </div>
-            <div class="bg-white shadow-lg rounded-2xl p-4 text-center">
-                <p class="text-xs text-gray-500 uppercase font-semibold">Réussites</p>
-                <p class="text-2xl font-bold text-green-600 mt-1">{{ $stats['reussites'] }}</p>
-            </div>
-            <div class="bg-white shadow-lg rounded-2xl p-4 text-center">
-                <p class="text-xs text-gray-500 uppercase font-semibold">Échecs</p>
-                <p class="text-2xl font-bold text-red-600 mt-1">{{ $stats['echecs'] }}</p>
-            </div>
-        </div>
-
-        {{-- Notes par matière --}}
-        @if($notes->count() > 0)
-            @foreach($notes as $matiere => $notesMatiere)
-            <div class="bg-white shadow-lg rounded-2xl overflow-hidden mb-6">
-                <div class="p-4 border-b border-gray-100 bg-white">
-                    <h3 class="font-bold text-gray-900">{{ $matiere }}</h3>
-                    <p class="text-gray-500 text-sm">
-                        Moyenne : {{ number_format(app(\App\Services\CalculBulletinService::class)->moyenneMatiere($notesMatiere), 2) }}/20 ·
-                        {{ $notesMatiere->count() }} note(s)
-                    </p>
-                </div>
-                <div class="overflow-x-auto">
-                    <table class="min-w-full divide-y divide-gray-200">
-                        <thead class="bg-gray-50">
-                            <tr>
-                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Évaluation</th>
-                                <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Note</th>
-                                <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Coeff.</th>
-                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Observation</th>
-                            </tr>
-                        </thead>
-                        <tbody class="bg-white divide-y divide-gray-200">
-                            @foreach($notesMatiere->sortByDesc('evaluation.date_evaluation') as $note)
-                            @php $n = $note->note_sur_20; $c = $n >= 16 ? 'green' : ($n >= 10 ? 'blue' : 'red'); @endphp
-                            <tr class="hover:bg-gray-50">
-                                <td class="px-4 py-3">
-                                    <p class="font-medium text-gray-900">{{ $note->evaluation->nom ?? 'N/A' }}</p>
-                                    <p class="text-xs text-gray-500">
-                                        {{ $note->evaluation->date_evaluation ? \Carbon\Carbon::parse($note->evaluation->date_evaluation)->format('d/m/Y') : 'N/A' }}
-                                        · {{ $note->evaluation?->type_libelle ?? '' }} · {{ $note->evaluation->periode ?? '' }}
-                                    </p>
-                                </td>
-                                <td class="px-4 py-3 text-center">
-                                    <span class="inline-flex items-center px-3 py-1 text-sm font-bold bg-{{ $c }}-100 text-{{ $c }}-800 rounded-full">
-                                        {{ number_format($n, 2) }}/20
-                                    </span>
-                                </td>
-                                <td class="px-4 py-3 text-center text-gray-600">{{ $note->evaluation->coefficient ?? 1 }}</td>
-                                <td class="px-4 py-3 text-sm text-gray-500">{{ $note->observation ?? '—' }}</td>
-                            </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-            @endforeach
-        @else
-        <div class="bg-white shadow-lg rounded-2xl p-12 text-center">
-            <svg class="w-16 h-16 mx-auto mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
-            </svg>
-            <p class="text-gray-500 text-lg">Aucune note trouvée pour les filtres sélectionnés.</p>
-        </div>
-        @endif
-
-    </div>
+<div class="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+    <x-ui.stat libelle="Notes" :valeur="$stats['total_notes']" />
+    <x-ui.stat libelle="Moyenne générale" :valeur="$stats['total_notes'] ? $echelle($stats['moyenne_generale']) . ' / ' . $max : '—'" aide="pondérée par les coefficients" />
+    <x-ui.stat libelle="Notes réussies" :valeur="$stats['reussites'] . ' / ' . $stats['total_notes']" :aide="'≥ ' . $nombre($ecole->seuil_passage) . ' / ' . $max" />
+    <x-ui.stat libelle="Plus basse · plus haute" :valeur="$stats['total_notes'] ? $echelle($stats['note_min']) . ' · ' . $echelle($stats['note_max']) : '—'" :aide="'sur ' . $max" />
 </div>
+
+@forelse($notes as $matiere => $notesMatiere)
+    @php $moyenne = $calcul->moyenneMatiere($notesMatiere); @endphp
+    <x-ui.tableau class="mb-6">
+        <x-slot:outils>
+            <h2 class="text-base font-semibold text-gray-900 dark:text-white">{{ $matiere }}</h2>
+            <span class="text-sm text-gray-500">moyenne <span class="font-semibold tabular-nums {{ $moyenne !== null && $moyenne < $ecole->seuil_sur20 ? 'text-red-600 dark:text-red-400' : 'text-gray-900 dark:text-white' }}">{{ $moyenne !== null ? $echelle($moyenne) . ' / ' . $max : '—' }}</span> · {{ $notesMatiere->count() }} note(s)</span>
+        </x-slot:outils>
+        <x-slot:tete>
+            <th class="{{ Ui::TH }}">Évaluation</th>
+            <th class="{{ Ui::TH }} hidden sm:table-cell">Date</th>
+            <th class="{{ Ui::TH }} text-right">Note</th>
+            <th class="{{ Ui::TH }} hidden md:table-cell">Observation</th>
+            <th class="{{ Ui::TH }} text-right"><span class="sr-only">Actions</span></th>
+        </x-slot:tete>
+        @foreach($notesMatiere->sortByDesc(fn ($n) => $n->evaluation?->date_evaluation) as $note)
+            <tr>
+                <td class="{{ Ui::TD }}">
+                    @if($note->evaluation)<a href="{{ route('admin.evaluations.show', $note->evaluation) }}" class="hover:text-primary-700 dark:hover:text-primary-300">{{ $note->evaluation->nom }}</a>
+                    <p class="text-xs text-gray-500">{{ $note->evaluation->type_libelle }} · coef. {{ $nombre($note->evaluation->coefficient) }} · {{ $note->evaluation->periode }}</p>@endif
+                </td>
+                <td class="{{ Ui::TD }} hidden whitespace-nowrap sm:table-cell">{{ $note->evaluation?->date_evaluation?->format('d/m/Y') }}</td>
+                <td class="{{ Ui::TD }} whitespace-nowrap text-right tabular-nums">
+                    <span class="font-medium {{ $note->est_reussite ? 'text-gray-900 dark:text-white' : 'text-red-600 dark:text-red-400' }}">{{ $nombre($note->note) }}</span>
+                    <span class="text-gray-400">/ {{ $nombre($note->evaluation?->bareme ?: 20) }}</span>
+                </td>
+                <td class="{{ Ui::TD }} hidden max-w-xs truncate md:table-cell" title="{{ $note->observation }}">{{ $note->observation ?: '—' }}</td>
+                <td class="{{ Ui::TD }} text-right"><x-ui.action :href="route('admin.notes.edit', $note)" icone="modifier" titre="Modifier" /></td>
+            </tr>
+        @endforeach
+    </x-ui.tableau>
+@empty
+    <x-ui.carte><x-ui.vide :titre="$filtre ? 'Aucune note avec ces filtres' : 'Aucune note'" :texte="$filtre ? 'Changez l\'année, la période ou la matière.' : 'Cet élève n\'a encore aucune note.'" /></x-ui.carte>
+@endforelse
 @endsection

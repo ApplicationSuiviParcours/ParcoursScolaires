@@ -46,6 +46,16 @@ class NoteController extends Controller
             $query->where('eleve_id', $request->eleve_id);
         }
 
+        if ($request->filled('evaluation_id')) {
+            $query->where('evaluation_id', $request->evaluation_id);
+        }
+
+        if ($request->filled('search')) {
+            $mot = $request->search;
+            $query->whereHas('eleve', fn ($q) => $q->where(fn ($q) => $q->where('nom', 'like', "%{$mot}%")
+                ->orWhere('prenom', 'like', "%{$mot}%")->orWhere('matricule', 'like', "%{$mot}%")));
+        }
+
         // Filtre par matière (via l'évaluation)
         if ($request->filled('matiere_id')) {
             $query->whereHas('evaluation', function($q) use ($request) {
@@ -80,8 +90,8 @@ class NoteController extends Controller
             });
         }
 
-        // Statistiques
-        $stats = Note::statistiquesSur20();
+        // Statistiques des notes filtrées
+        $stats = Note::statistiquesSur20($query);
 
         $notes = $query->orderBy('created_at', 'desc')
                       ->paginate(\App\Support\Pagination::parPage())
@@ -91,7 +101,7 @@ class NoteController extends Controller
         $anneeScolaires = AnneeScolaire::query()->orderBy('nom', 'desc')->get();
         $classes = Classe::query()->orderBy('nom')->get();
         $matieres = Matiere::query()->orderBy('nom')->get();
-        $typesEvaluation = ['devoir', 'examen', 'composition', 'interrogation'];
+        $typesEvaluation = Evaluation::getTypesForAdmin();
 
         return view('admin.notes.index', compact(
             'notes', 
@@ -109,13 +119,14 @@ class NoteController extends Controller
     public function byClasse(Request $request)
     {
         $classeId = $request->get('classe_id');
-        $anneeScolaireId = $request->get('annee_scolaire_id');
+        $anneeScolaireId = $request->get('annee_scolaire_id') ?: AnneeScolaire::query()->where('active', true)->value('id');
         $periode = $request->get('periode', \App\Models\Etablissement::courant()->periodes()[0]);
         $typeEvaluation = $request->get('type_evaluation');
-        
-        $anneeScolaires = AnneeScolaire::query()->orderBy('nom', 'desc')->get();
+
+        $anneeScolaires = AnneeScolaire::query()->orderBy('date_debut', 'desc')->get();
         $classes = Classe::query()->orderBy('nom')->get();
-        $typesEvaluation = ['devoir', 'examen', 'composition', 'interrogation'];
+        $typesEvaluation = Evaluation::getTypesForAdmin();
+        $periodes = \App\Models\Etablissement::courant()->periodes();
         
         $eleves = [];
         $evaluations = [];
@@ -148,13 +159,13 @@ class NoteController extends Controller
             
             $evaluations = $evaluationsQuery->orderBy('date_evaluation')->get();
             
-            // Construire la matrice des notes
+            // Construire la matrice des notes (une seule requête)
+            $toutes = Note::query()->whereIn('evaluation_id', $evaluations->pluck('id'))->whereIn('eleve_id', $eleves->pluck('id'))->get()
+                ->keyBy(fn ($n) => $n->eleve_id . '-' . $n->evaluation_id);
             foreach ($eleves as $eleve) {
                 foreach ($evaluations as $evaluation) {
-                    $note = Note::query()->where('eleve_id', $eleve->id)
-                        ->where('evaluation_id', $evaluation->id)
-                        ->first();
-                    
+                    $note = $toutes[$eleve->id . '-' . $evaluation->id] ?? null;
+
                     $note?->setRelation('evaluation', $evaluation);
                     $notesMatrice[$eleve->id][$evaluation->id] = $note;
                 }
@@ -190,7 +201,8 @@ class NoteController extends Controller
             'anneeScolaireId', 
             'periode',
             'typeEvaluation',
-            'typesEvaluation'
+            'typesEvaluation',
+            'periodes'
         ));
     }
 
@@ -260,10 +272,17 @@ class NoteController extends Controller
      */
     public function create()
     {
-        $eleves = Eleve::query()->orderBy('nom')->orderBy('prenom')->get();
-        $evaluations = Evaluation::query()->with(['classe', 'matiere'])->orderBy('date_evaluation', 'desc')->get();
-        
-        return view('admin.notes.create', compact('eleves', 'evaluations'));
+        $note = new Note(request()->only(['evaluation_id', 'eleve_id']));
+
+        $evaluations = Evaluation::query()->with(['classe', 'matiere'])->orderBy('date_evaluation', 'desc')->get()
+            ->map(fn ($e) => ['id' => $e->id, 'classe' => $e->classe_id, 'bareme' => (float) ($e->bareme ?: 20),
+                'libelle' => $e->nom . ' · ' . ($e->classe?->nom ?? '?') . ' · ' . $e->date_evaluation?->format('d/m/Y')]);
+
+        // Chaque élève avec ses classes actives, pour ne proposer que ceux de la classe évaluée
+        $eleves = Eleve::query()->with(['inscriptions' => fn ($q) => $q->actives()])->orderBy('nom')->orderBy('prenom')->get()
+            ->map(fn ($e) => ['id' => $e->id, 'libelle' => $e->nom . ' ' . $e->prenom . ' · ' . $e->matricule, 'classes' => $e->inscriptions->pluck('classe_id')->values()]);
+
+        return view('admin.notes.formulaire', compact('note', 'evaluations', 'eleves'));
     }
 
     /**
@@ -298,7 +317,7 @@ class NoteController extends Controller
             ]);
 
             return redirect()
-                ->route('admin.notes.index')
+                ->route('admin.evaluations.show', $request->evaluation_id)
                 ->with('success', 'Note ajoutée avec succès.');
 
         } catch (\Exception $e) {
@@ -313,9 +332,8 @@ class NoteController extends Controller
      */
     public function show(Note $note)
     {
-        $note->load(['eleve', 'evaluation.matiere', 'evaluation.classe']);
-        
-        return view('admin.notes.show', compact('note'));
+        // Une note se lit et se corrige au même endroit
+        return redirect()->route('admin.notes.edit', $note);
     }
 
     /**
@@ -323,9 +341,9 @@ class NoteController extends Controller
      */
     public function edit(Note $note)
     {
-        $note->load(['eleve', 'evaluation']);
-        
-        return view('admin.notes.edit', compact('note'));
+        $note->load(['eleve', 'evaluation.matiere', 'evaluation.classe']);
+
+        return view('admin.notes.formulaire', ['note' => $note, 'evaluations' => collect(), 'eleves' => collect()]);
     }
 
     /**
@@ -345,7 +363,7 @@ class NoteController extends Controller
             ]);
 
             return redirect()
-                ->route('admin.notes.show', $note)
+                ->route('admin.evaluations.show', $note->evaluation_id)
                 ->with('success', 'Note mise à jour avec succès.');
 
         } catch (\Exception $e) {
@@ -368,8 +386,7 @@ class NoteController extends Controller
 
             $note->delete();
 
-            return redirect()
-                ->route('admin.notes.index')
+            return back()
                 ->with('success', 'Note supprimée avec succès.');
 
         } catch (\Exception $e) {

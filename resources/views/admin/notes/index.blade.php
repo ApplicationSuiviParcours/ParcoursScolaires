@@ -1,398 +1,120 @@
-﻿@extends('layouts.app')
+@extends('layouts.app')
+
+@php
+    use App\Support\Ui;
+    $ecole = \App\Models\Etablissement::courant();
+    $max = $ecole->note_max ?: 20;
+    $nombre = fn ($v) => rtrim(rtrim(number_format((float) $v, 2, ',', ''), '0'), ',');
+    $echelle = fn ($sur20) => $nombre($sur20 * $max / 20);
+    $nomDe = fn ($liste, $id) => optional($liste->firstWhere('id', $id))->nom;
+    $actifs = [
+        'search' => request('search') ? 'Recherche : « ' . request('search') . ' »' : null,
+        'annee_scolaire_id' => request('annee_scolaire_id') ? 'Année : ' . $nomDe($anneeScolaires, request('annee_scolaire_id')) : null,
+        'classe_id' => request('classe_id') ? 'Classe : ' . $nomDe($classes, request('classe_id')) : null,
+        'matiere_id' => request('matiere_id') ? 'Matière : ' . $nomDe($matieres, request('matiere_id')) : null,
+        'type_evaluation' => request('type_evaluation') ? 'Type : ' . ($typesEvaluation[request('type_evaluation')] ?? request('type_evaluation')) : null,
+        'note_min' => request()->filled('note_min') ? 'Note ≥ ' . request('note_min') . ' / 20' : null,
+        'note_max' => request()->filled('note_max') ? 'Note ≤ ' . request('note_max') . ' / 20' : null,
+        'date_debut' => request('date_debut') ? 'Depuis le ' . \Illuminate\Support\Carbon::parse(request('date_debut'))->format('d/m/Y') : null,
+        'date_fin' => request('date_fin') ? 'Jusqu\'au ' . \Illuminate\Support\Carbon::parse(request('date_fin'))->format('d/m/Y') : null,
+        'evaluation_id' => request('evaluation_id') ? 'Une évaluation' : null,
+        'eleve_id' => request('eleve_id') ? 'Un élève' : null,
+    ];
+@endphp
 
 @section('title', 'Notes')
-
-@section('header')
-<div class="relative overflow-hidden py-8 md:py-12 border-b border-gray-100 bg-white">
-    <!-- Éléments décoratifs animés -->
-    <div class="absolute inset-0 opacity-10">
-        <div class="absolute -top-24 -right-24 w-96 h-96 bg-white rounded-full mix-blend-overlay filter blur-3xl animate-pulse"></div>
-        <div class="absolute -bottom-24 -left-24 w-96 h-96 bg-indigo-300 rounded-full mix-blend-overlay filter blur-3xl animate-pulse delay-1000"></div>
-    </div>
-    
-    <!-- Particules flottantes (masquées sur mobile) -->
-    <div class="absolute inset-0 overflow-hidden hidden sm:block">
-        @for($i = 1; $i <= 4; $i++)
-            <div class="absolute w-1 h-1 bg-white rounded-full opacity-30 animate-float-{{ $i }}"
-                 style="left: {{ rand(0, 100) }}%; top: {{ rand(0, 100) }}%; animation-delay: {{ rand(0, 5) }}s;"></div>
-        @endfor
-    </div>
-
-    <div class="container mx-auto px-4 relative z-10">
-        <div class="flex flex-col md:flex-row md:items-center md:justify-between">
-            <div class="text-center md:text-left mb-6 md:mb-0">
-                <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-2 animate-fade-in-up">
-                    Gestion des notes
-                </h1>
-                <p class="text-gray-500 text-sm md:text-base animate-fade-in-up animation-delay-200">
-                    Consultez et gérez les notes des élèves
-                </p>
-            </div>
-            <div class="flex flex-col sm:flex-row justify-center md:justify-end space-y-3 sm:space-y-0 sm:space-x-3 animate-fade-in-right">
-                <a href="{{ route('admin.notes.by-classe') }}" 
-                   class="group relative inline-flex items-center justify-center px-5 py-2.5 md:px-6 md:py-3 bg-primary-600 hover:bg-primary-700 text-white font-semibold rounded-xl transition-all duration-300 transform hover:scale-105 hover:shadow-xl overflow-hidden text-sm md:text-base">
-                    <span class="absolute inset-0 bg-white opacity-0 group-hover:opacity-20 transition-opacity duration-300"></span>
-                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
-                    </svg>
-                    Tableau de notes
-                </a>
-                <a href="{{ route('admin.notes.create') }}" 
-                   class="group relative inline-flex items-center justify-center px-5 py-2.5 md:px-6 md:py-3 bg-primary-50 text-primary-700 backdrop-blur-lg hover:bg-primary-50 text-primary-700 font-semibold rounded-xl transition-all duration-300 transform hover:scale-105 border border-primary-100 text-sm md:text-base">
-                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
-                    </svg>
-                    Nouvelle note
-                </a>
-            </div>
-        </div>
-    </div>
-
-    <!-- Vague décorative -->
-    <div class="absolute bottom-0 left-0 right-0">
-        <svg class="fill-current text-gray-50" viewBox="0 0 1440 120" preserveAspectRatio="none">
-            <path d="M0,64L80,69.3C160,75,320,85,480,80C640,75,800,53,960,48C1120,43,1280,53,1360,58.7L1440,64L1440,120L1360,120C1280,120,1120,120,960,120C800,120,640,120,480,120C320,120,160,120,80,120L0,120Z"></path>
-        </svg>
-    </div>
-</div>
+@section('sous-titre', 'Toutes les notes saisies. Pour voir une classe entière, ouvrez le tableau par classe.')
+@section('actions')
+    <x-ui.bouton genre="secondaire" :href="route('admin.notes.by-classe')">Tableau par classe</x-ui.bouton>
+    <x-ui.bouton genre="secondaire" :href="route('admin.notes.import')">Importer</x-ui.bouton>
+    <x-ui.bouton icone="plus" :href="route('admin.notes.create')">Saisir une note</x-ui.bouton>
 @endsection
 
 @section('content')
-<div class="">
-
-    <!-- Messages de notification -->
-    @if(session('success'))
-        <div class="mb-6 bg-green-100 border-l-4 border-green-500 text-green-700 p-3 md:p-4 rounded-lg shadow-md animate-fade-in-down" role="alert">
-            <div class="flex items-center justify-between">
-                <div class="flex items-center">
-                    <svg class="h-5 w-5 text-green-500 mr-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                    </svg>
-                    <p class="text-sm font-medium">{{ session('success') }}</p>
-                </div>
-                <button type="button" class="text-green-500 hover:bg-green-200 rounded-lg p-1" onclick="this.parentElement.parentElement.remove()">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-                    </svg>
-                </button>
-            </div>
-        </div>
-    @endif
-
-    @if(session('error'))
-        <div class="mb-6 bg-red-100 border-l-4 border-red-500 text-red-700 p-3 md:p-4 rounded-lg shadow-md animate-fade-in-down" role="alert">
-            <div class="flex items-center justify-between">
-                <div class="flex items-center">
-                    <svg class="h-5 w-5 text-red-500 mr-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                    </svg>
-                    <p class="text-sm font-medium">{{ session('error') }}</p>
-                </div>
-                <button type="button" class="text-red-500 hover:bg-red-200 rounded-lg p-1" onclick="this.parentElement.parentElement.remove()">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-                    </svg>
-                </button>
-            </div>
-        </div>
-    @endif
-
-    <!-- Statistiques rapides -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
-        <x-ui.stat accent libelle="Total notes" :valeur="($stats['total'])" />
-
-        <x-ui.stat libelle="Moyenne" :valeur="($stats['moyenne_generale'])" />
-
-        <x-ui.stat libelle="Réussites" :valeur="($stats['reussites'])" />
-
-        <x-ui.stat libelle="Échecs" :valeur="($stats['echecs'])" />
-    </div>
-
-    <!-- Filtres et recherche -->
-    <div class="bg-white rounded-2xl shadow-lg p-4 md:p-6 mb-6 md:mb-8" x-data="{ filters: {{ request()->anyFilled(['annee_scolaire_id', 'classe_id', 'eleve_id', 'matiere_id', 'type_evaluation', 'note_min', 'note_max']) ? 'true' : 'false' }} }">
-        <div class="flex items-center justify-between mb-4">
-            <h2 class="text-base md:text-lg font-semibold text-gray-800 flex items-center">
-                <svg class="w-5 h-5 mr-2 text-blue-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path>
-                </svg>
-                Filtres
-            </h2>
-            <button @click="filters = !filters" class="text-blue-900 hover:text-blue-800 p-1">
-                <svg class="w-5 h-5 transition-transform duration-300" :class="{ 'rotate-180': filters }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                </svg>
-            </button>
-        </div>
-
-        <form method="GET" action="{{ route('admin.notes.index') }}" class="space-y-4">
-            <div class="flex flex-col sm:flex-row gap-3">
-                <div class="flex-1 relative">
-                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                        <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-                        </svg>
-                    </div>
-                    <input type="text" 
-                           name="search" 
-                           value="{{ request('search') }}"
-                           placeholder="Rechercher..."
-                           class="w-full pl-12 pr-4 py-2.5 md:py-3 rounded-xl border-2 border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all duration-300 text-sm">
-                </div>
-                <button type="submit" 
-                        class="w-full sm:w-auto md:py-3 inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
-                    Rechercher
-                </button>
-            </div>
-
-            <div x-show="filters" x-transition.duration.300 class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-4">
-                <div>
-                    <label class="block text-xs font-medium text-gray-700 mb-1">Année scolaire</label>
-                    <select name="annee_scolaire_id" class="w-full rounded-xl border-2 border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 px-4 py-2 text-sm">
-                        <option value="">Toutes</option>
-                        @foreach($anneeScolaires as $annee)
-                            <option value="{{ $annee->id }}" {{ request('annee_scolaire_id') == $annee->id ? 'selected' : '' }}>
-                                {{ $annee->nom }}
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-medium text-gray-700 mb-1">Classe</label>
-                    <select name="classe_id" class="w-full rounded-xl border-2 border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 px-4 py-2 text-sm">
-                        <option value="">Toutes</option>
-                        @foreach($classes as $classe)
-                            <option value="{{ $classe->id }}" {{ request('classe_id') == $classe->id ? 'selected' : '' }}>
-                                {{ $classe->nom_complet }}
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-medium text-gray-700 mb-1">Matière</label>
-                    <select name="matiere_id" class="w-full rounded-xl border-2 border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 px-4 py-2 text-sm">
-                        <option value="">Toutes</option>
-                        @foreach($matieres as $matiere)
-                            <option value="{{ $matiere->id }}" {{ request('matiere_id') == $matiere->id ? 'selected' : '' }}>
-                                {{ $matiere->nom }}
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-medium text-gray-700 mb-1">Type d'évaluation</label>
-                    <select name="type_evaluation" class="w-full rounded-xl border-2 border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 px-4 py-2 text-sm">
-                        <option value="">Tous</option>
-                        @foreach($typesEvaluation as $type)
-                            <option value="{{ $type }}" {{ request('type_evaluation') == $type ? 'selected' : '' }}>
-                                {{ ucfirst($type) }}
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-medium text-gray-700 mb-1">Note min</label>
-                    <input type="number" name="note_min" value="{{ request('note_min') }}" min="0" max="20" step="0.5" placeholder="0" class="w-full rounded-xl border-2 border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 px-4 py-2 text-sm">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-medium text-gray-700 mb-1">Note max</label>
-                    <input type="number" name="note_max" value="{{ request('note_max') }}" min="0" max="20" step="0.5" placeholder="20" class="w-full rounded-xl border-2 border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 px-4 py-2 text-sm">
-                </div>
-
-                <div class="sm:col-span-2 lg:col-span-3 flex justify-end">
-                    <a href="{{ route('admin.notes.index') }}" class="px-4 py-2 bg-gray-100 text-gray-700 rounded-xl hover:bg-gray-200 transition-all duration-300 text-sm font-medium">
-                        Réinitialiser
-                    </a>
-                </div>
-            </div>
-        </form>
-    </div>
-
-    <!-- Tableau des notes -->
-    <div class="bg-white rounded-2xl md:rounded-3xl shadow-xl overflow-hidden">
-        <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-gray-200">
-                <thead class="bg-gray-50">
-                    <tr>
-                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Élève</th>
-                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Matière</th>
-                        <th class="hidden md:table-cell px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Évaluation</th>
-                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Note</th>
-                        <th class="hidden lg:table-cell px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Appréciation</th>
-                        <th class="hidden sm:table-cell px-3 md:px-6 py-3 md:py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Date</th>
-                        <th class="px-3 md:px-6 py-3 md:py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Actions</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-200">
-                    @forelse($notes as $note)
-                        <tr class="hover:bg-blue-50/50 transition-colors duration-200 group">
-                            <td class="px-3 md:px-6 py-3 md:py-4">
-                                <div class="flex items-center">
-                                    <div class="flex-shrink-0 h-8 w-8 md:h-10 md:w-10 bg-primary-600 rounded-lg md:rounded-xl flex items-center justify-center text-white font-bold text-sm md:text-lg shadow-lg group-hover:scale-110 transition-transform duration-300">
-                                        {{ mb_strtoupper(mb_substr($note->eleve->prenom, 0, 1)) }}{{ mb_strtoupper(mb_substr($note->eleve->nom, 0, 1)) }}
-                                    </div>
-                                    <div class="ml-3 md:ml-4">
-                                        <div class="text-xs md:text-sm font-semibold text-gray-900 group-hover:text-blue-700 transition-colors duration-300 truncate max-w-[120px] md:max-w-none">
-                                            {{ $note->eleve->nom }} {{ $note->eleve->prenom }}
-                                        </div>
-                                        <div class="text-xs text-gray-500 hidden md:block">
-                                            {{ $note->eleve->matricule ?? 'N/A' }}
-                                        </div>
-                                    </div>
-                                </div>
-                            </td>
-                            <td class="px-3 md:px-6 py-3 md:py-4 whitespace-nowrap">
-                                <span class="px-2 md:px-3 py-0.5 md:py-1 bg-blue-100 text-blue-900 text-xs font-medium rounded-full">
-                                    {{ $note->evaluation->matiere->nom ?? 'N/A' }}
-                                </span>
-                            </td>
-                            <td class="hidden md:table-cell px-6 py-4">
-                                <div class="text-sm font-medium text-gray-900">{{ $note->evaluation->nom ?? 'N/A' }}</div>
-                                <div class="text-xs text-gray-500">{{ $note->evaluation?->type_libelle ?? '' }}</div>
-                            </td>
-                            <td class="px-3 md:px-6 py-3 md:py-4 whitespace-nowrap">
-                                <span class="text-base md:text-lg font-bold {{ $note->note_sur_20 >= 10 ? 'text-green-600' : 'text-red-600' }}">
-                                    {{ number_format($note->note_sur_20, 2) }}
-                                </span>
-                                <span class="text-xs text-gray-500">/20</span>
-                            </td>
-                            <td class="hidden lg:table-cell px-6 py-4">
-                                @php
-                                    $appreciation = $note->observation ?? $note->appreciation_auto;
-                                    $appreciationClass = $note->note_sur_20 >= 16 ? 'text-green-600' : ($note->note_sur_20 >= 14 ? 'text-blue-900' : ($note->note_sur_20 >= 10 ? 'text-yellow-600' : 'text-red-600'));
-                                @endphp
-                                <span class="text-sm {{ $appreciationClass }}">{{ $appreciation }}</span>
-                            </td>
-                            <td class="hidden sm:table-cell px-3 md:px-6 py-3 md:py-4 whitespace-nowrap text-xs md:text-sm text-gray-600">
-                                {{ $note->evaluation->date_evaluation->format('d/m/Y') }}
-                            </td>
-                            <td class="px-3 md:px-6 py-3 md:py-4 whitespace-nowrap">
-                                <div class="flex items-center justify-end gap-2 whitespace-nowrap">
-                                    <a href="{{ route('admin.notes.show', $note) }}"
-                                       class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-blue-100 text-blue-900 hover:bg-blue-200 transition-all duration-200 hover:scale-110 flex-shrink-0"
-                                       title="Voir">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
-                                    </a>
-                                    <a href="{{ route('admin.notes.edit', $note) }}"
-                                       class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-amber-100 text-amber-600 hover:bg-amber-200 transition-all duration-200 hover:scale-110 flex-shrink-0"
-                                       title="Modifier">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
-                                    </a>
-                                    <form action="{{ route('admin.notes.destroy', $note) }}" method="POST" class="inline m-0 p-0 delete-form flex-shrink-0" onsubmit="return confirm('Supprimer cette note ?');">
-                                        @csrf @method('DELETE')
-                                        <button type="submit"
-                                                class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-red-100 text-red-600 hover:bg-red-200 transition-all duration-200 hover:scale-110 border-none cursor-pointer"
-                                                title="Supprimer">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                                        </button>
-                                    </form>
-                                </div>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="7" class="px-6 py-12">
-                                <div class="flex flex-col items-center justify-center text-center">
-                                    <div class="w-20 h-20 md:w-24 md:h-24 bg-blue-100 rounded-full flex items-center justify-center mb-4 animate-pulse">
-                                        <svg class="w-10 h-10 md:w-12 md:h-12 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
-                                        </svg>
-                                    </div>
-                                    <h3 class="text-lg md:text-xl font-bold text-gray-800 mb-2">Aucune note trouvée</h3>
-                                    <p class="text-sm md:text-base text-gray-500 max-w-md mb-6 px-4">
-                                        @if(request()->anyFilled(['annee_scolaire_id', 'classe_id', 'matiere_id', 'type_evaluation']))
-                                            Aucun résultat ne correspond à vos critères.
-                                            <a href="{{ route('admin.notes.index') }}" class="text-blue-900 hover:text-blue-800 font-medium block mt-2">
-                                                Effacer les filtres
-                                            </a>
-                                        @else
-                                            Commencez par ajouter une nouvelle note.
-                                        @endif
-                                    </p>
-                                    @if(!request()->anyFilled(['annee_scolaire_id', 'classe_id', 'matiere_id', 'type_evaluation']))
-                                        <a href="{{ route('admin.notes.create') }}" 
-                                           class="md:px-6 md:py-3 md:text-base inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
-                                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
-                                            </svg>
-                                            Ajouter une note
-                                        </a>
-                                    @endif
-                                </div>
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-
-        <!-- Pagination -->
-        <x-pagination :liste="$notes" />
-    </div>
+<div class="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+    <x-ui.stat libelle="Notes" :valeur="$stats['total']" :aide="array_filter($actifs) ? 'avec les filtres' : null" />
+    <x-ui.stat libelle="Moyenne" :valeur="$stats['total'] ? $echelle($stats['moyenne_generale']) . ' / ' . $max : '—'" />
+    <x-ui.stat libelle="Réussite" :valeur="$stats['total'] ? round($stats['reussites'] * 100 / $stats['total']) . ' %' : '—'" :aide="'notes ≥ ' . $nombre($ecole->seuil_passage) . ' / ' . $max" />
+    <x-ui.stat libelle="Plus basse · plus haute" :valeur="$stats['total'] ? $echelle($stats['note_min']) . ' · ' . $echelle($stats['note_max']) : '—'" :aide="'sur ' . $max" />
 </div>
+
+<x-ui.tableau :liste="$notes" :actifs="$actifs">
+    <x-slot:outils>
+        <x-ui.recherche texte="Nom ou matricule de l'élève…" />
+        @foreach(['evaluation_id', 'eleve_id'] as $cache)@if(request($cache))<input type="hidden" name="{{ $cache }}" value="{{ request($cache) }}">@endif @endforeach
+        <x-ui.filtres :actifs="count(array_filter(array_diff_key($actifs, ['search' => 1, 'evaluation_id' => 1, 'eleve_id' => 1])))">
+            <x-ui.champ label="Année scolaire" nom="annee_scolaire_id">
+                <select id="annee_scolaire_id" name="annee_scolaire_id" class="{{ Ui::CHAMP }}"><option value="">Toutes</option>
+                    @foreach($anneeScolaires as $a)<option value="{{ $a->id }}" @selected(request('annee_scolaire_id') == $a->id)>{{ $a->nom }}{{ $a->active ? ' (active)' : '' }}</option>@endforeach
+                </select>
+            </x-ui.champ>
+            <div class="grid grid-cols-2 gap-3">
+                <x-ui.champ label="Classe" nom="classe_id">
+                    <select id="classe_id" name="classe_id" class="{{ Ui::CHAMP }}"><option value="">Toutes</option>
+                        @foreach($classes as $c)<option value="{{ $c->id }}" @selected(request('classe_id') == $c->id)>{{ $c->nom }}</option>@endforeach
+                    </select>
+                </x-ui.champ>
+                <x-ui.champ label="Matière" nom="matiere_id">
+                    <select id="matiere_id" name="matiere_id" class="{{ Ui::CHAMP }}"><option value="">Toutes</option>
+                        @foreach($matieres as $m)<option value="{{ $m->id }}" @selected(request('matiere_id') == $m->id)>{{ $m->nom }}</option>@endforeach
+                    </select>
+                </x-ui.champ>
+            </div>
+            <x-ui.champ label="Type d'évaluation" nom="type_evaluation">
+                <select id="type_evaluation" name="type_evaluation" class="{{ Ui::CHAMP }}"><option value="">Tous</option>
+                    @foreach($typesEvaluation as $code => $libelle)<option value="{{ $code }}" @selected(request('type_evaluation') === $code)>{{ $libelle }}</option>@endforeach
+                </select>
+            </x-ui.champ>
+            <div class="grid grid-cols-2 gap-3">
+                <x-ui.champ label="Note min. (sur 20)" nom="note_min"><input id="note_min" type="number" min="0" max="20" step="0.25" name="note_min" value="{{ request('note_min') }}" class="{{ Ui::CHAMP }}"></x-ui.champ>
+                <x-ui.champ label="Note max. (sur 20)" nom="note_max"><input id="note_max" type="number" min="0" max="20" step="0.25" name="note_max" value="{{ request('note_max') }}" class="{{ Ui::CHAMP }}"></x-ui.champ>
+                <x-ui.champ label="Du" nom="date_debut"><input id="date_debut" type="date" name="date_debut" value="{{ request('date_debut') }}" class="{{ Ui::CHAMP }}"></x-ui.champ>
+                <x-ui.champ label="Au" nom="date_fin"><input id="date_fin" type="date" name="date_fin" value="{{ request('date_fin') }}" class="{{ Ui::CHAMP }}"></x-ui.champ>
+            </div>
+        </x-ui.filtres>
+    </x-slot:outils>
+
+    <x-slot:tete>
+        <th class="{{ Ui::TH }}">Élève</th>
+        <th class="{{ Ui::TH }}">Évaluation</th>
+        <th class="{{ Ui::TH }} hidden md:table-cell">Classe</th>
+        <th class="{{ Ui::TH }} text-right">Note</th>
+        <th class="{{ Ui::TH }} hidden lg:table-cell">Date</th>
+        <th class="{{ Ui::TH }} text-right"><span class="sr-only">Actions</span></th>
+    </x-slot:tete>
+
+    @foreach($notes as $note)
+        @php $ev = $note->evaluation; @endphp
+        <tr class="hover:bg-gray-50/70 dark:hover:bg-white/[0.02]">
+            <td class="{{ Ui::TD }}">
+                @if($note->eleve)
+                    <a href="{{ route('admin.notes.by-eleve', $note->eleve) }}" class="font-medium text-gray-900 hover:text-primary-700 dark:text-white dark:hover:text-primary-300">{{ $note->eleve->nom }} {{ $note->eleve->prenom }}</a>
+                    <p class="text-xs text-gray-500">{{ $note->eleve->matricule }}</p>
+                @else — @endif
+            </td>
+            <td class="{{ Ui::TD }}">
+                @if($ev)
+                    <a href="{{ route('admin.evaluations.show', $ev) }}" class="hover:text-primary-700 dark:hover:text-primary-300">{{ $ev->matiere?->nom }}</a>
+                    <p class="max-w-xs truncate text-xs text-gray-500" title="{{ $ev->nom }}">{{ $ev->nom }}</p>
+                @else — @endif
+            </td>
+            <td class="{{ Ui::TD }} hidden md:table-cell">{{ $ev?->classe?->nom ?? '—' }}</td>
+            <td class="{{ Ui::TD }} whitespace-nowrap text-right tabular-nums">
+                <span class="font-medium {{ $note->est_reussite ? 'text-gray-900 dark:text-white' : 'text-red-600 dark:text-red-400' }}">{{ $nombre($note->note) }}</span>
+                <span class="text-gray-400">/ {{ $nombre($ev?->bareme ?: 20) }}</span>
+            </td>
+            <td class="{{ Ui::TD }} hidden whitespace-nowrap lg:table-cell">{{ $ev?->date_evaluation?->format('d/m/Y') }}</td>
+            <td class="{{ Ui::TD }} whitespace-nowrap text-right">
+                <x-ui.action :href="route('admin.notes.edit', $note)" icone="modifier" titre="Modifier" />
+                <form method="POST" action="{{ route('admin.notes.destroy', $note) }}" class="inline" onsubmit="return confirm('Supprimer cette note ?')">
+                    @csrf @method('DELETE') <x-ui.action type="submit" icone="supprimer" titre="Supprimer" danger />
+                </form>
+            </td>
+        </tr>
+    @endforeach
+
+    <x-slot:vide>
+        <x-ui.vide :titre="array_filter($actifs) ? 'Aucune note ne correspond' : 'Aucune note'" :texte="array_filter($actifs) ? 'Retirez un filtre.' : 'Les enseignants saisissent les notes de leurs évaluations ; vous pouvez aussi les importer.'" />
+    </x-slot:vide>
+</x-ui.tableau>
 @endsection
-
-@push('styles')
-<style>
-    /* Animations */
-    @keyframes float-1 { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(10px, -10px); } }
-    @keyframes float-2 { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-15px, 5px); } }
-    @keyframes float-3 { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(8px, 8px) scale(1.1); } }
-    @keyframes float-4 { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-12px, -8px); } }
-    
-    @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-    @keyframes fadeInRight { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: translateX(0); } }
-    @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
-    .animation-delay-200 { animation-delay: 200ms; opacity: 0; }
-
-    /* Pagination */
-    .pagination { display: flex; gap: 0.25rem; flex-wrap: wrap; justify-content: center; }
-    .pagination .page-item .page-link {
-        padding: 0.4rem 0.75rem;
-        border-radius: 0.5rem;
-        border: 1px solid #e5e7eb;
-        color: #4b5563;
-        font-size: 0.75rem;
-        transition: all 0.3s ease;
-    }
-    .pagination .page-item.active .page-link {
-        background: linear-gradient(to right, #3b82f6, #6366f1);
-        color: white;
-        border-color: transparent;
-    }
-    .pagination .page-item .page-link:hover { border-color: #3b82f6; transform: scale(1.05); }
-</style>
-@endpush
-
-@push('scripts')
-<script>
-    // Auto-fermeture des notifications
-    document.addEventListener('DOMContentLoaded', function() {
-        setTimeout(function() {
-            const alerts = document.querySelectorAll('[role="alert"]');
-            alerts.forEach(function(alert) {
-                alert.style.transition = 'opacity 0.5s ease';
-                alert.style.opacity = '0';
-                setTimeout(function() { alert.remove(); }, 500);
-            });
-        }, 5000);
-    });
-
-    // Animation au scroll
-    const observerOptions = { threshold: 0.1, rootMargin: '0px 0px -50px 0px' };
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add('animate-fade-in-up');
-                observer.unobserve(entry.target);
-            }
-        });
-    }, observerOptions);
-    
-    document.querySelectorAll('.bg-white').forEach(el => { observer.observe(el); });
-</script>
-@endpush
