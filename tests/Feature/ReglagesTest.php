@@ -136,7 +136,7 @@ class ReglagesTest extends TestCase
         $this->assertArrayHasKey('controle', Evaluation::getTypesForEnseignant());
 
         // Le formulaire présélectionne le type et l'enregistrement est accepté
-        $this->get(route('admin.evaluations.edit', $evaluation))->assertOk()->assertSee('value="controle" selected', false);
+        $this->get(route('admin.evaluations.edit', $evaluation))->assertOk()->assertSee('value="controle" required checked', false);
         $this->put(route('admin.evaluations.update', $evaluation), [
             'classe_id' => $s['classe']->id, 'matiere_id' => $s['matiere']->id, 'annee_scolaire_id' => $s['annee']->id,
             'type' => 'controle', 'nom' => 'C1 bis', 'date_evaluation' => '2026-10-10', 'coefficient' => 1, 'bareme' => 20, 'periode' => 'Trimestre 1',

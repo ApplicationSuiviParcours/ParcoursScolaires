@@ -25,6 +25,7 @@ class EvaluationAdminController extends Controller
         $matiere_id = $request->get('matiere_id');
         $periode = $request->get('periode');
         $type = $request->get('type');
+        $quand = $request->get('quand');
 
         $filtres = Evaluation::query()
             ->when($search, fn ($q) => $q->where(fn ($q) => $q
@@ -33,25 +34,32 @@ class EvaluationAdminController extends Controller
             ->when($classe_id, fn ($q) => $q->where('classe_id', $classe_id))
             ->when($matiere_id, fn ($q) => $q->where('matiere_id', $matiere_id))
             ->when($periode, fn ($q) => $q->where('periode', $periode))
-            ->when($type, fn ($q) => $q->where('type', $type));
+            ->when($type, fn ($q) => $q->where('type', $type))
+            ->when($request->get('annee_scolaire_id'), fn ($q, $annee) => $q->where('annee_scolaire_id', $annee));
 
         $evaluations = (clone $filtres)
+            ->when($quand === 'a_venir', fn ($q) => $q->upcoming())
+            ->when($quand === 'passees', fn ($q) => $q->past())
             ->with(['classe', 'matiere', 'anneeScolaire', 'enseignant'])
             ->withCount('notes')
-            ->orderBy('date_evaluation', 'desc')
+            ->orderBy('date_evaluation', $quand === 'a_venir' ? 'asc' : 'desc')
             ->paginate(\App\Support\Pagination::parPage())
             ->withQueryString();
 
-        $totalEvaluations = $evaluations->total();
+        $totalEvaluations = (clone $filtres)->count();
+        $sansNote = (clone $filtres)->past()->doesntHave('notes')->count();
         $upcomingCount = (clone $filtres)->whereDate('date_evaluation', '>=', today())->count();
         $pastCount = (clone $filtres)->whereDate('date_evaluation', '<', today())->count();
 
         $classes = Classe::orderBy('nom')->get();
         $matieres = Matiere::orderBy('nom')->get();
-        
+        $anneeScolaires = AnneeScolaire::orderBy('date_debut', 'desc')->get();
+        $types = Evaluation::getTypesForAdmin();
+        $periodes = \App\Models\Etablissement::courant()->periodes();
+
         return view('admin.evaluations.index', compact(
-            'evaluations', 'search', 'classe_id', 'matiere_id', 'periode', 'type',
-            'classes', 'matieres', 'totalEvaluations', 'upcomingCount', 'pastCount'
+            'evaluations', 'search', 'classe_id', 'matiere_id', 'periode', 'type', 'quand',
+            'classes', 'matieres', 'anneeScolaires', 'types', 'periodes', 'totalEvaluations', 'upcomingCount', 'pastCount', 'sansNote'
         ));
     }
 
@@ -60,13 +68,31 @@ class EvaluationAdminController extends Controller
      */
     public function create()
     {
-        $classes = Classe::orderBy('nom')->get();
-        $matieres = Matiere::orderBy('nom')->get();
-        
-        // CORRECTION: Utiliser 'nom' au lieu de 'annee'
-        $anneeScolaires = AnneeScolaire::orderBy('nom', 'desc')->get();
+        $etablissement = \App\Models\Etablissement::courant();
+        $evaluation = new Evaluation(request()->only(['classe_id', 'matiere_id']) + [
+            'annee_scolaire_id' => AnneeScolaire::where('active', true)->value('id'),
+            'type' => 'devoir',
+            'bareme' => $etablissement->note_max ?: 20,
+            'coefficient' => 1,
+            'periode' => $etablissement->periodeActuelle(),
+        ]);
 
-        return view('admin.evaluations.create', compact('classes', 'matieres', 'anneeScolaires'));
+        return view('admin.evaluations.formulaire', $this->donneesFormulaire($evaluation));
+    }
+
+    private function donneesFormulaire(Evaluation $evaluation): array
+    {
+        return [
+            'evaluation' => $evaluation,
+            'classes' => Classe::orderBy('nom')->get(),
+            'matieres' => Matiere::orderBy('nom')->get(),
+            'anneeScolaires' => AnneeScolaire::orderBy('date_debut', 'desc')->get(),
+            'types' => Evaluation::getTypesForAdmin(),
+            'periodes' => \App\Models\Etablissement::courant()->periodes(),
+            // Qui enseigne quoi : l'évaluation sera visible par cet enseignant
+            'affectations' => EnseignantMatiereClasse::with('enseignant')->get()
+                ->mapWithKeys(fn ($a) => [$a->classe_id . '-' . $a->matiere_id => $a->enseignant ? $a->enseignant->prenom . ' ' . $a->enseignant->nom : null]),
+        ];
     }
 
     /**
@@ -93,9 +119,9 @@ class EvaluationAdminController extends Controller
             ->where('matiere_id', $validated['matiere_id'])
             ->value('enseignant_id');
 
-        Evaluation::create($validated);
+        $evaluation = Evaluation::create($validated);
 
-        return redirect()->route('admin.evaluations.index')
+        return redirect()->route('admin.evaluations.show', $evaluation)
             ->with('success', 'Évaluation créée avec succès.');
     }
 
@@ -105,16 +131,18 @@ class EvaluationAdminController extends Controller
     public function show(Evaluation $evaluation)
     {
         $evaluation->load(['classe', 'matiere', 'anneeScolaire', 'enseignant', 'notes.eleve']);
-        
-        // Calcul des statistiques
+
+        // Statistiques ramenées sur 20, quel que soit le barème
+        $sur20 = $evaluation->notesSur20();
         $statistiques = [
-            'moyenne' => $evaluation->moyenne(),
+            'moyenne' => $sur20->avg(),
             'taux_reussite' => $evaluation->tauxReussite(),
-            'notes_count' => $evaluation->notes()->count(),
-            'notes_min' => $evaluation->notes()->min('note'),
-            'notes_max' => $evaluation->notes()->max('note'),
+            'notes_count' => $sur20->count(),
+            'notes_min' => $sur20->min(),
+            'notes_max' => $sur20->max(),
+            'attendues' => $evaluation->classe ? \App\Models\Inscription::query()->actives()->where('classe_id', $evaluation->classe_id)->count() : null,
         ];
-        
+
         return view('admin.evaluations.show', compact('evaluation', 'statistiques'));
     }
 
@@ -123,13 +151,7 @@ class EvaluationAdminController extends Controller
      */
     public function edit(Evaluation $evaluation)
     {
-        $classes = Classe::orderBy('nom')->get();
-        $matieres = Matiere::orderBy('nom')->get();
-        
-        // CORRECTION: Utiliser 'nom' au lieu de 'annee'
-        $anneeScolaires = AnneeScolaire::orderBy('nom', 'desc')->get();
-        
-        return view('admin.evaluations.edit', compact('evaluation', 'classes', 'matieres', 'anneeScolaires'));
+        return view('admin.evaluations.formulaire', $this->donneesFormulaire($evaluation));
     }
 
     /**
@@ -149,6 +171,14 @@ class EvaluationAdminController extends Controller
             'bareme' => 'required|numeric|min:1|max:100',
             'periode' => ['required', 'string', \Illuminate\Validation\Rule::in(\App\Models\Etablissement::courant()->periodes())],
         ]);
+
+        // Si la classe ou la matière change, l'évaluation suit leur enseignant
+        if ($evaluation->classe_id != $validated['classe_id'] || $evaluation->matiere_id != $validated['matiere_id']) {
+            $validated['enseignant_id'] = EnseignantMatiereClasse::query()
+                ->where('classe_id', $validated['classe_id'])
+                ->where('matiere_id', $validated['matiere_id'])
+                ->value('enseignant_id');
+        }
 
         $evaluation->update($validated);
 
@@ -178,12 +208,7 @@ class EvaluationAdminController extends Controller
      */
     public function upcoming()
     {
-        $evaluations = Evaluation::with(['classe', 'matiere'])
-            ->upcoming()
-            ->orderBy('date_evaluation')
-            ->paginate(\App\Support\Pagination::parPage())->withQueryString();
-
-        return view('admin.evaluations.upcoming', compact('evaluations'));
+        return redirect()->route('admin.evaluations.index', ['quand' => 'a_venir']);
     }
 
     /**
@@ -191,12 +216,7 @@ class EvaluationAdminController extends Controller
      */
     public function past()
     {
-        $evaluations = Evaluation::with(['classe', 'matiere'])
-            ->past()
-            ->orderBy('date_evaluation', 'desc')
-            ->paginate(\App\Support\Pagination::parPage())->withQueryString();
-
-        return view('admin.evaluations.past', compact('evaluations'));
+        return redirect()->route('admin.evaluations.index', ['quand' => 'passees']);
     }
 
     /**

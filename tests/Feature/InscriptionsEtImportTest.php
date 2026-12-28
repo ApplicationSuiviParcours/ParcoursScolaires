@@ -389,8 +389,12 @@ class InscriptionsEtImportTest extends TestCase
 
         $this->actingAs($this->admin);
         $this->get('/admin/notes/import')->assertOk()->assertSee('Devoir 1');
-        $this->get('/admin/evaluations/upcoming')->assertOk();
-        $this->get('/admin/evaluations/past')->assertOk();
+        $this->get('/admin/evaluations/upcoming')->assertRedirect(route('admin.evaluations.index', ['quand' => 'a_venir']));
+        $this->get(route('admin.evaluations.index', ['quand' => 'passees']))->assertOk()->assertSee('Devoir 1');
+        $this->get(route('admin.evaluations.index', ['quand' => 'a_venir']))->assertOk()->assertDontSee('Devoir 1');
+        $this->get(route('admin.evaluations.create'))->assertOk();
+        $this->get(route('admin.evaluations.edit', $this->evaluation))->assertOk();
+        $this->get(route('admin.evaluations.show', $this->evaluation))->assertOk()->assertSee('Notes saisies');
         $this->get("/admin/classes/{$this->classe->id}/emplois")->assertOk()->assertSeeInOrder(['Mardi', 'Maths', 'B12']);
         $this->get("/users/{$this->admin->id}/download-photo")->assertRedirect();
         $this->actingAs($this->admin, 'sanctum')->getJson("/api/admin/users/{$this->admin->id}")->assertOk();
