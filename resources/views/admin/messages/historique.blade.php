@@ -1,134 +1,62 @@
 @extends('layouts.app')
 
-@section('title', 'Historique des Notifications')
+@php
+    use App\Support\Ui;
+    $types = ['info' => ['Information', 'primaire'], 'success' => ['Bonne nouvelle', 'vert'], 'warning' => ['Attention', 'orange'], 'error' => ['Urgent', 'rouge']];
+    $actifs = [
+        'search' => request('search') ? 'Recherche : « ' . request('search') . ' »' : null,
+        'type' => isset($types[request('type')]) ? 'Ton : ' . $types[request('type')][0] : null,
+        'statut' => ['lu' => 'Lues', 'non_lu' => 'Non lues'][request('statut')] ?? null,
+    ];
+@endphp
+
+@section('title', 'Historique des notifications')
+@section('sous-titre', 'Toutes les notifications reçues par les comptes de l\'école, envoyées à la main ou automatiquement.')
+@section('actions')
+    <x-ui.bouton icone="plus" :href="route('admin.messages.index')">Nouveau message</x-ui.bouton>
+@endsection
 
 @section('content')
-<div class="">
+<x-ui.tableau :liste="$notifications" :actifs="$actifs">
+    <x-slot:outils>
+        <x-ui.recherche texte="Titre ou contenu…" />
+        <x-ui.filtres :actifs="count(array_filter(array_diff_key($actifs, ['search' => 1])))">
+            <x-ui.champ label="Ton" nom="type">
+                <select id="type" name="type" class="{{ Ui::CHAMP }}"><option value="">Tous</option>@foreach($types as $code => [$libelle])<option value="{{ $code }}" @selected(request('type') === $code)>{{ $libelle }}</option>@endforeach</select>
+            </x-ui.champ>
+            <x-ui.champ label="Lecture" nom="statut">
+                <select id="statut" name="statut" class="{{ Ui::CHAMP }}"><option value="">Toutes</option><option value="lu" @selected(request('statut') === 'lu')>Lues</option><option value="non_lu" @selected(request('statut') === 'non_lu')>Non lues</option></select>
+            </x-ui.champ>
+        </x-ui.filtres>
+    </x-slot:outils>
 
-    <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
-        <div>
-            <p class="text-sm text-gray-500 mt-1">{{ $notifications->total() }} notification(s) au total</p>
-        </div>
-        <a href="{{ route('admin.messages.index') }}" class="inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
-            Envoyer
-        </a>
-    </div>
+    <x-slot:tete>
+        <th class="{{ Ui::TH }}">Destinataire</th>
+        <th class="{{ Ui::TH }}">Notification</th>
+        <th class="{{ Ui::TH }} hidden md:table-cell">Lecture</th>
+        <th class="{{ Ui::TH }} hidden sm:table-cell">Envoyée</th>
+    </x-slot:tete>
 
-    {{-- Filtres --}}
-    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 mb-6">
-        <form method="GET" action="{{ route('admin.messages.historique') }}" class="flex flex-wrap gap-3 items-end">
-            <div>
-                <label class="block text-xs font-medium text-gray-700 mb-1">Type</label>
-                <select name="type" class="rounded-xl border-2 border-gray-200 focus:border-blue-900 px-3 py-2 text-sm">
-                    <option value="">Tous</option>
-                    <option value="info" {{ request('type') === 'info' ? 'selected' : '' }}>Info</option>
-                    <option value="success" {{ request('type') === 'success' ? 'selected' : '' }}>Succès</option>
-                    <option value="warning" {{ request('type') === 'warning' ? 'selected' : '' }}>Avertissement</option>
-                    <option value="error" {{ request('type') === 'error' ? 'selected' : '' }}>Erreur</option>
-                </select>
-            </div>
-            <div>
-                <label class="block text-xs font-medium text-gray-700 mb-1">Statut</label>
-                <select name="statut" class="rounded-xl border-2 border-gray-200 focus:border-blue-900 px-3 py-2 text-sm">
-                    <option value="">Tous</option>
-                    <option value="non_lu" {{ request('statut') === 'non_lu' ? 'selected' : '' }}>Non lus</option>
-                    <option value="lu" {{ request('statut') === 'lu' ? 'selected' : '' }}>Lus</option>
-                </select>
-            </div>
-            <div>
-                <label class="block text-xs font-medium text-gray-700 mb-1">Recherche</label>
-                <input type="text" name="search" value="{{ request('search') }}" placeholder="Titre ou message..."
-                       class="rounded-xl border-2 border-gray-200 focus:border-blue-900 px-3 py-2 text-sm w-48">
-            </div>
-            <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">Filtrer</button>
-            <a href="{{ route('admin.messages.historique') }}" class="px-4 py-2 bg-gray-100 text-gray-600 rounded-xl text-sm hover:bg-gray-200 transition-all">Reset</a>
-        </form>
-    </div>
+    @foreach($notifications as $notif)
+        <tr class="hover:bg-gray-50/70 dark:hover:bg-white/[0.02]">
+            <td class="{{ Ui::TD }}">
+                <p class="font-medium text-gray-900 dark:text-white">{{ $notif->user?->name ?? 'Compte supprimé' }}</p>
+                <p class="text-xs text-gray-500">{{ $notif->user?->email }}</p>
+            </td>
+            <td class="{{ Ui::TD }} max-w-md">
+                <div class="flex items-center gap-2">
+                    <x-ui.badge :couleur="$types[$notif->type][1] ?? 'gris'">{{ $types[$notif->type][0] ?? ucfirst($notif->type) }}</x-ui.badge>
+                    <span class="truncate font-medium text-gray-900 dark:text-white">{{ $notif->title }}</span>
+                </div>
+                <p class="mt-0.5 line-clamp-2 text-xs text-gray-500">{{ $notif->message }}</p>
+            </td>
+            <td class="{{ Ui::TD }} hidden md:table-cell">@if($notif->read)<x-ui.badge couleur="vert">Lue</x-ui.badge>@else<x-ui.badge>Non lue</x-ui.badge>@endif</td>
+            <td class="{{ Ui::TD }} hidden whitespace-nowrap sm:table-cell" title="{{ $notif->created_at?->format('d/m/Y H:i') }}">{{ $notif->created_at?->diffForHumans() }}</td>
+        </tr>
+    @endforeach
 
-    {{-- Tableau --}}
-    <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
-        <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-gray-200">
-                <thead class="bg-gray-50">
-                    <tr>
-                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Destinataire</th>
-                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Type</th>
-                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Titre</th>
-                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase hidden md:table-cell">Message</th>
-                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Statut</th>
-                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Date</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-100">
-                    @forelse($notifications as $notif)
-                        @php
-                            $typeColors = [
-                                'success' => 'bg-green-100 text-green-700',
-                                'warning' => 'bg-amber-100 text-amber-700',
-                                'error'   => 'bg-red-100 text-red-700',
-                                'info'    => 'bg-blue-100 text-blue-700',
-                            ];
-                            $color = $typeColors[$notif->type] ?? $typeColors['info'];
-                        @endphp
-                        <tr class="hover:bg-purple-50/30 transition-colors">
-                            <td class="px-4 py-3">
-                                <div class="flex items-center gap-2">
-                                    <div class="w-8 h-8 rounded-lg bg-primary-600 flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
-                                        {{ mb_strtoupper(mb_substr($notif->user?->name ?? '?', 0, 1)) }}
-                                    </div>
-                                    <div>
-                                        <p class="text-sm font-medium text-gray-900">{{ $notif->user?->name ?? 'Inconnu' }}</p>
-                                        <p class="text-xs text-gray-400">{{ $notif->user?->email }}</p>
-                                    </div>
-                                </div>
-                            </td>
-                            <td class="px-4 py-3">
-                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium {{ $color }}">
-                                    {{ ucfirst($notif->type) }}
-                                </span>
-                            </td>
-                            <td class="px-4 py-3">
-                                <p class="text-sm font-medium text-gray-900 max-w-[160px] truncate">{{ $notif->title }}</p>
-                            </td>
-                            <td class="px-4 py-3 hidden md:table-cell">
-                                <p class="text-xs text-gray-500 max-w-xs truncate">{{ $notif->message }}</p>
-                            </td>
-                            <td class="px-4 py-3">
-                                @if($notif->read)
-                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-700">
-                                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                                        Lu
-                                    </span>
-                                @else
-                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-700">
-                                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                        Non lu
-                                    </span>
-                                @endif
-                            </td>
-                            <td class="px-4 py-3 whitespace-nowrap">
-                                <p class="text-xs text-gray-500">{{ $notif->created_at->format('d/m/Y H:i') }}</p>
-                                <p class="text-xs text-gray-400">{{ $notif->created_at->diffForHumans() }}</p>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="6" class="px-6 py-12 text-center">
-                                <div class="flex flex-col items-center gap-3">
-                                    <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center">
-                                        <svg class="w-8 h-8 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
-                                    </div>
-                                    <p class="text-gray-500 font-medium">Aucune notification trouvée</p>
-                                </div>
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-
-        <x-pagination :liste="$notifications" />
-    </div>
-</div>
+    <x-slot:vide>
+        <x-ui.vide :titre="array_filter($actifs) ? 'Aucune notification ne correspond' : 'Aucune notification'" :texte="array_filter($actifs) ? 'Retirez un filtre.' : null" />
+    </x-slot:vide>
+</x-ui.tableau>
 @endsection

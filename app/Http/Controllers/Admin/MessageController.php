@@ -24,7 +24,11 @@ class MessageController extends Controller
      */
     public function index()
     {
-        $classes = Classe::orderBy('nom')->get();
+        // Les classes de l'année en cours (toutes s'il n'y a pas d'année active)
+        $classes = Classe::query()->whereHas('anneeScolaire', fn ($q) => $q->where('active', true))->orderBy('nom')->get();
+        if ($classes->isEmpty()) {
+            $classes = Classe::orderBy('nom')->get();
+        }
         $users   = User::with('roles')
             ->where('is_active', true)
             ->whereHas('roles', fn($q) => $q->whereIn('name', ['parent', 'enseignant']))
@@ -96,7 +100,7 @@ class MessageController extends Controller
         }
 
         if ($count > 0) {
-            return back()->with('success', "✅ Notification envoyée à {$dest} ({$count} destinataire(s)).");
+            return back()->with('success', "Notification envoyée à {$dest} ({$count} destinataire(s)).");
         }
 
         return back()->with('error', 'Aucun destinataire trouvé ou erreur lors de l\'envoi.');
