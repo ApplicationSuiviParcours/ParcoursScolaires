@@ -260,6 +260,10 @@ class SecuriteEtBulletinsTest extends TestCase
         $eleve = $this->eleve->user;
 
         $this->assertSame('brouillon', $bulletin->status);
+        $this->actingAs($this->admin, 'web')->get('/admin/bulletins?statut=brouillon')->assertOk()->assertSee('Brouillon');
+        $this->get('/admin/bulletins?statut=publie')->assertOk()->assertSee('Aucun bulletin ne correspond');
+        $this->get('/admin/bulletins/generate')->assertOk();
+        $this->get("/admin/bulletins/{$bulletin->id}")->assertOk()->assertSee('est un brouillon');
         $this->assertSame(0, $this->parent->notifications()->count());
         $this->actingAs($this->parent, 'sanctum')->get("/api/parent/eleve/$id/bulletins/{$bulletin->id}/pdf")->assertNotFound();
         $this->actingAs($this->parent, 'sanctum')->getJson("/api/parent/eleve/$id/bulletins")->assertJsonCount(0, 'data');

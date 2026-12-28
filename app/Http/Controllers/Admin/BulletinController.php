@@ -61,6 +61,10 @@ class BulletinController extends Controller
             $query->where('eleve_id', $request->eleve_id);
         }
 
+        if ($request->filled('statut')) {
+            $request->statut === 'publie' ? $query->where('status', 'publie') : $query->where(fn ($q) => $q->where('status', '!=', 'publie')->orWhereNull('status'));
+        }
+
         // Recherche par nom d'élève
         if ($request->filled('search')) {
             $search = $request->search;
@@ -79,7 +83,8 @@ class BulletinController extends Controller
                 ->pluck('total', 'periode')
                 ->toArray(),
             'moyenne_generale' => round(Bulletin::avg('moyenne_generale') ?? 0, 2),
-            'admis' => Bulletin::where('moyenne_generale', '>=', 10)->count(),
+            'admis' => Bulletin::where('moyenne_generale', '>=', \App\Models\Etablissement::courant()->seuil_sur20)->count(),
+            'publies' => Bulletin::where('status', 'publie')->count(),
         ];
 
         $bulletins = $query->orderBy('date_bulletin', 'desc')
@@ -88,7 +93,7 @@ class BulletinController extends Controller
                           ->withQueryString();
 
         // Données pour les filtres
-        $anneeScolaires = AnneeScolaire::orderBy('nom', 'desc')->get();
+        $anneeScolaires = AnneeScolaire::orderBy('date_debut', 'desc')->get();
         $classes = Classe::orderBy('nom')->get();
         $periodes = \App\Models\Etablissement::courant()->periodes();
 
@@ -106,12 +111,11 @@ class BulletinController extends Controller
      */
     public function generate()
     {
-        $anneeScolaires = AnneeScolaire::orderBy('nom', 'desc')->get();
-        $classes = Classe::with(['inscriptions' => function($q) {
-            $q->whereIn('statut', ['inscrit', 'active', '1', 1, true]);
-        }])->get();
-        
-        return view('admin.bulletins.generate', compact('anneeScolaires', 'classes'));
+        $anneeScolaires = AnneeScolaire::orderBy('date_debut', 'desc')->get();
+        $classes = Classe::withCount(['inscriptions as inscrits' => fn ($q) => $q->actives()])->orderBy('nom')->get();
+        $periodes = \App\Models\Etablissement::courant()->periodes();
+
+        return view('admin.bulletins.generate', compact('anneeScolaires', 'classes', 'periodes'));
     }
 
     /**
@@ -198,7 +202,7 @@ class BulletinController extends Controller
             }
 
             return redirect()
-                ->route('admin.bulletins.index')
+                ->route('admin.bulletins.index', ['classe_id' => $classe->id, 'annee_scolaire_id' => $anneeScolaire->id, 'periode' => $request->periode])
                 ->with('success', implode(' — ', $message) . ' avec succès. Vérifiez-les, puis publiez-les pour que les familles les voient.');
 
         } catch (\Exception $e) {
