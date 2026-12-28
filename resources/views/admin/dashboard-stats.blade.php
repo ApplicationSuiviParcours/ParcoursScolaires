@@ -52,16 +52,26 @@
                    :aide="$notes['total'] ? round(100 * $notes['reussites'] / $notes['total']) . ' % des notes atteignent ' . rtrim(rtrim(number_format($seuil, 2, ',', ''), '0'), ',') . ' / 20' : 'Pas encore de notes cette année'" />
     </div>
 
-    {{-- Aujourd'hui --}}
-    <div class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-4">
-        {{-- Présences de la semaine --}}
-        <x-ui.carte titre="Présences de la semaine" sous-titre="Part des élèves présents chaque jour">
-            @if($eleves === 0)
-                <x-ui.vide titre="Aucun élève inscrit" texte="Les présences s'afficheront après les premières inscriptions." />
-            @else
-                <x-ui.barres :donnees="$presenceSemaine" suffixe=" %" :max="100" :actif="$jourActif" />
-            @endif
+    <x-ui.onglets cle="tableau-admin" :onglets="[
+        'jour' => ['Aujourd\'hui', count($aFaire)],
+        'finances' => 'Finances',
+        'resultats' => 'Résultats',
+        'eleves' => 'Élèves',
+    ]">
+        {{-- Aujourd'hui : ce qui attend une action --}}
+        <x-ui.panneau nom="jour" premier class="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        {{-- À faire --}}
+        <x-ui.carte :class="$appels ? '' : 'lg:col-span-2'" titre="À faire" sous-titre="Ce qui attend une action">
+            @forelse($aFaire as [$libelle, $nombre, $lien])
+                <a href="{{ $lien }}" class="-mx-2 flex items-center justify-between gap-3 rounded-lg px-2 py-2.5 hover:bg-gray-50 dark:hover:bg-white/5">
+                    <span class="text-sm text-gray-700 dark:text-gray-300">{{ $libelle }}</span>
+                    <span class="flex h-7 min-w-[1.75rem] flex-shrink-0 items-center justify-center rounded-full px-2 text-sm font-semibold {{ $nombre === '!' ? 'bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300' : 'bg-primary-50 text-primary-700 dark:bg-primary-500/10 dark:text-primary-200' }}">{{ $nombre }}</span>
+                </a>
+            @empty
+                <x-ui.vide titre="Rien en attente" texte="Appels, absences, paiements, notes et bulletins sont à jour." />
+            @endforelse
         </x-ui.carte>
+            @if($appels)
         {{-- Appels du jour --}}
         <x-ui.carte titre="Appels du jour" :sous-titre="ucfirst(now()->translatedFormat('l j F'))" :lien="route('admin.appels.index')" lien-texte="Suivi des appels">
             @if(! $appels)
@@ -77,44 +87,33 @@
                 ]" />
             @endif
         </x-ui.carte>
-        {{-- À faire --}}
-        <x-ui.carte titre="À faire" sous-titre="Ce qui attend une action">
-            @forelse($aFaire as [$libelle, $nombre, $lien])
-                <a href="{{ $lien }}" class="-mx-2 flex items-center justify-between gap-3 rounded-lg px-2 py-2.5 hover:bg-gray-50 dark:hover:bg-white/5">
-                    <span class="text-sm text-gray-700 dark:text-gray-300">{{ $libelle }}</span>
-                    <span class="flex h-7 min-w-[1.75rem] flex-shrink-0 items-center justify-center rounded-full px-2 text-sm font-semibold {{ $nombre === '!' ? 'bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300' : 'bg-primary-50 text-primary-700 dark:bg-primary-500/10 dark:text-primary-200' }}">{{ $nombre }}</span>
-                </a>
-            @empty
-                <x-ui.vide titre="Rien en attente" texte="Appels, absences, paiements, notes et bulletins sont à jour." />
-            @endforelse
+            @endif
+        {{-- Présences de la semaine --}}
+        <x-ui.carte titre="Présences de la semaine" sous-titre="Part des élèves présents chaque jour">
+            @if($eleves === 0)
+                <x-ui.vide titre="Aucun élève inscrit" texte="Les présences s'afficheront après les premières inscriptions." />
+            @else
+                <x-ui.barres :donnees="$presenceSemaine" suffixe=" %" :max="100" :actif="$jourActif" />
+            @endif
         </x-ui.carte>
-        {{-- Évaluations à venir --}}
-        <x-ui.carte titre="Évaluations à venir" :lien="route('admin.evaluations.index')">
-            @forelse($evaluations as $evaluation)
-                <div class="flex items-start gap-3 py-2 first:pt-0 last:pb-0">
-                    <div class="flex w-11 flex-shrink-0 flex-col items-center rounded-lg bg-gray-50 py-1 text-center">
-                        <span class="text-[10px] font-medium uppercase text-gray-500">{{ $evaluation->date_evaluation->translatedFormat('M') }}</span>
-                        <span class="text-base font-semibold leading-tight text-gray-900">{{ $evaluation->date_evaluation->format('d') }}</span>
-                    </div>
-                    <div class="min-w-0">
-                        <p class="truncate text-sm font-medium text-gray-900">{{ $evaluation->nom }}</p>
-                        <p class="truncate text-xs text-gray-500">{{ $evaluation->matiere?->nom }} · {{ $evaluation->classe?->nom }}</p>
-                    </div>
-                </div>
-            @empty
-                <x-ui.vide titre="Aucune évaluation prévue" />
-            @endforelse
-        </x-ui.carte>
-    </div>
+        </x-ui.panneau>
 
-    {{-- Finances --}}
-    <div class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-4">
+        {{-- Finances --}}
+        <x-ui.panneau nom="finances">
+            @if($finances['taux'] === null && $paiements->isEmpty())
+                <x-ui.carte>
+                    <x-ui.vide titre="Aucun tarif saisi pour {{ $annee->nom }}" texte="Saisissez les tarifs de l'année : encaissements, recouvrement et retards s'afficheront ici.">
+                        <x-ui.bouton icone="plus" :href="route('finances.tarifs')">Saisir les tarifs</x-ui.bouton>
+                    </x-ui.vide>
+                </x-ui.carte>
+            @else
+                <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
         {{-- Encaissements par mois --}}
-        <x-ui.carte class="lg:col-span-2" titre="Encaissements par mois" :sous-titre="'Paiements reçus pour ' . $annee->nom . ', en ' . $monnaie" :lien="route('finances.journal')" lien-texte="Journal de caisse">
+        <x-ui.carte class="lg:col-span-2 lg:row-span-2" titre="Encaissements par mois" :sous-titre="'Paiements reçus pour ' . $annee->nom . ', en ' . $monnaie" :lien="route('finances.journal')" lien-texte="Journal de caisse">
             @if(collect($encaissementsMois)->filter()->isEmpty())
                 <x-ui.vide titre="Aucun paiement cette année" texte="La courbe se remplira au fil des encaissements." />
             @else
-                <x-ui.courbe :donnees="$encaissementsMois" :format="fn ($v) => \App\Support\Statistiques::court($v)" :actif="$moisActif" />
+                <x-ui.courbe :donnees="$encaissementsMois" :format="fn ($v) => \App\Support\Statistiques::court($v)" :actif="$moisActif" hauteur="h-56" />
                 <p class="mt-3 text-sm text-gray-500 dark:text-gray-400">Total : <span class="font-semibold text-gray-900 dark:text-white">{{ $argent(array_sum(array_filter($encaissementsMois))) }}</span></p>
             @endif
         </x-ui.carte>
@@ -149,22 +148,25 @@
                 <x-ui.vide titre="Aucun paiement enregistré" />
             @endforelse
         </x-ui.carte>
-    </div>
+                </div>
+            @endif
+        </x-ui.panneau>
 
-    {{-- Résultats --}}
-    <div class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-4">
+        {{-- Résultats --}}
+        <x-ui.panneau nom="resultats" class="grid grid-cols-1 gap-4 lg:grid-cols-3">
         {{-- Répartition des notes --}}
-        <x-ui.carte class="lg:col-span-2" titre="Répartition des notes" :sous-titre="$repartition['total'] . ' notes sur 20 cette année'" :lien="route('admin.notes.index')" lien-texte="Notes">
+        <x-ui.carte class="lg:col-span-2 lg:row-span-2" titre="Répartition des notes" :sous-titre="$repartition['total'] . ' notes sur 20 cette année'" :lien="route('admin.notes.index')" lien-texte="Notes">
             @if($repartition['total'] === 0)
                 <x-ui.vide titre="Pas encore de notes" />
             @else
-                <x-ui.barres :donnees="$repartition['donnees']" :couleurs="$repartition['couleurs']" />
+                <x-ui.barres :donnees="$repartition['donnees']" :couleurs="$repartition['couleurs']" hauteur="h-56" />
                 <p class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
                     <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-red-400"></span>Sous la moyenne</span>
                     <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-primary-500"></span>Moyenne atteinte ({{ \App\Support\Statistiques::note($seuil) }})</span>
                 </p>
             @endif
         </x-ui.carte>
+            @if(count($moyennesClasses) > 1)
         {{-- Moyenne par classe --}}
         <x-ui.carte titre="Moyenne par classe" sous-titre="Le trait marque la moyenne de passage" :lien="route('admin.notes.index')" lien-texte="Notes">
             @if(empty($moyennesClasses))
@@ -173,28 +175,51 @@
                 <x-ui.lignes :donnees="$moyennesClasses" :max="20" :seuil="$seuil" :format="fn ($v) => \App\Support\Statistiques::note($v)" />
             @endif
         </x-ui.carte>
-        {{-- Filles et garçons --}}
-        <x-ui.carte titre="Filles et garçons" sous-titre="Élèves inscrits cette année" :lien="route('admin.eleves.index')" lien-texte="Élèves">
-            @if($eleves === 0)
-                <x-ui.vide titre="Aucun élève inscrit" />
-            @else
-                <x-ui.anneau :centre="$eleves" legende="élèves" :parts="[['Filles', $genres['f'], 'primaire'], ['Garçons', $genres['m'], 'primaire-clair']]" />
             @endif
+        {{-- Évaluations à venir --}}
+        <x-ui.carte titre="Évaluations à venir" :lien="route('admin.evaluations.index')">
+            @forelse($evaluations as $evaluation)
+                <div class="flex items-start gap-3 py-2 first:pt-0 last:pb-0">
+                    <div class="flex w-11 flex-shrink-0 flex-col items-center rounded-lg bg-gray-50 py-1 text-center">
+                        <span class="text-[10px] font-medium uppercase text-gray-500">{{ $evaluation->date_evaluation->translatedFormat('M') }}</span>
+                        <span class="text-base font-semibold leading-tight text-gray-900">{{ $evaluation->date_evaluation->format('d') }}</span>
+                    </div>
+                    <div class="min-w-0">
+                        <p class="truncate text-sm font-medium text-gray-900">{{ $evaluation->nom }}</p>
+                        <p class="truncate text-xs text-gray-500">{{ $evaluation->matiere?->nom }} · {{ $evaluation->classe?->nom }}</p>
+                    </div>
+                </div>
+            @empty
+                <x-ui.vide titre="Aucune évaluation prévue" />
+            @endforelse
         </x-ui.carte>
-    </div>
+        </x-ui.panneau>
 
-    {{-- Élèves --}}
-    <div class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-4">
+        {{-- Élèves --}}
+        <x-ui.panneau nom="eleves" class="grid grid-cols-1 gap-4 lg:grid-cols-3">
         {{-- Absences par mois --}}
-        <x-ui.carte class="lg:col-span-2" titre="Absences par mois" sous-titre="Nombre d'absences relevées chaque mois" :lien="route('admin.absences.index')" lien-texte="Absences">
+        <x-ui.carte class="lg:col-span-2 lg:row-span-2" titre="Absences par mois" sous-titre="Nombre d'absences relevées chaque mois" :lien="route('admin.absences.index')" lien-texte="Absences">
             @if(collect($absencesMois)->filter()->isEmpty())
                 <x-ui.vide titre="Aucune absence cette année" />
             @else
-                <x-ui.barres :donnees="$absencesMois" hauteur="h-44" />
+                <x-ui.barres :donnees="$absencesMois" hauteur="h-56" />
             @endif
         </x-ui.carte>
         {{-- Effectifs --}}
-        <x-ui.carte titre="Effectifs par classe" :lien="route('admin.classes.index')" lien-texte="Classes">
+        <x-ui.carte titre="Effectifs par classe" sous-titre="Les plus grandes classes, filles et garçons" :lien="route('admin.classes.index')" lien-texte="Classes">
+            @if($genres['f'] + $genres['m'] > 0)
+                @php $partFilles = round(100 * $genres['f'] / ($genres['f'] + $genres['m'])); @endphp
+                <div class="mb-4">
+                    <div class="flex h-2.5 overflow-hidden rounded-full" role="img" aria-label="{{ $genres['f'] }} filles, {{ $genres['m'] }} garçons">
+                        <div class="bg-primary-600 dark:bg-primary-400" style="width: {{ $partFilles }}%"></div>
+                        <div class="ml-0.5 flex-1 bg-primary-200 dark:bg-primary-800"></div>
+                    </div>
+                    <div class="mt-1.5 flex justify-between text-xs text-gray-600 dark:text-gray-400">
+                        <span><span class="font-semibold text-gray-900 dark:text-white">{{ $genres['f'] }}</span> filles · {{ $partFilles }} %</span>
+                        <span><span class="font-semibold text-gray-900 dark:text-white">{{ $genres['m'] }}</span> garçons · {{ 100 - $partFilles }} %</span>
+                    </div>
+                </div>
+            @endif
             @php $plusGrand = max(1, $effectifs->max('inscriptions_count')); @endphp
             @forelse($effectifs as $classe)
                 <div class="py-1.5">
@@ -220,6 +245,7 @@
                 <x-ui.vide titre="Aucune inscription" />
             @endforelse
         </x-ui.carte>
-    </div>
+        </x-ui.panneau>
+    </x-ui.onglets>
 @endif
 @endsection

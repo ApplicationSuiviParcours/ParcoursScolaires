@@ -17,7 +17,6 @@ use App\Models\Inscription;
 use App\Models\AnneeScolaire;
 use App\Services\AppelService;
 use App\Support\Statistiques;
-use Carbon\CarbonImmutable;
 
 class EspaceController extends Controller
 {
@@ -98,16 +97,6 @@ class EspaceController extends Controller
                 'moyenne' => round($notesParEvaluation[$e->id]->somme / $notesParEvaluation[$e->id]->nombre, 2),
             ]);
 
-        $lundi = CarbonImmutable::today()->startOfWeek();
-        $absencesParJour = Absence::query()->whereIn('eleve_id', $eleveIds)
-            ->whereBetween('date_absence', [$lundi->toDateString(), $lundi->addDays(5)->toDateString() . ' 23:59:59'])
-            ->pluck('date_absence')->map(fn ($d) => CarbonImmutable::parse($d)->toDateString())->countBy();
-        $absencesSemaine = [];
-        foreach (['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'] as $i => $jour) {
-            $date = $lundi->addDays($i);
-            $absencesSemaine[$jour] = $date->isAfter(today()) ? null : ($absencesParJour[$date->toDateString()] ?? 0);
-        }
-
         return view('enseignant.dashboard', [
             'enseignant' => $enseignant,
             'classesCount' => $classeIds->count(),
@@ -129,7 +118,6 @@ class EspaceController extends Controller
             'evolution' => $evolution,
             'moyennesClasses' => Statistiques::moyennesParClasse($evaluationsAnnee),
             'repartition' => Statistiques::repartitionNotes(Note::query()->whereIn('evaluation_id', $evaluationsAnnee->pluck('id'))),
-            'absencesSemaine' => $absencesSemaine,
         ]);
     }
 

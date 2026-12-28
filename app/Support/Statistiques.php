@@ -86,7 +86,7 @@ class Statistiques
         foreach (self::TRANCHES as $i => [$libelle, $bas, $haut]) {
             $donnees[$libelle] = (int) ($ligne->{"t$i"} ?? 0);
             $couleurs[$i] = match (true) {
-                $bas >= $seuil => 'bg-primary-500/80 dark:bg-primary-500/70',
+                $bas >= $seuil => 'bg-primary-500 dark:bg-primary-400/80',
                 $haut <= $seuil => 'bg-red-400 dark:bg-red-500/80',
                 default => 'bg-amber-400',
             };

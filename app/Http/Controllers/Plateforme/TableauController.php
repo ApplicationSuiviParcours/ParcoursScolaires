@@ -25,7 +25,6 @@ class TableauController extends Controller
         $etablissements = Etablissement::query()->orderBy('nom')->get();
         $actives = $etablissements->where('actif', true);
         $situations = $abonnements->situations($etablissements->pluck('id'));
-        $bilan = $tableau->pour($actives);
 
         // Abonnements : regroupés en quatre états pour l'anneau
         $etats = collect($situations)->only($actives->pluck('id'))->countBy('etat');
@@ -65,12 +64,9 @@ class TableauController extends Controller
             'revenusMois' => Statistiques::parMois(
                 Abonnement::withoutGlobalScopes()->valides()->where('debut', '>=', reset($mois)->toDateString())->get(['debut', 'montant'])
                     ->map(fn ($a) => [$a->debut, (int) $a->montant]), $mois),
-            'nouvellesEcoles' => Statistiques::parMois($etablissements->map(fn ($e) => [$e->created_at, 1]), $mois),
-            'elevesParEcole' => $actives->mapWithKeys(fn ($e) => [($e->sigle ?: $e->nom) => $bilan[$e->id]['inscrits']])
-                ->filter()->sortDesc()->take(8)->all(),
             'demandesEnAttente' => DemandeDemo::query()->whereNull('traitee_le')->count(),
-            'demandes' => DemandeDemo::query()->latest()->limit(4)->get(),
-            'journal' => JournalAction::query()->with('etablissement:id,nom,sigle')->latest('created_at')->limit(6)->get(),
+            'demandes' => DemandeDemo::query()->whereNull('traitee_le')->latest()->limit(3)->get(),
+            'journal' => JournalAction::query()->with('etablissement:id,nom,sigle')->latest('created_at')->limit(5)->get(),
             'sauvegarde' => $sauvegarde->etat(),
             'monnaie' => config('abonnement.monnaie', 'FCFA'),
         ]);

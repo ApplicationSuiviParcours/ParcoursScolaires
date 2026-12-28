@@ -251,8 +251,8 @@ class PlateformeTest extends TestCase
             ->assertSee('Écoles actives')->assertSee('Abonnements')->assertSee('Sans abonnement')
             ->assertSee('Année 2025-2026 terminée le 30/06/2026')
             ->assertSee($autre->nom)->assertSee('Aucune année scolaire active')
-            ->assertSee('Lycée exemple fictif')->assertSee('1 en attente de réponse')
-            ->assertSee('Revenus des abonnements')->assertSee('Nouvelles écoles');
+            ->assertSee('Lycée exemple fictif')->assertSee('1 à traiter')
+            ->assertSee('Revenus des abonnements')->assertSee('Année à créer');
 
         $this->actingAs($this->admin)->get(route('plateforme.tableau'))->assertForbidden();
     }

@@ -203,8 +203,8 @@ class AppelTest extends TestCase
 
         $page = $this->actingAs($this->admin)->get(route('admin.dashboard'))->assertOk()
             ->assertSee('Appels du jour')->assertSee('1 / 2')->assertSee('appels faits')
-            ->assertSee('Encaissements par mois')->assertSee('Absences par mois')->assertSee('Répartition des notes')
-            ->assertSee('Filles et garçons')->assertSee('Tarifs de l&#039;année à saisir', false)
+            ->assertSee('Aucun tarif saisi pour')->assertSee('Absences par mois')->assertSee('Répartition des notes')
+            ->assertSee('filles · ')->assertSee('Tarifs de l&#039;année à saisir', false)
             ->assertDontSee('est terminée depuis');
 
         // Tous les enseignants ont un mot de passe provisoire tant qu'ils ne l'ont pas changé
@@ -218,7 +218,7 @@ class AppelTest extends TestCase
         // Année finie : alerte, et plus d'appels attendus
         $this->travelTo('2027-07-05 09:00:00');
         $this->actingAs($this->admin)->get(route('admin.dashboard'))->assertOk()
-            ->assertSee('est terminée depuis le 30/06/2027')->assertSee('Pas d&#039;appel attendu', false);
+            ->assertSee('est terminée depuis le 30/06/2027')->assertDontSee('appels faits');
     }
 
     public function test_tableau_de_bord_enseignant_cours_du_jour_avec_appel(): void

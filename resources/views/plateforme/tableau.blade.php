@@ -28,51 +28,46 @@
 </div>
 
 {{-- Ce qui demande une action --}}
-<div class="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-4">
+@php $nbATraiter = $aSurveiller->count() + $sansAnnee->count() + $demandesEnAttente; @endphp
+<div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
+    <x-ui.carte class="lg:col-span-2" titre="À traiter" :sous-titre="$nbATraiter ? $nbATraiter . ($nbATraiter > 1 ? ' points demandent' : ' point demande') . ' votre attention' : 'Rien en attente'">
+        @if($nbATraiter === 0)
+            <x-ui.vide titre="Tout est en ordre" texte="Abonnements, années scolaires et demandes de démo sont à jour." />
+        @else
+            <ul class="-my-2 divide-y divide-gray-100 dark:divide-white/5">
+                @foreach($aSurveiller as $e)
+                    <li><a href="{{ route('plateforme.etablissements.show', $e) }}" class="-mx-2 flex items-center justify-between gap-3 rounded-lg px-2 py-3 hover:bg-gray-50 dark:hover:bg-white/5">
+                        <span class="min-w-0"><span class="block truncate text-sm font-medium text-gray-900 dark:text-white">{{ $e->nom }}</span>
+                            <span class="block text-xs text-gray-500">Abonnement{{ $situations[$e->id]['fin'] ? ' · fin le ' . $situations[$e->id]['fin']->format('d/m/Y') : '' }}</span></span>
+                        <x-ui.badge :couleur="$situations[$e->id]['etat'] === 'bientot' ? 'orange' : 'rouge'" class="flex-shrink-0">{{ \App\Services\AbonnementService::ETATS[$situations[$e->id]['etat']] }}</x-ui.badge>
+                    </a></li>
+                @endforeach
+                @foreach($sansAnnee as $ligne)
+                    <li><a href="{{ route('plateforme.etablissements.show', $ligne['etablissement']) }}" class="-mx-2 flex items-center justify-between gap-3 rounded-lg px-2 py-3 hover:bg-gray-50 dark:hover:bg-white/5">
+                        <span class="min-w-0"><span class="block truncate text-sm font-medium text-gray-900 dark:text-white">{{ $ligne['etablissement']->nom }}</span>
+                            <span class="block text-xs text-gray-500">{{ $ligne['raison'] }}</span></span>
+                        <x-ui.badge couleur="orange" class="flex-shrink-0">Année à créer</x-ui.badge>
+                    </a></li>
+                @endforeach
+                @if($demandesEnAttente)
+                    <li><a href="{{ route('plateforme.demandes') }}" class="-mx-2 flex items-center justify-between gap-3 rounded-lg px-2 py-3 hover:bg-gray-50 dark:hover:bg-white/5">
+                        <span class="min-w-0"><span class="block text-sm font-medium text-gray-900 dark:text-white">Demandes de démo</span>
+                            <span class="block truncate text-xs text-gray-500">{{ $demandes->whereNull('traitee_le')->pluck('ecole')->implode(', ') }}</span></span>
+                        <x-ui.badge couleur="orange" class="flex-shrink-0">{{ $demandesEnAttente }} à traiter</x-ui.badge>
+                    </a></li>
+                @endif
+            </ul>
+        @endif
+    </x-ui.carte>
+
     <x-ui.carte titre="Abonnements" sous-titre="Écoles actives" :lien="route('plateforme.formules')" lien-texte="Formules">
         <x-ui.anneau :parts="$abonnementsEtats" :centre="$actives" legende="écoles" />
-    </x-ui.carte>
-
-    <x-ui.carte titre="Abonnements à suivre" sous-titre="Se terminent bientôt ou sont terminés">
-        @forelse($aSurveiller as $e)
-            <a href="{{ route('plateforme.etablissements.show', $e) }}" class="-mx-2 block rounded-lg px-2 py-2 hover:bg-gray-50 dark:hover:bg-white/5">
-                <p class="truncate text-sm font-medium text-gray-900 dark:text-white">{{ $e->nom }}</p>
-                <div class="mt-1">@include('plateforme._abonnement-etat', ['s' => $situations[$e->id]])</div>
-            </a>
-        @empty
-            <x-ui.vide titre="Rien à suivre" texte="Aucun abonnement ne se termine dans les 30 jours." />
-        @endforelse
-    </x-ui.carte>
-
-    <x-ui.carte titre="Année scolaire à créer" sous-titre="Écoles sans année en cours">
-        @forelse($sansAnnee as $ligne)
-            <a href="{{ route('plateforme.etablissements.show', $ligne['etablissement']) }}" class="-mx-2 block rounded-lg px-2 py-2 hover:bg-gray-50 dark:hover:bg-white/5">
-                <p class="truncate text-sm font-medium text-gray-900 dark:text-white">{{ $ligne['etablissement']->nom }}</p>
-                <p class="text-xs text-amber-700 dark:text-amber-400">{{ $ligne['raison'] }}</p>
-            </a>
-        @empty
-            <x-ui.vide titre="Tout est en ordre" texte="Chaque école a son année en cours." />
-        @endforelse
-    </x-ui.carte>
-
-    <x-ui.carte titre="Demandes de démo" :sous-titre="$demandesEnAttente ? $demandesEnAttente . ' en attente de réponse' : 'Aucune en attente'" :lien="route('plateforme.demandes')">
-        @forelse($demandes as $d)
-            <div class="flex items-start justify-between gap-3 py-2 first:pt-0 last:pb-0">
-                <div class="min-w-0">
-                    <p class="truncate text-sm font-medium text-gray-900 dark:text-white">{{ $d->ecole }}</p>
-                    <p class="truncate text-xs text-gray-500">{{ collect([$d->ville, $d->pays])->filter()->implode(', ') }} · {{ $d->created_at->translatedFormat('d M') }}</p>
-                </div>
-                <x-ui.badge :couleur="$d->traitee_le ? 'gris' : 'orange'" class="flex-shrink-0">{{ $d->traitee_le ? 'Traitée' : 'À traiter' }}</x-ui.badge>
-            </div>
-        @empty
-            <x-ui.vide titre="Aucune demande" texte="Les demandes du formulaire du site arriveront ici." />
-        @endforelse
     </x-ui.carte>
 </div>
 
 {{-- Activité --}}
-<div class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
-    <x-ui.carte titre="Revenus des abonnements" :sous-titre="'Abonnements enregistrés sur douze mois, en ' . config('abonnement.monnaie')">
+<div class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
+    <x-ui.carte class="lg:col-span-2" titre="Revenus des abonnements" :sous-titre="'Abonnements enregistrés sur douze mois, en ' . config('abonnement.monnaie')">
         @if(collect($revenusMois)->filter()->isEmpty())
             <x-ui.vide titre="Aucun abonnement payé sur douze mois" texte="La courbe se remplira avec les abonnements enregistrés." />
         @else
@@ -81,28 +76,11 @@
         @endif
     </x-ui.carte>
 
-    <x-ui.carte titre="Élèves par école" sous-titre="Inscrits sur l'année active" :lien="route('plateforme.etablissements.index')" lien-texte="Établissements">
-        @if(empty($elevesParEcole))
-            <x-ui.vide titre="Aucun élève inscrit" />
-        @else
-            <x-ui.lignes :donnees="$elevesParEcole" />
-        @endif
-    </x-ui.carte>
-</div>
-
-<div class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
-    <x-ui.carte titre="Nouvelles écoles" sous-titre="Établissements créés chaque mois">
-        <x-ui.barres :donnees="$nouvellesEcoles" :actif="count($nouvellesEcoles) - 1" hauteur="h-36" class="!gap-1 sm:!gap-2" />
-    </x-ui.carte>
-
-    <x-ui.carte titre="Dernières actions" sous-titre="Journal de toutes les écoles" :lien="route('plateforme.journal')" lien-texte="Journal">
+    <x-ui.carte titre="Dernières actions" sous-titre="Toutes les écoles" :lien="route('plateforme.journal')" lien-texte="Journal">
         @forelse($journal as $l)
-            <div class="flex items-start gap-3 py-2 first:pt-0 last:pb-0">
-                <span class="mt-1.5 h-2 w-2 flex-shrink-0 rounded-full {{ in_array($l->action, ['suppression', 'annulation'], true) ? 'bg-red-500' : 'bg-primary-500' }}"></span>
-                <div class="min-w-0 flex-1">
-                    <p class="truncate text-sm text-gray-900 dark:text-white"><span class="font-medium">{{ $l->action_libelle }}</span> · {{ $l->description ?: $l->objet }}</p>
-                    <p class="truncate text-xs text-gray-500">{{ $l->auteur }}@if($l->etablissement) · {{ $l->etablissement->sigle ?: $l->etablissement->nom }}@endif · {{ $l->created_at->translatedFormat('d M à H:i') }}</p>
-                </div>
+            <div class="py-2 first:pt-0 last:pb-0">
+                <p class="truncate text-sm text-gray-900 dark:text-white"><span class="font-medium {{ in_array($l->action, ['suppression', 'annulation'], true) ? 'text-red-700 dark:text-red-400' : '' }}">{{ $l->action_libelle }}</span> · {{ $l->objet }}</p>
+                <p class="truncate text-xs text-gray-500">{{ $l->etablissement ? ($l->etablissement->sigle ?: $l->etablissement->nom) . ' · ' : '' }}{{ $l->created_at->translatedFormat('d M à H:i') }}</p>
             </div>
         @empty
             <x-ui.vide titre="Aucune action enregistrée" />
