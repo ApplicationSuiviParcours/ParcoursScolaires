@@ -85,6 +85,7 @@ Route::middleware(['auth:sanctum', 'mot-de-passe.definitif'])->group(function ()
     // -------------------------------------------------------
     Route::prefix('enseignant')->middleware('role:enseignant')->group(function () {
         Route::get('/dashboard', [\App\Http\Controllers\Api\Enseignant\DashboardController::class, 'index']);
+        Route::get('/emploi-du-temps', [\App\Http\Controllers\Api\Enseignant\EmploiController::class, 'index']);
 
         Route::get('/cours', [\App\Http\Controllers\Enseignant\CoursController::class, 'apiIndex']);
         Route::post('/cours', [\App\Http\Controllers\Enseignant\CoursController::class, 'apiStore']);

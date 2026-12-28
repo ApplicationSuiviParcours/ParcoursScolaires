@@ -383,4 +383,20 @@ class CoursTest extends TestCase
         $this->getJson("/api/parent/eleve/$id/matieres")->assertOk()->assertJsonPath('classe', '6e A');
         $this->getJson("/api/parent/eleve/{$this->eleveB->eleve->id}/examens")->assertForbidden();
     }
+
+    /** L'enseignant voit son propre emploi du temps, pas celui des autres. */
+    public function test_emploi_du_temps_enseignant(): void
+    {
+        $autre = $this->enseignant('EZ');
+        $base = ['classe_id' => $this->a->id, 'matiere_id' => $this->maths->id, 'annee_scolaire_id' => $this->annee->id, 'jour' => 1, 'salle' => 'S1'];
+        \App\Models\EmploiDuTemps::create($base + ['enseignant_id' => $this->prof->enseignant->id, 'heure_debut' => '08:00', 'heure_fin' => '09:00']);
+        \App\Models\EmploiDuTemps::create($base + ['enseignant_id' => $autre->enseignant->id, 'heure_debut' => '10:00', 'heure_fin' => '11:00']);
+
+        Sanctum::actingAs($this->prof);
+        $this->getJson('/api/enseignant/emploi-du-temps')->assertOk()
+            ->assertJsonCount(1, 'emploi')->assertJsonPath('emploi.0.heure_debut', '08:00')->assertJsonPath('emploi.0.classe.nom', '6e A');
+
+        Sanctum::actingAs($this->eleveA);
+        $this->getJson('/api/enseignant/emploi-du-temps')->assertForbidden();
+    }
 }
