@@ -5,228 +5,19 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 
 use App\Models\Eleve;
-use App\Models\Classe; // Ajouté
 use App\Models\ParentEleve;
 use App\Models\EleveParent;
-use Illuminate\Http\Request;
-use Illuminate\Http\Response;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\EleveParentsExport;
 use App\Support\PdfListe;
 
+/**
+ * Exports des liens élève-parent (Excel et PDF).
+ * Les liens eux-mêmes se gèrent depuis la fiche du parent (ParentAdminController).
+ */
 class EleveParentController extends Controller
 {
-    /**
-     * Afficher la liste des relations élèves-parents.
-     */
-    public function index(Request $request)
-    {
-        $query = EleveParent::query()->with(['eleve', 'parentEleve']); // Retiré 'eleve.classe'
-        
-        // Filtres optionnels
-        if ($request->has('classe_id') && $request->classe_id) {
-            $query->whereHas('eleve', function($q) use ($request) {
-                $q->whereHas('inscriptions', function($inscriptionQuery) use ($request) {
-                    $inscriptionQuery->where('classe_id', $request->classe_id)
-                                    ->whereIn('statut', ['inscrit', 'active', '1', 1, true]);
-                });
-            });
-        }
-        
-        if ($request->has('search') && $request->search) {
-            $search = $request->search;
-            $query->whereHas('eleve', function($q) use ($search) {
-                $q->where('nom', 'like', "%{$search}%")
-                  ->orWhere('prenom', 'like', "%{$search}%")
-                  ->orWhere('matricule', 'like', "%{$search}%");
-            })->orWhereHas('parentEleve', function($q) use ($search) {
-                $q->where('nom', 'like', "%{$search}%")
-                  ->orWhere('prenom', 'like', "%{$search}%");
-            });
-        }
-        
-        $relations = $query->paginate(\App\Support\Pagination::parPage())->withQueryString();
-        
-        // Récupérer les classes pour le filtre
-        $classes = Classe::all();
-        
-        return view('admin.eleve_parents.index', compact('relations', 'classes'));
-    }
-
-    /**
-     * Afficher le formulaire de création.
-     */
-    public function create()
-    {
-        $eleves = Eleve::query()->with('inscriptionActive')->orderBy('nom')->orderBy('prenom')->get();
-        $parents = ParentEleve::query()->orderBy('nom')->orderBy('prenom')->get();
-        $eleveParent = new EleveParent();
-        
-        return view('admin.eleve_parents.create', compact('eleves', 'parents', 'eleveParent'));
-    }
-
-    /**
-     * Enregistrer une nouvelle relation élève-parent.
-     */
-    public function store(Request $request)
-    {
-        $validated = $request->validate([
-            'eleve_id' => 'required|exists:eleves,id',
-            'parent_eleve_id' => 'required|exists:parent_eleves,id',
-            'lien_parental' => 'required|string|max:50',
-        ]);
-
-        // Vérifier si la relation existe déjà
-        $existingRelation = EleveParent::query()->where('eleve_id', $validated['eleve_id'])
-            ->where('parent_eleve_id', $validated['parent_eleve_id'])
-            ->first();
-
-        if ($existingRelation) {
-            return redirect()->back()
-                ->withInput()
-                ->with('error', 'Cette relation élève-parent existe déjà.');
-        }
-
-        $relation = EleveParent::create($validated);
-
-        return redirect()->route('admin.eleve-parents.index')
-            ->with('success', 'Relation élève-parent créée avec succès.');
-    }
-
-    /**
-     * Afficher une relation spécifique.
-     */
-    public function show(EleveParent $eleveParent)
-    {
-        // Remplacer 'eleve.classe' par le chargement approprié
-        $eleveParent->load(['eleve.inscriptionActive', 'parentEleve']);
-        return view('admin.eleve_parents.show', compact('eleveParent'));
-    }
-
-    /**
-     * Afficher le formulaire d'édition.
-     */
-    public function edit(EleveParent $eleveParent)
-    {
-        $eleves = Eleve::query()->with('inscriptionActive')->orderBy('nom')->orderBy('prenom')->get();
-        $parents = ParentEleve::query()->orderBy('nom')->orderBy('prenom')->get();
-        
-        return view('admin.eleve_parents.edit', compact('eleveParent', 'eleves', 'parents'));
-    }
-
-    /**
-     * Mettre à jour une relation spécifique.
-     */
-    public function update(Request $request, EleveParent $eleveParent)
-    {
-        $validated = $request->validate([
-            'eleve_id' => 'required|exists:eleves,id',
-            'parent_eleve_id' => 'required|exists:parent_eleves,id',
-            'lien_parental' => 'required|string|max:50',
-        ]);
-
-        // Vérifier les doublons
-        $existingRelation = EleveParent::query()->where('eleve_id', $validated['eleve_id'])
-            ->where('parent_eleve_id', $validated['parent_eleve_id'])
-            ->where('id', '!=', $eleveParent->id)
-            ->first();
-
-        if ($existingRelation) {
-            return redirect()->back()
-                ->withInput()
-                ->with('error', 'Cette relation élève-parent existe déjà.');
-        }
-
-        $eleveParent->update($validated);
-
-        return redirect()->route('admin.eleve-parents.index')
-            ->with('success', 'Relation élève-parent mise à jour avec succès.');
-    }
-
-    /**
-     * Supprimer une relation spécifique.
-     */
-    public function destroy(EleveParent $eleveParent)
-    {
-        $eleveParent->delete();
-
-        return redirect()->route('admin.eleve-parents.index')
-            ->with('success', 'Relation élève-parent supprimée avec succès.');
-    }
-
-    /**
-     * Récupérer tous les parents d'un élève spécifique (API).
-     */
-    public function getParentsByEleve(Eleve $eleve)
-    {
-        $parents = $eleve->parents()->withPivot('lien_parental')->get();
-        
-        return response()->json([
-            'eleve' => [
-                'id' => $eleve->id,
-                'nom_complet' => $eleve->nom_complet,
-                'matricule' => $eleve->matricule,
-                'classe_actuelle' => $eleve->classe_actuelle,
-            ],
-            'parents' => $parents->map(function($parent) {
-                return [
-                    'id' => $parent->id,
-                    'nom_complet' => $parent->nom_complet,
-                    'lien_parental' => $parent->pivot->lien_parental,
-                ];
-            })
-        ]);
-    }
-
-    /**
-     * Récupérer tous les élèves d'un parent spécifique (API).
-     */
-    public function getElevesByParent(ParentEleve $parent)
-    {
-        $eleves = $parent->eleves()->withPivot('lien_parental')->get();
-        
-        return response()->json([
-            'parent' => [
-                'id' => $parent->id,
-                'nom_complet' => $parent->nom_complet,
-            ],
-            'eleves' => $eleves->map(function($eleve) {
-                return [
-                    'id' => $eleve->id,
-                    'nom_complet' => $eleve->nom_complet,
-                    'matricule' => $eleve->matricule,
-                    'classe_actuelle' => $eleve->classe_actuelle,
-                    'lien_parental' => $eleve->pivot->lien_parental,
-                ];
-            })
-        ]);
-    }
-
-    /**
-     * Supprimer toutes les relations pour un élève spécifique.
-     */
-    public function deleteByEleve(Eleve $eleve)
-    {
-        $count = EleveParent::query()->where('eleve_id', $eleve->id)->get()->each->delete()->count();
-        
-        return redirect()->route('admin.eleve-parents.index')
-            ->with('success', "{$count} relation(s) supprimée(s) pour l'élève {$eleve->nom_complet}.");
-    }
-
-    /**
-     * Supprimer toutes les relations pour un parent spécifique.
-     */
-    public function deleteByParent(ParentEleve $parent)
-    {
-        $count = EleveParent::query()->where('parent_eleve_id', $parent->id)->get()->each->delete()->count();
-        
-        return redirect()->route('admin.eleve-parents.index')
-            ->with('success', "{$count} relation(s) supprimée(s) pour le parent {$parent->nom_complet}.");
-    }
-
-    // ============ NOUVELLES MÉTHODES D'EXPORT ============
-
     /**
      * Exporter toutes les relations au format PDF.
      */
@@ -255,19 +46,6 @@ class EleveParentController extends Controller
     public function exportExcel()
     {
         return Excel::download(new EleveParentsExport, 'relations-eleves-parents-' . date('Y-m-d') . '.xlsx');
-    }
-
-    /**
-     * Générer un PDF pour une relation spécifique.
-     */
-    public function generatePdf(EleveParent $eleveParent)
-    {
-        $eleveParent->load(['eleve.inscriptionActive', 'parentEleve']);
-        $eleveParent->classe_eleve = $eleveParent->eleve->classe_actuelle;
-        
-        $pdf = Pdf::loadView('admin.eleve_parents.exports.single-pdf', compact('eleveParent'));
-        
-        return $pdf->download('relation-' . $eleveParent->id . '-' . date('Y-m-d') . '.pdf');
     }
 
     /**

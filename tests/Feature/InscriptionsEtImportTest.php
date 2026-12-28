@@ -433,6 +433,10 @@ class InscriptionsEtImportTest extends TestCase
         $this->from(route('admin.absences.edit', $absence))->delete(route('admin.absences.destroy', $absence))->assertRedirect(route('admin.absences.byEleve', $eleve));
         $this->assertModelMissing($absence);
         $this->get('/admin/eleve-parents/export/pdf')->assertOk();
+        // Les anciens écrans des liens élève-parent renvoient vers les parents, qui gèrent ces liens
+        $this->get('/admin/eleve-parents')->assertRedirect(route('admin.parents.index'));
+        $this->get('/admin/eleve-parents/create')->assertRedirect(route('admin.parents.index'));
+        $this->get(route('admin.parents.index'))->assertSee(route('admin.eleve-parents.export.excel'), false);
 
         $this->actingAs($parent, 'sanctum')->get("/api/parent/eleve/{$eleve->id}/parcours/{$this->annee->id}/certificat")->assertOk();
         $this->actingAs($parent, 'sanctum')->getJson('/api/parent/enfants')->assertOk()->assertJsonPath('stats.total_enfants', 1);

@@ -79,88 +79,10 @@ class AbsenceController extends Controller
     /**
      * Signaler une absence hors appel (rattrapage) : un seul formulaire pour créer et modifier.
      */
-    public function create(Request $request)
+    public function create()
     {
-        $absence = new Absence([
-            'date_absence' => today(),
-            'matiere_id' => $request->integer('matiere_id') ?: null,
-        ]);
-
-        return view('enseignant.absences-formulaire', $this->listes() + [
-            'absence' => $absence,
-            'classeChoisie' => $request->integer('classe_id') ?: null,
-        ]);
-    }
-
-    /**
-     * Enregistre une nouvelle absence
-     */
-    public function store(Request $request)
-    {
-        $request->validate([
-            'eleve_id' => 'required|exists:eleves,id',
-            'matiere_id' => 'required|exists:matieres,id',
-            'date_absence' => \App\Services\AppelService::regleDate(),
-            'heure_debut' => 'required|date_format:H:i',
-            'heure_fin' => 'required|date_format:H:i|after:heure_debut',
-            'motif' => 'nullable|string|max:255',
-            'justifie' => 'sometimes|boolean'
-        ], [
-            'date_absence.after_or_equal' => 'Une absence ne peut être rattrapée que pour les ' . \App\Services\AppelService::JOURS_RATTRAPAGE . ' derniers jours.',
-            'date_absence.before_or_equal' => 'Une absence ne peut pas être notée pour un jour qui n\'est pas encore arrivé.',
-            'heure_fin.after' => 'L\'heure de fin doit être après l\'heure de début.'
-        ]);
-
-        if (!$this->enseignant->enseigneA((int) $request->eleve_id, (int) $request->matiere_id)) {
-            return back()->withErrors(['eleve_id' => "Vous n'enseignez pas cette matière à cet élève."])->withInput();
-        }
-
-        $annee = AnneeScolaire::query()->where('active', true)->first();
-
-        if (!$annee) {
-            return back()->withErrors(['error' => "Aucune année scolaire n'est active dans votre établissement."])->withInput();
-        }
-
-        // Vérifier si une absence existe déjà pour cette période
-        $existe = Absence::query()->where('eleve_id', $request->eleve_id)
-            ->where('date_absence', $request->date_absence)
-            ->where(function($q) use ($request) {
-                $q->where(function($q) use ($request) {
-                    $q->where('heure_debut', '<=', $request->heure_debut)
-                      ->where('heure_fin', '>=', $request->heure_debut);
-                })->orWhere(function($q) use ($request) {
-                    $q->where('heure_debut', '<=', $request->heure_fin)
-                      ->where('heure_fin', '>=', $request->heure_fin);
-                });
-            })
-            ->exists();
-
-        if ($existe) {
-            return back()->withErrors(['error' => 'Une absence existe déjà pour cette période.'])->withInput();
-        }
-
-        // Créer l'absence (SANS nombre_heures)
-        try {
-            $absence = Absence::create([
-                'eleve_id'          => $request->eleve_id,
-                'matiere_id'        => $request->matiere_id,
-                'date_absence'      => $request->date_absence,
-                'heure_debut'       => $request->heure_debut,
-                'heure_fin'         => $request->heure_fin,
-                'motif'             => $request->motif,
-                'justifiee'         => $request->has('justifie'),
-                'annee_scolaire_id' => $annee->id,
-            ]);
-
-            // ✅ Notifier les parents de l'élève
-            $absence->load(['eleve', 'matiere']);
-            $this->notificationService->notifierParentsDeAbsence($absence);
-
-            return redirect()->route('enseignant.absences.index')
-                ->with('success', 'Absence enregistrée avec succès. Les parents ont été notifiés.');
-        } catch (\Exception $e) {
-            return back()->withErrors(['error' => 'Une erreur est survenue lors de l\'enregistrement.'])->withInput();
-        }
+        // Les absences se saisissent par l'appel de la classe (une seule façon de faire)
+        return redirect()->route('enseignant.appel.create');
     }
 
     /**

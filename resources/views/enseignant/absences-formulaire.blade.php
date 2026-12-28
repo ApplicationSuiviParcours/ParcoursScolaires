@@ -44,7 +44,7 @@
         @endif
     </x-ui.carte>
 @else
-<form method="POST" action="{{ $modification ? route('enseignant.absences.update', $absence->id) : route('enseignant.absences.store') }}">
+<form method="POST" action="{{ route('enseignant.absences.update', $absence->id) }}">
     @csrf
     @if($modification) @method('PUT') @endif
 

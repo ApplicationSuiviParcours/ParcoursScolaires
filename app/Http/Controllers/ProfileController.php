@@ -13,25 +13,24 @@ use Illuminate\View\View;
 class ProfileController extends Controller
 {
     /**
-     * Afficher la page de profil de l'utilisateur.
+     * Mon compte : une seule page (informations, mot de passe et, pour un enseignant, ses classes).
      */
     public function show(Request $request): View
     {
+        $user = $request->user();
+
         return view('profile.show', [
-            'user' => $request->user(),
+            'user' => $user,
+            'enseignant' => $user->isEnseignant() ? $user->enseignant?->load(['enseignantMatiereClasses.classe:id,nom', 'enseignantMatiereClasses.matiere:id,nom']) : null,
+            'dernierAdmin' => $this->dernierAdministrateur($user),
         ]);
     }
 
-    /**
-     * Afficher le formulaire d'édition du profil.
-     */
-    public function edit(Request $request): View
+    /** Ancienne adresse : la modification se fait sur la page du compte. */
+    public function edit(): RedirectResponse
     {
-        return view('profile.edit', [
-            'user' => $request->user(),
-        ]);
+        return Redirect::to(route('profile.show') . '#informations');
     }
-
     /**
      * Mettre à jour les informations du profil.
      */
@@ -50,15 +49,13 @@ class ProfileController extends Controller
     }
 
     /**
-     * Afficher le formulaire de changement de mot de passe.
+     * Même page que le compte ; c'est la seule ouverte tant que le mot de passe est provisoire
+     * (voir ExigerMotDePasseDefinitif), et elle ne montre alors que le changement de mot de passe.
      */
     public function password(Request $request): View
     {
-        return view('profile.password', [
-            'user' => $request->user(),
-        ]);
+        return $this->show($request);
     }
-
     /**
      * Mettre à jour le mot de passe.
      */
@@ -95,6 +92,10 @@ class ProfileController extends Controller
 
         $user = $request->user();
 
+        if ($this->dernierAdministrateur($user)) {
+            return Redirect::route('profile.show')->withErrors(['password' => 'Vous êtes le dernier administrateur actif de l\'école : nommez d\'abord un autre administrateur.'], 'userDeletion');
+        }
+
         Auth::logout();
 
         $user->delete();
@@ -103,5 +104,11 @@ class ProfileController extends Controller
         $request->session()->regenerateToken();
 
         return Redirect::to('/')->with('success', 'Votre compte a été supprimé avec succès.');
+    }
+
+    private function dernierAdministrateur($user): bool
+    {
+        return $user->isAdmin() && $user->is_active
+            && \App\Models\User::role('administrateur')->where('is_active', true)->count() <= 1;
     }
 }

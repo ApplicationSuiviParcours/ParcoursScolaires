@@ -262,16 +262,6 @@ class EspaceEnseignantTest extends TestCase
         $this->assertFalse($absence->fresh()->justifiee);
     }
 
-    public function test_une_absence_saisie_sur_le_site_porte_lannee_en_cours(): void
-    {
-        $this->annee->update(['active' => false]);
-        $nouvelle = AnneeScolaire::create(['nom' => '2027-2028', 'date_debut' => '2027-09-01', 'date_fin' => '2028-06-30', 'active' => true]);
-
-        $this->actingAs($this->prof)->post(route('enseignant.absences.store'), ['eleve_id' => $this->eleveA->eleve->id, 'matiere_id' => $this->maths->id, 'date_absence' => today()->toDateString(), 'heure_debut' => '08:00', 'heure_fin' => '09:00'])
-            ->assertSessionHasNoErrors();
-        $this->assertSame($nouvelle->id, Absence::query()->sole()->annee_scolaire_id);
-    }
-
     public function test_les_pages_de_lespace_enseignant_saffichent(): void
     {
         $evaluation = Evaluation::create(['nom' => 'Devoir 1', 'type' => 'devoir', 'classe_id' => $this->a->id, 'matiere_id' => $this->maths->id, 'enseignant_id' => $this->prof->enseignant->id, 'annee_scolaire_id' => $this->annee->id, 'date_evaluation' => today(), 'coefficient' => 1, 'bareme' => 20, 'periode' => 'Trimestre 1']);
@@ -279,9 +269,13 @@ class EspaceEnseignantTest extends TestCase
         $absence = Absence::create(['eleve_id' => $this->eleveA->eleve->id, 'matiere_id' => $this->maths->id, 'date_absence' => today(), 'heure_debut' => '08:00', 'heure_fin' => '09:00', 'annee_scolaire_id' => $this->annee->id, 'justifiee' => false]);
 
         $this->actingAs($this->prof);
-        foreach (['enseignant.classes', 'enseignant.notes.index', 'enseignant.absences.index', 'enseignant.absences.create', 'enseignant.absences.statistiques', 'enseignant.absences.calendrier', 'enseignant.emploi-du-temps', 'enseignant.statistiques', 'enseignant.profil'] as $route) {
+        foreach (['enseignant.classes', 'enseignant.notes.index', 'enseignant.absences.index', 'enseignant.absences.statistiques', 'enseignant.absences.calendrier', 'enseignant.emploi-du-temps', 'enseignant.statistiques'] as $route) {
             $this->get(route($route))->assertOk();
         }
+        // Le profil de l'enseignant est sur la page « Mon compte », avec ses classes
+        $this->get(route('enseignant.profil'))->assertRedirect(route('profile.show'));
+        $this->get(route('enseignant.absences.create'))->assertRedirect(route('enseignant.appel.create'));
+        $this->get(route('profile.show'))->assertOk()->assertSee('Mes classes')->assertSee('Changer le mot de passe');
         $this->get(route('enseignant.notes.quick', $evaluation))->assertOk()->assertSee('NomAA');
         $this->get(route('enseignant.notes.edit', $note->id))->assertOk()->assertSee('Devoir 1');
         $this->get(route('enseignant.absences.edit', $absence->id))->assertOk()->assertSee('Modifier l');

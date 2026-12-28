@@ -12,8 +12,22 @@
 @section('title', 'Parents')
 @section('sous-titre', 'Les parents et tuteurs ; chacun suit ses enfants depuis l\'application mobile.')
 @section('actions')
-    <x-ui.bouton genre="secondaire" :href="route('admin.parents.exportCsv', request()->query())">CSV</x-ui.bouton>
-    <x-ui.bouton genre="secondaire" :href="route('admin.parents.imprimer', request()->query())">Imprimer</x-ui.bouton>
+    <div class="relative" x-data="{ ouvert: false }" @click.outside="ouvert = false" @keydown.escape="ouvert = false">
+        <x-ui.bouton genre="secondaire" icone="export" @click="ouvert = !ouvert" ::aria-expanded="ouvert">Exporter</x-ui.bouton>
+        <div x-show="ouvert" x-cloak x-transition.opacity class="absolute right-0 z-20 mt-2 w-64 rounded-xl border border-gray-200 bg-white p-1 shadow-lg dark:border-white/10 dark:bg-[#1c2128]">
+            @foreach([
+                [route('admin.parents.exportCsv', request()->query()), 'Liste des parents (CSV)', 'Avec les filtres en cours'],
+                [route('admin.parents.imprimer', request()->query()), 'Imprimer la liste', 'Avec les filtres en cours'],
+                [route('admin.eleve-parents.export.excel'), 'Liens élève-parent (Excel)', 'Chaque enfant avec ses parents'],
+                [route('admin.eleve-parents.export.pdf'), 'Liens élève-parent (PDF)', 'Chaque enfant avec ses parents'],
+            ] as [$lien, $titre, $aide])
+                <a href="{{ $lien }}" class="block rounded-lg px-3 py-2 text-sm hover:bg-gray-100 dark:hover:bg-white/5">
+                    <span class="block font-medium text-gray-900 dark:text-white">{{ $titre }}</span>
+                    <span class="block text-xs text-gray-500">{{ $aide }}</span>
+                </a>
+            @endforeach
+        </div>
+    </div>
     <x-ui.bouton icone="plus" :href="route('admin.parents.create')">Nouveau parent</x-ui.bouton>
 @endsection
 

@@ -218,8 +218,8 @@
                             <p class="truncate text-xs text-gray-500 dark:text-gray-400">{{ $user->email ?? $infoRole }}</p>
                         </div>
                         <div class="py-1">
-                            @foreach([['Mon profil', 'profile.show'], ['Mot de passe et sécurité', 'profile.password'], ['Paramètres', 'settings.index']] as [$libelle, $route])
-                                <a href="{{ route($route) }}" role="menuitem" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 dark:text-gray-200 dark:hover:bg-white/5">{{ $libelle }}</a>
+                            @foreach([['Mon compte', route('profile.show')], ['Changer mon mot de passe', route('profile.show') . '#mot-de-passe']] as [$libelle, $lien])
+                                <a href="{{ $lien }}" role="menuitem" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 dark:text-gray-200 dark:hover:bg-white/5">{{ $libelle }}</a>
                             @endforeach
                         </div>
                         <div class="border-t border-gray-100 py-1 dark:border-white/10">

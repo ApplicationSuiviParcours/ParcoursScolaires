@@ -189,7 +189,7 @@ class FinitionsTest extends TestCase
     public function test_les_listes_ne_multiplient_pas_les_requetes(): void
     {
         $parent = $this->parentEleve();
-        $pages = ['admin.eleve-parents.create', 'admin.parents.create', 'admin.eleves.export', 'admin.eleves.export.excel', 'admin.eleve-parents.export.excel', 'admin.absences.create', 'admin.parents.index'];
+        $pages = ['admin.parents.create', 'admin.eleves.export', 'admin.eleves.export.excel', 'admin.eleve-parents.export.excel', 'admin.absences.create', 'admin.parents.index'];
         $mesurer = function () use ($pages) {
             $n = [];
             foreach ($pages as $page) {
@@ -266,8 +266,15 @@ class FinitionsTest extends TestCase
         }
     }
 
-    public function test_plus_de_carte_bientot_dans_les_parametres(): void
+    public function test_une_seule_page_pour_le_compte(): void
     {
-        $this->get(route('settings.index'))->assertOk()->assertDontSee('Bientôt')->assertDontSee('Non disponible');
+        $this->get(route('settings.index'))->assertRedirect('/profile');
+        $this->get(route('profile.edit'))->assertRedirect(route('profile.show') . '#informations');
+        $this->get(route('profile.show'))->assertOk()->assertSee('id="informations"', false)->assertSee('id="mot-de-passe"', false)
+            ->assertSee('dernier administrateur actif');
+
+        // Le dernier administrateur ne peut pas supprimer son propre compte
+        $this->delete(route('profile.destroy'), ['password' => 'password'])->assertSessionHasErrorsIn('userDeletion', 'password');
+        $this->assertNotNull($this->admin->fresh());
     }
 }

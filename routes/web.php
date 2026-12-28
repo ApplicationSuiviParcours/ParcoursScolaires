@@ -362,23 +362,11 @@ Route::middleware(['auth', 'role:administrateur'])->group(function () {
     Route::put('/admin/classe-matieres/{classeMatiere}', [ClasseMatiereController::class, 'update'])->name('admin.classe_matieres.update');
     Route::delete('/admin/classe-matieres/{classeMatiere}', [ClasseMatiereController::class, 'destroy'])->name('admin.classe_matieres.destroy');
 
-    // Élève-Parent routes
-    Route::get('/admin/eleve-parents', [EleveParentController::class, 'index'])->name('admin.eleve-parents.index');
-    Route::get('/admin/eleve-parents/create', [EleveParentController::class, 'create'])->name('admin.eleve-parents.create');
-    Route::post('/admin/eleve-parents', [EleveParentController::class, 'store'])->name('admin.eleve-parents.store');
-    Route::get('/admin/eleve-parents/{eleveParent}', [EleveParentController::class, 'show'])->name('admin.eleve-parents.show');
-    Route::get('/admin/eleve-parents/{eleveParent}/edit', [EleveParentController::class, 'edit'])->name('admin.eleve-parents.edit');
-    Route::put('/admin/eleve-parents/{eleveParent}', [EleveParentController::class, 'update'])->name('admin.eleve-parents.update');
-    Route::delete('/admin/eleve-parents/{eleveParent}', [EleveParentController::class, 'destroy'])->name('admin.eleve-parents.destroy');
+    // Liens élève-parent : seulement les exports ; les liens se gèrent depuis la fiche du parent
     Route::get('/admin/eleve-parents/export/pdf', [EleveParentController::class, 'exportPdf'])->name('admin.eleve-parents.export.pdf');
     Route::get('/admin/eleve-parents/export/excel', [EleveParentController::class, 'exportExcel'])->name('admin.eleve-parents.export.excel');
-    Route::get('/admin/eleve-parents/{eleveParent}/pdf', [EleveParentController::class, 'generatePdf'])->name('admin.eleve-parents.pdf');
-
-    // Élève-Parent API routes
-    Route::get('/admin/eleve-parents/eleve/{eleve}/parents', [EleveParentController::class, 'getParentsByEleve'])->name('admin.eleve-parents.parents-by-eleve');
-    Route::get('/admin/eleve-parents/parent/{parent}/eleves', [EleveParentController::class, 'getElevesByParent'])->name('admin.eleve-parents.eleves-by-parent');
-    Route::delete('/admin/eleve-parents/eleve/{eleve}', [EleveParentController::class, 'deleteByEleve'])->name('admin.eleve-parents.delete-by-eleve');
-    Route::delete('/admin/eleve-parents/parent/{parent}', [EleveParentController::class, 'deleteByParent'])->name('admin.eleve-parents.delete-by-parent');
+    // Anciennes adresses (favoris) : vers la liste des parents
+    Route::get('/admin/eleve-parents/{reste?}', fn () => redirect()->route('admin.parents.index'))->where('reste', '.*');
 
     // Evaluations routes
     Route::get('/admin/evaluations', [EvaluationAdminController::class, 'index'])->name('admin.evaluations.index');
@@ -456,8 +444,7 @@ Route::middleware(['auth', 'role:administrateur'])->group(function () {
     // GESTION DES ABSENCES
     Route::controller(EnseignantAbsenceController::class)->prefix('absences')->name('absences.')->group(function () {
         Route::get('/', 'index')->name('index');
-        Route::get('/create', 'create')->name('create');
-        Route::post('/', 'store')->name('store');
+        Route::get('/create', 'create')->name('create'); // vers « Faire l'appel »
         Route::get('/statistiques', 'statistiques')->name('statistiques');
         Route::get('/calendrier', 'calendrier')->name('calendrier');
         Route::get('/{id}', 'show')->name('show');
@@ -529,7 +516,8 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
     
     // Paramètres de l'application
-    Route::view('/settings', 'settings.index')->name('settings.index');
+    // Ancienne page « Paramètres » : tout est sur la page du compte
+    Route::redirect('/settings', '/profile')->name('settings.index');
 });
 
 // Avatar par défaut : sans session ni connexion, car l'application mobile charge les images sans jeton.

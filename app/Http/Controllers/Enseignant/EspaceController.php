@@ -164,14 +164,8 @@ class EspaceController extends Controller
      */
     public function profil()
     {
-        $enseignant = $this->getEnseignantConnecte();
-
-        if (!$enseignant) {
-            return redirect('/')
-                ->with('error', 'Aucun profil enseignant associé à votre compte.');
-        }
-
-        return view('enseignant.profil', compact('enseignant'));
+        // Le profil de l'enseignant est sur la page commune « Mon compte »
+        return redirect()->route('profile.show');
     }
 
     /**
