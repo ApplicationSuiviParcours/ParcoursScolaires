@@ -163,6 +163,30 @@ class InscriptionsEtImportTest extends TestCase
         $this->assertEquals(1, $eleve->inscriptions()->actives()->count());
     }
 
+    public function test_formulaire_eleve_creation_et_modification(): void
+    {
+        \Illuminate\Support\Facades\Mail::fake();
+        $this->actingAs($this->admin);
+        $this->get(route('admin.eleves.create'))->assertOk()->assertSee('Créer l', false);
+        $this->get(route('admin.eleves.index', ['statut' => 1, 'genre' => 'f']))->assertOk()->assertSee('Filtres actifs');
+
+        $this->post(route('admin.eleves.store'), [
+            'nom' => 'Nzaba', 'prenom' => 'Léa', 'date_naissance' => '2014-02-03', 'lieu_naissance' => 'Brazzaville',
+            'genre' => 'f', 'adresse' => 'Rue 1', 'email' => 'lea@exemple.test', 'classe_inscription_id' => $this->classe->id,
+        ])->assertSessionHasNoErrors();
+        $eleve = Eleve::query()->where('email', 'lea@exemple.test')->sole();
+        $this->assertEquals(1, $eleve->inscriptions()->actives()->count());
+
+        $this->get(route('admin.eleves.edit', $eleve))->assertOk()->assertSee('Élève actif');
+        // L'interrupteur envoie 0 quand l'élève est rendu inactif
+        $this->put(route('admin.eleves.update', $eleve), [
+            'matricule' => $eleve->matricule, 'nom' => 'Nzaba', 'prenom' => 'Léa', 'date_naissance' => '2014-02-03', 'lieu_naissance' => 'Brazzaville',
+            'genre' => 'f', 'adresse' => 'Rue 2', 'email' => 'lea@exemple.test', 'statut' => '0', 'update_user' => '0',
+        ])->assertSessionHasNoErrors();
+        $this->assertFalse((bool) $eleve->fresh()->statut);
+        $this->assertSame('Rue 2', $eleve->fresh()->adresse);
+    }
+
     public function test_creation_d_une_reinscription(): void
     {
         $eleve = $this->eleve('2026A0001');

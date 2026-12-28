@@ -119,7 +119,7 @@ class EleveAdminController extends Controller
             $anneeScolaireActive = AnneeScolaire::first();
         }
 
-        return view('admin.eleves.create', compact('matricule_genere', 'classes', 'anneeScolaireActive'));
+        return view('admin.eleves.formulaire', ['eleve' => new Eleve()] + compact('classes', 'anneeScolaireActive'));
     }
 
     /**
@@ -325,7 +325,7 @@ class EleveAdminController extends Controller
             $anneeScolaireActive = AnneeScolaire::first();
         }
 
-        return view('admin.eleves.edit', compact('eleve', 'classes', 'anneeScolaireActive'));
+        return view('admin.eleves.formulaire', compact('eleve', 'classes', 'anneeScolaireActive'));
     }
 
     /**

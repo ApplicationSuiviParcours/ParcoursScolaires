@@ -1,5 +1,5 @@
 {{-- Petite action en icône dans une ligne de tableau :
-     <x-ui.action :href="url" icone="voir|modifier|supprimer|notes|stats|pdf|justifier" titre="Voir" />
+     <x-ui.action :href="url" icone="voir|modifier|supprimer|notes|stats|pdf|justifier|parcours|absences" titre="Voir" />
      Sans href, c'est un bouton (pour un formulaire ou un clic). --}}
 @props(['href' => null, 'icone', 'titre', 'danger' => false])
 @php
@@ -11,6 +11,7 @@
         'stats' => 'M9 19v-6H5v6h4zm5 0V9h-4v10h4zm5 0V5h-4v14h4z',
         'pdf' => 'M12 10v6m0 0l-3-3m3 3l3-3M6 20h12a2 2 0 002-2V8l-6-6H6a2 2 0 00-2 2v14a2 2 0 002 2z',
         'justifier' => 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z',
+        'parcours' => 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z',
         'absences' => 'M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z',
     ];
     $classes = 'inline-flex h-8 w-8 items-center justify-center rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 '
