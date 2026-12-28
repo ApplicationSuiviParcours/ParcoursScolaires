@@ -47,9 +47,12 @@ class PaiementController extends FinancesController
             ->with('success', "Paiement enregistré, reçu $paiement->numero.")->with('recu', $paiement->id);
     }
 
-    public function recu(Paiement $paiement)
+    /** Reçu sur feuille A5, ou ticket pour imprimante de caisse (?format=ticket ou ticket58). */
+    public function recu(Request $request, Paiement $paiement)
     {
-        return RecuPdf::creer($paiement)->stream("recu-$paiement->numero.pdf");
+        $format = (string) $request->query('format', 'a5');
+
+        return RecuPdf::creer($paiement, $format)->stream("recu-$paiement->numero.pdf");
     }
 
     public function annuler(Request $request, Paiement $paiement): RedirectResponse

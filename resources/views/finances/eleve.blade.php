@@ -11,7 +11,11 @@
     <p class="text-sm text-gray-700 dark:text-gray-300">{{ $eleve->matricule }}, {{ $inscription?->classe?->nom ?? 'non inscrit cette année' }}, {{ $annee->nom }}@if($admin) · <a href="{{ route('admin.eleves.show', $eleve) }}" class="font-medium text-primary-700 hover:underline dark:text-primary-300">Fiche de l'élève</a>@endif</p>
 
     @if(session('recu'))
-        <a href="{{ route('finances.paiements.recu', session('recu')) }}" target="_blank" class="inline-block px-4 py-2.5 bg-primary-600 text-white text-sm font-semibold rounded-full hover:bg-primary-700">Ouvrir le reçu à imprimer</a>
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="{{ route('finances.paiements.recu', session('recu')) }}" target="_blank" class="inline-block px-4 py-2.5 bg-primary-600 text-white text-sm font-semibold rounded-full hover:bg-primary-700">Ouvrir le reçu à imprimer</a>
+            <a href="{{ route('finances.paiements.recu', ['paiement' => session('recu'), 'format' => 'ticket']) }}" target="_blank" class="{{ \App\Support\Ui::bouton('secondaire') }}" title="Imprimante de caisse, rouleau de 80 mm">Ticket 80 mm</a>
+            <a href="{{ route('finances.paiements.recu', ['paiement' => session('recu'), 'format' => 'ticket58']) }}" target="_blank" class="{{ \App\Support\Ui::bouton('secondaire') }}" title="Petite imprimante de caisse, rouleau de 58 mm">Ticket 58 mm</a>
+        </div>
     @endif
 
     @include('finances._chiffres', ['chiffres' => array_filter([
@@ -73,6 +77,8 @@
                                 <span class="text-gray-600">{{ $p->numero }}, reçu par {{ $p->caissier }}</span>
                                 <span class="ml-auto whitespace-nowrap">
                                     <a href="{{ route('finances.paiements.recu', $p) }}" target="_blank" class="text-blue-900 font-medium hover:underline">Reçu</a>
+                                    <a href="{{ route('finances.paiements.recu', ['paiement' => $p, 'format' => 'ticket']) }}" target="_blank" class="ml-3 text-blue-900 font-medium hover:underline" title="Imprimante de caisse, 80 mm">Ticket</a>
+                                    <a href="{{ route('finances.paiements.recu', ['paiement' => $p, 'format' => 'ticket58']) }}" target="_blank" class="ml-1 text-xs text-gray-600 hover:underline" title="Petite imprimante de caisse">58 mm</a>
                                     @if($admin && !$p->estAnnule())<button type="button" @click="annuler = annuler === {{ $p->id }} ? null : {{ $p->id }}" class="ml-3 text-red-700 font-medium hover:underline">Annuler</button>@endif
                                 </span>
                             </div>

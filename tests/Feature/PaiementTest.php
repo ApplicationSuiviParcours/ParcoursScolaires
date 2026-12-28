@@ -461,4 +461,32 @@ class PaiementTest extends TestCase
         auth()->logout();
         $this->get($adresse)->assertSee('Reçu annulé');
     }
+
+    public function test_ticket_pour_imprimante_de_caisse(): void
+    {
+        $this->tarif();
+        $eleve = $this->eleve();
+        $this->verser($eleve, 50000);
+        $paiement = Paiement::query()->sole();
+
+        $this->actingAs($this->comptable)->get(route('finances.eleves.show', $eleve))->assertSee(e(route('finances.paiements.recu', ['paiement' => $paiement, 'format' => 'ticket'])), false);
+
+        foreach (['ticket' => 80, 'ticket58' => 58] as $format => $mm) {
+            $pdf = \App\Support\RecuPdf::creer($paiement, $format)->output();
+            $this->assertStringStartsWith('%PDF', $pdf);
+            $this->assertSame(1, preg_match_all('#/Type\s*/Page[^s]#', $pdf), "$format : une seule bande");
+            preg_match('#/MediaBox\s*\[\s*0(?:\.0+)?\s+0(?:\.0+)?\s+([\d.]+)\s+([\d.]+)#', $pdf, $boite);
+            $this->assertEqualsWithDelta($mm * 72 / 25.4, (float) $boite[1], 0.5);
+            $this->assertGreaterThan(80 * 72 / 25.4, (float) $boite[2]);
+            $this->assertLessThan(260 * 72 / 25.4, (float) $boite[2], "$format : longueur ajustée au contenu");
+            $this->get(route('finances.paiements.recu', ['paiement' => $paiement, 'format' => $format]))->assertOk()->assertHeader('content-type', 'application/pdf');
+        }
+
+        $html = view('finances.exports.ticket', ['paiement' => $paiement, 'classe' => $this->classe, 'ecole' => $this->ecole, 'largeurMm' => 80])->render();
+        $this->assertStringContainsString($paiement->numero, $html);
+        $this->assertStringContainsString('QR code de vérification', $html);
+
+        // Un format inconnu donne le reçu ordinaire
+        $this->get(route('finances.paiements.recu', ['paiement' => $paiement, 'format' => 'autre']))->assertOk();
+    }
 }

@@ -29,7 +29,7 @@
             <tbody class="divide-y divide-gray-100">
                 @forelse($paiements as $p)
                     <tr>
-                        <td class="px-4 py-3 whitespace-nowrap"><a href="{{ route('finances.paiements.recu', $p) }}" target="_blank" class="text-blue-900 font-medium hover:underline">{{ $p->numero }}</a>@if($p->estAnnule())<p class="text-xs font-semibold text-red-700">Annulé : {{ $p->motif_annulation }}</p>@endif</td>
+                        <td class="px-4 py-3 whitespace-nowrap"><a href="{{ route('finances.paiements.recu', $p) }}" target="_blank" class="text-blue-900 font-medium hover:underline">{{ $p->numero }}</a> <a href="{{ route('finances.paiements.recu', ['paiement' => $p, 'format' => 'ticket']) }}" target="_blank" class="ml-1 text-xs text-gray-600 hover:underline" title="Ticket pour imprimante de caisse (80 mm)">ticket</a>@if($p->estAnnule())<p class="text-xs font-semibold text-red-700">Annulé : {{ $p->motif_annulation }}</p>@endif</td>
                         <td class="px-4 py-3 whitespace-nowrap">{{ $p->date_paiement->format('d/m/Y') }}</td>
                         <td class="px-4 py-3"><a href="{{ route('finances.eleves.show', ['eleve' => $p->eleve_id, 'annee' => $p->annee_scolaire_id]) }}" class="hover:underline">{{ $p->eleve?->nom_complet }}</a></td>
                         <td class="px-4 py-3">{{ $p->mode_libelle }}@if($p->reference)<p class="text-xs text-gray-600">{{ $p->reference }}</p>@endif</td>
