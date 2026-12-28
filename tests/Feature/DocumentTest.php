@@ -78,13 +78,13 @@ class DocumentTest extends TestCase
     {
         $this->get(route('documents.index'))->assertOk()->assertSee('Nouveau document')->assertSee('Nouveau classeur');
 
-        $this->post(route('documents.nouveau'), ['extension' => 'docx', 'titre' => 'Courrier aux parents'])
+        $this->post(route('documents.nouveau'), ['modele' => 'docx', 'titre' => 'Courrier aux parents'])
             ->assertRedirect(route('documents.editeur', Document::query()->sole()));
-        $this->post(route('documents.nouveau'), ['extension' => 'xlsx']);
+        $this->post(route('documents.nouveau'), ['modele' => 'xlsx']);
 
         [$word, $excel] = Document::query()->orderBy('id')->get();
         $this->assertSame('Courrier aux parents', $word->titre);
-        $this->assertStringStartsWith('Classeur Excel du ', $excel->titre);
+        $this->assertStringStartsWith('Classeur du ', $excel->titre);
         $this->assertStringStartsWith("documents/{$this->ecole->id}/", $word->chemin);
 
         // Les fichiers vides sont de vrais documents Office (archives ZIP lisibles)
@@ -93,7 +93,7 @@ class DocumentTest extends TestCase
         }
         $this->assertNotNull(\PhpOffice\PhpSpreadsheet\IOFactory::load(Storage::disk('local')->path($excel->chemin)));
 
-        $this->post(route('documents.nouveau'), ['extension' => 'exe'])->assertSessionHasErrors('extension');
+        $this->post(route('documents.nouveau'), ['modele' => 'exe'])->assertSessionHasErrors('modele');
     }
 
     public function test_envoyer_un_fichier_et_le_telecharger(): void
@@ -116,7 +116,7 @@ class DocumentTest extends TestCase
 
     public function test_seuls_l_administrateur_et_le_comptable_y_ont_acces(): void
     {
-        $this->post(route('documents.nouveau'), ['extension' => 'docx']);
+        $this->post(route('documents.nouveau'), ['modele' => 'docx']);
         $document = Document::query()->sole();
 
         $this->actingAs($this->compte('comptable'));
@@ -138,7 +138,7 @@ class DocumentTest extends TestCase
 
     public function test_configuration_de_l_editeur_signee(): void
     {
-        $this->post(route('documents.nouveau'), ['extension' => 'xlsx', 'titre' => 'Budget']);
+        $this->post(route('documents.nouveau'), ['modele' => 'xlsx', 'titre' => 'Budget']);
         $document = Document::query()->sole();
 
         $page = $this->get(route('documents.editeur', $document))->assertOk()
@@ -166,7 +166,7 @@ class DocumentTest extends TestCase
     public function test_sans_onlyoffice_la_bibliotheque_marche_quand_meme(): void
     {
         config(['onlyoffice.url' => '', 'onlyoffice.secret' => '']);
-        $this->post(route('documents.nouveau'), ['extension' => 'docx'])->assertRedirect(route('documents.index'));
+        $this->post(route('documents.nouveau'), ['modele' => 'docx'])->assertRedirect(route('documents.index'));
         $document = Document::query()->sole();
 
         $this->get(route('documents.index'))->assertOk()->assertSee('pas encore installé')->assertDontSee(route('documents.editeur', $document));
@@ -175,7 +175,7 @@ class DocumentTest extends TestCase
 
     public function test_enregistrement_par_onlyoffice_garde_l_ancienne_version(): void
     {
-        $this->post(route('documents.nouveau'), ['extension' => 'docx', 'titre' => 'Rapport']);
+        $this->post(route('documents.nouveau'), ['modele' => 'docx', 'titre' => 'Rapport']);
         $document = Document::query()->sole();
         $ancienChemin = $document->chemin;
         $ancienneCle = $document->cle;
@@ -210,7 +210,7 @@ class DocumentTest extends TestCase
 
     public function test_avis_d_enregistrement_refuses(): void
     {
-        $this->post(route('documents.nouveau'), ['extension' => 'docx']);
+        $this->post(route('documents.nouveau'), ['modele' => 'docx']);
         $document = Document::query()->sole();
         Http::fake();
 
@@ -230,7 +230,7 @@ class DocumentTest extends TestCase
 
     public function test_renommer_et_supprimer(): void
     {
-        $this->post(route('documents.nouveau'), ['extension' => 'docx', 'titre' => 'Brouillon']);
+        $this->post(route('documents.nouveau'), ['modele' => 'docx', 'titre' => 'Brouillon']);
         $document = Document::query()->sole();
         app(DocumentService::class)->nouvelleVersion($document, 'v2', $this->admin->id);
         $chemins = [$document->refresh()->chemin, $document->versions()->value('chemin')];
@@ -244,5 +244,59 @@ class DocumentTest extends TestCase
             Storage::disk('local')->assertMissing($chemin);
         }
         $this->assertDatabaseHas('journal_actions', ['action' => 'suppression', 'objet' => 'Document']);
+    }
+
+    public function test_courrier_a_en_tete_de_l_ecole(): void
+    {
+        $logo = \App\Support\ImageDocument::enregistrer(UploadedFile::fake()->image('logo.png', 300, 200), "etablissements/{$this->ecole->id}", 'logo');
+        $signature = \App\Support\ImageDocument::enregistrer(UploadedFile::fake()->image('signature.png', 200, 80), "etablissements/{$this->ecole->id}", 'signature');
+        $this->ecole->forceFill([
+            'nom' => 'Lycée Les Palmiers', 'ville' => 'Libreville', 'adresse' => 'Quartier Louis', 'telephone' => '011 22 33 44',
+            'email' => 'contact@palmiers.test', 'pays' => 'République Gabonaise', 'tutelle' => "Ministère de l'Éducation nationale",
+            'responsable_titre' => 'Le Proviseur', 'responsable_nom' => 'M. Exemple', 'logo' => $logo, 'signature' => $signature,
+        ])->save();
+
+        $this->get(route('documents.index'))->assertSee('Nouveau courrier');
+        $this->post(route('documents.nouveau'), ['modele' => 'courrier'])->assertRedirect();
+        $document = Document::query()->sole();
+        $this->assertSame('docx', $document->extension);
+        $this->assertSame('Courrier du ' . now()->format('d/m/Y'), $document->titre);
+
+        $zip = new \ZipArchive();
+        $this->assertTrue($zip->open(Storage::disk('local')->path($document->chemin)));
+        $entete = $zip->getFromName('word/header1.xml');
+        $corps = $zip->getFromName('word/document.xml');
+
+        $this->assertStringContainsString('LYCÉE LES PALMIERS', $entete);
+        $this->assertStringContainsString('République Gabonaise', $entete);
+        $this->assertStringContainsString('Ministère de l&apos;Éducation nationale', $entete);
+        $this->assertStringContainsString('Tél : 011 22 33 44', $entete);
+        $this->assertNotFalse($zip->getFromName('word/media/logo.png'), 'logo repris');
+        $this->assertStringContainsString('contact@palmiers.test', $zip->getFromName('word/footer1.xml'));
+        $this->assertStringContainsString('Libreville, le ' . now()->locale('fr')->isoFormat('D MMMM YYYY'), $corps);
+        $this->assertStringContainsString('Le Proviseur', $corps);
+        $this->assertStringContainsString('M. Exemple', $corps);
+
+        // La signature n'est jamais mise dans un fichier modifiable
+        $images = collect(range(0, $zip->numFiles - 1))->map(fn ($i) => $zip->getNameIndex($i))->filter(fn ($n) => str_starts_with($n, 'word/media/'));
+        $this->assertSame(['word/media/logo.png'], $images->values()->all());
+
+        // Chaque partie XML est bien formée
+        foreach (['[Content_Types].xml', 'word/document.xml', 'word/header1.xml', 'word/footer1.xml', 'word/styles.xml', 'word/_rels/document.xml.rels', 'word/_rels/header1.xml.rels'] as $partie) {
+            $this->assertNotFalse(simplexml_load_string($zip->getFromName($partie)), $partie);
+        }
+    }
+
+    public function test_courrier_sans_logo(): void
+    {
+        $this->ecole->update(['ville' => null, 'sigle' => 'EPJP']);
+        $this->post(route('documents.nouveau'), ['modele' => 'courrier']);
+        $zip = new \ZipArchive();
+        $zip->open(Storage::disk('local')->path(Document::query()->sole()->chemin));
+
+        $this->assertFalse($zip->getFromName('word/media/logo.png'));
+        $this->assertStringContainsString('EPJP', $zip->getFromName('word/header1.xml'));
+        $this->assertStringContainsString('Le ' . now()->locale('fr')->isoFormat('D MMMM YYYY'), $zip->getFromName('word/document.xml'));
+        $this->assertNotFalse(simplexml_load_string($zip->getFromName('word/header1.xml')));
     }
 }

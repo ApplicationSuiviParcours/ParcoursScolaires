@@ -32,16 +32,16 @@ class DocumentController extends Controller
         return view('documents.index', ['documents' => $liste, 'recherche' => $recherche, 'disponible' => $this->documents->disponible()]);
     }
 
-    /** Nouveau document vide (Word ou Excel), ouvert tout de suite dans l'éditeur. */
+    /** Nouveau courrier à en-tête, document ou classeur, ouvert tout de suite dans l'éditeur. */
     public function nouveau(Request $request): RedirectResponse
     {
         $donnees = $request->validate([
-            'extension' => ['required', Rule::in(array_keys(DocumentService::NOUVEAUX))],
+            'modele' => ['required', Rule::in(array_keys(DocumentService::NOUVEAUX))],
             'titre' => ['nullable', 'string', 'max:150'],
         ]);
 
-        $titre = trim((string) ($donnees['titre'] ?? '')) ?: DocumentService::NOUVEAUX[$donnees['extension']] . ' du ' . now()->format('d/m/Y');
-        $document = $this->documents->creerVide($titre, $donnees['extension'], $request->user());
+        $titre = trim((string) ($donnees['titre'] ?? '')) ?: DocumentService::NOUVEAUX[$donnees['modele']][0] . ' du ' . now()->format('d/m/Y');
+        $document = $this->documents->creerVide($titre, $donnees['modele'], $request->user());
 
         return $this->documents->disponible()
             ? redirect()->route('documents.editeur', $document)

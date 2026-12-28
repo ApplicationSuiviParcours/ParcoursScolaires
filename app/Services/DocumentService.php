@@ -3,8 +3,10 @@
 namespace App\Services;
 
 use App\Models\Document;
+use App\Models\Etablissement;
 use App\Models\DocumentVersion;
 use App\Models\User;
+use App\Support\CourrierEnTete;
 use App\Support\EtablissementCourant;
 use App\Support\JetonOnlyOffice;
 use Illuminate\Http\UploadedFile;
@@ -26,8 +28,12 @@ class DocumentService
 {
     public const DISQUE = 'local';
 
-    /** Types que l'on peut créer vides depuis GEST'PARC. */
-    public const NOUVEAUX = ['docx' => 'Document Word', 'xlsx' => 'Classeur Excel'];
+    /** Ce que l'on peut créer depuis GEST'PARC : modèle => [nom, extension]. */
+    public const NOUVEAUX = [
+        'courrier' => ['Courrier', 'docx'],
+        'docx' => ['Document', 'docx'],
+        'xlsx' => ['Classeur', 'xlsx'],
+    ];
 
     /** Durée de validité de l'adresse de lecture donnée à OnlyOffice. */
     private const MINUTES_LECTURE = 240;
@@ -37,14 +43,16 @@ class DocumentService
         return config('onlyoffice.url') !== '' && config('onlyoffice.secret') !== '';
     }
 
-    public function creerVide(string $titre, string $extension, User $auteur): Document
+    /** Nouveau document : courrier à en-tête de l'école, document Word vide ou classeur Excel vide. */
+    public function creerVide(string $titre, string $modele, User $auteur): Document
     {
-        $contenu = match ($extension) {
+        $contenu = match ($modele) {
+            'courrier' => CourrierEnTete::contenu(Etablissement::findOrFail($auteur->etablissement_id)),
             'docx' => $this->wordVide(),
             'xlsx' => $this->excelVide(),
         };
 
-        return $this->creer($titre, $extension, $contenu, $auteur);
+        return $this->creer($titre, self::NOUVEAUX[$modele][1], $contenu, $auteur);
     }
 
     public function envoyer(UploadedFile $fichier, ?string $titre, User $auteur): Document

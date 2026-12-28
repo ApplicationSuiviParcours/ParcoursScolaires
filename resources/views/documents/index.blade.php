@@ -11,13 +11,13 @@
     <div class="flex flex-wrap items-start justify-between gap-4">
         <p class="max-w-2xl text-sm text-gray-700 dark:text-gray-300">Courriers, tableaux, budgets : les documents Word, Excel et PowerPoint de l'école, modifiables ici sans installer de logiciel. Chaque enregistrement garde l'ancienne version.</p>
         <div class="flex flex-wrap gap-2">
-            @foreach (\App\Services\DocumentService::NOUVEAUX as $ext => $nom)
+            @foreach (\App\Services\DocumentService::NOUVEAUX as $modele => [$nom, $ext])
                 <form method="POST" action="{{ route('documents.nouveau') }}">
                     @csrf
-                    <input type="hidden" name="extension" value="{{ $ext }}">
-                    <button class="{{ \App\Support\Ui::bouton($loop->first ? 'principal' : 'secondaire') }} inline-flex items-center gap-2 rounded-full text-sm font-medium">
+                    <input type="hidden" name="modele" value="{{ $modele }}">
+                    <button class="{{ \App\Support\Ui::bouton($loop->first ? 'principal' : 'secondaire') }}" @if ($modele === 'courrier') title="Document Word avec le logo, le nom et les coordonnées de l'école" @endif>
                         @include('documents._icone', ['extension' => $ext, 'taille' => 'h-5 w-5 !text-[10px] !rounded'])
-                        {{ $ext === 'docx' ? 'Nouveau document' : 'Nouveau classeur' }}
+                        {{ ['courrier' => 'Nouveau courrier', 'docx' => 'Nouveau document', 'xlsx' => 'Nouveau classeur'][$modele] }}
                     </button>
                 </form>
             @endforeach
