@@ -71,6 +71,27 @@ class EspaceEnseignantTest extends TestCase
         $this->get(route('admin.enseignant_matiere_classes.edit', $affectation))->assertOk();
     }
 
+    public function test_emploi_du_temps_de_l_administration(): void
+    {
+        $this->actingAs($this->compte('administrateur'));
+        $prof = Enseignant::query()->where('user_id', $this->prof->id)->sole();
+        $cours = ['classe_id' => $this->a->id, 'matiere_id' => $this->maths->id, 'enseignant_id' => $prof->id, 'annee_scolaire_id' => $this->annee->id,
+            'jour' => 2, 'heure_debut' => '08:00', 'heure_fin' => '09:30', 'salle' => 'B12'];
+
+        $this->get(route('admin.emploi_du_temps.create', ['classe_id' => $this->a->id]))->assertOk();
+        $this->post(route('admin.emploi_du_temps.store'), $cours)
+            ->assertRedirect(route('admin.emploi_du_temps.index', ['classe_id' => $this->a->id, 'annee_scolaire_id' => $this->annee->id]));
+
+        // Même enseignant, même heure, autre classe : refusé
+        $this->post(route('admin.emploi_du_temps.store'), ['classe_id' => $this->b->id, 'heure_debut' => '09:00', 'heure_fin' => '10:00', 'salle' => 'C1'] + $cours)
+            ->assertSessionHasErrors('conflict');
+
+        $this->get(route('admin.emploi_du_temps.index', ['classe_id' => $this->a->id]))->assertOk()->assertSee('Semaine de 6e A')->assertSeeInOrder(['Mardi', '08:00', 'Maths']);
+        $this->get(route('admin.emploi_du_temps.byEnseignant', ['enseignant_id' => $prof->id]))->assertRedirect(route('admin.emploi_du_temps.index', ['enseignant_id' => $prof->id]));
+        $emploi = \App\Models\EmploiDuTemps::query()->sole();
+        $this->get(route('admin.emploi_du_temps.edit', $emploi))->assertOk()->assertSee('value="08:00"', false);
+    }
+
     /** Une année, deux classes, un enseignant de maths en classe A, un élève par classe. */
     private function monde(Etablissement $ecole, string $x = 'A'): void
     {

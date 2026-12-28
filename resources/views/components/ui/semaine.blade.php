@@ -20,7 +20,7 @@
                     <p class="text-xs font-medium tabular-nums text-primary-700 dark:text-primary-300">{{ mb_substr($emploi->heure_debut ?? '', 0, 5) }} – {{ mb_substr($emploi->heure_fin ?? '', 0, 5) }}</p>
                     <p class="mt-0.5 font-medium text-gray-900 dark:text-white">{{ $emploi->matiere?->nom ?? 'Matière' }}</p>
                     <p class="text-xs text-gray-500">
-                        {{ $detail === 'enseignant' ? ($emploi->enseignant ? $emploi->enseignant->prenom . ' ' . $emploi->enseignant->nom : 'Sans enseignant') : $emploi->classe?->nom }}{{ $emploi->salle ? ' · salle ' . $emploi->salle : '' }}
+                        {{ $detail === 'enseignant' ? ($emploi->enseignant ? $emploi->enseignant->prenom . ' ' . $emploi->enseignant->nom : 'Sans enseignant') : $emploi->classe?->nom }}{{ $emploi->salle ? ' · ' . (str_starts_with(mb_strtolower($emploi->salle), 'salle') ? $emploi->salle : 'salle ' . $emploi->salle) : '' }}
                     </p>
                     @if($modifier)
                         <a href="{{ route('admin.emploi_du_temps.edit', $emploi) }}" class="absolute inset-0" title="Modifier ce créneau"><span class="sr-only">Modifier ce créneau</span></a>

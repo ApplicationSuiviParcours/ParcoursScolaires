@@ -35,30 +35,25 @@ class EmploiDuTempsController extends Controller
         $enseignants = Enseignant::orderBy('nom')->get(); // AJOUT IMPORTANT
         $matieres = Matiere::orderBy('nom')->get();
         
-        $emplois = EmploiDuTemps::with(['classe', 'matiere', 'enseignant'])
-            ->when($classeId, function ($query) use ($classeId) {
-                return $query->where('classe_id', $classeId);
-            })
-            ->when($enseignantId, function ($query) use ($enseignantId) {
-                return $query->where('enseignant_id', $enseignantId);
-            })
-            ->when($anneeScolaireId, function ($query) use ($anneeScolaireId) {
-                return $query->where('annee_scolaire_id', $anneeScolaireId);
-            })
-            ->when($jour, function ($query) use ($jour) {
-                return $query->where('jour', $jour);
-            })
+        $requete = EmploiDuTemps::with(['classe', 'matiere', 'enseignant'])
+            ->when($classeId, fn ($q) => $q->where('classe_id', $classeId))
+            ->when($enseignantId, fn ($q) => $q->where('enseignant_id', $enseignantId))
+            ->when($anneeScolaireId, fn ($q) => $q->where('annee_scolaire_id', $anneeScolaireId))
+            ->when($jour, fn ($q) => $q->where('jour', $jour))
             ->orderBy('jour')
-            ->orderBy('heure_debut')
-            ->get();
+            ->orderBy('heure_debut');
+
+        // Pour une classe ou un enseignant, la semaine entière s'affiche en colonnes.
+        $semaine = ($classeId || $enseignantId) ? (clone $requete)->get() : null;
+        $emplois = $requete->paginate(\App\Support\Pagination::parPage())->withQueryString();
 
         return view('admin.emploi_du_temps.index', compact(
-            'emplois', 
-            'anneeScolaires', 
-            'classes', 
-            'enseignants', // AJOUT
-            'matieres',
-            'classeId', 
+            'emplois',
+            'semaine',
+            'anneeScolaires',
+            'classes',
+            'enseignants',
+            'classeId',
             'anneeScolaireId',
             'enseignantId',
             'jour'
@@ -70,40 +65,7 @@ class EmploiDuTempsController extends Controller
      */
     public function byClasse(Request $request)
     {
-        $classeId = $request->get('classe_id');
-        $anneeScolaireId = $request->get('annee_scolaire_id');
-        
-        if (!$anneeScolaireId) {
-            $activeAnnee = AnneeScolaire::where('active', true)->first();
-            if ($activeAnnee) {
-                $anneeScolaireId = $activeAnnee->id;
-            }
-        }
-        
-        $anneeScolaires = AnneeScolaire::orderBy('nom', 'desc')->get();
-        $classes = Classe::orderBy('nom')->get();
-        $enseignants = Enseignant::orderBy('nom')->get(); // AJOUT
-        
-        $emplois = [];
-        
-        if ($classeId && $anneeScolaireId) {
-            $emplois = EmploiDuTemps::where('classe_id', $classeId)
-                ->where('annee_scolaire_id', $anneeScolaireId)
-                ->with(['matiere', 'enseignant'])
-                ->orderBy('jour')
-                ->orderBy('heure_debut')
-                ->get()
-                ->groupBy('jour');
-        }
-
-        return view('admin.emploi_du_temps.by-classe', compact(
-            'classes', 
-            'anneeScolaires', 
-            'enseignants', // AJOUT
-            'emplois', 
-            'classeId', 
-            'anneeScolaireId'
-        ));
+        return redirect()->route('admin.emploi_du_temps.index', $request->only(['classe_id', 'annee_scolaire_id']));
     }
 
     /**
@@ -111,40 +73,7 @@ class EmploiDuTempsController extends Controller
      */
     public function byEnseignant(Request $request)
     {
-        $enseignantId = $request->get('enseignant_id');
-        $anneeScolaireId = $request->get('annee_scolaire_id');
-        
-        if (!$anneeScolaireId) {
-            $activeAnnee = AnneeScolaire::where('active', true)->first();
-            if ($activeAnnee) {
-                $anneeScolaireId = $activeAnnee->id;
-            }
-        }
-        
-        $anneeScolaires = AnneeScolaire::orderBy('nom', 'desc')->get();
-        $enseignants = Enseignant::orderBy('nom')->get();
-        $classes = Classe::orderBy('nom')->get(); // AJOUT
-        
-        $emplois = [];
-        
-        if ($enseignantId && $anneeScolaireId) {
-            $emplois = EmploiDuTemps::where('enseignant_id', $enseignantId)
-                ->where('annee_scolaire_id', $anneeScolaireId)
-                ->with(['matiere', 'classe'])
-                ->orderBy('jour')
-                ->orderBy('heure_debut')
-                ->get()
-                ->groupBy('jour');
-        }
-
-        return view('admin.emploi_du_temps.by-enseignant', compact(
-            'enseignants', 
-            'anneeScolaires', 
-            'classes', // AJOUT
-            'emplois', 
-            'enseignantId', 
-            'anneeScolaireId'
-        ));
+        return redirect()->route('admin.emploi_du_temps.index', $request->only(['enseignant_id', 'annee_scolaire_id']));
     }
 
     /**
@@ -152,12 +81,22 @@ class EmploiDuTempsController extends Controller
      */
     public function create()
     {
-        $classes = Classe::orderBy('nom')->get();
-        $matieres = Matiere::orderBy('nom')->get();
-        $enseignants = Enseignant::orderBy('nom')->get();
-        $anneeScolaires = AnneeScolaire::orderBy('nom', 'desc')->get();
-        
-        return view('admin.emploi_du_temps.create', compact('classes', 'matieres', 'enseignants', 'anneeScolaires'));
+        $emploi = new EmploiDuTemps(request()->only(['classe_id', 'enseignant_id', 'jour', 'heure_debut']) + [
+            'annee_scolaire_id' => AnneeScolaire::where('active', true)->value('id'),
+        ]);
+
+        return view('admin.emploi_du_temps.formulaire', $this->donneesFormulaire($emploi));
+    }
+
+    private function donneesFormulaire(EmploiDuTemps $emploi): array
+    {
+        return [
+            'emploi' => $emploi,
+            'classes' => Classe::orderBy('nom')->get(),
+            'matieres' => Matiere::orderBy('nom')->get(),
+            'enseignants' => Enseignant::orderBy('nom')->orderBy('prenom')->get(),
+            'anneeScolaires' => AnneeScolaire::orderBy('date_debut', 'desc')->get(),
+        ];
     }
 
     /**
@@ -183,7 +122,7 @@ class EmploiDuTempsController extends Controller
 
         EmploiDuTemps::create($validated);
 
-        return redirect()->route('admin.emploi_du_temps.index')
+        return redirect()->route('admin.emploi_du_temps.index', ['classe_id' => $validated['classe_id'], 'annee_scolaire_id' => $validated['annee_scolaire_id']])
             ->with('success', 'Cours ajouté à l\'emploi du temps avec succès.');
     }
 
@@ -192,9 +131,8 @@ class EmploiDuTempsController extends Controller
      */
     public function show(EmploiDuTemps $emploiDuTemps)
     {
-        $emploiDuTemps->load(['classe', 'matiere', 'enseignant', 'anneeScolaire']);
-        
-        return view('admin.emploi_du_temps.show', compact('emploiDuTemps'));
+        // Un créneau se lit dans la semaine de sa classe.
+        return redirect()->route('admin.emploi_du_temps.index', ['classe_id' => $emploiDuTemps->classe_id, 'annee_scolaire_id' => $emploiDuTemps->annee_scolaire_id]);
     }
 
     /**
@@ -202,12 +140,7 @@ class EmploiDuTempsController extends Controller
      */
     public function edit(EmploiDuTemps $emploiDuTemps)
     {
-        $classes = Classe::orderBy('nom')->get();
-        $matieres = Matiere::orderBy('nom')->get();
-        $enseignants = Enseignant::orderBy('nom')->get();
-        $anneeScolaires = AnneeScolaire::orderBy('nom', 'desc')->get();
-        
-        return view('admin.emploi_du_temps.edit', compact('emploiDuTemps', 'classes', 'matieres', 'enseignants', 'anneeScolaires'));
+        return view('admin.emploi_du_temps.formulaire', $this->donneesFormulaire($emploiDuTemps));
     }
 
     /**
@@ -233,7 +166,7 @@ class EmploiDuTempsController extends Controller
 
         $emploiDuTemps->update($validated);
 
-        return redirect()->route('admin.emploi_du_temps.index')
+        return redirect()->route('admin.emploi_du_temps.index', ['classe_id' => $validated['classe_id'], 'annee_scolaire_id' => $validated['annee_scolaire_id']])
             ->with('success', 'Cours mis à jour avec succès.');
     }
 
@@ -244,7 +177,7 @@ class EmploiDuTempsController extends Controller
     {
         $emploiDuTemps->delete();
 
-        return redirect()->route('admin.emploi_du_temps.index')
+        return redirect()->back()
             ->with('success', 'Cours supprimé de l\'emploi du temps avec succès.');
     }
 
