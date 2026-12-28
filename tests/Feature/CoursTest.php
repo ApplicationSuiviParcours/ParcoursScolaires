@@ -348,4 +348,39 @@ class CoursTest extends TestCase
         $this->actingAs($admin)->delete(route('admin.enseignants.destroy', $this->prof->enseignant))->assertRedirect()->assertSessionHas('error');
         $this->assertSame(1, Cours::count());
     }
+
+    /** Tableau de bord mobile : matières et enseignants, examens, programme de la classe. */
+    public function test_scolarite_mobile(): void
+    {
+        \App\Models\ClasseMatiere::create(['classe_id' => $this->a->id, 'matiere_id' => $this->maths->id, 'coefficient' => 3]);
+        $this->deposer(['chapitre' => 'Nombres'])->assertRedirect();
+        Chapitre::create(['enseignant_id' => $this->prof->enseignant->id, 'matiere_id' => $this->maths->id, 'annee_scolaire_id' => $this->annee->id, 'titre' => 'Géométrie', 'ordre' => 2]);
+        $base = ['enseignant_id' => $this->prof->enseignant->id, 'classe_id' => $this->a->id, 'matiere_id' => $this->maths->id, 'annee_scolaire_id' => $this->annee->id, 'coefficient' => 1, 'bareme' => 20, 'periode' => 'Trimestre 1'];
+        $passe = \App\Models\Evaluation::create($base + ['type' => 'examen', 'nom' => 'Examen 1', 'date_evaluation' => today()->subDays(3)]);
+        \App\Models\Evaluation::create($base + ['type' => 'examen', 'nom' => 'Examen 2', 'date_evaluation' => today()->addDays(5)]);
+        \App\Models\Evaluation::create($base + ['type' => 'devoir', 'nom' => 'Devoir', 'date_evaluation' => today()->addDays(2)]);
+        \App\Models\Note::create(['eleve_id' => $this->eleveA->eleve->id, 'evaluation_id' => $passe->id, 'note' => 14.5]);
+
+        Sanctum::actingAs($this->eleveA);
+        $this->getJson('/api/eleve/matieres')->assertOk()
+            ->assertJsonPath('matieres.0.nom', 'Maths')->assertJsonPath('matieres.0.coefficient', 3)
+            ->assertJsonPath('matieres.0.enseignants.0.nom', 'P NomEA');
+        $this->getJson('/api/eleve/examens')->assertOk()
+            ->assertJsonCount(1, 'a_venir')->assertJsonPath('a_venir.0.nom', 'Examen 2')
+            ->assertJsonCount(1, 'resultats')->assertJsonPath('resultats.0.note', 14.5);
+        $this->getJson('/api/eleve/programme')->assertOk()
+            ->assertJsonPath('matieres.0.chapitres.0.titre', 'Nombres')->assertJsonPath('matieres.0.chapitres.0.cours', 1)
+            ->assertJsonPath('matieres.0.chapitres.1.titre', 'Géométrie');
+
+        // L'élève de l'autre classe ne voit ni les examens ni le programme de la classe A
+        Sanctum::actingAs($this->eleveB);
+        $this->getJson('/api/eleve/examens')->assertJsonCount(0, 'a_venir')->assertJsonCount(0, 'resultats');
+        $this->getJson('/api/eleve/programme')->assertJsonCount(0, 'matieres');
+
+        Sanctum::actingAs($this->parentDe($this->eleveA));
+        $id = $this->eleveA->eleve->id;
+        $this->getJson("/api/parent/eleve/$id/examens")->assertOk()->assertJsonPath('resultats.0.nom', 'Examen 1');
+        $this->getJson("/api/parent/eleve/$id/matieres")->assertOk()->assertJsonPath('classe', '6e A');
+        $this->getJson("/api/parent/eleve/{$this->eleveB->eleve->id}/examens")->assertForbidden();
+    }
 }
