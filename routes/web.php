@@ -528,4 +528,23 @@ Route::get('/avatar/{initiales}.png', AvatarController::class)
     ->withoutMiddleware('web')
     ->name('avatar');
 
+// Documents de l'école, modifiables avec OnlyOffice (administrateur et comptable)
+Route::middleware(['auth', 'role:administrateur|comptable'])->prefix('documents')->name('documents.')->group(function () {
+    Route::get('/', [\App\Http\Controllers\DocumentController::class, 'index'])->name('index');
+    Route::post('/', [\App\Http\Controllers\DocumentController::class, 'store'])->name('store');
+    Route::post('/nouveau', [\App\Http\Controllers\DocumentController::class, 'nouveau'])->name('nouveau');
+    Route::get('/{document}', [\App\Http\Controllers\DocumentController::class, 'show'])->name('show');
+    Route::get('/{document}/modifier', [\App\Http\Controllers\DocumentController::class, 'editeur'])->name('editeur');
+    Route::patch('/{document}', [\App\Http\Controllers\DocumentController::class, 'renommer'])->name('renommer');
+    Route::get('/{document}/telecharger', [\App\Http\Controllers\DocumentController::class, 'telecharger'])->name('telecharger');
+    Route::get('/{document}/versions/{version}', [\App\Http\Controllers\DocumentController::class, 'telechargerVersion'])->name('version');
+    Route::delete('/{document}', [\App\Http\Controllers\DocumentController::class, 'destroy'])->name('destroy');
+});
+
+// Appelées par le serveur OnlyOffice : adresses signées par GEST'PARC, sans session
+Route::prefix('onlyoffice/documents/{document}')->middleware(['signed:relative', 'throttle:120,1'])->name('onlyoffice.')->group(function () {
+    Route::get('/fichier', [\App\Http\Controllers\OnlyOfficeController::class, 'fichier'])->whereNumber('document')->name('fichier');
+    Route::post('/rappel', [\App\Http\Controllers\OnlyOfficeController::class, 'rappel'])->whereNumber('document')->name('rappel');
+});
+
 // ========== FIN DU FICHIER - AUCUNE LIGNE SUPPLÉMENTAIRE ==========

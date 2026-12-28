@@ -27,6 +27,7 @@ class Journal
         Models\CartePerdue::class => 'Carte scolaire',
         Models\Classe::class => 'Classe',
         Models\Cours::class => 'Cours',
+        Models\Document::class => 'Document',
         Models\Eleve::class => 'Élève',
         Models\EleveParent::class => 'Lien parent-élève',
         Models\EmploiDuTemps::class => 'Emploi du temps',

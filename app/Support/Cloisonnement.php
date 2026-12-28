@@ -13,7 +13,7 @@ class Cloisonnement
     /** Tables qui portent la colonne etablissement_id. */
     public const DIRECTES = [
         'users', 'annee_scolaires', 'classes', 'matieres', 'eleves', 'enseignants', 'parent_eleves',
-        'types_frais', 'grilles_tarifaires', 'paiements', 'cours', 'abonnements', 'journal_actions',
+        'types_frais', 'grilles_tarifaires', 'paiements', 'cours', 'abonnements', 'journal_actions', 'documents',
     ];
 
     /** Tables rattachées par une autre : table => [colonne, table directe]. */
@@ -25,6 +25,7 @@ class Cloisonnement
         'classe_matieres' => ['classe_id', 'classes'],
         'cours_classe' => ['classe_id', 'classes'],
         'cours_consultations' => ['cours_id', 'cours'],
+        'document_versions' => ['document_id', 'documents'],
         'echeances' => ['grille_tarifaire_id', 'grilles_tarifaires'],
         'eleve_parents' => ['eleve_id', 'eleves'],
         'emploi_du_temps' => ['classe_id', 'classes'],
@@ -46,6 +47,7 @@ class Cloisonnement
         'chapitre_id' => 'chapitres',
         'classe_id' => 'classes',
         'cours_id' => 'cours',
+        'document_id' => 'documents',
         'echeance_id' => 'echeances',
         'eleve_id' => 'eleves',
         'enseignant_id' => 'enseignants',

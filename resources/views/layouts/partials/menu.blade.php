@@ -23,6 +23,7 @@
         'notes' => 'M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z',
         'cours' => 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253',
         'absences' => 'M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z',
+        'documents' => 'M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2zm2-9h6m-6 4h6',
         'statistiques' => 'M9 19v-6H5v6h4zm5 0V9h-4v10h4zm5 0V5h-4v14h4z',
     ];
 
@@ -97,15 +98,19 @@
             ]],
         ];
 
+        $documents = ['Documents', 'documents.index', ['documents.*'], 'documents'];
+
         if ($user->isAdmin()) {
             $entrees = array_merge(
                 [['Tableau de bord', 'admin.dashboard', ['admin.dashboard'], 'tableau']],
                 $entrees ? [['separateur' => 'Administration']] : [],
-                $groupes,
+                array_slice($groupes, 0, 7),
+                [$documents],
+                array_slice($groupes, 7),
             );
         } else {
-            // Le comptable seul : les liens des finances, sans groupe à déplier
-            $entrees = array_merge($entrees, array_map(fn ($l) => [...$l, 'finances'], $groupes[5]['liens']));
+            // Le comptable seul : les liens des finances, sans groupe à déplier, puis les documents
+            $entrees = array_merge($entrees, array_map(fn ($l) => [...$l, 'finances'], $groupes[5]['liens']), [$documents]);
         }
     }
 
