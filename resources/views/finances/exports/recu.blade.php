@@ -1,3 +1,9 @@
+@php
+    // Couleur de l'école : nuance foncée pour que le texte blanc reste lisible, nuance claire pour les en-têtes.
+    $nuances = \App\Support\Palette::nuances($ecole->couleurPrincipale());
+    $rgb = fn (int $n) => 'rgb(' . str_replace(' ', ',', $nuances[$n]) . ')';
+    $qr = app(\App\Services\CarteScolaireService::class)->qr(\App\Support\VerificationRecu::adresse($paiement));
+@endphp
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -6,12 +12,12 @@
     <style>
         @page { margin: 22px 28px; }
         body { font-family: 'DejaVu Sans', sans-serif; font-size: 9.5px; color: #111; }
-        .titre { width: 100%; border-collapse: collapse; background: #1e3a5f; color: #fff; }
+        .titre { width: 100%; border-collapse: collapse; background: {{ $rgb(700) }}; color: #fff; }
         .titre td { padding: 6px 10px; font-size: 12px; font-weight: bold; }
         .infos, .detail { width: 100%; border-collapse: collapse; margin-top: 8px; }
         .infos td { padding: 2px 0; }
         .detail th, .detail td { border: 1px solid #999; padding: 4px 7px; text-align: left; }
-        .detail th { background: #e5e7eb; }
+        .detail th { background: {{ $rgb(100) }}; color: {{ $rgb(900) }}; }
         .detail .n { text-align: right; white-space: nowrap; }
         .annule { position: fixed; top: 130px; left: 90px; font-size: 64px; font-weight: bold; color: #b91c1c; opacity: .28; transform: rotate(-18deg); }
     </style>
@@ -36,7 +42,13 @@
     <p style="margin:8px 0;">Arrêté à la somme de : <strong>{{ \App\Support\NombreEnLettres::convertir($paiement->montant) }} {{ $ecole->monnaie === 'FCFA' ? 'francs CFA' : $ecole->monnaie }}</strong>.</p>
     @if($paiement->estAnnule())<p style="color:#b91c1c;"><strong>Annulé le {{ $paiement->annule_le->format('d/m/Y') }} :</strong> {{ $paiement->motif_annulation }}</p>@endif
     <table style="width:100%;"><tr>
-        <td style="width:50%; vertical-align:top;">Reçu par : {{ $paiement->caissier }}</td>
+        <td style="width:50%; vertical-align:top;">
+            Reçu par : {{ $paiement->caissier }}
+            <table style="border-collapse:collapse; margin-top:6px;"><tr>
+                <td style="padding:0; vertical-align:middle;"><img src="{{ $qr }}" alt="QR code de vérification" style="width:58px; height:58px;"></td>
+                <td style="padding:0 0 0 7px; vertical-align:middle; font-size:8px; color:#444; line-height:1.4;">Scannez ce code pour vérifier<br>que ce reçu est authentique<br>et qu'il n'a pas été annulé.</td>
+            </tr></table>
+        </td>
         <td style="width:50%; text-align:center;"><strong>{{ $ecole->responsable_libelle }}</strong>@include('documents.signature', ['hauteur' => 45])</td>
     </tr></table>
 </body>

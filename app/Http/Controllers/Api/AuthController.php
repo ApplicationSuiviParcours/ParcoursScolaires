@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\LoginRequest;
 use App\Http\Resources\UserResource;
 
+use App\Services\CarteScolaireService;
 use App\Services\ConnexionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -21,39 +22,49 @@ class AuthController extends Controller
     /**
      * Connexion par matricule (ou email pour un administrateur) et mot de passe.
      */
-    public function login(LoginRequest $request, ConnexionService $connexion): JsonResponse
+    public function login(LoginRequest $request, ConnexionService $connexion, CarteScolaireService $cartes): JsonResponse
     {
-        $identifiant = trim($request->input('credential'));
+        // Avec la carte scolaire, le QR code remplace le matricule ; le mot de passe reste demandé.
+        $carte = $request->filled('carte') ? $cartes->compteDepuisLien((string) $request->input('carte')) : null;
+
+        if ($carte && !isset($carte['user'])) {
+            throw ValidationException::withMessages(['carte' => [$carte['message']]]);
+        }
+
+        $champ = $carte ? 'carte' : 'credential';
+        $identifiant = $carte ? 'carte-' . $carte['eleve']->id : trim((string) $request->input('credential'));
         $cle = 'api-login|' . Str::lower($identifiant) . '|' . $request->ip();
 
         if (RateLimiter::tooManyAttempts($cle, 5)) {
             throw ValidationException::withMessages([
-                'credential' => ['Trop de tentatives. Réessayez dans ' . RateLimiter::availableIn($cle) . ' secondes.'],
+                $champ => ['Trop de tentatives. Réessayez dans ' . RateLimiter::availableIn($cle) . ' secondes.'],
             ]);
         }
 
-        $user = $connexion->verifier($request->input('role'), $identifiant, $request->input('password'));
+        $user = $carte
+            ? (Hash::check((string) $request->input('password'), $carte['user']->password) ? $carte['user'] : null)
+            : $connexion->verifier($request->input('role'), $identifiant, $request->input('password'));
 
         if (!$user) {
             RateLimiter::hit($cle, 60);
 
             throw ValidationException::withMessages([
-                'credential' => ['Identifiant ou mot de passe incorrect.'],
+                $champ => [$carte ? 'Mot de passe incorrect.' : 'Identifiant ou mot de passe incorrect.'],
             ]);
         }
 
         if (!$user->is_active) {
             throw ValidationException::withMessages([
-                'credential' => ['Votre compte est désactivé. Contactez l\'administration.'],
+                $champ => ['Votre compte est désactivé. Contactez l\'administration.'],
             ]);
         }
 
         if (!$user->hasAnyRole(['administrateur', 'enseignant', 'eleve', 'parent'])) {
-            throw ValidationException::withMessages(['credential' => ['Ce compte s\'utilise sur le site web, pas dans l\'application mobile.']]);
+            throw ValidationException::withMessages([$champ => ['Ce compte s\'utilise sur le site web, pas dans l\'application mobile.']]);
         }
 
         if ($user->etablissementDesactive()) {
-            throw ValidationException::withMessages(['credential' => [User::MESSAGE_ETABLISSEMENT_DESACTIVE]]);
+            throw ValidationException::withMessages([$champ => [User::MESSAGE_ETABLISSEMENT_DESACTIVE]]);
         }
 
         RateLimiter::clear($cle);
@@ -64,6 +75,29 @@ class AuthController extends Controller
             'user' => new UserResource($user),
             'token' => $user->createToken('mobile-app')->plainTextToken,
             'token_type' => 'Bearer',
+        ]);
+    }
+
+    /**
+     * Carte scolaire scannée dans l'application : dit à qui elle appartient, avant la saisie du mot de passe.
+     * Rien de plus que ce qui est imprimé sur la carte.
+     */
+    public function identifierCarte(Request $request, CarteScolaireService $cartes): JsonResponse
+    {
+        $request->validate(['carte' => ['required', 'string', 'max:500']], ['carte.required' => 'Scannez le QR code de la carte.']);
+        $resultat = $cartes->compteDepuisLien((string) $request->input('carte'));
+
+        if (!isset($resultat['user'])) {
+            throw ValidationException::withMessages(['carte' => [$resultat['message']]]);
+        }
+
+        return response()->json([
+            'eleve' => [
+                'prenom' => $resultat['eleve']->prenom,
+                'nom' => Str::upper((string) $resultat['eleve']->nom),
+                'classe' => $resultat['classe'],
+            ],
+            'ecole' => $resultat['ecole']?->nom,
         ]);
     }
 

@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\AuthController;
 
 // Public routes
 Route::post('/login', [AuthController::class, 'login']);
+Route::post('/carte/identifier', [AuthController::class, 'identifierCarte'])->middleware('throttle:20,1');
 Route::post('/mot-de-passe-oublie', [AuthController::class, 'motDePasseOublie'])->middleware('throttle:5,1');
 
 Route::middleware(['auth:sanctum', 'mot-de-passe.definitif'])->group(function () {

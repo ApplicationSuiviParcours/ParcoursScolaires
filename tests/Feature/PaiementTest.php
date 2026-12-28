@@ -429,4 +429,36 @@ class PaiementTest extends TestCase
             $this->assertSame($texte, NombreEnLettres::convertir($n));
         }
     }
+
+    public function test_recu_a_la_couleur_de_l_ecole_avec_qr_de_verification(): void
+    {
+        $this->ecole->update(['couleur' => '#0f766e']);
+        $this->tarif();
+        $eleve = $this->eleve();
+        $this->verser($eleve, 50000);
+        $paiement = Paiement::query()->sole();
+
+        $html = view('finances.exports.recu', ['paiement' => $paiement, 'classe' => $this->classe, 'ecole' => $this->ecole->fresh()])->render();
+        $nuance = 'rgb(' . str_replace(' ', ',', \App\Support\Palette::nuances('#0f766e')[700]) . ')';
+        $this->assertStringContainsString("background: $nuance", $html);
+        $this->assertStringContainsString('QR code de vérification', $html);
+        $this->actingAs($this->comptable)->get(route('finances.paiements.recu', $paiement))->assertOk();
+
+        // La page publique confirme le reçu, sans connexion
+        $adresse = \App\Support\VerificationRecu::adresse($paiement);
+        auth()->logout();
+        $this->get($adresse)->assertOk()->assertSee('Reçu authentique')->assertSee($paiement->numero)->assertSee("50\u{00A0}000")->assertSee('NOM' . $this->n);
+
+        // Une empreinte fausse, ou un autre paiement avec cette empreinte, est refusé
+        $this->get(route('recu.verifier', ['paiement' => $paiement->id, 'empreinte' => str_repeat('0', 16)]))->assertOk()->assertSee('Reçu non reconnu')->assertDontSee($paiement->numero);
+        $this->verser($eleve, 1000);
+        $autre = Paiement::query()->latest('id')->first();
+        auth()->logout();
+        $this->get(str_replace("/recu/{$paiement->id}/", "/recu/{$autre->id}/", $adresse))->assertSee('Reçu non reconnu');
+
+        // Annulé : la page le dit
+        $this->actingAs($this->admin)->patch(route('finances.paiements.annuler', $paiement), ['motif' => 'Erreur de saisie']);
+        auth()->logout();
+        $this->get($adresse)->assertSee('Reçu annulé');
+    }
 }

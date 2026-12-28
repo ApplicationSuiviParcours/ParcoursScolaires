@@ -475,6 +475,11 @@ Route::middleware(['auth', 'role:administrateur'])->group(function () {
 // ============================================
 Route::view('/application-mobile', 'site.application')->name('application-mobile');
 
+// Vérification publique d'un reçu de paiement (QR code imprimé sur le reçu)
+Route::get('/recu/{paiement}/{empreinte}', function (int $paiement, string $empreinte) {
+    return response()->view('finances.verification-recu', ['resultat' => \App\Support\VerificationRecu::verifier($paiement, $empreinte)])->header('X-Robots-Tag', 'noindex');
+})->whereNumber('paiement')->where('empreinte', '[0-9a-f]{16}')->middleware('throttle:30,1')->name('recu.verifier');
+
 // Vérification publique d'une carte scolaire (QR code imprimé au verso)
 Route::get('/carte/{eleve}/{annee}/{empreinte}/{numero?}', function (int $eleve, int $annee, string $empreinte, \App\Services\CarteScolaireService $cartes, ?int $numero = null) {
     return response()->view('cartes.verification', ['resultat' => $cartes->verifier($eleve, $annee, $empreinte, $numero ?? 1)])->header('X-Robots-Tag', 'noindex');

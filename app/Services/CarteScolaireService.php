@@ -6,6 +6,7 @@ use App\Models\AnneeScolaire;
 use App\Models\CartePerdue;
 use App\Models\Classe;
 use App\Models\Eleve;
+use App\Models\User;
 use App\Models\Etablissement;
 use App\Models\Inscription;
 use App\Support\EtablissementCourant;
@@ -281,6 +282,41 @@ class CarteScolaireService
                 'ecole' => Etablissement::find($eleve->etablissement_id),
             ];
         });
+    }
+
+    /**
+     * Connexion à l'application mobile avec la carte : le lien lu dans le QR code désigne l'élève.
+     * Seule une carte valable (année en cours, non déclarée perdue) d'un élève qui a un compte est acceptée.
+     * Le mot de passe reste toujours demandé : la carte n'est qu'un identifiant.
+     *
+     * @return array{etat: string, message?: string, user?: User, eleve?: Eleve, classe?: ?string, ecole?: ?Etablissement}
+     */
+    public function compteDepuisLien(string $lien): array
+    {
+        if (!preg_match('#/carte/(\d+)/(\d+)/([0-9a-f]{16})(?:/(\d+))?/?(?:[?\#].*)?$#', trim($lien), $m)) {
+            return ['etat' => 'invalide', 'message' => "Ce QR code n'est pas celui d'une carte scolaire GEST'PARC."];
+        }
+
+        $resultat = $this->verifier((int) $m[1], (int) $m[2], $m[3], isset($m[4]) && $m[4] !== '' ? (int) $m[4] : 1);
+
+        $message = match ($resultat['etat']) {
+            'valable' => null,
+            'perdue' => "Cette carte a été déclarée perdue ou remplacée : elle ne permet plus de se connecter. Utilisez la nouvelle carte ou votre matricule.",
+            'expiree' => "Cette carte concerne une année scolaire passée. Utilisez la carte de cette année ou votre matricule.",
+            default => "Cette carte n'est pas reconnue. Connectez-vous avec votre matricule.",
+        };
+
+        if ($message) {
+            return ['etat' => $resultat['etat'], 'message' => $message];
+        }
+
+        $user = $resultat['eleve']->user_id ? User::withoutGlobalScopes()->find($resultat['eleve']->user_id) : null;
+
+        if (!$user) {
+            return ['etat' => 'sans_compte', 'message' => "Cet élève n'a pas encore de compte pour l'application. Demandez-le à l'école."];
+        }
+
+        return $resultat + ['user' => $user];
     }
 
     public function nomFichier(string $sujet, AnneeScolaire $annee): string

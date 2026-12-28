@@ -298,4 +298,70 @@ class CarteScolaireTest extends TestCase
         $this->get(route('admin.classes.cartes', ['classe' => $this->classe, 'eleves' => [$ailleurs->id]]))
             ->assertRedirect(route('admin.classes.cartes.choix', $this->classe))->assertSessionHas('error');
     }
+
+    private function eleveAvecCompte(): array
+    {
+        $eleve = $this->eleve();
+        $user = $this->compte('eleve');
+        $user->update(['password' => 'mot-de-passe-eleve']);
+        $eleve->update(['user_id' => $user->id]);
+
+        return [$eleve, $user];
+    }
+
+    public function test_connexion_mobile_avec_la_carte_et_le_mot_de_passe(): void
+    {
+        [$eleve, $user] = $this->eleveAvecCompte();
+        $carte = $this->adresse($eleve);
+        auth()->logout();
+
+        // Le scan dit à qui est la carte, sans rien de plus que ce qui y est imprimé
+        $this->postJson('/api/carte/identifier', ['carte' => $carte])->assertOk()
+            ->assertJson(['eleve' => ['prenom' => 'Awa', 'nom' => 'NOM1', 'classe' => '6e A'], 'ecole' => $this->ecole->nom])
+            ->assertJsonMissingPath('token')->assertJsonMissingPath('eleve.matricule');
+
+        // Le mot de passe reste obligatoire
+        $this->postJson('/api/login', ['carte' => $carte])->assertJsonValidationErrors('password');
+        $this->postJson('/api/login', ['carte' => $carte, 'password' => 'faux'])->assertJsonValidationErrors('carte');
+        $reponse = $this->postJson('/api/login', ['carte' => $carte, 'password' => 'mot-de-passe-eleve'])->assertOk();
+        $this->assertNotEmpty($reponse->json('token'));
+        $this->assertSame($user->id, $reponse->json('user.id'));
+
+        // La connexion par matricule marche toujours
+        $this->postJson('/api/login', ['credential' => 'C-1', 'password' => 'mot-de-passe-eleve', 'role' => 'eleve'])->assertOk();
+    }
+
+    public function test_carte_perdue_expiree_ou_fausse_ne_connecte_pas(): void
+    {
+        [$eleve] = $this->eleveAvecCompte();
+        $carte = $this->adresse($eleve);
+        $sansCompte = $this->adresse($this->eleve());
+
+        $this->post(route('admin.eleves.carte.perdue', $eleve));
+        auth()->logout();
+
+        foreach (['identifier' => '/api/carte/identifier', 'login' => '/api/login'] as $route) {
+            $this->postJson($route, ['carte' => $carte, 'password' => 'mot-de-passe-eleve'])->assertJsonValidationErrors('carte');
+            $this->postJson($route, ['carte' => substr($carte, 0, -1) . (str_ends_with($carte, '0') ? '1' : '0'), 'password' => 'mot-de-passe-eleve'])->assertJsonValidationErrors('carte');
+            $this->postJson($route, ['carte' => 'https://exemple.test/autre-chose', 'password' => 'x'])->assertJsonValidationErrors('carte');
+            $this->postJson($route, ['carte' => $sansCompte, 'password' => 'x'])->assertJsonValidationErrors('carte');
+        }
+        $this->assertStringContainsString('perdue', $this->postJson('/api/carte/identifier', ['carte' => $carte])->json('errors.carte.0'));
+
+        // La nouvelle carte, elle, fonctionne
+        $nouvelle = $this->adresse($eleve->fresh());
+        $this->postJson('/api/login', ['carte' => $nouvelle, 'password' => 'mot-de-passe-eleve'])->assertOk();
+    }
+
+    public function test_trop_d_essais_de_mot_de_passe_avec_la_carte(): void
+    {
+        [$eleve] = $this->eleveAvecCompte();
+        $carte = $this->adresse($eleve);
+        auth()->logout();
+
+        foreach (range(1, 5) as $essai) {
+            $this->postJson('/api/login', ['carte' => $carte, 'password' => 'faux'])->assertJsonValidationErrors('carte');
+        }
+        $this->assertStringContainsString('Trop de tentatives', $this->postJson('/api/login', ['carte' => $carte, 'password' => 'mot-de-passe-eleve'])->json('errors.carte.0'));
+    }
 }

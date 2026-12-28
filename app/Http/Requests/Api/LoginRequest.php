@@ -20,7 +20,8 @@ class LoginRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'credential' => ['required', 'string'],
+            'credential' => ['required_without:carte', 'nullable', 'string'],
+            'carte' => ['sometimes', 'string', 'max:500'],
             'password' => ['required', 'string'],
             'role' => ['sometimes', 'string', 'in:eleve,enseignant,parent,administrateur,user'],
             'remember' => ['boolean'],
@@ -33,7 +34,7 @@ class LoginRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'credential.required' => 'Identifiant (Email ou Matricule) requis.',
+            'credential.required_without' => 'Identifiant (Email ou Matricule) requis.',
             'password.required' => 'Mot de passe requis.',
         ];
     }
