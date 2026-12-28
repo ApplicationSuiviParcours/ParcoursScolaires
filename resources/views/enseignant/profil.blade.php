@@ -1,133 +1,59 @@
 @extends('layouts.app')
 
-@section('header')
-    <h2 class="text-sm font-semibold leading-tight text-gray-800">
-        {{ __('Mon profil') }}
-    </h2>
+@php
+    $nonRenseigne = '<span class="text-gray-400">Non renseigné</span>';
+    $ligne = fn ($v) => filled($v) ? e($v) : $nonRenseigne;
+    $affectations = $enseignant->enseignantMatiereClasses()->with(['classe:id,nom', 'matiere:id,nom'])->get();
+@endphp
+
+@section('title', 'Mon profil')
+@section('sous-titre', 'Vos informations dans l\'établissement.')
+@section('actions')
+    <x-ui.bouton genre="secondaire" :href="route('profile.password')">Changer mon mot de passe</x-ui.bouton>
+    <x-ui.bouton :href="route('profile.edit')">Modifier mon profil</x-ui.bouton>
 @endsection
 
 @section('content')
-<div class="">
-    <div class="mx-auto max-w-4xl">
-
-        {{-- En-tête profil --}}
-        <div class="relative overflow-hidden mb-8 rounded-3xl border-b border-gray-100 bg-white">
-            <div class="absolute inset-0 opacity-20">
-                <div class="absolute w-64 h-64 bg-white rounded-full -top-24 -right-24 blur-3xl animate-pulse"></div>
+<div class="grid max-w-5xl grid-cols-1 gap-6 lg:grid-cols-3">
+    <x-ui.carte class="lg:col-span-3">
+        <div class="flex flex-col items-center gap-5 sm:flex-row">
+            <span class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-primary-600 text-xl font-semibold text-white" aria-hidden="true">
+                {{ mb_strtoupper(mb_substr($enseignant->prenom ?? 'E', 0, 1) . mb_substr($enseignant->nom ?? '', 0, 1)) }}
+            </span>
+            <div class="text-center sm:text-left">
+                <p class="text-xl font-semibold text-gray-900 dark:text-white">{{ $enseignant->prenom }} {{ $enseignant->nom }}</p>
+                <p class="text-sm text-gray-500">{{ $enseignant->specialite ?: 'Enseignant' }}@if($enseignant->matricule) · matricule {{ $enseignant->matricule }}@endif</p>
             </div>
-            <div class="relative p-8">
-                <div class="flex flex-col sm:flex-row items-center sm:items-start gap-6">
-                    <div class="flex items-center justify-center w-24 h-24 shadow-2xl bg-primary-600 rounded-2xl text-4xl font-bold text-white">
-                        {{ mb_strtoupper(mb_substr($enseignant->prenom ?? 'E', 0, 1)) }}{{ mb_strtoupper(mb_substr($enseignant->nom ?? 'N', 0, 1)) }}
-                    </div>
-                    <div class="text-center sm:text-left">
-                        <h1 class="text-3xl font-bold text-gray-900">{{ $enseignant->prenom }} {{ $enseignant->nom }}</h1>
-                        <p class="text-gray-500 mt-1">{{ $enseignant->specialite ?? 'Enseignant' }}</p>
-                        <span class="inline-flex items-center px-3 py-1 mt-2 text-sm text-gray-900 bg-primary-50 text-primary-700 backdrop-blur-sm rounded-xl border border-primary-100">
-                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2"/>
-                            </svg>
-                            Matricule : {{ $enseignant->matricule ?? 'N/A' }}
-                        </span>
-                    </div>
-                </div>
-            </div>
+            @if($enseignant->user)
+                <div class="sm:ml-auto"><x-ui.badge :couleur="$enseignant->user->is_active ? 'vert' : 'rouge'">Compte {{ $enseignant->user->is_active ? 'actif' : 'inactif' }}</x-ui.badge></div>
+            @endif
         </div>
+    </x-ui.carte>
 
-        {{-- Informations personnelles --}}
-        <div class="bg-white shadow-lg rounded-2xl overflow-hidden mb-6">
-            <div class="p-6 border-b border-gray-100 bg-white">
-                <h3 class="text-lg font-bold text-gray-900 flex items-center gap-2">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
-                    </svg>
-                    Informations personnelles
-                </h3>
-            </div>
-            <div class="p-6">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                    <div>
-                        <label class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Nom complet</label>
-                        <p class="mt-1 text-gray-900 font-medium">{{ $enseignant->prenom }} {{ $enseignant->nom }}</p>
-                    </div>
-                    <div>
-                        <label class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Email</label>
-                        <p class="mt-1 text-gray-900 font-medium">{{ $enseignant->email ?? $enseignant->user->email ?? 'N/A' }}</p>
-                    </div>
-                    <div>
-                        <label class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Téléphone</label>
-                        <p class="mt-1 text-gray-900 font-medium">{{ $enseignant->telephone ?? 'Non renseigné' }}</p>
-                    </div>
-                    <div>
-                        <label class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Spécialité</label>
-                        <p class="mt-1 text-gray-900 font-medium">{{ $enseignant->specialite ?? 'Non renseignée' }}</p>
-                    </div>
-                    <div>
-                        <label class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Genre</label>
-                        <p class="mt-1 text-gray-900 font-medium">
-                            {{ $enseignant->genre === 'm' ? 'Masculin' : ($enseignant->genre === 'f' ? 'Féminin' : 'Non renseigné') }}
-                        </p>
-                    </div>
-                    <div>
-                        <label class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Date d'embauche</label>
-                        <p class="mt-1 text-gray-900 font-medium">
-                            {{ $enseignant->date_embauche ? \Carbon\Carbon::parse($enseignant->date_embauche)->format('d/m/Y') : 'Non renseignée' }}
-                        </p>
-                    </div>
-                    <div class="sm:col-span-2">
-                        <label class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Adresse</label>
-                        <p class="mt-1 text-gray-900 font-medium">{{ $enseignant->adresse ?? 'Non renseignée' }}</p>
-                    </div>
-                </div>
-            </div>
-        </div>
+    <x-ui.carte titre="Coordonnées" class="lg:col-span-2">
+        <dl class="grid grid-cols-1 gap-5 text-sm sm:grid-cols-2">
+            <div><dt class="text-gray-500">E-mail de connexion</dt><dd class="mt-0.5 font-medium text-gray-900 dark:text-white">{!! $ligne($enseignant->user?->email ?? $enseignant->email) !!}</dd></div>
+            <div><dt class="text-gray-500">Téléphone</dt><dd class="mt-0.5 font-medium text-gray-900 dark:text-white">{!! $ligne($enseignant->telephone) !!}</dd></div>
+            <div><dt class="text-gray-500">Genre</dt><dd class="mt-0.5 font-medium text-gray-900 dark:text-white">{!! $ligne(['m' => 'Masculin', 'f' => 'Féminin', 'M' => 'Masculin', 'F' => 'Féminin'][$enseignant->genre] ?? null) !!}</dd></div>
+            <div><dt class="text-gray-500">Date d'embauche</dt><dd class="mt-0.5 font-medium text-gray-900 dark:text-white">{!! $ligne($enseignant->date_embauche ? \Illuminate\Support\Carbon::parse($enseignant->date_embauche)->format('d/m/Y') : null) !!}</dd></div>
+            <div class="sm:col-span-2"><dt class="text-gray-500">Adresse</dt><dd class="mt-0.5 font-medium text-gray-900 dark:text-white">{!! $ligne($enseignant->adresse) !!}</dd></div>
+        </dl>
+        <p class="mt-5 text-xs text-gray-500">Une information est fausse ? Demandez à l'administration de l'établissement de la corriger.</p>
+    </x-ui.carte>
 
-        {{-- Compte utilisateur --}}
-        @if($enseignant->user)
-        <div class="bg-white shadow-lg rounded-2xl overflow-hidden">
-            <div class="p-6 border-b border-gray-100 bg-white">
-                <h3 class="text-lg font-bold text-gray-900 flex items-center gap-2">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
-                    </svg>
-                    Compte utilisateur
-                </h3>
-            </div>
-            <div class="p-6">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                    <div>
-                        <label class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Nom d'utilisateur</label>
-                        <p class="mt-1 text-gray-900 font-medium">{{ $enseignant->user->name }}</p>
-                    </div>
-                    <div>
-                        <label class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Email de connexion</label>
-                        <p class="mt-1 text-gray-900 font-medium">{{ $enseignant->user->email }}</p>
-                    </div>
-                    <div>
-                        <label class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Rôle</label>
-                        <span class="inline-flex items-center px-3 py-1 text-sm font-semibold bg-blue-100 text-indigo-800 rounded-full">
-                            {{ $enseignant->user->role ?? 'enseignant' }}
-                        </span>
-                    </div>
-                    <div>
-                        <label class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Statut</label>
-                        <span class="inline-flex items-center px-3 py-1 text-sm font-semibold {{ $enseignant->user->is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' }} rounded-full">
-                            {{ $enseignant->user->is_active ? 'Actif' : 'Inactif' }}
-                        </span>
-                    </div>
-                </div>
-                <div class="mt-6">
-                    <a href="{{ route('profile.edit') }}" class="inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
-                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
-                        </svg>
-                        Modifier mon profil
-                    </a>
-                </div>
-            </div>
-        </div>
+    <x-ui.carte titre="Mes classes" :lien="route('enseignant.classes')" lien-texte="Voir" serre>
+        @if($affectations->isEmpty())
+            <x-ui.vide titre="Aucune classe" texte="L'administration doit vous affecter." />
+        @else
+            <ul class="{{ \App\Support\Ui::LIGNES }}">
+                @foreach($affectations->groupBy('classe_id') as $groupe)
+                    <li class="px-5 py-3">
+                        <p class="text-sm font-medium text-gray-900 dark:text-white">{{ $groupe->first()->classe?->nom }}</p>
+                        <p class="text-xs text-gray-500">{{ $groupe->pluck('matiere.nom')->filter()->implode(', ') }}</p>
+                    </li>
+                @endforeach
+            </ul>
         @endif
-
-    </div>
+    </x-ui.carte>
 </div>
 @endsection

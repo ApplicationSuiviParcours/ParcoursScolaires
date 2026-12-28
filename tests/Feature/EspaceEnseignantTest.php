@@ -226,4 +226,38 @@ class EspaceEnseignantTest extends TestCase
             ->assertSessionHasNoErrors();
         $this->assertSame($nouvelle->id, Absence::query()->sole()->annee_scolaire_id);
     }
+
+    public function test_les_pages_de_lespace_enseignant_saffichent(): void
+    {
+        $evaluation = Evaluation::create(['nom' => 'Devoir 1', 'type' => 'devoir', 'classe_id' => $this->a->id, 'matiere_id' => $this->maths->id, 'enseignant_id' => $this->prof->enseignant->id, 'annee_scolaire_id' => $this->annee->id, 'date_evaluation' => today(), 'coefficient' => 1, 'bareme' => 20, 'periode' => 'Trimestre 1']);
+        $note = Note::create(['eleve_id' => $this->eleveA->eleve->id, 'evaluation_id' => $evaluation->id, 'note' => 12]);
+        $absence = Absence::create(['eleve_id' => $this->eleveA->eleve->id, 'matiere_id' => $this->maths->id, 'date_absence' => today(), 'heure_debut' => '08:00', 'heure_fin' => '09:00', 'annee_scolaire_id' => $this->annee->id, 'justifiee' => false]);
+
+        $this->actingAs($this->prof);
+        foreach (['enseignant.classes', 'enseignant.notes.index', 'enseignant.absences.index', 'enseignant.absences.create', 'enseignant.absences.statistiques', 'enseignant.absences.calendrier', 'enseignant.emploi-du-temps', 'enseignant.statistiques', 'enseignant.profil'] as $route) {
+            $this->get(route($route))->assertOk();
+        }
+        $this->get(route('enseignant.notes.quick', $evaluation))->assertOk()->assertSee('NomAA');
+        $this->get(route('enseignant.notes.edit', $note->id))->assertOk()->assertSee('Devoir 1');
+        $this->get(route('enseignant.absences.edit', $absence->id))->assertOk()->assertSee('Modifier l');
+
+        // Les anciennes pages renvoient vers la page qui les remplace
+        $this->get(route('enseignant.notes.create', ['evaluation' => $evaluation->id]))->assertRedirect(route('enseignant.notes.quick', $evaluation));
+        $this->get(route('enseignant.notes.show', $note->id))->assertRedirect(route('enseignant.notes.edit', $note->id));
+        $this->get(route('enseignant.absences.show', $absence->id))->assertRedirect(route('enseignant.absences.edit', $absence->id));
+        $this->get(route('enseignant.absences.calendrier', ['mois' => 13]))->assertSessionHasErrors('mois');
+    }
+
+    public function test_une_absence_dune_autre_matiere_se_justifie_mais_ne_se_supprime_pas(): void
+    {
+        $francais = Matiere::create(['nom' => 'Français', 'code' => 'FR', 'coefficient' => 2]);
+        $absence = Absence::create(['eleve_id' => $this->eleveA->eleve->id, 'matiere_id' => $francais->id, 'date_absence' => today(), 'heure_debut' => '08:00', 'heure_fin' => '09:00', 'annee_scolaire_id' => $this->annee->id, 'justifiee' => false]);
+
+        $this->actingAs($this->prof);
+        $this->get(route('enseignant.absences.edit', $absence->id))->assertOk()->assertSee('seul le professeur concerné', false)->assertDontSee('Supprimer l');
+        $this->delete(route('enseignant.absences.destroy', $absence->id))->assertForbidden();
+        $this->put(route('enseignant.absences.justify', $absence->id), ['motif' => 'Maladie'])->assertRedirect();
+        $this->assertTrue($absence->fresh()->justifiee);
+        $this->assertNotNull($absence->fresh());
+    }
 }

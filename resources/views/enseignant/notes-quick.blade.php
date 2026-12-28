@@ -1,110 +1,70 @@
 @extends('layouts.app')
-@section('header')
-    <h2 class="text-sm font-semibold leading-tight text-gray-800">Saisie rapide — {{ $evaluation->nom }}</h2>
+
+@php
+    use App\Support\Ui;
+    $bareme = (float) ($evaluation->bareme ?: 20);
+    $chiffre = fn ($v) => rtrim(rtrim(number_format((float) $v, 2, '.', ''), '0'), '.');
+    $dejaNotes = $notesExistantes->count();
+@endphp
+
+@section('title', 'Saisie des notes')
+@section('sous-titre', $evaluation->nom . ' · ' . collect([$evaluation->classe?->nom, $evaluation->matiere?->nom, 'noté sur ' . $chiffre($bareme), 'coefficient ' . $chiffre($evaluation->coefficient)])->filter()->implode(' · '))
+@section('actions')
+    <x-ui.bouton genre="secondaire" :href="route('enseignant.evaluations.show', $evaluation)">Voir l'évaluation</x-ui.bouton>
 @endsection
+
 @section('content')
-<div class="">
-    <div class="mx-auto max-w-4xl">
-
-
-
-
-        {{-- Info évaluation --}}
-        <div class="rounded-2xl p-6 mb-6 border border-gray-200 bg-white shadow-sm">
-            <h1 class="text-2xl font-bold text-gray-900">Saisie rapide des notes</h1>
-            <p class="text-gray-500 mt-1">{{ $evaluation->nom }} — {{ $evaluation->classe->nom_complet ?? $evaluation->classe->nom }}</p>
-            <div class="flex flex-wrap gap-4 mt-3 text-sm">
-                <span class="bg-primary-50 text-primary-700 px-3 py-1 rounded-full">{{ $evaluation->matiere->nom }}</span>
-                <span class="bg-primary-50 text-primary-700 px-3 py-1 rounded-full">Barème : {{ $evaluation->bareme ?? 20 }}</span>
-                <span class="bg-primary-50 text-primary-700 px-3 py-1 rounded-full">Coeff. {{ $evaluation->coefficient }}</span>
-                <span class="bg-primary-50 text-primary-700 px-3 py-1 rounded-full">{{ $evaluation->periode }}</span>
-            </div>
+@if($eleves->isEmpty())
+    <x-ui.carte><x-ui.vide titre="Aucun élève inscrit dans cette classe" texte="Les élèves apparaîtront ici dès leur inscription." /></x-ui.carte>
+@else
+<form method="POST" action="{{ route('enseignant.notes.quick.store', $evaluation->id) }}"
+      x-data="{ remplies: {{ $dejaNotes }} }" x-on:input="remplies = [...$el.querySelectorAll('input[data-note]')].filter(i => i.value !== '').length">
+    @csrf
+    <x-ui.carte serre>
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-5 py-4 dark:border-white/10">
+            <p class="text-sm text-gray-600 dark:text-gray-400"><span class="font-semibold text-gray-900 dark:text-white" x-text="remplies">{{ $dejaNotes }}</span> note(s) sur {{ $eleves->count() }} élèves. Laissez vide pour un élève absent ou non noté.</p>
+            <p class="text-xs text-gray-500">Touche Entrée : élève suivant</p>
         </div>
-
-        <div class="bg-white shadow-lg rounded-2xl overflow-hidden">
-            <div class="p-6 flex items-center justify-between border-b border-gray-100 bg-white">
-                <h3 class="text-lg font-bold text-gray-900">{{ $eleves->count() }} élève(s)</h3>
-                <a href="{{ route('enseignant.evaluations.show', $evaluation->id) }}" class="text-gray-900 hover:text-gray-900 text-sm">← Retour</a>
-            </div>
-
-            <form method="POST" action="{{ route('enseignant.notes.quick.store', $evaluation->id) }}">
-                @csrf
-                <div class="overflow-x-auto">
-                    <table class="min-w-full divide-y divide-gray-200">
-                        <thead class="bg-gray-50">
-                            <tr>
-                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Élève</th>
-                                <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Note (/ {{ $evaluation->bareme ?? 20 }})</th>
-                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Observation</th>
-                                <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Statut</th>
-                            </tr>
-                        </thead>
-                        <tbody class="bg-white divide-y divide-gray-200">
-                            @forelse($eleves as $eleve)
-                            @php $noteExistante = $notesExistantes[$eleve->id] ?? null; @endphp
-                            <tr class="hover:bg-gray-50 transition-colors">
-                                <td class="px-4 py-3">
-                                    <div class="flex items-center gap-3">
-                                        <div class="w-8 h-8 bg-primary-600 rounded-lg flex items-center justify-center text-white text-xs font-bold">
-                                            {{ mb_strtoupper(mb_substr($eleve->prenom, 0, 1)) }}{{ mb_strtoupper(mb_substr($eleve->nom, 0, 1)) }}
-                                        </div>
-                                        <div>
-                                            <p class="font-medium text-gray-900">{{ $eleve->prenom }} {{ $eleve->nom }}</p>
-                                            <p class="text-xs text-gray-500">{{ $eleve->matricule }}</p>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td class="px-4 py-3 text-center">
-                                    <input type="number"
-                                        name="notes[{{ $eleve->id }}]"
-                                        value="{{ $noteExistante ? $noteExistante->note : '' }}"
-                                        step="0.25" min="0" max="{{ $evaluation->bareme ?? 20 }}"
-                                        class="w-24 px-3 py-2 text-center border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-transparent"
-                                        placeholder="—">
-                                </td>
-                                <td class="px-4 py-3">
-                                    <input type="text"
-                                        name="observations[{{ $eleve->id }}]"
-                                        value="{{ $noteExistante ? $noteExistante->observation : '' }}"
-                                        class="w-full px-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-transparent text-sm"
-                                        placeholder="Observation...">
-                                </td>
-                                <td class="px-4 py-3 text-center">
-                                    @if($noteExistante)
-                                        <span class="inline-flex items-center px-2 py-1 text-xs font-semibold bg-green-100 text-green-800 rounded-full">
-                                            ✓ {{ number_format($noteExistante->note, 2) }}
-                                        </span>
-                                    @else
-                                        <span class="inline-flex items-center px-2 py-1 text-xs font-semibold bg-gray-100 text-gray-600 rounded-full">
-                                            En attente
-                                        </span>
-                                    @endif
-                                </td>
-                            </tr>
-                            @empty
-                            <tr>
-                                <td colspan="4" class="px-4 py-12 text-center text-gray-500">
-                                    Aucun élève trouvé dans cette classe.
-                                </td>
-                            </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
-
-                @if($eleves->count() > 0)
-                <div class="p-6 bg-gray-50 border-t flex gap-4">
-                    <button type="submit" class="flex-1 px-6 py-3 bg-primary-600 text-white font-semibold rounded-full hover:bg-primary-700 transition-colors">
-                        Enregistrer toutes les notes
-                    </button>
-                    <a href="{{ route('enseignant.notes.index') }}" class="px-6 py-3 bg-gray-100 text-gray-700 font-semibold rounded-xl hover:bg-gray-200 transition-colors">
-                        Annuler
-                    </a>
-                </div>
-                @endif
-            </form>
+        <div class="overflow-x-auto">
+            <table class="{{ Ui::TABLEAU }}">
+                <thead class="{{ Ui::TETE }}"><tr>
+                    <th class="{{ Ui::TH }}">Élève</th>
+                    <th class="{{ Ui::TH }} w-32">Note / {{ $chiffre($bareme) }}</th>
+                    <th class="{{ Ui::TH }}">Appréciation <span class="font-normal normal-case text-gray-400">(facultatif)</span></th>
+                </tr></thead>
+                <tbody class="{{ Ui::LIGNES }}">
+                    @foreach($eleves as $eleve)
+                        @php $existante = $notesExistantes[$eleve->id] ?? null; @endphp
+                        <tr>
+                            <td class="{{ Ui::TD }}">
+                                <p class="font-medium text-gray-900 dark:text-white">{{ $eleve->nom }} {{ $eleve->prenom }}</p>
+                                <p class="text-xs text-gray-500">{{ $eleve->matricule }}</p>
+                            </td>
+                            <td class="{{ Ui::TD }}">
+                                <label for="note-{{ $eleve->id }}" class="sr-only">Note de {{ $eleve->prenom }} {{ $eleve->nom }}</label>
+                                <input id="note-{{ $eleve->id }}" data-note type="number" name="notes[{{ $eleve->id }}]" inputmode="decimal"
+                                       value="{{ old('notes.' . $eleve->id, $existante ? $chiffre($existante->note) : '') }}"
+                                       step="0.25" min="0" max="{{ $chiffre($bareme) }}" placeholder="—"
+                                       class="{{ Ui::CHAMP }} w-24 text-center tabular-nums @error('notes.' . $eleve->id) border-red-500 @enderror"
+                                       x-on:keydown.enter.prevent="(document.querySelectorAll('input[data-note]')[[...document.querySelectorAll('input[data-note]')].indexOf($el) + 1] ?? $el).focus()">
+                                @error('notes.' . $eleve->id)<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
+                            </td>
+                            <td class="{{ Ui::TD }}">
+                                <label for="obs-{{ $eleve->id }}" class="sr-only">Appréciation de {{ $eleve->prenom }} {{ $eleve->nom }}</label>
+                                <input id="obs-{{ $eleve->id }}" type="text" name="observations[{{ $eleve->id }}]" maxlength="255"
+                                       value="{{ old('observations.' . $eleve->id, $existante?->observation) }}" class="{{ Ui::CHAMP }}">
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
         </div>
+    </x-ui.carte>
 
+    <div class="sticky bottom-0 z-10 -mx-4 mt-6 flex justify-end gap-3 border-t border-gray-200 bg-gray-50/90 px-4 py-3 backdrop-blur dark:border-white/10 dark:bg-[#0d1117]/90 sm:mx-0 sm:rounded-2xl sm:border">
+        <x-ui.bouton genre="secondaire" :href="route('enseignant.evaluations.show', $evaluation)">Annuler</x-ui.bouton>
+        <x-ui.bouton type="submit">Enregistrer les notes</x-ui.bouton>
     </div>
-</div>
+</form>
+@endif
 @endsection

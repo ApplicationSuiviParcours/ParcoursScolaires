@@ -39,94 +39,57 @@ class AbsenceController extends Controller
     }
 
     /**
-     * Affiche la liste des absences
+     * Les absences des élèves de mes classes : chiffres, filtres et pages.
      */
     public function index(Request $request)
     {
-        // Récupérer les IDs des classes enseignées par l'enseignant
-        $classeIds = EnseignantMatiereClasse::query()->where('enseignant_id', $this->enseignant->id)
-            ->distinct('classe_id')
-            ->pluck('classe_id');
+        $eleveIds = $this->mesEleves();
+        $filtres = $request->validate([
+            'eleve' => 'nullable|string|max:100',
+            'classe_id' => 'nullable|integer',
+            'matiere_id' => 'nullable|integer',
+            'statut' => 'nullable|in:justifie,non_justifie',
+            'date_debut' => 'nullable|date',
+            'date_fin' => 'nullable|date',
+        ]);
 
-        // Récupérer les IDs des élèves dans ces classes
-        $eleveIds = Inscription::query()->whereIn('classe_id', $classeIds)
-            ->whereIn('statut', ['inscrit', 'active', '1'])
-            ->pluck('eleve_id');
+        $query = Absence::query()->with(['eleve', 'matiere'])->whereIn('eleve_id', $eleveIds)
+            ->when($filtres['date_debut'] ?? null, fn ($q, $d) => $q->whereDate('date_absence', '>=', $d))
+            ->when($filtres['date_fin'] ?? null, fn ($q, $d) => $q->whereDate('date_absence', '<=', $d))
+            ->when($filtres['classe_id'] ?? null, fn ($q, $id) => $q->whereIn('eleve_id', Inscription::query()->actives()->where('classe_id', $id)->select('eleve_id')))
+            ->when($filtres['matiere_id'] ?? null, fn ($q, $id) => $q->where('matiere_id', $id))
+            ->when(($filtres['statut'] ?? null) === 'justifie', fn ($q) => $q->where('justifiee', true))
+            ->when(($filtres['statut'] ?? null) === 'non_justifie', fn ($q) => $q->where('justifiee', false))
+            ->when($filtres['eleve'] ?? null, fn ($q, $texte) => $q->whereHas('eleve', fn ($e) => $e->where(fn ($e) => $e
+                ->where('nom', 'like', "%$texte%")->orWhere('prenom', 'like', "%$texte%")->orWhere('matricule', 'like', "%$texte%"))));
 
-        // Requête de base pour les absences
-        $query = Absence::query()->with(['eleve', 'eleve.classe', 'matiere'])
-            ->whereIn('eleve_id', $eleveIds);
+        $absences = $query->orderByDesc('date_absence')->orderByDesc('heure_debut')
+            ->paginate(\App\Support\Pagination::parPage())->withQueryString();
 
-        // Filtres
-        if ($request->filled('date_debut')) {
-            $query->whereDate('date_absence', '>=', $request->date_debut);
-        }
-
-        if ($request->filled('date_fin')) {
-            $query->whereDate('date_absence', '<=', $request->date_fin);
-        }
-
-        if ($request->filled('classe_id')) {
-            $elevesDeClasse = Inscription::query()->where('classe_id', $request->classe_id)
-                ->whereIn('statut', ['inscrit', 'active', '1'])
-                ->pluck('eleve_id');
-            $query->whereIn('eleve_id', $elevesDeClasse);
-        }
-
-        if ($request->filled('matiere_id')) {
-            $query->where('matiere_id', $request->matiere_id);
-        }
-
-        if ($request->filled('statut')) {
-            if ($request->statut === 'justifie') {
-                $query->where('justifiee', true); // ← CORRIGÉ: 'justifiee' au lieu de 'justifie'
-            } elseif ($request->statut === 'non_justifie') {
-                $query->where('justifiee', false); // ← CORRIGÉ: 'justifiee' au lieu de 'justifie'
-            }
-        }
-
-        // Tri
-        $query->orderBy('date_absence', 'desc')
-              ->orderBy('heure_debut', 'desc');
-
-        // Pagination
-        $absences = $query->paginate(\App\Support\Pagination::parPage())->withQueryString();
-
-        // Données pour les filtres
-        $classes = Classe::query()->whereIn('id', $classeIds)->get();
-        $matieres = Matiere::query()->whereHas('enseignantMatiereClasses', function($q) {
-            $q->where('enseignant_id', $this->enseignant->id);
-        })->get();
-
-        // Statistiques
-        $statistiques = $this->getStatistiques($eleveIds);
-
-        return view('enseignant.absences', compact(
-            'absences', 
-            'classes', 
-            'matieres', 
-            'statistiques'
-        ));
+        return view('enseignant.absences', [
+            'absences' => $absences,
+            'filtres' => array_filter($filtres),
+            'classesEleves' => $this->classesDesEleves($absences->pluck('eleve_id')),
+            'classes' => $this->mesClasses()->get(),
+            'matieres' => $this->mesMatieres(),
+            'statistiques' => $this->getStatistiques($eleveIds),
+        ]);
     }
 
     /**
-     * Affiche le formulaire de création d'absence
+     * Signaler une absence hors appel (rattrapage) : un seul formulaire pour créer et modifier.
      */
-    public function create()
+    public function create(Request $request)
     {
-        // Récupérer les classes de l'enseignant
-        $classes = Classe::query()->whereHas('enseignantMatiereClasses', function($q) {
-            $q->where('enseignant_id', $this->enseignant->id);
-        })->with(['eleves' => function($q) {
-            $q->wherePivotIn('statut', ['inscrit', 'active', '1']);
-        }])->get();
+        $absence = new Absence([
+            'date_absence' => today(),
+            'matiere_id' => $request->integer('matiere_id') ?: null,
+        ]);
 
-        // Récupérer les matières de l'enseignant
-        $matieres = Matiere::query()->whereHas('enseignantMatiereClasses', function($q) {
-            $q->where('enseignant_id', $this->enseignant->id);
-        })->get();
-
-        return view('enseignant.absences-create', compact('classes', 'matieres'));
+        return view('enseignant.absences-formulaire', $this->listes() + [
+            'absence' => $absence,
+            'classeChoisie' => $request->integer('classe_id') ?: null,
+        ]);
     }
 
     /**
@@ -201,60 +164,18 @@ class AbsenceController extends Controller
     }
 
     /**
-     * Affiche les détails d'une absence
+     * Le détail d'une absence est sa page de modification.
      */
     public function show($id)
     {
-        $absence = Absence::query()->with(['eleve', 'eleve.classe', 'matiere'])
-            ->findOrFail($id);
-
-        // Vérifier que l'élève est dans une classe de l'enseignant
-        $classeIds = EnseignantMatiereClasse::query()->where('enseignant_id', $this->enseignant->id)
-            ->pluck('classe_id');
-
-        $eleveDansClasse = Inscription::query()->where('eleve_id', $absence->eleve_id)
-            ->whereIn('classe_id', $classeIds)
-            ->exists();
-
-        if (!$eleveDansClasse) {
-            return redirect()->route('enseignant.absences.index')
-                ->with('error', 'Vous n\'avez pas accès à cette absence.');
-        }
-
-        return view('enseignant.absences-show', compact('absence'));
+        return redirect()->route('enseignant.absences.edit', $this->absenceAccessible($id)->id);
     }
 
-    /**
-     * Affiche le formulaire d'édition
-     */
     public function edit($id)
     {
-        $absence = Absence::findOrFail($id);
+        $absence = $this->absenceAccessible($id)->load(['eleve', 'matiere']);
 
-        // Vérifier que l'élève est dans une classe de l'enseignant
-        $classeIds = EnseignantMatiereClasse::query()->where('enseignant_id', $this->enseignant->id)
-            ->pluck('classe_id');
-
-        $eleveDansClasse = Inscription::query()->where('eleve_id', $absence->eleve_id)
-            ->whereIn('classe_id', $classeIds)
-            ->exists();
-
-        if (!$eleveDansClasse) {
-            return redirect()->route('enseignant.absences.index')
-                ->with('error', 'Vous n\'avez pas accès à cette absence.');
-        }
-
-        $classes = Classe::query()->whereHas('enseignantMatiereClasses', function($q) {
-            $q->where('enseignant_id', $this->enseignant->id);
-        })->with(['eleves' => function($q) {
-            $q->wherePivotIn('statut', ['inscrit', 'active', '1']);
-        }])->get();
-
-        $matieres = Matiere::query()->whereHas('enseignantMatiereClasses', function($q) {
-            $q->where('enseignant_id', $this->enseignant->id);
-        })->get();
-
-        return view('enseignant.absences-edit', compact('absence', 'classes', 'matieres'));
+        return view('enseignant.absences-formulaire', $this->listes() + ['absence' => $absence, 'classeChoisie' => null]);
     }
 
     /**
@@ -293,49 +214,21 @@ class AbsenceController extends Controller
     }
 
     /**
-     * Supprime une absence
+     * Supprime une absence (une erreur d'appel) : seulement dans une matière que l'on enseigne à l'élève.
      */
     public function destroy($id)
     {
-        try {
-            $absence = Absence::findOrFail($id);
-            
-            // Vérifier que l'élève est dans une classe de l'enseignant
-            $classeIds = EnseignantMatiereClasse::query()->where('enseignant_id', $this->enseignant->id)
-                ->pluck('classe_id');
+        $absence = $this->absenceAccessible($id);
+        abort_unless($absence->matiere_id && $this->enseignant->enseigneA($absence->eleve_id, $absence->matiere_id), 403,
+            "Seul le professeur de la matière ou l'administration peut supprimer cette absence.");
 
-            $eleveDansClasse = Inscription::query()->where('eleve_id', $absence->eleve_id)
-                ->whereIn('classe_id', $classeIds)
-                ->exists();
+        $absence->delete();
 
-            if (!$eleveDansClasse) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Vous n\'avez pas accès à cette absence.'
-                ], 403);
-            }
-
-            $absence->delete();
-
-            if (request()->ajax()) {
-                return response()->json([
-                    'success' => true,
-                    'message' => 'Absence supprimée avec succès.'
-                ]);
-            }
-
-            return redirect()->route('enseignant.absences.index')
-                ->with('success', 'Absence supprimée avec succès.');
-        } catch (\Exception $e) {
-            if (request()->ajax()) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Erreur lors de la suppression.'
-                ], 500);
-            }
-
-            return back()->with('error', 'Erreur lors de la suppression.');
+        if (request()->ajax()) {
+            return response()->json(['success' => true, 'message' => 'Absence supprimée avec succès.']);
         }
+
+        return redirect()->route('enseignant.absences.index')->with('success', 'Absence supprimée.');
     }
 
     /**
@@ -433,126 +326,111 @@ class AbsenceController extends Controller
         return $absence;
     }
 
-    /**
-     * Calcule les statistiques globales (SANS nombre_heures)
-     */
-    private function getStatistiques($eleveIds)
+    /** Les élèves inscrits (inscription active) dans mes classes. */
+    private function mesEleves()
     {
-        $totalAbsences = Absence::query()->whereIn('eleve_id', $eleveIds)->count();
-        
-        // Comme il n'y a pas de colonne nombre_heures, on utilise le nombre d'absences
-        $totalHeures = $totalAbsences; // Ou 1 heure par absence par défaut
-        
-        $nonJustifiees = Absence::query()->whereIn('eleve_id', $eleveIds)->where('justifiee', false)->count(); // ← CORRIGÉ: 'justifiee'
-        $justifiees = $totalAbsences - $nonJustifiees;
+        return Inscription::query()->actives()->whereIn('classe_id', $this->mesClasses()->select('id'))->distinct()->pluck('eleve_id');
+    }
+
+    private function mesClasses()
+    {
+        return Classe::query()->whereIn('id', EnseignantMatiereClasse::query()->where('enseignant_id', $this->enseignant->id)->select('classe_id'))->orderBy('nom');
+    }
+
+    private function mesMatieres()
+    {
+        return Matiere::query()->whereIn('id', EnseignantMatiereClasse::query()->where('enseignant_id', $this->enseignant->id)->select('matiere_id'))->orderBy('nom')->get();
+    }
+
+    /** La classe actuelle de chaque élève (inscription active) : eleve_id => nom de classe. */
+    private function classesDesEleves($eleveIds)
+    {
+        return Inscription::query()->actives()->whereIn('eleve_id', $eleveIds)->with('classe:id,nom')->get()
+            ->mapWithKeys(fn ($i) => [$i->eleve_id => $i->classe?->nom]);
+    }
+
+    /** Mes classes avec leurs élèves inscrits, et mes matières, pour le formulaire. */
+    private function listes(): array
+    {
+        return [
+            'classes' => $this->mesClasses()->with(['eleves' => fn ($q) => $q->wherePivotIn('statut', ['inscrit', 'active', '1'])->orderBy('nom')->orderBy('prenom')])->get(),
+            'matieres' => $this->mesMatieres(),
+        ];
+    }
+
+    private function getStatistiques($eleveIds): array
+    {
+        $r = Absence::query()->whereIn('eleve_id', $eleveIds)->toBase()
+            ->selectRaw('COUNT(*) as total, SUM(CASE WHEN justifiee THEN 1 ELSE 0 END) as justifiees')
+            ->selectRaw('SUM(CASE WHEN date_absence >= ? THEN 1 ELSE 0 END) as ce_mois', [today()->startOfMonth()->toDateString()])
+            ->first();
+        $total = (int) $r->total;
+        $justifiees = (int) $r->justifiees;
 
         return [
-            'total_absences' => $totalAbsences,
-            'total_heures' => $totalHeures,
-            'non_justifiees' => $nonJustifiees,
+            'total_absences' => $total,
             'justifiees' => $justifiees,
-            'taux_justification' => $totalAbsences > 0 
-                ? round(($justifiees / $totalAbsences) * 100, 2) 
-                : 0
+            'non_justifiees' => $total - $justifiees,
+            'ce_mois' => (int) $r->ce_mois,
+            'taux_justification' => $total ? round(100 * $justifiees / $total) : 0,
         ];
     }
 
     /**
-     * Affiche les statistiques des absences
+     * Bilan des absences : par mois, par classe, élèves les plus absents.
      */
-    public function statistiques(Request $request)
+    public function statistiques()
     {
-        $classeIds = EnseignantMatiereClasse::query()->where('enseignant_id', $this->enseignant->id)
-            ->distinct('classe_id')
-            ->pluck('classe_id');
+        $eleveIds = $this->mesEleves();
+        $mois = \App\Support\Statistiques::douzeDerniersMois();
+        $absences = Absence::query()->whereIn('eleve_id', $eleveIds)
+            ->whereDate('date_absence', '>=', array_values($mois)[0])->get(['date_absence', 'justifiee']);
 
-        $eleveIds = Inscription::query()->whereIn('classe_id', $classeIds)
-            ->whereIn('statut', ['inscrit', 'active', '1'])
-            ->pluck('eleve_id');
+        $parMois = \App\Support\Statistiques::parMois($absences->map(fn ($a) => [$a->date_absence, 1]), $mois);
 
-        // Statistiques par classe
-        $statsParClasse = [];
-        foreach ($classeIds as $classeId) {
-            $classe = Classe::find($classeId);
-            $elevesDeClasse = Inscription::query()->where('classe_id', $classeId)
-                ->whereIn('statut', ['inscrit', 'active', '1'])
-                ->pluck('eleve_id');
+        $parClasse = $this->mesClasses()->get()->map(function ($classe) {
+            $ids = Inscription::query()->actives()->where('classe_id', $classe->id)->select('eleve_id');
+            $r = Absence::query()->whereIn('eleve_id', $ids)->toBase()
+                ->selectRaw('COUNT(*) as total, SUM(CASE WHEN justifiee THEN 1 ELSE 0 END) as justifiees')->first();
 
-            $totalAbsences = Absence::query()->whereIn('eleve_id', $elevesDeClasse)->count();
-            $absencesJustifiees = Absence::query()->whereIn('eleve_id', $elevesDeClasse)
-                ->where('justifiee', true) // ← CORRIGÉ: 'justifiee'
-                ->count();
-            $totalHeures = $totalAbsences; // Pas de colonne nombre_heures
-
-            $statsParClasse[] = [
+            return [
                 'classe' => $classe,
-                'total_absences' => $totalAbsences,
-                'absences_justifiees' => $absencesJustifiees,
-                'taux_justification' => $totalAbsences > 0 ? round(($absencesJustifiees / $totalAbsences) * 100, 2) : 0,
-                'total_heures' => $totalHeures
+                'eleves' => Inscription::query()->actives()->where('classe_id', $classe->id)->count(),
+                'total' => (int) $r->total,
+                'justifiees' => (int) $r->justifiees,
             ];
-        }
+        });
 
-        // Statistiques par mois
-        $statsParMois = Absence::query()->whereIn('eleve_id', $eleveIds)
-            ->select(
-                DB::raw('YEAR(date_absence) as annee'),
-                DB::raw('MONTH(date_absence) as mois'),
-                DB::raw('COUNT(*) as total'),
-                DB::raw('SUM(CASE WHEN justifiee = 1 THEN 1 ELSE 0 END) as justifiees'), // ← CORRIGÉ: 'justifiee'
-                DB::raw('COUNT(*) as total_heures') // Pas de colonne nombre_heures
-            )
-            ->groupBy('annee', 'mois')
-            ->orderBy('annee', 'desc')
-            ->orderBy('mois', 'desc')
-            ->limit(12)
-            ->get();
+        $plusAbsents = Absence::query()->whereIn('eleve_id', $eleveIds)
+            ->selectRaw('eleve_id, COUNT(*) as total, SUM(CASE WHEN justifiee THEN 0 ELSE 1 END) as non_justifiees')
+            ->groupBy('eleve_id')->orderByDesc('total')->limit(8)->with('eleve')->get();
 
-        // Top 5 des élèves les plus absents
-        $topElevesAbsents = Absence::query()->whereIn('eleve_id', $eleveIds)
-            ->select(
-                'eleve_id',
-                DB::raw('COUNT(*) as total_absences'),
-                DB::raw('COUNT(*) as total_heures') // Pas de colonne nombre_heures
-            )
-            ->with('eleve')
-            ->groupBy('eleve_id')
-            ->orderBy('total_absences', 'desc')
-            ->limit(5)
-            ->get();
-
-        return view('enseignant.absences-statistiques', compact(
-            'statsParClasse',
-            'statsParMois',
-            'topElevesAbsents'
-        ));
+        return view('enseignant.absences-statistiques', [
+            'statistiques' => $this->getStatistiques($eleveIds),
+            'parMois' => $parMois,
+            'parClasse' => $parClasse,
+            'plusAbsents' => $plusAbsents,
+            'classesEleves' => $this->classesDesEleves($plusAbsents->pluck('eleve_id')),
+        ]);
     }
 
     /**
-     * Affiche le calendrier des absences
+     * Calendrier du mois : les absences jour par jour.
      */
     public function calendrier(Request $request)
     {
-        $mois = $request->get('mois', now()->month);
-        $annee = $request->get('annee', now()->year);
+        $request->validate(['mois' => 'nullable|integer|between:1,12', 'annee' => 'nullable|integer|between:2000,2100']);
+        $debut = Carbon::create($request->integer('annee') ?: now()->year, $request->integer('mois') ?: now()->month, 1)->startOfDay();
 
-        $classeIds = EnseignantMatiereClasse::query()->where('enseignant_id', $this->enseignant->id)
-            ->distinct('classe_id')
-            ->pluck('classe_id');
+        $absences = Absence::query()->whereIn('eleve_id', $this->mesEleves())
+            ->whereBetween('date_absence', [$debut, $debut->copy()->endOfMonth()])
+            ->with(['eleve', 'matiere'])->orderBy('heure_debut')->get()
+            ->groupBy(fn ($a) => $a->date_absence->format('Y-m-d'));
 
-        $eleveIds = Inscription::query()->whereIn('classe_id', $classeIds)
-            ->whereIn('statut', ['inscrit', 'active', '1'])
-            ->pluck('eleve_id');
-
-        $absences = Absence::query()->whereIn('eleve_id', $eleveIds)
-            ->whereYear('date_absence', $annee)
-            ->whereMonth('date_absence', $mois)
-            ->with(['eleve', 'matiere'])
-            ->get()
-            ->groupBy(function($absence) {
-                return Carbon::parse($absence->date_absence)->format('Y-m-d');
-            });
-
-        return view('enseignant.absences-calendrier', compact('absences', 'mois', 'annee'));
+        return view('enseignant.absences-calendrier', [
+            'absences' => $absences,
+            'debut' => $debut,
+            'jour' => $request->query('jour'),
+        ]);
     }
 }

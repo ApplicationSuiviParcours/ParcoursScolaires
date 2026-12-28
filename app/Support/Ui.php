@@ -31,5 +31,18 @@ final class Ui
 
     public const BOUTON_ACCES = 'inline-flex w-full items-center justify-center gap-2 bg-gradient-to-r from-primary-400 to-primary-600 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-primary-500/30 transition hover:from-primary-500 hover:to-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:shadow-primary-900/40 dark:focus-visible:ring-offset-gray-900';
 
+    /** Tableaux de liste : <table class="Ui::TABLEAU"><thead class="Ui::TETE">… <th class="Ui::TH">… <tbody class="Ui::LIGNES">… <td class="Ui::TD"> */
+    public const TABLEAU = 'w-full text-left text-sm text-gray-700 dark:text-gray-300';
+
+    public const TETE = 'bg-gray-50 text-xs font-medium uppercase tracking-wide text-gray-500 dark:bg-white/5 dark:text-gray-400';
+
+    public const TH = 'whitespace-nowrap px-4 py-3 first:pl-5 last:pr-5';
+
+    public const LIGNES = 'divide-y divide-gray-100 dark:divide-white/5';
+
+    public const TD = 'px-4 py-3 first:pl-5 last:pr-5';
+
+    public const ETIQUETTE = 'mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300';
+
     public const CARTE = 'rounded-2xl border border-gray-200/70 bg-white shadow-sm dark:border-white/10 dark:bg-[#161b22]';
 }

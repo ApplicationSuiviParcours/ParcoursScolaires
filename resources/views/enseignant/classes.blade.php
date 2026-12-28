@@ -1,166 +1,51 @@
 @extends('layouts.app')
 
 @section('title', 'Mes classes')
+@section('sous-titre', 'Les classes et matières qui vous sont confiées' . (($annee = \App\Models\AnneeScolaire::query()->where('active', true)->first()) ? ' en ' . $annee->nom : '') . '.')
 
-
-@section('header')
-        <div class="rounded-lg sm:rounded-xl mb-6 sm:mb-8 p-4 sm:p-6 border-b border-gray-100 bg-white">
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                <div>
-                    <h1 class="text-xl sm:text-2xl font-bold text-gray-900">Mes Classes</h1>
-                    <p class="text-gray-500 text-sm sm:text-base mt-0.5 sm:mt-1">Gérer mes classes et matières</p>
-                </div>
-                <div class="hidden md:block">
-                    <div class="bg-primary-50 text-primary-700 rounded-full p-3 sm:p-4">
-                        <svg class="w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 text-gray-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
-                        </svg>
-                    </div>
-                </div>
-            </div>
-        </div>
-@endsection
+@php use App\Support\Statistiques; @endphp
 
 @section('content')
-<div class="">
-    <div class="">
-        <!-- Header -->
-
-        <!-- Stats Cards -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 mb-6 sm:mb-8">
-            <div class="bg-white rounded-lg sm:rounded-xl shadow-md p-4 sm:p-6">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-xs sm:text-sm font-medium text-gray-500">Nombre de classes</p>
-                        <p class="text-2xl sm:text-3xl font-bold text-gray-900 mt-1">
-                            {{ $classes->pluck('classe.id')->unique()->count() }}
-                        </p>
-                    </div>
-                    <div class="bg-blue-100 rounded-full p-2 sm:p-3">
-                        <svg class="w-5 h-5 sm:w-6 sm:h-6 md:w-8 md:h-8 text-blue-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
-                        </svg>
-                    </div>
+@if($classes->isEmpty())
+    <x-ui.carte><x-ui.vide titre="Aucune classe pour le moment" texte="L'administration doit vous affecter à vos classes et matières. Elles apparaîtront ici." /></x-ui.carte>
+@else
+<div class="grid grid-cols-1 gap-6 xl:grid-cols-2">
+    @foreach($classes as $c)
+        <x-ui.carte :titre="$c['classe']->nom" :sous-titre="$c['eleves'] . ' élève' . ($c['eleves'] > 1 ? 's' : '') . ' inscrit' . ($c['eleves'] > 1 ? 's' : '')" serre>
+            <dl class="grid grid-cols-3 divide-x divide-gray-100 border-y border-gray-100 dark:divide-white/10 dark:border-white/10">
+                <div class="px-5 py-3">
+                    <dt class="text-xs text-gray-500">Évaluations</dt>
+                    <dd class="text-lg font-semibold tabular-nums text-gray-900 dark:text-white">{{ $c['evaluations'] }}</dd>
                 </div>
-            </div>
-            <div class="bg-white rounded-lg sm:rounded-xl shadow-md p-4 sm:p-6">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-xs sm:text-sm font-medium text-gray-500">Matières enseignées</p>
-                        <p class="text-2xl sm:text-3xl font-bold text-gray-900 mt-1">
-                            {{ $classes->pluck('matiere.id')->unique()->count() }}
-                        </p>
-                    </div>
-                    <div class="bg-green-100 rounded-full p-2 sm:p-3">
-                        <svg class="w-5 h-5 sm:w-6 sm:h-6 md:w-8 md:h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
-                        </svg>
-                    </div>
+                <div class="px-5 py-3">
+                    <dt class="text-xs text-gray-500">Moyenne</dt>
+                    <dd class="text-lg font-semibold tabular-nums text-gray-900 dark:text-white">{{ $c['moyenne'] ? Statistiques::note($c['moyenne']) : '—' }}</dd>
                 </div>
-            </div>
-            <div class="bg-white rounded-lg sm:rounded-xl shadow-md p-4 sm:p-6">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-xs sm:text-sm font-medium text-gray-500">Année scolaire</p>
-                        <p class="text-2xl sm:text-3xl font-bold text-gray-900 mt-1">
-                            {{ $classes->first()->anneeScolaire->nom ?? '-' }}
-                        </p>
-                    </div>
-                    <div class="bg-blue-100 rounded-full p-2 sm:p-3">
-                        <svg class="w-5 h-5 sm:w-6 sm:h-6 md:w-8 md:h-8 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                        </svg>
-                    </div>
+                <div class="px-5 py-3">
+                    <dt class="text-xs text-gray-500">Absences non justifiées</dt>
+                    <dd class="text-lg font-semibold tabular-nums {{ $c['non_justifiees'] ? 'text-amber-700 dark:text-amber-400' : 'text-gray-900 dark:text-white' }}">
+                        @if($c['non_justifiees'])<a href="{{ route('enseignant.absences.index', ['classe_id' => $c['classe']->id, 'statut' => 'non_justifie']) }}" class="hover:underline">{{ $c['non_justifiees'] }}</a>@else 0 @endif
+                    </dd>
                 </div>
+            </dl>
+            <ul class="{{ \App\Support\Ui::LIGNES }}">
+                @foreach($c['affectations'] as $affectation)
+                    <li class="flex flex-wrap items-center gap-3 px-5 py-3">
+                        <p class="min-w-0 flex-1 font-medium text-gray-900 dark:text-white">{{ $affectation->matiere?->nom ?? 'Matière' }}</p>
+                        <div class="flex flex-wrap gap-2">
+                            <x-ui.bouton genre="secondaire" taille="petit" :href="route('enseignant.appel.create', ['affectation' => $affectation->id])">Faire l'appel</x-ui.bouton>
+                            <x-ui.bouton genre="secondaire" taille="petit" :href="route('enseignant.notes.index', ['classe' => $c['classe']->id, 'matiere' => $affectation->matiere_id])">Notes</x-ui.bouton>
+                        </div>
+                    </li>
+                @endforeach
+            </ul>
+            <div class="flex flex-wrap gap-x-5 gap-y-2 border-t border-gray-100 px-5 py-3 text-sm dark:border-white/10">
+                <a href="{{ route('enseignant.evaluations.create', ['classe_id' => $c['classe']->id]) }}" class="font-medium text-primary-700 hover:underline dark:text-primary-300">+ Nouvelle évaluation</a>
+                <a href="{{ route('enseignant.evaluations.index', ['classe_id' => $c['classe']->id]) }}" class="text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white">Évaluations</a>
+                <a href="{{ route('enseignant.absences.index', ['classe_id' => $c['classe']->id]) }}" class="text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white">Absences</a>
             </div>
-        </div>
-
-        <!-- Classes Table -->
-        <div class="bg-white rounded-lg sm:rounded-xl shadow-md overflow-hidden">
-            <div class="p-4 sm:p-6 border-b border-gray-100">
-                <h3 class="text-base sm:text-lg font-semibold text-gray-900">Liste des classes</h3>
-            </div>
-            <div class="overflow-x-auto">
-                <div class="min-w-full inline-block align-middle">
-                    <div class="overflow-hidden">
-                        <table class="min-w-full divide-y divide-gray-200">
-                            <thead class="bg-gray-50">
-                                <tr>
-                                    <th class="px-3 sm:px-6 py-2 sm:py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Classe</th>
-                                    <th class="px-3 sm:px-6 py-2 sm:py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Matière</th>
-                                    <th class="px-3 sm:px-6 py-2 sm:py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Année scolaire</th>
-                                    <th class="px-3 sm:px-6 py-2 sm:py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody class="bg-white divide-y divide-gray-200">
-                                @forelse($classes as $classeMatiere)
-                                <tr class="hover:bg-gray-50">
-                                    <td class="px-3 sm:px-6 py-3 sm:py-4">
-                                        <div class="flex items-center">
-                                            <div class="bg-blue-100 rounded-full p-1.5 sm:p-2 mr-2 sm:mr-3 flex-shrink-0">
-                                                <svg class="w-4 h-4 sm:w-5 sm:h-5 text-blue-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
-                                                </svg>
-                                            </div>
-                                            <span class="text-xs sm:text-sm font-medium text-gray-900 break-words">
-                                                {{ $classeMatiere->classe->nom ?? '-' }}
-                                            </span>
-                                        </div>
-                                    </td>
-                                    <td class="px-3 sm:px-6 py-3 sm:py-4 text-xs sm:text-sm text-gray-900 break-words">
-                                        {{ $classeMatiere->matiere->nom ?? '-' }}
-                                    </td>
-                                    <td class="px-3 sm:px-6 py-3 sm:py-4 text-xs sm:text-sm text-gray-900 whitespace-nowrap">
-                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-purple-800">
-                                            {{ $classeMatiere->anneeScolaire->nom ?? '-' }}
-                                        </span>
-                                    </td>
-                                    <td class="px-3 sm:px-6 py-3 sm:py-4">
-                                        <div class="flex flex-wrap items-center gap-2">
-                                            <!-- Saisir notes -->
-                                            <a href="{{ route('enseignant.notes.create', ['classe_id' => $classeMatiere->classe->id, 'matiere_id' => $classeMatiere->matiere->id]) }}" 
-                                               class="inline-flex items-center px-3 py-1.5 bg-green-50 text-green-700 border border-green-200 hover:bg-green-600 hover:text-white rounded-lg transition-all duration-300 font-medium text-xs shadow-sm hover:shadow-md group">
-                                                <svg class="w-4 h-4 mr-1.5 transition-transform group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path>
-                                                </svg>
-                                                Saisir notes
-                                            </a>
-                                            
-                                            <!-- Absences (Remplace Voir élèves pour une utilité immédiate ou similaire) -->
-                                            <a href="{{ route('enseignant.absences.create', ['classe_id' => $classeMatiere->classe->id, 'matiere_id' => $classeMatiere->matiere->id]) }}" 
-                                               class="inline-flex items-center px-3 py-1.5 bg-red-50 text-red-700 border border-red-200 hover:bg-red-600 hover:text-white rounded-lg transition-all duration-300 font-medium text-xs shadow-sm hover:shadow-md group">
-                                                <svg class="w-4 h-4 mr-1.5 transition-transform group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>
-                                                </svg>
-                                                Gérer Absences
-                                            </a>
-                                        </div>
-                                    </td>
-                                </tr>
-                                @empty
-                                <tr>
-                                    <td colspan="4" class="px-3 sm:px-6 py-6 sm:py-8 text-center text-gray-500 text-sm sm:text-base">
-                                        Aucune classe trouvée.
-                                    </td>
-                                </tr>
-                                @endforelse
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+        </x-ui.carte>
+    @endforeach
 </div>
-
-<style>
-
-/* Tablet optimizations */
-@media (min-width: 641px) and (max-width: 1024px) {
-    .tablet-padding {
-        padding-left: 1.5rem;
-        padding-right: 1.5rem;
-    }
-}
-</style>
+@endif
 @endsection

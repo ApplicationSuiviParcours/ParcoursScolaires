@@ -133,9 +133,28 @@ class EspaceController extends Controller
                 ->with('error', 'Aucun profil enseignant associé à votre compte.');
         }
 
+        // Une carte par classe, avec les matières que j'y enseigne et quelques repères
         $classes = EnseignantMatiereClasse::query()->where('enseignant_id', $enseignant->id)
-            ->with(['classe', 'matiere', 'anneeScolaire'])
-            ->get();
+            ->with(['classe', 'matiere', 'anneeScolaire'])->get()
+            ->filter(fn ($a) => $a->classe)
+            ->groupBy('classe_id')
+            ->map(function ($affectations) use ($enseignant) {
+                $classe = $affectations->first()->classe;
+                $eleves = Inscription::query()->actives()->where('classe_id', $classe->id)->select('eleve_id');
+                $evaluations = Evaluation::query()->where('enseignant_id', $enseignant->id)->where('classe_id', $classe->id)
+                    ->whereHas('anneeScolaire', fn ($q) => $q->where('active', true));
+
+                return [
+                    'classe' => $classe,
+                    'affectations' => $affectations->sortBy(fn ($a) => $a->matiere?->nom)->values(),
+                    'eleves' => Inscription::query()->actives()->where('classe_id', $classe->id)->count(),
+                    'evaluations' => (clone $evaluations)->count(),
+                    'moyenne' => Note::statistiquesSur20(Note::query()->whereIn('evaluation_id', (clone $evaluations)->select('id')))['moyenne_generale'] ?: null,
+                    'non_justifiees' => Absence::query()->whereIn('eleve_id', $eleves)->where('justifiee', false)
+                        ->whereIn('matiere_id', $affectations->pluck('matiere_id'))->count(),
+                ];
+            })
+            ->sortBy(fn ($c) => $c['classe']->nom)->values();
 
         return view('enseignant.classes', compact('classes', 'enseignant'));
     }

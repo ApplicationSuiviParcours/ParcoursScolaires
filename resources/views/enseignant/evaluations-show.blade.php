@@ -1,137 +1,90 @@
 @extends('layouts.app')
 
-@section('title', 'Détails de l\'évaluation')
+@php
+    use App\Support\Ui;
+    use App\Support\Statistiques;
+    $bareme = rtrim(rtrim(number_format($evaluation->bareme ?: 20, 2, ',', ''), '0'), ',');
+    $seuil = \App\Models\Etablissement::courant()->seuil_sur20;
+    $chiffre = fn ($v) => rtrim(rtrim(number_format((float) $v, 2, ',', ''), '0'), ',');
+@endphp
 
-@section('header')
-    <h2 class="font-semibold text-sm text-gray-800 leading-tight">
-        <a href="{{ route('enseignant.evaluations.index') }}" class="text-gray-500 hover:text-blue-900 transition-colors mr-2">Évaluations</a> 
-        <span class="text-gray-300">/</span> 
-        <span class="text-blue-900 ml-2">Détails de l'Évaluation</span>
-    </h2>
+@section('title', $evaluation->nom)
+@section('sous-titre', collect([$evaluation->matiere?->nom, $evaluation->classe?->nom, $evaluation->date_evaluation->translatedFormat('l j F Y'), $evaluation->periode, 'coefficient ' . $chiffre($evaluation->coefficient)])->filter()->implode(' · '))
+@section('actions')
+    <x-ui.bouton genre="secondaire" :href="route('enseignant.evaluations.edit', $evaluation)">Modifier</x-ui.bouton>
+    @if($evaluation->notes->isNotEmpty())
+        <x-ui.bouton genre="secondaire" :href="route('enseignant.notes.export', $evaluation)">Exporter (Excel)</x-ui.bouton>
+    @endif
+    <x-ui.bouton :href="route('enseignant.notes.quick', $evaluation)">Saisir les notes</x-ui.bouton>
 @endsection
 
 @section('content')
-<div class="bg-gradient-to-br from-indigo-50 via-white to-purple-50">
-    <div class="space-y-6">
-        <!-- Header Section -->
-        <div class="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden">
-            <div class="px-6 py-8 sm:px-8 flex justify-between items-center border-b border-gray-100 bg-white">
-                <div>
-                    <h3 class="text-2xl font-bold">{{ $evaluation->nom }}</h3>
-                    <p class="mt-2 text-gray-500 flex items-center space-x-4">
-                        <span><svg class="inline w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253"></path></svg> {{ optional($evaluation->matiere)->nom }}</span>
-                        <span><svg class="inline w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg> {{ optional($evaluation->classe)->nom }}</span>
-                        <span><svg class="inline w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg> {{ \Carbon\Carbon::parse($evaluation->date_evaluation)->format('d/m/Y') }}</span>
-                    </p>
-                </div>
-                <div class="flex flex-col items-center">
-                    <span class="text-3xl font-black">{{ $evaluation->coefficient }}</span>
-                    <span class="text-xs uppercase tracking-widest text-gray-500">Coefficient</span>
-                </div>
-            </div>
-            
-            <div class="px-6 py-6 sm:px-8 bg-gray-50 flex space-x-4">
-                 <a href="{{ route('enseignant.evaluations.edit', $evaluation->id) }}" class="inline-flex items-center px-4 py-2 bg-primary-600 text-white rounded-full text-sm font-medium transition-colors hover:bg-primary-700">
-                     <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
-                     Modifier
-                 </a>
-                 <a href="{{ route('enseignant.notes.export', $evaluation->id) }}" class="inline-flex items-center px-4 py-2 bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 rounded-lg text-sm font-medium transition-colors">Exporter (Excel)</a>
-                 <a href="{{ route('enseignant.notes.create', ['evaluation' => $evaluation->id]) }}" class="inline-flex items-center px-4 py-2 bg-primary-600 text-white hover:bg-primary-700 rounded-full text-sm font-medium transition-colors">
-                     <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
-                     Saisie des Notes
-                 </a>
-            </div>
-        </div>
+<div class="mb-6 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+    <x-ui.stat accent libelle="Notes saisies" :valeur="$stats['notes_saisies'] . ' / ' . $stats['inscrits']"
+               :aide="$sansNote->isEmpty() ? 'Toute la classe est notée' : $sansNote->count() . ' élève' . ($sansNote->count() > 1 ? 's' : '') . ' sans note'" />
+    <x-ui.stat libelle="Moyenne" :valeur="$stats['moyenne'] === null ? '–' : Statistiques::note($stats['moyenne'])"
+               :ton="$stats['moyenne'] === null ? null : ($stats['moyenne'] >= $seuil ? 'bon' : 'attention')" aide="Ramenée sur 20" />
+    <x-ui.stat libelle="Réussite" :valeur="$stats['notes_saisies'] ? round($stats['taux_reussite']) . ' %' : '–'" :aide="'Notes d\'au moins ' . Statistiques::note($seuil)" />
+    <x-ui.stat libelle="Plus basse · plus haute" :valeur="$stats['notes_saisies'] ? $chiffre($stats['note_min']) . ' · ' . $chiffre($stats['note_max']) : '–'" aide="Sur 20" />
+</div>
 
-        <!-- Statistiques -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            <div class="bg-white rounded-xl shadow-md p-6 border border-gray-100 flex items-center justify-between">
-                <div>
-                    <p class="text-xs uppercase font-bold text-gray-500">Moyenne</p>
-                    <p class="text-2xl font-black text-blue-900 mt-1">{{ number_format($stats['moyenne'], 2) }} <span class="text-sm font-normal text-gray-400">/{{ $evaluation->bareme }}</span></p>
-                </div>
-                <div class="p-3 bg-blue-50 rounded-full text-indigo-500">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
-                </div>
-            </div>
-            <div class="bg-white rounded-xl shadow-md p-6 border border-gray-100 flex items-center justify-between">
-                <div>
-                    <p class="text-xs uppercase font-bold text-gray-500">Taux de réussite</p>
-                    <p class="text-2xl font-black text-green-600 mt-1">{{ number_format($stats['taux_reussite'], 1) }}%</p>
-                </div>
-                <div class="p-3 bg-green-50 rounded-full text-green-500">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
-                </div>
-            </div>
-            <div class="bg-white rounded-xl shadow-md p-6 border border-gray-100 flex items-center justify-between">
-                <div>
-                    <p class="text-xs uppercase font-bold text-gray-500">Note Min / Max</p>
-                    <p class="text-2xl font-black text-gray-800 mt-1">{{ number_format($stats['note_min'], 1) }} <span class="text-sm font-normal text-gray-400">-</span> {{ number_format($stats['note_max'], 1) }}</p>
-                </div>
-                <div class="p-3 bg-purple-50 rounded-full text-purple-500">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path></svg>
-                </div>
-            </div>
-            <div class="bg-white rounded-xl shadow-md p-6 border border-gray-100 flex items-center justify-between">
-                <div>
-                    <p class="text-xs uppercase font-bold text-gray-500">Saisie</p>
-                    <p class="text-2xl font-black text-blue-900 mt-1">{{ $stats['notes_saisies'] }} <span class="text-sm font-normal text-gray-400">/{{ $stats['total_eleves'] }}</span></p>
-                </div>
-                <div class="p-3 bg-blue-50 rounded-full text-blue-500">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
-                </div>
-            </div>
-        </div>
-
-        <!-- Notes Table -->
-        <div class="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden">
-            <div class="px-6 py-5 border-b border-gray-100 bg-gray-50">
-                <h4 class="text-lg font-bold text-gray-900 flex items-center">
-                   <svg class="w-5 h-5 mr-2 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                   Notes des Élèves
-                </h4>
-            </div>
-            
+<div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
+    <x-ui.carte titre="Notes des élèves" :sous-titre="'Notées sur ' . $bareme" class="lg:col-span-2" serre>
+        @if($notes->isEmpty())
+            <x-ui.vide titre="Aucune note saisie" texte="Saisissez les notes de toute la classe sur une seule page.">
+                <x-ui.bouton :href="route('enseignant.notes.quick', $evaluation)">Saisir les notes</x-ui.bouton>
+            </x-ui.vide>
+        @else
             <div class="overflow-x-auto">
-                <table class="w-full text-left">
-                    <thead class="bg-white border-b border-gray-200">
-                        <tr>
-                            <th class="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Élève</th>
-                            <th class="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Matricule</th>
-                            <th class="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Note / {{ $evaluation->bareme }}</th>
-                            <th class="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Observation</th>
-                            <th class="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider text-right">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-gray-100 text-sm">
-                        @forelse($evaluation->notes as $note)
-                        <tr class="hover:bg-gray-50 transition-colors">
-                            <td class="px-6 py-4 font-bold text-gray-900">{{ optional($note->eleve)->nom }} {{ optional($note->eleve)->prenom }}</td>
-                            <td class="px-6 py-4 text-gray-500">{{ optional($note->eleve)->matricule }}</td>
-                            <td class="px-6 py-4">
-                                <span class="px-3 py-1 rounded-full font-bold text-xs border {{ $note->note_sur_20 >= 10 ? 'bg-green-50 text-green-700 border-green-200' : 'bg-red-50 text-red-700 border-red-200' }}">
-                                    {{ $note->note }}
-                                </span>
-                            </td>
-                            <td class="px-6 py-4 text-gray-500 italic max-w-xs truncate" title="{{ $note->observation }}">{{ $note->observation ?? '-' }}</td>
-                            <td class="px-6 py-4 text-right">
-                                <a href="{{ route('enseignant.notes.edit', $note->id) }}" class="text-blue-900 hover:text-indigo-900 font-medium">Modifier</a>
-                            </td>
-                        </tr>
-                        @empty
-                        <tr>
-                            <td colspan="5" class="px-6 py-12 text-center text-gray-500">
-                                <svg class="w-12 h-12 mx-auto text-gray-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
-                                Aucune note n'a encore été saisie pour cette évaluation.<br>
-                                <a href="{{ route('enseignant.notes.create', ['evaluation' => $evaluation->id]) }}" class="mt-2 inline-block text-blue-900 font-semibold hover:underline">Commencer la saisie</a>
-                            </td>
-                        </tr>
-                        @endforelse
+                <table class="{{ Ui::TABLEAU }}">
+                    <thead class="{{ Ui::TETE }}"><tr>
+                        <th class="{{ Ui::TH }}">Élève</th>
+                        <th class="{{ Ui::TH }}">Note</th>
+                        <th class="{{ Ui::TH }} hidden sm:table-cell">Appréciation</th>
+                        <th class="{{ Ui::TH }} text-right"><span class="sr-only">Actions</span></th>
+                    </tr></thead>
+                    <tbody class="{{ Ui::LIGNES }}">
+                        @foreach($notes as $note)
+                            <tr>
+                                <td class="{{ Ui::TD }}">
+                                    <p class="font-medium text-gray-900 dark:text-white">{{ $note->eleve?->nom }} {{ $note->eleve?->prenom }}</p>
+                                    <p class="text-xs text-gray-500">{{ $note->eleve?->matricule }}</p>
+                                </td>
+                                <td class="{{ Ui::TD }} whitespace-nowrap">
+                                    <x-ui.badge :couleur="$note->note_sur_20 >= 14 ? 'vert' : ($note->note_sur_20 >= $seuil ? 'primaire' : 'rouge')">{{ $chiffre($note->note) }} / {{ $bareme }}</x-ui.badge>
+                                </td>
+                                <td class="{{ Ui::TD }} hidden max-w-xs truncate text-gray-500 sm:table-cell" title="{{ $note->observation }}">{{ $note->observation ?: '—' }}</td>
+                                <td class="{{ Ui::TD }} text-right"><x-ui.action :href="route('enseignant.notes.edit', $note->id)" icone="modifier" titre="Modifier la note" /></td>
+                            </tr>
+                        @endforeach
                     </tbody>
                 </table>
             </div>
-        </div>
+        @endif
+    </x-ui.carte>
 
+    <div class="space-y-4">
+        <x-ui.carte titre="Répartition" sous-titre="Notes ramenées sur 20">
+            @if($repartition['total'] === 0)
+                <x-ui.vide titre="Pas encore de notes" />
+            @else
+                <x-ui.barres :donnees="$repartition['donnees']" :couleurs="$repartition['couleurs']" hauteur="h-36" />
+            @endif
+        </x-ui.carte>
+
+        @if($sansNote->isNotEmpty() && $notes->isNotEmpty())
+            <x-ui.carte titre="Sans note" :sous-titre="$sansNote->count() . ' élève' . ($sansNote->count() > 1 ? 's' : '') . ' de la classe'">
+                <ul class="space-y-1.5 text-sm text-gray-700 dark:text-gray-300">
+                    @foreach($sansNote->take(8) as $eleve)<li>{{ $eleve->nom }} {{ $eleve->prenom }}</li>@endforeach
+                    @if($sansNote->count() > 8)<li class="text-gray-500">et {{ $sansNote->count() - 8 }} autres</li>@endif
+                </ul>
+                <x-ui.bouton genre="secondaire" taille="petit" class="mt-4" :href="route('enseignant.notes.quick', $evaluation)">Compléter la saisie</x-ui.bouton>
+            </x-ui.carte>
+        @endif
+
+        @if($evaluation->description)
+            <x-ui.carte titre="Consignes"><p class="whitespace-pre-line text-sm text-gray-700 dark:text-gray-300">{{ $evaluation->description }}</p></x-ui.carte>
+        @endif
     </div>
 </div>
 @endsection

@@ -40,103 +40,62 @@ class NoteController extends Controller
     }
 
     /**
-     * Affiche la liste des notes
+     * « Saisir les notes » : les évaluations qui attendent des notes, puis toutes les notes (filtres et pages).
      * Route: GET /enseignant/notes -> name: enseignant.notes.index
      */
     public function index(Request $request)
     {
-        // Récupérer les IDs des classes enseignées par l'enseignant
-        $classeIds = EnseignantMatiereClasse::query()->where('enseignant_id', $this->enseignant->id)
-            ->distinct('classe_id')
-            ->pluck('classe_id');
+        $mesEvaluations = Evaluation::query()->where('enseignant_id', $this->enseignant->id);
+        $filtres = $request->only(['classe', 'matiere', 'evaluation', 'eleve']);
 
-        // Récupérer les IDs des évaluations de l'enseignant
-        $evaluationIds = Evaluation::query()->where('enseignant_id', $this->enseignant->id)
-            ->pluck('id');
+        $query = Note::query()->with(['eleve', 'evaluation.matiere', 'evaluation.classe'])
+            ->whereIn('evaluation_id', (clone $mesEvaluations)->select('id'))
+            ->when($filtres['classe'] ?? null, fn ($q, $id) => $q->whereHas('evaluation', fn ($e) => $e->where('classe_id', $id)))
+            ->when($filtres['matiere'] ?? null, fn ($q, $id) => $q->whereHas('evaluation', fn ($e) => $e->where('matiere_id', $id)))
+            ->when($filtres['evaluation'] ?? null, fn ($q, $id) => $q->where('evaluation_id', $id))
+            ->when($filtres['eleve'] ?? null, fn ($q, $texte) => $q->whereHas('eleve', fn ($e) => $e->where(fn ($e) => $e
+                ->where('nom', 'like', "%$texte%")->orWhere('prenom', 'like', "%$texte%")->orWhere('matricule', 'like', "%$texte%"))));
 
-        // Requête de base pour les notes
-        $query = Note::query()->with(['eleve', 'eleve.classe', 'evaluation', 'evaluation.matiere'])
-            ->whereIn('evaluation_id', $evaluationIds);
+        $statistiques = Note::statistiquesSur20(clone $query);
+        $notes = $query->latest('updated_at')->paginate(\App\Support\Pagination::parPage())->withQueryString();
 
-        // Filtres
-        if ($request->filled('classe')) {
-            $elevesDeClasse = Inscription::query()->where('classe_id', $request->classe)
-                ->whereIn('statut', ['inscrit', 'active', '1'])
-                ->pluck('eleve_id');
-            $query->whereIn('eleve_id', $elevesDeClasse);
-        }
+        // Évaluations déjà passées (ou du jour) dont des élèves n'ont pas encore de note
+        $inscrits = Inscription::query()->actives()->whereIn('classe_id', (clone $mesEvaluations)->select('classe_id'))
+            ->toBase()->selectRaw('classe_id, COUNT(*) as n')->groupBy('classe_id')->pluck('n', 'classe_id');
+        $aNoter = (clone $mesEvaluations)->whereDate('date_evaluation', '<=', today())
+            ->with(['classe:id,nom', 'matiere:id,nom'])->withCount('notes')
+            ->orderByDesc('date_evaluation')->get()
+            ->filter(fn ($e) => $e->notes_count < ($inscrits[$e->classe_id] ?? 0))
+            ->each(fn ($e) => $e->setAttribute('inscrits', (int) ($inscrits[$e->classe_id] ?? 0)))
+            ->values();
 
-        if ($request->filled('matiere')) {
-            $evaluationsDeMatiere = Evaluation::query()->where('matiere_id', $request->matiere)
-                ->where('enseignant_id', $this->enseignant->id)
-                ->pluck('id');
-            $query->whereIn('evaluation_id', $evaluationsDeMatiere);
-        }
-
-        if ($request->filled('evaluation')) {
-            $query->where('evaluation_id', $request->evaluation);
-        }
-
-        if ($request->filled('eleve')) {
-            $query->whereHas('eleve', function($q) use ($request) {
-                $q->where('nom', 'like', '%' . $request->eleve . '%')
-                  ->orWhere('prenom', 'like', '%' . $request->eleve . '%');
-            });
-        }
-
-        // Tri
-        $query->orderBy('created_at', 'desc');
-
-        // Pagination
-        $notes = $query->paginate(\App\Support\Pagination::parPage())->withQueryString();
-
-        // Données pour les filtres et statistiques
-        $classes = Classe::query()->whereIn('id', $classeIds)->get();
-        $matieres = Matiere::query()->whereHas('enseignantMatiereClasses', function($q) {
-            $q->where('enseignant_id', $this->enseignant->id);
-        })->get();
-        
-        $evaluations = Evaluation::query()->where('enseignant_id', $this->enseignant->id)
-            ->with('matiere')
-            ->get();
-
-        // Statistiques
-        $totalNotes = $notes->total();
-        $moyenneGenerale = Note::statistiquesSur20($query)['moyenne_generale'];
-        $classesCount = $classeIds->count();
-        $evaluationsCount = $evaluations->count();
-
-        return view('enseignant.notes', compact(
-            'notes',
-            'classes',
-            'matieres',
-            'evaluations',
-            'totalNotes',
-            'moyenneGenerale',
-            'classesCount',
-            'evaluationsCount'
-        ));
+        return view('enseignant.notes', [
+            'notes' => $notes,
+            'aNoter' => $aNoter,
+            'filtres' => $filtres,
+            'statistiques' => $statistiques,
+            'classes' => Classe::query()->whereIn('id', EnseignantMatiereClasse::query()->where('enseignant_id', $this->enseignant->id)->select('classe_id'))->orderBy('nom')->get(),
+            'matieres' => Matiere::query()->whereIn('id', EnseignantMatiereClasse::query()->where('enseignant_id', $this->enseignant->id)->select('matiere_id'))->orderBy('nom')->get(),
+            'evaluations' => (clone $mesEvaluations)->orderByDesc('date_evaluation')->get(['id', 'nom', 'date_evaluation']),
+        ]);
     }
 
     /**
-     * Affiche le formulaire de création de note
+     * Ancien formulaire « une note » : la saisie se fait pour toute la classe sur la page de saisie.
      * Route: GET /enseignant/notes/create -> name: enseignant.notes.create
      */
-    public function create()
+    public function create(Request $request)
     {
-        // Récupérer les évaluations de l'enseignant
-        $evaluations = Evaluation::query()->where('enseignant_id', $this->enseignant->id)
-            ->with(['classe', 'matiere'])
-            ->orderBy('date_evaluation', 'desc')
-            ->get();
+        if ($request->filled('evaluation')) {
+            $evaluation = Evaluation::query()->where('enseignant_id', $this->enseignant->id)->findOrFail($request->integer('evaluation'));
 
-        // Si aucune évaluation, rediriger avec message
-        if ($evaluations->isEmpty()) {
-            return redirect()->route('enseignant.notes.index')
-                ->with('error', 'Vous devez d\'abord créer une évaluation avant de saisir des notes.');
+            return redirect()->route('enseignant.notes.quick', $evaluation);
         }
 
-        return view('enseignant.notes-create', compact('evaluations'));
+        return redirect()->route('enseignant.notes.index', array_filter([
+            'classe' => $request->query('classe_id'),
+            'matiere' => $request->query('matiere_id'),
+        ]));
     }
 
     /**
@@ -201,16 +160,7 @@ class NoteController extends Controller
      */
     public function show($id)
     {
-        $note = Note::query()->with(['eleve', 'eleve.classe', 'evaluation', 'evaluation.matiere'])
-            ->findOrFail($id);
-
-        // Vérifier que l'évaluation appartient à l'enseignant
-        if ($note->evaluation->enseignant_id != $this->enseignant->id) {
-            return redirect()->route('enseignant.notes.index')
-                ->with('error', 'Vous n\'avez pas accès à cette note.');
-        }
-
-        return view('enseignant.notes-show', compact('note'));
+        return redirect()->route('enseignant.notes.edit', $id);
     }
 
     /**
@@ -227,12 +177,9 @@ class NoteController extends Controller
                 ->with('error', 'Vous n\'avez pas accès à cette note.');
         }
 
-        $evaluations = Evaluation::query()->where('enseignant_id', $this->enseignant->id)
-            ->with(['classe', 'matiere'])
-            ->orderBy('date_evaluation', 'desc')
-            ->get();
+        $note->load(['evaluation.classe', 'evaluation.matiere']);
 
-        return view('enseignant.notes-edit', compact('note', 'evaluations'));
+        return view('enseignant.notes-edit', compact('note'));
     }
 
     /**
@@ -260,8 +207,8 @@ class NoteController extends Controller
                 'observation' => $request->observation
             ]);
 
-            return redirect()->route('enseignant.notes.index')
-                ->with('success', 'Note mise à jour avec succès.');
+            return redirect()->route('enseignant.evaluations.show', $note->evaluation_id)
+                ->with('success', 'Note de ' . trim($note->eleve?->prenom . ' ' . $note->eleve?->nom) . ' mise à jour.');
         } catch (\Exception $e) {
             return back()->withErrors(['error' => 'Une erreur est survenue lors de la mise à jour.'])->withInput();
         }
@@ -363,10 +310,8 @@ class NoteController extends Controller
             ->firstOrFail();
 
         // Récupérer les élèves de la classe
-        $eleves = Eleve::query()->whereHas('inscriptions', function($q) use ($evaluation) {
-            $q->where('classe_id', $evaluation->classe_id)
-              ->whereIn('statut', ['inscrit', 'active', '1']);
-        })->orderBy('nom')->orderBy('prenom')->get();
+        $eleves = Eleve::query()->whereHas('inscriptions', fn ($q) => $q->actives()->where('classe_id', $evaluation->classe_id))
+            ->orderBy('nom')->orderBy('prenom')->get();
 
         // Récupérer les notes existantes
         $notesExistantes = Note::query()->where('evaluation_id', $evaluationId)
@@ -418,8 +363,10 @@ class NoteController extends Controller
 
             DB::commit();
 
-            return redirect()->route('enseignant.notes.index')
-                ->with('success', 'Notes enregistrées avec succès.');
+            $saisies = count(array_filter($request->notes, fn ($n) => $n !== null && $n !== ''));
+
+            return redirect()->route('enseignant.evaluations.show', $evaluation)
+                ->with('success', $saisies . ' note' . ($saisies > 1 ? 's' : '') . ' enregistrée' . ($saisies > 1 ? 's' : '') . '.');
         } catch (\Exception $e) {
             DB::rollBack();
             return back()->with('error', 'Erreur lors de l\'enregistrement des notes.');

@@ -35,73 +35,71 @@ class EvaluationController extends Controller
     }
 
     /**
-     * Affiche la liste des évaluations
+     * Liste des évaluations : recherche, filtres et pages côté serveur.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $evaluations = Evaluation::query()->where('enseignant_id', $this->enseignant->id)
-            ->with(['classe', 'matiere', 'notes'])
-            ->orderBy('date_evaluation', 'desc')
-            ->get();
+        $base = Evaluation::query()->where('enseignant_id', $this->enseignant->id);
+        $filtres = $request->only(['q', 'classe_id', 'periode', 'quand']);
 
-        // Récupérer les classes via EnseignantMatiereClasse
-        $classeIds = EnseignantMatiereClasse::query()->where('enseignant_id', $this->enseignant->id)
-            ->distinct('classe_id')
-            ->pluck('classe_id');
-            
-        $classes = Classe::query()->whereIn('id', $classeIds)->get();
+        $evaluations = (clone $base)->with(['classe', 'matiere'])->withCount('notes')
+            ->when($filtres['q'] ?? null, fn ($q, $texte) => $q->where(fn ($q) => $q->where('nom', 'like', "%$texte%")
+                ->orWhereHas('matiere', fn ($m) => $m->where('nom', 'like', "%$texte%"))))
+            ->when($filtres['classe_id'] ?? null, fn ($q, $id) => $q->where('classe_id', $id))
+            ->when($filtres['periode'] ?? null, fn ($q, $p) => $q->where('periode', $p))
+            ->when(($filtres['quand'] ?? null) === 'a_venir', fn ($q) => $q->whereDate('date_evaluation', '>=', today()))
+            ->when(($filtres['quand'] ?? null) === 'passees', fn ($q) => $q->whereDate('date_evaluation', '<', today()))
+            ->orderByDesc('date_evaluation')->orderByDesc('id')
+            ->paginate(\App\Support\Pagination::parPage())->withQueryString();
 
-        // Récupérer les matières via EnseignantMatiereClasse
-        $matiereIds = EnseignantMatiereClasse::query()->where('enseignant_id', $this->enseignant->id)
-            ->distinct('matiere_id')
-            ->pluck('matiere_id');
-            
-        $matieres = Matiere::query()->whereIn('id', $matiereIds)->get();
+        $notes = Note::statistiquesSur20(Note::query()->whereIn('evaluation_id', (clone $base)->select('id')));
 
-        $anneesScolaires = AnneeScolaire::all();
-        $anneeScolaireActive = AnneeScolaire::query()->where('active', true)->first();
-
-        return view('enseignant.evaluations', compact(
-            'evaluations',
-            'classes',
-            'matieres',
-            'anneesScolaires',
-            'anneeScolaireActive'
-        ));
+        return view('enseignant.evaluations', [
+            'evaluations' => $evaluations,
+            'classes' => $this->mesClasses(),
+            'filtres' => $filtres,
+            'stats' => [
+                'total' => (clone $base)->count(),
+                'a_venir' => (clone $base)->whereDate('date_evaluation', '>=', today())->count(),
+                'sans_notes' => (clone $base)->whereDate('date_evaluation', '<', today())->doesntHave('notes')->count(),
+                'moyenne' => $notes['total'] ? $notes['moyenne_generale'] : null,
+            ],
+        ]);
     }
 
     /**
-     * Affiche le formulaire de création d'évaluation
+     * Formulaire de création d'une évaluation
      */
-    public function create()
+    public function create(Request $request)
     {
-        // Récupérer les classes de l'enseignant
-        $classeIds = EnseignantMatiereClasse::query()->where('enseignant_id', $this->enseignant->id)
-            ->distinct('classe_id')
-            ->pluck('classe_id');
-            
-        $classes = Classe::query()->whereIn('id', $classeIds)->get();
+        $evaluation = new Evaluation([
+            'date_evaluation' => today(),
+            'coefficient' => 1,
+            'bareme' => 20,
+            'classe_id' => $request->integer('classe_id') ?: null,
+            'periode' => \App\Models\Etablissement::courant()->periodeActuelle(),
+        ]);
 
-        // Récupérer les matières de l'enseignant
-        $matiereIds = EnseignantMatiereClasse::query()->where('enseignant_id', $this->enseignant->id)
-            ->distinct('matiere_id')
-            ->pluck('matiere_id');
-            
-        $matieres = Matiere::query()->whereIn('id', $matiereIds)->get();
+        return view('enseignant.evaluations-formulaire', ['evaluation' => $evaluation] + $this->listes());
+    }
 
-        $anneesScolaires = AnneeScolaire::all();
-        $anneeScolaireActive = AnneeScolaire::query()->where('active', true)->first();
+    /** Classes de l'enseignant (par ses affectations). */
+    private function mesClasses()
+    {
+        return Classe::query()->whereIn('id', EnseignantMatiereClasse::query()->where('enseignant_id', $this->enseignant->id)->select('classe_id'))
+            ->orderBy('nom')->get();
+    }
 
-        // IMPORTANT: Initialiser $evaluations comme une collection vide pour éviter l'erreur
-        $evaluations = collect([]);
-
-        return view('enseignant.evaluations', compact(
-            'evaluations', // Ajout de cette variable
-            'classes',
-            'matieres',
-            'anneesScolaires',
-            'anneeScolaireActive'
-        ));
+    /** Listes du formulaire : classes, matières et l'année active. */
+    private function listes(): array
+    {
+        return [
+            'classes' => $this->mesClasses(),
+            'matieres' => Matiere::query()->whereIn('id', EnseignantMatiereClasse::query()->where('enseignant_id', $this->enseignant->id)->select('matiere_id'))
+                ->orderBy('nom')->get(),
+            'anneeScolaireActive' => AnneeScolaire::query()->where('active', true)->first(),
+            'anneesScolaires' => AnneeScolaire::query()->orderByDesc('date_debut')->get(),
+        ];
     }
 
     /**
@@ -159,17 +157,25 @@ class EvaluationController extends Controller
             ->with(['classe', 'matiere', 'notes.eleve'])
             ->findOrFail($id);
 
-        // Statistiques pour l'évaluation
-        $stats = [
-            'total_eleves' => $evaluation->classe->eleves()->count(),
-            'notes_saisies' => $evaluation->notes->count(),
-            'moyenne' => $evaluation->notes->avg('note'),
-            'note_min' => $evaluation->notes->min('note'),
-            'note_max' => $evaluation->notes->max('note'),
-            'taux_reussite' => $evaluation->tauxReussite(),
-        ];
+        $notes = $evaluation->notesSur20();
+        $inscrits = \App\Models\Inscription::query()->actives()->where('classe_id', $evaluation->classe_id)
+            ->with('eleve')->get()->pluck('eleve')->filter();
+        $notesTriees = $evaluation->notes->sortBy(fn ($n) => mb_strtolower(($n->eleve?->nom ?? '') . ' ' . ($n->eleve?->prenom ?? '')));
 
-        return view('enseignant.evaluations-show', compact('evaluation', 'stats'));
+        return view('enseignant.evaluations-show', [
+            'evaluation' => $evaluation,
+            'notes' => $notesTriees,
+            'sansNote' => $inscrits->whereNotIn('id', $evaluation->notes->pluck('eleve_id'))->sortBy('nom')->values(),
+            'repartition' => \App\Support\Statistiques::repartitionNotes(Note::query()->where('evaluation_id', $evaluation->id)),
+            'stats' => [
+                'inscrits' => $inscrits->count(),
+                'notes_saisies' => $evaluation->notes->count(),
+                'moyenne' => $notes->avg(),
+                'note_min' => $notes->min(),
+                'note_max' => $notes->max(),
+                'taux_reussite' => $evaluation->tauxReussite(),
+            ],
+        ]);
     }
 
     /**
@@ -178,22 +184,8 @@ class EvaluationController extends Controller
     public function edit($id)
     {
         $evaluation = Evaluation::query()->where('enseignant_id', $this->enseignant->id)->findOrFail($id);
-        
-        $classeIds = EnseignantMatiereClasse::query()->where('enseignant_id', $this->enseignant->id)
-            ->distinct('classe_id')
-            ->pluck('classe_id');
-            
-        $classes = Classe::query()->whereIn('id', $classeIds)->get();
 
-        $matiereIds = EnseignantMatiereClasse::query()->where('enseignant_id', $this->enseignant->id)
-            ->distinct('matiere_id')
-            ->pluck('matiere_id');
-            
-        $matieres = Matiere::query()->whereIn('id', $matiereIds)->get();
-
-        $anneesScolaires = AnneeScolaire::all();
-
-        return view('enseignant.evaluations-edit', compact('evaluation', 'classes', 'matieres', 'anneesScolaires'));
+        return view('enseignant.evaluations-formulaire', ['evaluation' => $evaluation] + $this->listes());
     }
 
     /**
@@ -267,38 +259,12 @@ class EvaluationController extends Controller
     }
 
     /**
-     * Statistiques d'une évaluation
+     * Ancienne page de statistiques : tout est maintenant sur la page de l'évaluation.
      */
     public function statistiques($id)
     {
-        $evaluation = Evaluation::query()->where('enseignant_id', $this->enseignant->id)
-            ->with(['notes', 'classe', 'matiere'])
-            ->findOrFail($id);
+        $evaluation = Evaluation::query()->where('enseignant_id', $this->enseignant->id)->findOrFail($id);
 
-        // Récupérer tous les élèves de la classe
-        $eleves = $evaluation->classe->eleves()->get();
-        
-        // Statistiques détaillées, toutes sur 20
-        $notes = $evaluation->notesSur20();
-        $entre = fn ($min, $max) => $notes->filter(fn ($note) => $note >= $min && $note < $max)->count();
-        $stats = [
-            'total_eleves' => $eleves->count(),
-            'notes_saisies' => $evaluation->notes->count(),
-            'taux_saisie' => $eleves->count() > 0 ? round(($evaluation->notes->count() / $eleves->count()) * 100, 2) : 0,
-            'moyenne' => round($notes->avg() ?? 0, 2),
-            'note_min' => $notes->min() ?? 0,
-            'note_max' => $notes->max() ?? 0,
-            'taux_reussite' => $evaluation->tauxReussite(),
-            'distribution' => [
-                'tres_bien' => $entre(16, 21),
-                'bien' => $entre(14, 16),
-                'assez_bien' => $entre(12, 14),
-                'passable' => $entre(10, 12),
-                'insuffisant' => $entre(0, 10),
-            ],
-        ];
-
-        return view('enseignant.evaluations-statistiques', compact('evaluation', 'stats'));
+        return redirect()->route('enseignant.evaluations.show', $evaluation);
     }
-
 }

@@ -1,134 +1,69 @@
 @extends('layouts.app')
-@section('header')
-    <h2 class="text-sm font-semibold leading-tight text-gray-800">Calendrier des absences</h2>
+
+@php
+    use App\Support\Ui;
+    $precedent = $debut->copy()->subMonth();
+    $suivant = $debut->copy()->addMonth();
+    $premierJour = $debut->copy()->startOfWeek(\Carbon\Carbon::MONDAY);
+    $dernierJour = $debut->copy()->endOfMonth()->endOfWeek(\Carbon\Carbon::SUNDAY);
+    $jourChoisi = $jour && isset($absences[$jour]) ? $jour : $absences->keys()->sortDesc()->first();
+    $heure = fn ($h) => $h ? \Illuminate\Support\Carbon::parse($h)->format('H\hi') : '';
+    $lien = fn ($d, $extra = []) => route('enseignant.absences.calendrier', ['mois' => $d->month, 'annee' => $d->year] + $extra);
+@endphp
+
+@section('title', 'Calendrier des absences')
+@section('sous-titre', ucfirst($debut->translatedFormat('F Y')) . ' · ' . $absences->flatten()->count() . ' absence(s)')
+@section('actions')
+    <x-ui.bouton genre="secondaire" :href="route('enseignant.absences.index')">Liste des absences</x-ui.bouton>
 @endsection
+
 @section('content')
-<div class="">
-    <div class="">
-
-        {{-- Navigation mois --}}
-        <div class="rounded-3xl p-6 mb-8 border-b border-gray-100 bg-white">
-            <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
-                <div>
-                    <p class="text-gray-500 mt-1">{{ \Carbon\Carbon::createFromDate($annee, $mois, 1)->translatedFormat('F Y') }}</p>
-                </div>
-                <div class="flex gap-3">
-                    @php
-                        $prevDate = \Carbon\Carbon::createFromDate($annee, $mois, 1)->subMonth();
-                        $nextDate = \Carbon\Carbon::createFromDate($annee, $mois, 1)->addMonth();
-                    @endphp
-                    <a href="{{ route('enseignant.absences.calendrier', ['mois' => $prevDate->month, 'annee' => $prevDate->year]) }}"
-                        class="px-4 py-2 bg-primary-50 text-primary-700 rounded-xl hover:bg-primary-50 text-primary-700 transition-colors">
-                        ← Précédent
-                    </a>
-                    <a href="{{ route('enseignant.absences.calendrier', ['mois' => now()->month, 'annee' => now()->year]) }}"
-                        class="px-4 py-2 bg-white text-red-700 font-semibold rounded-xl hover:bg-red-50 transition-colors">
-                        Aujourd'hui
-                    </a>
-                    <a href="{{ route('enseignant.absences.calendrier', ['mois' => $nextDate->month, 'annee' => $nextDate->year]) }}"
-                        class="px-4 py-2 bg-primary-50 text-primary-700 rounded-xl hover:bg-primary-50 text-primary-700 transition-colors">
-                        Suivant →
-                    </a>
-                </div>
-            </div>
+<div class="grid grid-cols-1 gap-6 xl:grid-cols-3">
+    <x-ui.carte class="xl:col-span-2" serre>
+        <div class="flex items-center justify-between border-b border-gray-100 px-5 py-3 dark:border-white/10">
+            <a href="{{ $lien($precedent) }}" class="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/10">‹ {{ ucfirst($precedent->translatedFormat('F')) }}</a>
+            <p class="font-medium text-gray-900 dark:text-white">{{ ucfirst($debut->translatedFormat('F Y')) }}</p>
+            <a href="{{ $lien($suivant) }}" class="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/10">{{ ucfirst($suivant->translatedFormat('F')) }} ›</a>
         </div>
-
-        {{-- Calendrier --}}
-        @php
-            $debutMois = \Carbon\Carbon::createFromDate($annee, $mois, 1);
-            $finMois = $debutMois->copy()->endOfMonth();
-            $premierJour = $debutMois->dayOfWeek === 0 ? 7 : $debutMois->dayOfWeek;
-            $joursOuvrables = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
-        @endphp
-
-        <div class="bg-white shadow-lg rounded-2xl overflow-hidden mb-6">
-            <div class="grid grid-cols-7 bg-gray-50">
-                @foreach($joursOuvrables as $jour)
-                <div class="p-3 text-center text-xs font-semibold text-gray-500 uppercase border-b border-gray-200">
-                    {{ $jour }}
-                </div>
-                @endforeach
-            </div>
-
-            <div class="grid grid-cols-7">
-                {{-- Cases vides avant le 1er du mois --}}
-                @for($i = 1; $i < $premierJour; $i++)
-                <div class="p-2 h-24 bg-gray-50 border-b border-r border-gray-100"></div>
-                @endfor
-
-                {{-- Jours du mois --}}
-                @for($jour = 1; $jour <= $finMois->day; $jour++)
+        <div class="grid grid-cols-7 border-b border-gray-100 text-center text-xs font-medium uppercase tracking-wide text-gray-500 dark:border-white/10">
+            @foreach(['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'] as $j)<div class="py-2">{{ $j }}</div>@endforeach
+        </div>
+        <div class="grid grid-cols-7">
+            @for($d = $premierJour->copy(); $d <= $dernierJour; $d->addDay())
                 @php
-                    $date = \Carbon\Carbon::createFromDate($annee, $mois, $jour)->format('Y-m-d');
-                    $absencesDuJour = $absences[$date] ?? collect();
-                    $isToday = $date === now()->format('Y-m-d');
+                    $cle = $d->format('Y-m-d');
+                    $duJour = $absences[$cle] ?? collect();
+                    $horsMois = $d->month !== $debut->month;
+                    $nonJ = $duJour->where('justifiee', false)->count();
                 @endphp
-                <div class="p-2 h-24 border-b border-r border-gray-100 hover:bg-gray-50 transition-colors {{ $isToday ? 'bg-blue-50' : '' }}">
-                    <span class="text-sm font-semibold {{ $isToday ? 'bg-blue-600 text-white w-6 h-6 flex items-center justify-center rounded-full' : 'text-gray-700' }}">
-                        {{ $jour }}
-                    </span>
-                    @if($absencesDuJour->count() > 0)
-                        <div class="mt-1 space-y-1 overflow-hidden">
-                            @foreach($absencesDuJour->take(2) as $absence)
-                            <div class="text-xs px-1.5 py-0.5 rounded {{ $absence->justifiee ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700' }} truncate">
-                                {{ $absence->eleve->prenom ?? '?' }}
-                            </div>
-                            @endforeach
-                            @if($absencesDuJour->count() > 2)
-                            <div class="text-xs text-gray-500">+{{ $absencesDuJour->count() - 2 }} autres</div>
-                            @endif
-                        </div>
+                <a @if($duJour->isNotEmpty()) href="{{ $lien($debut, ['jour' => $cle]) }}" @endif
+                   class="min-h-[4.5rem] border-b border-r border-gray-100 p-2 text-left dark:border-white/5 {{ $horsMois ? 'bg-gray-50/60 text-gray-300 dark:bg-white/[0.02] dark:text-gray-600' : 'text-gray-700 dark:text-gray-300' }} {{ $duJour->isNotEmpty() ? 'hover:bg-primary-50 dark:hover:bg-primary-500/10' : '' }} {{ $cle === $jourChoisi ? 'bg-primary-50 ring-2 ring-inset ring-primary-500 dark:bg-primary-500/10' : '' }}">
+                    <span class="text-sm {{ $d->isToday() ? 'inline-flex h-6 w-6 items-center justify-center rounded-full bg-primary-600 font-semibold text-white' : '' }}">{{ $d->day }}</span>
+                    @if($duJour->isNotEmpty())
+                        <span class="mt-1 block text-xs font-medium {{ $nonJ ? 'text-amber-700 dark:text-amber-400' : 'text-green-700 dark:text-green-400' }}">{{ $duJour->count() }} abs.</span>
                     @endif
-                </div>
-                @endfor
-            </div>
+                </a>
+            @endfor
         </div>
+    </x-ui.carte>
 
-        {{-- Liste détaillée --}}
-        @if($absences->count() > 0)
-        <div class="bg-white shadow-lg rounded-2xl overflow-hidden">
-            <div class="p-6 border-b border-gray-100 bg-white">
-                <h3 class="text-lg font-bold text-gray-900">Détail des absences du mois</h3>
-            </div>
-            <div class="p-6 space-y-4">
-                @foreach($absences->sortKeysDesc() as $date => $absencesDuJour)
-                <div>
-                    <h4 class="text-sm font-semibold text-gray-500 uppercase mb-2">
-                        {{ \Carbon\Carbon::parse($date)->translatedFormat('l d F') }}
-                    </h4>
-                    <div class="space-y-2">
-                        @foreach($absencesDuJour as $absence)
-                        <div class="flex items-center justify-between p-3 {{ $absence->justifiee ? 'bg-green-50' : 'bg-red-50' }} rounded-xl">
-                            <div class="flex items-center gap-3">
-                                <div class="w-8 h-8 {{ $absence->justifiee ? 'bg-green-500' : 'bg-red-500' }} rounded-lg flex items-center justify-center">
-                                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                                    </svg>
-                                </div>
-                                <div>
-                                    <p class="font-medium text-gray-900">{{ $absence->eleve->prenom }} {{ $absence->eleve->nom }}</p>
-                                    <p class="text-xs text-gray-500">{{ $absence->matiere->nom ?? 'N/A' }} · {{ $absence->heure_debut ?? '' }} - {{ $absence->heure_fin ?? '' }}</p>
-                                </div>
-                            </div>
-                            <span class="px-3 py-1 text-xs font-semibold {{ $absence->justifiee ? 'bg-green-200 text-green-800' : 'bg-red-200 text-red-800' }} rounded-full">
-                                {{ $absence->justifiee ? 'Justifiée' : 'Non justifiée' }}
-                            </span>
-                        </div>
-                        @endforeach
-                    </div>
-                </div>
-                @endforeach
-            </div>
-        </div>
+    <x-ui.carte :titre="$jourChoisi ? ucfirst(\Illuminate\Support\Carbon::parse($jourChoisi)->translatedFormat('l d F')) : 'Le détail du jour'" serre>
+        @if(! $jourChoisi)
+            <x-ui.vide titre="Aucune absence ce mois-ci" />
         @else
-        <div class="bg-white shadow-lg rounded-2xl p-12 text-center">
-            <svg class="w-16 h-16 mx-auto mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-            </svg>
-            <p class="text-gray-500 text-lg">Aucune absence enregistrée ce mois-ci.</p>
-        </div>
+            <ul class="{{ Ui::LIGNES }}">
+                @foreach($absences[$jourChoisi] as $absence)
+                    <li class="flex items-center gap-3 px-5 py-3">
+                        <div class="min-w-0 flex-1">
+                            <p class="truncate text-sm font-medium text-gray-900 dark:text-white">{{ $absence->eleve?->nom }} {{ $absence->eleve?->prenom }}</p>
+                            <p class="text-xs text-gray-500">{{ $heure($absence->heure_debut) }}@if($absence->heure_fin) – {{ $heure($absence->heure_fin) }}@endif · {{ $absence->matiere?->nom }}</p>
+                        </div>
+                        @if($absence->justifiee)<x-ui.badge couleur="vert">Justifiée</x-ui.badge>@else<x-ui.badge couleur="orange">Non justifiée</x-ui.badge>@endif
+                        <x-ui.action :href="route('enseignant.absences.edit', $absence->id)" icone="modifier" titre="Modifier" />
+                    </li>
+                @endforeach
+            </ul>
         @endif
-
-    </div>
+    </x-ui.carte>
 </div>
 @endsection

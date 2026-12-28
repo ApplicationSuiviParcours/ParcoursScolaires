@@ -1,47 +1,87 @@
 @extends('layouts.app')
+
+@php
+    use App\Support\Ui;
+    $ouverts = $eleves->reject(fn ($l) => $l['consultations']->isEmpty())->count();
+@endphp
+
 @section('title', $cours->titre)
+@section('sous-titre', $cours->matiere->nom . ' · ' . $cours->classes->pluck('nom')->implode(', ') . ' · ' . $cours->anneeScolaire->nom)
+@section('actions')
+    <x-ui.bouton genre="secondaire" :href="route('enseignant.cours.index', $cours->estModifiable() ? [] : ['annee' => $cours->annee_scolaire_id])">Mes cours</x-ui.bouton>
+    @if($cours->estModifiable())<x-ui.bouton genre="secondaire" :href="route('enseignant.cours.edit', $cours)">Modifier</x-ui.bouton>@endif
+    <x-ui.bouton :href="route('cours.fichier', $cours->id)" target="_blank">Ouvrir le PDF</x-ui.bouton>
+@endsection
+
 @section('content')
-<div class="space-y-6">
-    <a href="{{ route('enseignant.cours.index', $cours->estModifiable() ? [] : ['annee' => $cours->annee_scolaire_id]) }}" class="text-sm font-medium text-blue-900 hover:underline">Retour à mes cours</a>
-    <section class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 sm:p-6 space-y-3 text-sm text-gray-800">
-        <div class="flex flex-wrap items-center gap-3"><p class="font-semibold">{{ $cours->matiere->nom }}, {{ $cours->classes->pluck('nom')->implode(', ') }}, {{ $cours->anneeScolaire->nom }}</p>@include('enseignant.cours._etat', ['c' => $cours])</div>
-        @if($cours->masque_le)<p class="p-3 text-red-900 bg-red-50 border border-red-200 rounded-lg">Masqué par {{ $cours->masque_par }} : {{ $cours->masque_motif }}</p>@endif
-        @if($cours->chapitre || $cours->periode)<p>{{ collect([$cours->chapitre ? "Chapitre : {$cours->chapitre->titre}" : null, $cours->periode])->filter()->implode(', ') }}</p>@endif
-        @if($cours->description)<p class="whitespace-pre-line">{{ $cours->description }}</p>@endif
-        <p class="text-gray-600">{{ $cours->fichier_nom }} ({{ $cours->taille_lisible }})</p>
-        <div class="flex flex-wrap gap-2 pt-1">
-            <a href="{{ route('cours.fichier', $cours->id) }}" target="_blank" class="px-4 py-2.5 font-semibold bg-primary-600 text-white rounded-full hover:bg-primary-700">Ouvrir le PDF</a>
-            @if($cours->estModifiable())
-                <a href="{{ route('enseignant.cours.edit', $cours) }}" class="px-4 py-2.5 font-semibold border border-blue-900 text-blue-900 rounded-lg hover:bg-blue-50">Modifier</a>
-                <form method="POST" action="{{ route('enseignant.cours.destroy', $cours) }}" onsubmit="return confirm('Supprimer définitivement ce cours et son fichier ?')">@csrf @method('DELETE')<button class="px-4 py-2.5 font-semibold border border-red-700 text-red-700 rounded-lg hover:bg-red-50">Supprimer</button></form>
+@if($cours->masque_le)
+    <x-ui.alerte type="erreur" class="mb-6">Masqué par {{ $cours->masque_par }} : {{ $cours->masque_motif }}</x-ui.alerte>
+@endif
+
+<div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+    <div class="space-y-6 lg:col-span-2">
+        <x-ui.carte titre="Qui a ouvert le cours" :sous-titre="$ouverts . ' élève(s) sur ' . $eleves->count() . ' · ' . $vues . ' lecture(s) et ' . $telechargements . ' téléchargement(s), parents compris'" serre>
+            @if($eleves->isEmpty())
+                <x-ui.vide titre="Aucun élève inscrit dans ces classes" />
+            @else
+                <div class="overflow-x-auto">
+                    <table class="{{ Ui::TABLEAU }}">
+                        <thead class="{{ Ui::TETE }}"><tr>
+                            <th class="{{ Ui::TH }}">Élève</th>
+                            <th class="{{ Ui::TH }}">Classe</th>
+                            <th class="{{ Ui::TH }}">Première ouverture</th>
+                            <th class="{{ Ui::TH }} text-right">Ouvertures</th>
+                        </tr></thead>
+                        <tbody class="{{ Ui::LIGNES }}">
+                            @foreach($eleves as $l)
+                                <tr>
+                                    <td class="{{ Ui::TD }} font-medium text-gray-900 dark:text-white">{{ $l['eleve']->nom_complet }}</td>
+                                    <td class="{{ Ui::TD }}">{{ $l['classe'] }}</td>
+                                    <td class="{{ Ui::TD }} {{ $l['consultations']->isEmpty() ? 'text-gray-400' : '' }}">{{ $l['consultations']->min('created_at')?->format('d/m/Y à H:i') ?? 'Pas encore ouvert' }}</td>
+                                    <td class="{{ Ui::TD }} text-right tabular-nums">{{ $l['consultations']->count() }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
             @endif
-        </div>
-    </section>
+        </x-ui.carte>
+    </div>
 
-    @if($copiePour->isNotEmpty())
-        <form method="POST" action="{{ route('enseignant.cours.dupliquer', $cours) }}" class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 sm:p-6 space-y-3 text-sm text-gray-800">
-            @csrf
-            <h2 class="text-base font-bold text-gray-900">Réutiliser ce cours</h2>
-            <p>Une copie en brouillon est créée pour les classes choisies, année {{ $copiePour[$copiePour->keys()->first()]->anneeScolaire->nom }}.</p>
-            <div class="flex flex-wrap gap-x-4 gap-y-2">@foreach($copiePour as $a)<label class="flex items-center gap-2"><input type="checkbox" name="classes[]" value="{{ $a->classe_id }}" class="rounded border-gray-300"> {{ $a->classe->nom }}</label>@endforeach</div>
-            @error('classes')<p class="text-red-600">{{ $message }}</p>@enderror
-            <button class="px-4 py-2.5 font-semibold border border-blue-900 text-blue-900 rounded-lg hover:bg-blue-50">Dupliquer</button>
-        </form>
-    @endif
+    <div class="space-y-6">
+        <x-ui.carte titre="Le cours">
+            <dl class="space-y-3 text-sm">
+                <div class="flex items-center justify-between gap-3"><dt class="text-gray-500">État</dt><dd class="text-right">@include('enseignant.cours._etat', ['c' => $cours])</dd></div>
+                @if($cours->chapitre)<div class="flex justify-between gap-3"><dt class="text-gray-500">Chapitre</dt><dd class="text-right font-medium text-gray-900 dark:text-white">{{ $cours->chapitre->titre }}</dd></div>@endif
+                @if($cours->periode)<div class="flex justify-between gap-3"><dt class="text-gray-500">Période</dt><dd class="text-right font-medium text-gray-900 dark:text-white">{{ $cours->periode }}</dd></div>@endif
+                <div class="flex justify-between gap-3"><dt class="text-gray-500">Fichier</dt><dd class="min-w-0 truncate text-right font-medium text-gray-900 dark:text-white" title="{{ $cours->fichier_nom }}">{{ $cours->taille_lisible }}</dd></div>
+            </dl>
+            @if($cours->description)<p class="mt-4 whitespace-pre-line border-t border-gray-100 pt-4 text-sm text-gray-700 dark:border-white/10 dark:text-gray-300">{{ $cours->description }}</p>@endif
+        </x-ui.carte>
 
-    <section class="bg-white rounded-xl border border-gray-200 shadow-sm">
-        <div class="px-5 py-4 border-b border-gray-200"><h2 class="text-base font-bold text-gray-900">Qui a ouvert le cours</h2>
-            <p class="mt-1 text-sm text-gray-700">{{ $eleves->reject(fn ($l) => $l['consultations']->isEmpty())->count() }} élève(s) sur {{ $eleves->count() }}. En tout, {{ $vues }} lecture(s) et {{ $telechargements }} téléchargement(s), parents compris.</p></div>
-        <div class="overflow-x-auto"><table class="w-full text-sm text-left text-gray-800">
-            <thead class="bg-gray-50 text-xs uppercase text-gray-700"><tr><th class="px-4 py-3">Élève</th><th class="px-4 py-3">Classe</th><th class="px-4 py-3">Première ouverture</th><th class="px-4 py-3 text-right">Ouvertures</th></tr></thead>
-            <tbody class="divide-y divide-gray-100">
-                @forelse($eleves as $l)
-                    <tr><td class="px-4 py-3 font-medium">{{ $l['eleve']->nom_complet }}</td><td class="px-4 py-3">{{ $l['classe'] }}</td><td class="px-4 py-3">{{ $l['consultations']->min('created_at')?->format('d/m/Y à H:i') ?? 'Pas encore ouvert' }}</td><td class="px-4 py-3 text-right tabular-nums">{{ $l['consultations']->count() }}</td></tr>
-                @empty
-                    <tr><td colspan="4" class="px-4 py-8 text-center text-gray-700">Aucun élève inscrit dans ces classes.</td></tr>
-                @endforelse
-            </tbody>
-        </table></div>
-    </section>
+        @if($copiePour->isNotEmpty())
+            <x-ui.carte titre="Réutiliser ce cours" :sous-titre="'Une copie en brouillon pour les classes choisies, année ' . $copiePour[$copiePour->keys()->first()]->anneeScolaire->nom . '.'">
+                <form method="POST" action="{{ route('enseignant.cours.dupliquer', $cours) }}" class="space-y-4">
+                    @csrf
+                    <div class="flex flex-wrap gap-x-4 gap-y-2">
+                        @foreach($copiePour as $a)
+                            <label class="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300"><input type="checkbox" name="classes[]" value="{{ $a->classe_id }}" class="h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500 dark:border-white/20 dark:bg-white/5"> {{ $a->classe->nom }}</label>
+                        @endforeach
+                    </div>
+                    @error('classes')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
+                    <x-ui.bouton genre="secondaire" type="submit" taille="petit">Dupliquer</x-ui.bouton>
+                </form>
+            </x-ui.carte>
+        @endif
+
+        @if($cours->estModifiable())
+            <x-ui.carte titre="Supprimer le cours" sous-titre="Le fichier est supprimé aussi ; les élèves ne le verront plus.">
+                <form method="POST" action="{{ route('enseignant.cours.destroy', $cours) }}" onsubmit="return confirm('Supprimer définitivement ce cours et son fichier ?')">
+                    @csrf @method('DELETE')
+                    <x-ui.bouton genre="danger" type="submit" taille="petit">Supprimer le cours</x-ui.bouton>
+                </form>
+            </x-ui.carte>
+        @endif
+    </div>
 </div>
 @endsection

@@ -1,55 +1,89 @@
 @extends('layouts.app')
+
+@php
+    use App\Support\Ui;
+    $filtre = collect(request()->only(['q', 'matiere', 'classe']))->filter()->isNotEmpty();
+@endphp
+
 @section('title', 'Mes cours')
-@php $champ = 'px-3 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-900 bg-white'; @endphp
+@section('sous-titre', 'Vos supports en PDF, que les élèves et les parents lisent sur l\'application mobile' . ($annee ? ' · ' . $annee->nom : '') . '.')
+@section('actions')
+    <x-ui.bouton icone="plus" :href="route('enseignant.cours.create')">Nouveau cours</x-ui.bouton>
+@endsection
+
 @section('content')
-<div class="space-y-6" x-data="{ chapitres: false }">
-    <form method="GET" class="flex flex-wrap items-end gap-2">
-        @if($annees->count() > 1)<select name="annee" aria-label="Année scolaire" class="{{ $champ }}">@foreach($annees as $a)<option value="{{ $a->id }}" @selected($a->id === $annee->id)>{{ $a->nom }}</option>@endforeach</select>@endif
-        <input type="search" name="q" value="{{ request('q') }}" placeholder="Titre ou description" aria-label="Rechercher un cours" class="{{ $champ }} flex-1 min-w-[12rem]">
-        <select name="matiere" aria-label="Matière" class="{{ $champ }}"><option value="">Toutes les matières</option>@foreach($affectations->pluck('matiere')->unique('id') as $m)<option value="{{ $m->id }}" @selected(request('matiere') == $m->id)>{{ $m->nom }}</option>@endforeach</select>
-        <select name="classe" aria-label="Classe" class="{{ $champ }}"><option value="">Toutes les classes</option>@foreach($affectations->pluck('classe')->unique('id') as $c)<option value="{{ $c->id }}" @selected(request('classe') == $c->id)>{{ $c->nom }}</option>@endforeach</select>
-        <button class="px-4 py-2.5 text-sm font-semibold border border-blue-900 text-blue-900 bg-white rounded-lg hover:bg-blue-50">Filtrer</button>
-        <a href="{{ route('enseignant.cours.create') }}" class="inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">+ Nouveau cours</a>
+<x-ui.carte serre>
+    <form method="GET" class="grid grid-cols-1 gap-3 border-b border-gray-100 p-5 dark:border-white/10 sm:grid-cols-2 lg:flex lg:flex-wrap">
+        @if($annees->count() > 1)
+            <select name="annee" aria-label="Année scolaire" class="{{ Ui::CHAMP }} lg:w-auto" onchange="this.form.submit()">@foreach($annees as $a)<option value="{{ $a->id }}" @selected($a->id === $annee->id)>{{ $a->nom }}</option>@endforeach</select>
+        @endif
+        <input type="search" name="q" value="{{ request('q') }}" placeholder="Titre ou description…" aria-label="Rechercher un cours" class="{{ Ui::CHAMP }} lg:w-auto lg:min-w-[14rem] lg:flex-1">
+        <select name="matiere" aria-label="Matière" class="{{ Ui::CHAMP }} lg:w-auto" onchange="this.form.submit()"><option value="">Toutes les matières</option>@foreach($affectations->pluck('matiere')->unique('id') as $m)<option value="{{ $m->id }}" @selected(request('matiere') == $m->id)>{{ $m->nom }}</option>@endforeach</select>
+        <select name="classe" aria-label="Classe" class="{{ Ui::CHAMP }} lg:w-auto" onchange="this.form.submit()"><option value="">Toutes les classes</option>@foreach($affectations->pluck('classe')->unique('id') as $c)<option value="{{ $c->id }}" @selected(request('classe') == $c->id)>{{ $c->nom }}</option>@endforeach</select>
+        <div class="flex gap-2">
+            <x-ui.bouton genre="secondaire" type="submit">Rechercher</x-ui.bouton>
+            @if($filtre)<x-ui.bouton genre="discret" :href="route('enseignant.cours.index', $annees->count() > 1 ? ['annee' => $annee?->id] : [])">Effacer</x-ui.bouton>@endif
+        </div>
     </form>
 
-    <section class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-x-auto">
-        <table class="w-full text-sm text-left text-gray-800">
-            <thead class="bg-gray-50 text-xs uppercase text-gray-700"><tr><th class="px-4 py-3">Cours</th><th class="px-4 py-3">Matière</th><th class="px-4 py-3">Classes</th><th class="px-4 py-3">État</th><th class="px-4 py-3 text-right">Lecteurs</th></tr></thead>
-            <tbody class="divide-y divide-gray-100">
-                @forelse($cours as $c)
-                    <tr>
-                        <td class="px-4 py-3"><a href="{{ route('enseignant.cours.show', $c) }}" class="font-semibold text-blue-900 hover:underline">{{ $c->titre }}</a>
-                            <p class="text-xs text-gray-600">{{ collect([$c->chapitre?->titre, $c->periode, $c->taille_lisible])->filter()->implode(', ') }}</p></td>
-                        <td class="px-4 py-3">{{ $c->matiere->nom }}</td>
-                        <td class="px-4 py-3">{{ $c->classes->pluck('nom')->implode(', ') }}</td>
-                        <td class="px-4 py-3">@include('enseignant.cours._etat')</td>
-                        <td class="px-4 py-3 text-right tabular-nums">{{ $c->lecteurs }}</td>
-                    </tr>
-                @empty
-                    <tr><td colspan="5" class="px-4 py-10 text-center text-gray-700">{{ request()->hasAny(['q', 'matiere', 'classe']) ? 'Aucun cours ne correspond à cette recherche.' : 'Aucun cours pour cette année. Déposez votre premier support PDF.' }}</td></tr>
-                @endforelse
-            </tbody>
-        </table>
-    </section>
-    {{ $cours->links() }}
+    @if($cours->isEmpty())
+        <x-ui.vide :titre="$filtre ? 'Aucun cours ne correspond' : 'Aucun cours pour cette année'" :texte="$filtre ? 'Modifiez ou effacez la recherche.' : 'Déposez votre premier support PDF : vos élèves le liront sur leur téléphone.'">
+            @unless($filtre)<x-ui.bouton icone="plus" :href="route('enseignant.cours.create')">Nouveau cours</x-ui.bouton>@endunless
+        </x-ui.vide>
+    @else
+        <div class="overflow-x-auto">
+            <table class="{{ Ui::TABLEAU }}">
+                <thead class="{{ Ui::TETE }}"><tr>
+                    <th class="{{ Ui::TH }}">Cours</th>
+                    <th class="{{ Ui::TH }} hidden md:table-cell">Matière</th>
+                    <th class="{{ Ui::TH }}">Classes</th>
+                    <th class="{{ Ui::TH }}">État</th>
+                    <th class="{{ Ui::TH }} text-right">Lecteurs</th>
+                </tr></thead>
+                <tbody class="{{ Ui::LIGNES }}">
+                    @foreach($cours as $c)
+                        <tr>
+                            <td class="{{ Ui::TD }}">
+                                <a href="{{ route('enseignant.cours.show', $c) }}" class="font-medium text-gray-900 hover:text-primary-700 dark:text-white dark:hover:text-primary-300">{{ $c->titre }}</a>
+                                <p class="text-xs text-gray-500">{{ collect([$c->chapitre?->titre, $c->periode, $c->taille_lisible])->filter()->implode(' · ') }}</p>
+                            </td>
+                            <td class="{{ Ui::TD }} hidden md:table-cell">{{ $c->matiere->nom }}</td>
+                            <td class="{{ Ui::TD }}">{{ $c->classes->pluck('nom')->implode(', ') }}</td>
+                            <td class="{{ Ui::TD }}">@include('enseignant.cours._etat')</td>
+                            <td class="{{ Ui::TD }} text-right tabular-nums">{{ $c->lecteurs }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+        <x-pagination :liste="$cours" />
+    @endif
+</x-ui.carte>
 
-    @if($chapitres->isNotEmpty())
-        <section class="bg-white rounded-xl border border-gray-200 shadow-sm">
-            <button type="button" @click="chapitres = !chapitres" :aria-expanded="chapitres" class="w-full px-5 py-4 text-left text-base font-bold text-gray-900">Ordre et titres des chapitres ({{ $chapitres->count() }})</button>
-            <form x-show="chapitres" x-cloak method="POST" action="{{ route('enseignant.cours.chapitres') }}" class="px-5 pb-5 space-y-3">
-                @csrf @method('PUT')
-                @foreach($chapitres->groupBy('matiere_id') as $groupe)
-                    <p class="text-sm font-semibold text-gray-700">{{ $groupe[0]->matiere->nom }}</p>
+@if($chapitres->isNotEmpty())
+    <div x-data="{ ouvert: false }" class="{{ Ui::CARTE }} mt-6">
+        <button type="button" @click="ouvert = !ouvert" :aria-expanded="ouvert" class="flex w-full items-center justify-between px-5 py-4 text-left">
+            <span>
+                <span class="block font-medium text-gray-900 dark:text-white">Ordre et titres des chapitres</span>
+                <span class="block text-sm text-gray-500">{{ $chapitres->count() }} chapitre(s) · l'ordre est celui que voient les élèves</span>
+            </span>
+            <svg class="h-5 w-5 text-gray-400 transition-transform" :class="ouvert && 'rotate-180'" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+        </button>
+        <form x-show="ouvert" x-cloak method="POST" action="{{ route('enseignant.cours.chapitres') }}" class="space-y-4 border-t border-gray-100 px-5 py-5 dark:border-white/10">
+            @csrf @method('PUT')
+            @foreach($chapitres->groupBy('matiere_id') as $groupe)
+                <fieldset class="space-y-2">
+                    <legend class="mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">{{ $groupe[0]->matiere->nom }}</legend>
                     @foreach($groupe as $ch)
                         <div class="flex gap-2">
-                            <input type="number" name="chapitres[{{ $ch->id }}][ordre]" value="{{ $ch->ordre }}" min="1" max="999" required aria-label="Ordre de {{ $ch->titre }}" class="{{ $champ }} w-20">
-                            <input name="chapitres[{{ $ch->id }}][titre]" value="{{ $ch->titre }}" maxlength="150" required aria-label="Titre du chapitre" class="{{ $champ }} flex-1 min-w-0">
+                            <input type="number" name="chapitres[{{ $ch->id }}][ordre]" value="{{ $ch->ordre }}" min="1" max="999" required aria-label="Ordre de {{ $ch->titre }}" class="{{ Ui::CHAMP }} w-20 text-center">
+                            <input name="chapitres[{{ $ch->id }}][titre]" value="{{ $ch->titre }}" maxlength="150" required aria-label="Titre du chapitre" class="{{ Ui::CHAMP }} min-w-0 flex-1">
                         </div>
                     @endforeach
-                @endforeach
-                <button class="inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">Enregistrer les chapitres</button>
-            </form>
-        </section>
-    @endif
-</div>
+                </fieldset>
+            @endforeach
+            <div class="flex justify-end"><x-ui.bouton type="submit">Enregistrer les chapitres</x-ui.bouton></div>
+        </form>
+    </div>
+@endif
 @endsection
