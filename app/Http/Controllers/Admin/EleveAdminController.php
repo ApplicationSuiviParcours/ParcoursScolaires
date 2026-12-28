@@ -271,11 +271,11 @@ class EleveAdminController extends Controller
     {
         $eleve->load([
             'inscriptions' => function($q) {
-                $q->with(['classe.anneeScolaire'])->orderByDesc('statut')->latest();
+                $q->with(['classe', 'anneeScolaire'])->orderByDesc('date_inscription');
             },
             'parents',
             'absences' => function($q) {
-                $q->with(['matiere', 'anneeScolaire'])->latest()->take(10);
+                $q->with(['matiere', 'anneeScolaire'])->orderByDesc('date_absence')->take(10);
             },
             'notes' => function($q) {
                 $q->with(['evaluation.matiere', 'evaluation.classe'])->latest()->take(20);

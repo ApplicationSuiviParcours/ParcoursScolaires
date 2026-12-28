@@ -9,6 +9,7 @@
 @section('sous-titre', 'Matricule ' . $eleve->matricule)
 @section('actions')
     <x-ui.bouton genre="secondaire" :href="route('admin.eleves.show', $eleve)">Fiche de l'élève</x-ui.bouton>
+    <x-ui.bouton genre="secondaire" :href="route('admin.eleves.calendrier-absences', $eleve)">Calendrier</x-ui.bouton>
     <x-ui.bouton icone="plus" :href="route('admin.absences.create', ['eleve_id' => $eleve->id])">Ajouter une absence</x-ui.bouton>
 @endsection
 
