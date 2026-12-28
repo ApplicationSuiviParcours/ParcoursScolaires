@@ -31,11 +31,11 @@ class PresenceRapideController extends Controller
 
     public function create(Request $request)
     {
-        $anneeScolaires = AnneeScolaire::orderBy('nom', 'desc')->get();
+        $anneeScolaires = AnneeScolaire::orderBy('date_debut', 'desc')->get();
         $classes = Classe::orderBy('nom')->get();
 
         $classeId = $request->get('classe_id');
-        $anneeScolaireId = $request->get('annee_scolaire_id');
+        $anneeScolaireId = $request->get('annee_scolaire_id') ?: $anneeScolaires->firstWhere('active', true)?->id;
         $date = $request->get('date', now()->toDateString());
         $matiereId = $request->get('matiere_id');
         $enseignantId = $request->get('enseignant_id');
@@ -90,7 +90,8 @@ class PresenceRapideController extends Controller
             'matiereId',
             'enseignantId',
             'eleves',
-            'absentsExistants'
+            'absentsExistants',
+            'isPrimaire'
         ));
     }
 
