@@ -81,6 +81,7 @@ Route::get('/dashboard', [DashboardController::class, 'index'])
 
 // Gestion des établissements par le super administrateur
 Route::middleware(['auth', 'super.admin'])->prefix('plateforme')->name('plateforme.')->group(function () {
+    Route::get('/', \App\Http\Controllers\Plateforme\TableauController::class)->name('tableau');
     Route::resource('etablissements', PlateformeEtablissementController::class);
     Route::patch('etablissements/{etablissement}/basculer', [PlateformeEtablissementController::class, 'basculer'])->name('etablissements.basculer');
     Route::post('etablissements/{etablissement}/comptes', [CompteController::class, 'store'])->name('comptes.store');

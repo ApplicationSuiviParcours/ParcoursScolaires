@@ -31,6 +31,7 @@
 
     if ($user?->estSuperAdmin()) {
         $entrees = [
+            ['Tableau de bord', 'plateforme.tableau', ['plateforme.tableau'], 'tableau'],
             ['Établissements', 'plateforme.etablissements.index', ['plateforme.etablissements.index', 'plateforme.etablissements.show', 'plateforme.etablissements.edit'], 'ecole'],
             ['Nouvel établissement', 'plateforme.etablissements.create', ['plateforme.etablissements.create'], 'plus'],
             ['Formules', 'plateforme.formules', ['plateforme.formules'], 'formules'],

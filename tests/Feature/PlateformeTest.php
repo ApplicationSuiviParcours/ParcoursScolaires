@@ -88,7 +88,7 @@ class PlateformeTest extends TestCase
         $this->admin->assignRole('super_admin');
         $this->actingAs($this->admin)->get($url)->assertForbidden();
 
-        $this->actingAs($this->super)->get('/dashboard')->assertRedirect(route('plateforme.etablissements.index'));
+        $this->actingAs($this->super)->get('/dashboard')->assertRedirect(route('plateforme.tableau'));
         $this->get($url)->assertOk()->assertSee($this->principal->nom);
         $this->get('/admin/eleves')->assertForbidden();
     }
@@ -238,5 +238,22 @@ class PlateformeTest extends TestCase
     {
         $this->postJson('/api/login', ['role' => 'administrateur', 'credential' => $this->super->email, 'password' => 'password'])->assertStatus(422);
         $this->postJson('/api/login', ['role' => 'administrateur', 'credential' => $this->admin->email, 'password' => 'password'])->assertOk();
+    }
+
+    public function test_tableau_de_bord_de_la_plateforme(): void
+    {
+        $this->travelTo('2027-01-13 10:00:00');
+        $autre = $this->nouvelleEcole();
+        \App\Models\DemandeDemo::create(['nom' => 'X', 'ecole' => 'Lycée exemple fictif', 'pays' => 'Gabon', 'telephone' => '1', 'email' => 'demo@exemple.test']);
+        app(EtablissementCourant::class)->pour($this->principal, fn () => AnneeScolaire::create(['nom' => '2025-2026', 'date_debut' => '2025-09-01', 'date_fin' => '2026-06-30', 'active' => true]));
+
+        $this->actingAs($this->super)->get(route('plateforme.tableau'))->assertOk()
+            ->assertSee('Écoles actives')->assertSee('Abonnements')->assertSee('Sans abonnement')
+            ->assertSee('Année 2025-2026 terminée le 30/06/2026')
+            ->assertSee($autre->nom)->assertSee('Aucune année scolaire active')
+            ->assertSee('Lycée exemple fictif')->assertSee('1 en attente de réponse')
+            ->assertSee('Revenus des abonnements')->assertSee('Nouvelles écoles');
+
+        $this->actingAs($this->admin)->get(route('plateforme.tableau'))->assertForbidden();
     }
 }

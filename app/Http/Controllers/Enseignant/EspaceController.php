@@ -14,6 +14,10 @@ use App\Models\Evaluation;
 use App\Models\Absence;
 use App\Models\Note;
 use App\Models\Inscription;
+use App\Models\AnneeScolaire;
+use App\Services\AppelService;
+use App\Support\Statistiques;
+use Carbon\CarbonImmutable;
 
 class EspaceController extends Controller
 {
@@ -51,12 +55,7 @@ class EspaceController extends Controller
                 ->with('error', 'Aucun profil enseignant associé à votre compte. Veuillez contacter l\'administrateur.');
         }
 
-        $classeIds = EnseignantMatiereClasse::query()->where('enseignant_id', $enseignant->id)
-            ->distinct()->pluck('classe_id');
-
-        $eleveIds = Inscription::query()->whereIn('classe_id', $classeIds)->actives()->pluck('eleve_id');
-
-        $mesEvaluations = Evaluation::query()->where('enseignant_id', $enseignant->id);
+        $annee = AnneeScolaire::query()->where('active', true)->first();
 
         $emploiDuTemps = EmploiDuTemps::query()->where('enseignant_id', $enseignant->id)
             ->whereHas('anneeScolaire', fn ($q) => $q->where('active', true))
@@ -64,6 +63,50 @@ class EspaceController extends Controller
             ->orderBy('jour')
             ->orderBy('heure_debut')
             ->get();
+
+        $affectations = EnseignantMatiereClasse::query()->where('enseignant_id', $enseignant->id)
+            ->when($annee, fn ($q) => $q->where('annee_scolaire_id', $annee->id))->get();
+
+        // Ses classes : celles où il est affecté et celles de son emploi du temps
+        $classeIds = $affectations->pluck('classe_id')->merge($emploiDuTemps->pluck('classe_id'))->filter()->unique()->values();
+
+        $eleveIds = Inscription::query()->whereIn('classe_id', $classeIds)->actives()->pluck('eleve_id');
+
+        $mesEvaluations = Evaluation::query()->where('enseignant_id', $enseignant->id);
+
+        // Cours du jour, avec l'appel fait ou non et le lien pour le faire
+        $coursDuJour = collect();
+        if ($annee && $annee->enCours()) {
+            $coursDuJour = app(AppelService::class)->etats(today(), $annee)['cours']
+                ->filter(fn ($l) => $l['cours']->enseignant_id === $enseignant->id)
+                ->map(function ($l) use ($affectations) {
+                    $affectation = $affectations->first(fn ($a) => $a->classe_id === $l['cours']->classe_id && $a->matiere_id === $l['cours']->matiere_id);
+
+                    return $l + ['lien' => $affectation ? route('enseignant.appel.create', ['affectation' => $affectation->id, 'debut' => $l['debut'], 'fin' => $l['fin']]) : null];
+                })->values();
+        }
+
+        // Ses évaluations de l'année, pour les graphiques
+        $evaluationsAnnee = (clone $mesEvaluations)->when($annee, fn ($q) => $q->where('annee_scolaire_id', $annee->id))
+            ->with('classe:id,nom')->orderBy('date_evaluation')->get(['id', 'nom', 'classe_id', 'date_evaluation']);
+        $notesParEvaluation = Statistiques::notesParEvaluation($evaluationsAnnee->pluck('id'));
+        $evolution = $evaluationsAnnee->filter(fn ($e) => isset($notesParEvaluation[$e->id]) && $notesParEvaluation[$e->id]->nombre > 0)
+            ->take(-8)->values()
+            ->map(fn ($e) => [
+                'libelle' => $e->date_evaluation->format('d/m'),
+                'info' => $e->nom . ' (' . $e->classe?->nom . ')',
+                'moyenne' => round($notesParEvaluation[$e->id]->somme / $notesParEvaluation[$e->id]->nombre, 2),
+            ]);
+
+        $lundi = CarbonImmutable::today()->startOfWeek();
+        $absencesParJour = Absence::query()->whereIn('eleve_id', $eleveIds)
+            ->whereBetween('date_absence', [$lundi->toDateString(), $lundi->addDays(5)->toDateString() . ' 23:59:59'])
+            ->pluck('date_absence')->map(fn ($d) => CarbonImmutable::parse($d)->toDateString())->countBy();
+        $absencesSemaine = [];
+        foreach (['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'] as $i => $jour) {
+            $date = $lundi->addDays($i);
+            $absencesSemaine[$jour] = $date->isAfter(today()) ? null : ($absencesParJour[$date->toDateString()] ?? 0);
+        }
 
         return view('enseignant.dashboard', [
             'enseignant' => $enseignant,
@@ -81,7 +124,12 @@ class EspaceController extends Controller
                 ->with(['eleve', 'evaluation.matiere'])
                 ->latest('updated_at')->limit(5)->get(),
             'emploiDuTemps' => $emploiDuTemps,
-            'coursDuJour' => $emploiDuTemps->where('jour', now()->dayOfWeekIso)->values(),
+            'coursDuJour' => $coursDuJour,
+            'anneeEnCours' => (bool) $annee?->enCours(),
+            'evolution' => $evolution,
+            'moyennesClasses' => Statistiques::moyennesParClasse($evaluationsAnnee),
+            'repartition' => Statistiques::repartitionNotes(Note::query()->whereIn('evaluation_id', $evaluationsAnnee->pluck('id'))),
+            'absencesSemaine' => $absencesSemaine,
         ]);
     }
 

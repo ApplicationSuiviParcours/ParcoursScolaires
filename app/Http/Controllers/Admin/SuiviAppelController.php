@@ -15,21 +15,13 @@ class SuiviAppelController extends Controller
     public function index(Request $request, AppelService $appels): View
     {
         $jour = rescue(fn () => $request->filled('date') ? Carbon::createFromFormat('Y-m-d', (string) $request->query('date'))->startOfDay() : null, null, false) ?? today();
-        $suivi = $appels->suivi($jour, AnneeScolaire::query()->where('active', true)->first());
-        $maintenant = now()->format('H:i');
-        $etat = fn (array $l) => match (true) {
-            (bool) $l['appel'] => 'fait',
-            $jour->isFuture() || ($jour->isToday() && $l['debut'] > $maintenant) => 'a_venir',
-            $jour->isToday() && $l['fin'] > $maintenant => 'en_cours',
-            default => 'manquant',
-        };
-        $cours = $suivi['cours']->map(fn ($l) => $l + ['etat' => $etat($l)]);
+        $etats = $appels->etats($jour, AnneeScolaire::query()->where('active', true)->first());
 
         return view('admin.appels.index', [
             'jour' => $jour,
-            'cours' => $cours,
-            'autres' => $suivi['autres'],
-            'compte' => $cours->countBy('etat')->all() + ['fait' => 0, 'manquant' => 0, 'en_cours' => 0, 'a_venir' => 0],
+            'cours' => $etats['cours'],
+            'autres' => $etats['autres'],
+            'compte' => $etats['compte'],
         ]);
     }
 }

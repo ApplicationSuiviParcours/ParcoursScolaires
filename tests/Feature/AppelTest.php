@@ -196,4 +196,44 @@ class AppelTest extends TestCase
         $this->assertStringContainsString('3,5 h', $html);
         $this->assertStringContainsString('1,5 h', $html);
     }
+
+    public function test_tableau_de_bord_administrateur_montre_appels_et_graphiques(): void
+    {
+        $this->appel([1]); // le cours de 8 h est fait, celui de 14 h est à venir
+
+        $page = $this->actingAs($this->admin)->get(route('admin.dashboard'))->assertOk()
+            ->assertSee('Appels du jour')->assertSee('1 / 2')->assertSee('appels faits')
+            ->assertSee('Encaissements par mois')->assertSee('Absences par mois')->assertSee('Répartition des notes')
+            ->assertSee('Filles et garçons')->assertSee('Tarifs de l&#039;année à saisir', false)
+            ->assertDontSee('est terminée depuis');
+
+        // Tous les enseignants ont un mot de passe provisoire tant qu'ils ne l'ont pas changé
+        $this->prof->forceFill(['must_change_password' => true])->save();
+        $this->actingAs($this->admin)->get(route('admin.dashboard'))->assertSee('Enseignants avec un mot de passe provisoire');
+
+        // Après 15 h, le cours de 14 h sans appel est signalé dans « À faire »
+        $this->travelTo('2027-01-13 16:00:00');
+        $this->actingAs($this->admin)->get(route('admin.dashboard'))->assertSee('Appels pas encore faits aujourd&#039;hui', false);
+
+        // Année finie : alerte, et plus d'appels attendus
+        $this->travelTo('2027-07-05 09:00:00');
+        $this->actingAs($this->admin)->get(route('admin.dashboard'))->assertOk()
+            ->assertSee('est terminée depuis le 30/06/2027')->assertSee('Pas d&#039;appel attendu', false);
+    }
+
+    public function test_tableau_de_bord_enseignant_cours_du_jour_avec_appel(): void
+    {
+        $page = $this->actingAs($this->prof)->get(route('enseignant.dashboard'))->assertOk()
+            ->assertSee(route('enseignant.appel.create'), false)
+            ->assertSee('Appels aujourd&#039;hui', false)->assertSee('0 / 2');
+        // Le cours de 8 h (fini, sans appel) propose de faire l'appel sur le bon créneau
+        $page->assertSee(e(route('enseignant.appel.create', ['affectation' => $this->affectation->id, 'debut' => '08:00', 'fin' => '10:00'])), false)
+            ->assertSee('À venir')->assertSee('1 appel en retard');
+
+        $this->appel([]);
+        $this->actingAs($this->prof)->get(route('enseignant.dashboard'))->assertSee('Appel fait')->assertSee('1 / 2');
+
+        // Ses classes comptent aussi celles de son emploi du temps
+        $this->assertSame(1, $this->actingAs($this->prof)->get(route('enseignant.dashboard'))->viewData('classesCount'));
+    }
 }

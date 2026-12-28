@@ -28,7 +28,7 @@ class SauvegarderDonnees extends Command
 
             // Si la base elle-même est en panne, l'échec reste au moins noté dans l'état et les journaux.
             rescue(fn () => $notifications->envoyerAMultiple(User::role('super_admin')->where('is_active', true)->get(), [
-                'type' => 'error', 'title' => 'Sauvegarde impossible', 'message' => mb_substr($e->getMessage(), 0, 200), 'icon' => 'warning', 'link' => route('plateforme.etablissements.index'),
+                'type' => 'error', 'title' => 'Sauvegarde impossible', 'message' => mb_substr($e->getMessage(), 0, 200), 'icon' => 'warning', 'link' => route('plateforme.tableau'),
             ]));
 
             return self::FAILURE;

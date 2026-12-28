@@ -119,6 +119,30 @@ class AppelService
     }
 
     /**
+     * Les cours du jour avec l'état de leur appel : fait, en_cours, a_venir ou manquant.
+     *
+     * @return array{cours: \Illuminate\Support\Collection, autres: \Illuminate\Support\Collection, compte: array<string, int>}
+     */
+    public function etats(Carbon $jour, ?AnneeScolaire $annee): array
+    {
+        $suivi = $this->suivi($jour, $annee);
+        $maintenant = now()->format('H:i');
+        $etat = fn (array $l) => match (true) {
+            (bool) $l['appel'] => 'fait',
+            $jour->isFuture() || ($jour->isToday() && $l['debut'] > $maintenant) => 'a_venir',
+            $jour->isToday() && $l['fin'] > $maintenant => 'en_cours',
+            default => 'manquant',
+        };
+        $cours = $suivi['cours']->map(fn ($l) => $l + ['etat' => $etat($l)]);
+
+        return [
+            'cours' => $cours,
+            'autres' => $suivi['autres'],
+            'compte' => $cours->countBy('etat')->all() + ['fait' => 0, 'manquant' => 0, 'en_cours' => 0, 'a_venir' => 0],
+        ];
+    }
+
+    /**
      * Cours prévus à l'emploi du temps ce jour-là, avec l'appel fait (ou non) pour chacun,
      * puis les appels faits hors emploi du temps.
      *

@@ -116,4 +116,10 @@ class AnneeScolaire extends Model
         $date = \Carbon\Carbon::parse($date);
         return $date->between($this->date_debut, $this->date_fin);
     }
+
+    /** Vrai si aujourd'hui tombe dans l'année (une date manquante ne limite pas). */
+    public function enCours(): bool
+    {
+        return (! $this->date_debut || $this->date_debut->lte(today())) && (! $this->date_fin || $this->date_fin->gte(today()));
+    }
 }

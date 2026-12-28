@@ -18,7 +18,7 @@ class DashboardController extends Controller
         }
 
         if ($user->estSuperAdmin()) {
-            return redirect()->route('plateforme.etablissements.index');
+            return redirect()->route('plateforme.tableau');
         }
 
         if ($user->isComptable() && !$user->isAdmin()) {
