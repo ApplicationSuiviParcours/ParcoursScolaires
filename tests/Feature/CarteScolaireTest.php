@@ -155,9 +155,18 @@ class CarteScolaireTest extends TestCase
             $this->ecole->update(['carte_modele' => $modele, 'carte_couleur' => '#b91c1c']);
             $reponse = $this->get(route('admin.classes.cartes', $this->classe))->assertOk();
             $this->assertSame('application/pdf', $reponse->headers->get('content-type'), $modele);
-            // 10 élèves : 2 planches (rectos + versos) en vertical (9 par feuille), 1 en horizontal (10)
-            $this->assertStringContainsString(FondCarte::vertical($modele) ? '/Count 4' : '/Count 2', $reponse->getContent(), $modele);
+            // 10 élèves : 2 planches (rectos + versos), à 9 cartes (vertical) ou 8 (horizontal) par feuille
+            $this->assertStringContainsString('/Count 4', $reponse->getContent(), $modele);
+
+            // Imprimante de cartes : une page par face, au format exact de la carte (en points)
+            $reponse = $this->get(route('admin.classes.cartes', $this->classe) . '?format=imprimante')->assertOk();
+            $this->assertStringContainsString('/Count 20', $reponse->getContent(), $modele);
+            $this->assertMatchesRegularExpression(FondCarte::vertical($modele) ? '/MediaBox \[0\.0+ 0\.0+ 153\.07\d* 242\.64\d*\]/' : '/MediaBox \[0\.0+ 0\.0+ 242\.64\d* 153\.07\d*\]/', $reponse->getContent(), $modele);
         }
+
+        // Format inconnu : la feuille A4
+        $this->assertStringContainsString('/Count 4', $this->get(route('admin.classes.cartes', $this->classe) . '?format=autre')->getContent());
+        $this->get(route('admin.classes.show', $this->classe))->assertSee('format=imprimante', false);
 
         // Les fonds sont gardés en cache, un par face et par couleur
         $this->assertCount(8, Storage::disk('local')->files('cartes/fonds'));
@@ -210,5 +219,15 @@ class CarteScolaireTest extends TestCase
         $this->actingAs($this->compte('enseignant'));
         $this->get(route('admin.etablissement.carte.apercu'))->assertForbidden();
         $this->put(route('admin.etablissement.carte'), ['carte_modele' => 'vagues', 'carte_couleur' => '#000000', 'carte_couleur2' => '#000000'])->assertForbidden();
+    }
+
+    public function test_le_nom_long_est_reduit_pour_tenir_sur_une_ligne(): void
+    {
+        $court = \App\Support\TexteCarte::taille('Lycée Bilingue', 46, 6.6);
+        $long = \App\Support\TexteCarte::taille('Complexe Scolaire Privé International Les Lauréats', 46, 6.6);
+
+        $this->assertSame(6.6, $court);
+        $this->assertLessThan($court, $long);
+        $this->assertGreaterThanOrEqual(4.8, $long);
     }
 }

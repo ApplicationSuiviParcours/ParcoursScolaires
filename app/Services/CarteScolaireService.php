@@ -26,9 +26,14 @@ use Illuminate\Support\Str;
  */
 class CarteScolaireService
 {
-    /** Cartes par planche A4 : 2 colonnes × 5 rangées (horizontal), 3 × 3 (vertical). */
-    public const PAR_PAGE = 10;
+    /** Cartes par planche A4 : 2 colonnes × 4 rangées (horizontal), 3 × 3 (vertical), marges de coupe comprises. */
+    public const PAR_PAGE = 8;
     public const PAR_PAGE_VERTICAL = 9;
+
+    /** Formats d'impression : feuille A4 à découper, ou une carte par page pour une imprimante de cartes. */
+    public const FORMATS = ['a4' => 'Feuille A4 à découper', 'imprimante' => 'Imprimante de cartes'];
+
+    private const POINTS_PAR_MM = 72 / 25.4;
 
     /** Côté de la photo ronde, en pixels. */
     private const PHOTO_PX = 360;
@@ -64,12 +69,13 @@ class CarteScolaireService
     }
 
     /**
-     * PDF à imprimer en recto-verso (retournement sur le bord long) :
-     * une planche de rectos, puis la planche des versos correspondants, colonnes inversées.
+     * PDF des cartes. Format « a4 » : à imprimer en recto-verso (retournement sur le bord long),
+     * une planche de rectos puis la planche des versos, colonnes inversées.
+     * Format « imprimante » : une page par face, au format exact de la carte.
      *
      * @param  Collection<int, Eleve>  $eleves
      */
-    public function pdf(Collection $eleves, AnneeScolaire $annee, ?Classe $classe = null): \Barryvdh\DomPDF\PDF
+    public function pdf(Collection $eleves, AnneeScolaire $annee, ?Classe $classe = null, string $format = 'a4'): \Barryvdh\DomPDF\PDF
     {
         $ecole = Etablissement::duDocument($eleves->first());
         $cartes = $eleves->map(function (Eleve $eleve) use ($annee, $classe) {
@@ -87,20 +93,18 @@ class CarteScolaireService
             ];
         })->values();
 
-        return $this->planches($cartes, $ecole, $annee, $ecole->carteModele(), ...$ecole->carteCouleurs());
-    }
+        $modele = $ecole->carteModele();
+        $gabarit = $this->donneesGabarit($ecole, $annee, $modele, ...$ecole->carteCouleurs());
 
-    /**
-     * Planches d'un modèle et de couleurs données.
-     *
-     * @param  Collection<int, array<string, mixed>>  $cartes
-     */
-    public function planches(Collection $cartes, Etablissement $ecole, AnneeScolaire $annee, string $modele, string $c1, string $c2): \Barryvdh\DomPDF\PDF
-    {
-        $vertical = FondCarte::vertical($modele);
+        if ($format === 'imprimante') {
+            [$l, $h] = FondCarte::vertical($modele) ? [54, 85.6] : [85.6, 54];
 
-        return Pdf::loadView('cartes.planches', $this->donneesGabarit($ecole, $annee, $modele, $c1, $c2) + [
-            'pages' => $cartes->chunk($vertical ? self::PAR_PAGE_VERTICAL : self::PAR_PAGE)->map->values(),
+            return Pdf::loadView('cartes.unite', $gabarit + ['cartes' => $cartes])
+                ->setPaper([0, 0, $l * self::POINTS_PAR_MM, $h * self::POINTS_PAR_MM]);
+        }
+
+        return Pdf::loadView('cartes.planches', $gabarit + [
+            'pages' => $cartes->chunk(FondCarte::vertical($modele) ? self::PAR_PAGE_VERTICAL : self::PAR_PAGE)->map->values(),
         ])->setPaper('A4');
     }
 

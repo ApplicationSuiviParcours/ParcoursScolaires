@@ -22,7 +22,13 @@ class FondCarte
     ];
 
     /** À changer quand un dessin change, pour refaire les fonds en cache. */
-    private const VERSION = 3;
+    private const VERSION = 5;
+
+    /**
+     * Fond perdu, en mm : le fond dépasse de la carte de chaque côté,
+     * pour qu'un léger décalage à la coupe ou au recto-verso ne laisse pas de liseré blanc.
+     */
+    public const FOND_PERDU = 2;
 
     private const PX_PAR_MM = 12;
     private const SURECHANTILLON = 2;
@@ -30,6 +36,7 @@ class FondCarte
     private \GdImage $image;
     private float $echelle;
     private float $largeurMm = 54;
+    private float $hauteurMm = 85.6;
     private int $largeurPx;
     private int $hauteurPx;
 
@@ -99,8 +106,9 @@ class FondCarte
 
     public function dessiner(string $modele, string $face, string $c1, string $c2): string
     {
-        [$l, $h] = self::vertical($modele) ? [54, 85.6] : [85.6, 54];
-        $this->largeurMm = $l;
+        [$this->largeurMm, $this->hauteurMm] = self::vertical($modele) ? [54, 85.6] : [85.6, 54];
+        $l = $this->largeurMm + 2 * self::FOND_PERDU;
+        $h = $this->hauteurMm + 2 * self::FOND_PERDU;
         $this->echelle = self::PX_PAR_MM * self::SURECHANTILLON;
         $this->largeurPx = (int) round($l * $this->echelle);
         $this->hauteurPx = (int) round($h * $this->echelle);
@@ -128,7 +136,6 @@ class FondCarte
         $this->fond('#ffffff');
         $this->forme([['M', 85.6, 54], ['L', 85.6, 41], ['C', 81, 44, 78, 50, 71, 54], ['Z']], [$clair, $clair], 'diagonale');
         $this->forme([['M', 85.6, 54], ['L', 85.6, 46.5], ['C', 82.5, 48.5, 80.5, 51.5, 77, 54], ['Z']], [$c2, $c1], 'diagonale');
-        $this->points(76.5, 3.5, 4, 3, $c1, 0.28);
         $this->forme([['M', 31, 0], ['C', 37, 15, 27, 37, 33.5, 54], ['L', 36, 54], ['C', 29.5, 37, 39.5, 15, 33.6, 0], ['Z']], [$c2, $c1], 'horizontale');
         $this->forme([['M', 0, 0], ['L', 31, 0], ['C', 37, 15, 27, 37, 33.5, 54], ['L', 0, 54], ['Z']], [$fonce, $c1], 'diagonale');
         $this->lignesVagues(3, 32, 54, '#ffffff', 0.1);
@@ -204,10 +211,10 @@ class FondCarte
         $this->fond($clair);
         $this->anneau(54, 34, 27, 0.25, $c1, 0.25);
         $this->anneau(54, 34, 30, 0.25, $c1, 0.18);
-        $this->forme([['M', 0, 0], ['L', 54, 0], ['L', 54, 19], ['C', 47, 17, 43, 10, 35, 12], ['C', 27, 14, 23, 7, 15, 9], ['C', 9, 10, 4, 6, 0, 8], ['Z']], [$c1, $c2], 'diagonale');
+        $this->forme([['M', 0, 0], ['L', 54, 0], ['L', 54, 20], ['C', 48, 18.5, 44, 13.5, 36, 14.5], ['C', 28, 15.5, 23, 11, 15, 12.5], ['C', 9, 13.5, 4, 10.5, 0, 12], ['Z']], [$c1, $c2], 'diagonale');
         $this->forme([['M', 0, 85.6], ['L', 0, 69], ['C', 6, 70, 9, 75, 16, 77], ['C', 23, 79, 26, 82, 30, 85.6], ['Z']], [$c2, $c1], 'diagonale');
         $this->forme([['M', 54, 85.6], ['L', 54, 75], ['C', 50, 77, 48, 82, 43, 85.6], ['Z']], [$c1, $fonce], 'diagonale');
-        $this->cercle(46.5, 22, 1.6, $c2);
+        $this->cercle(6, 20, 1.4, $c2);
         $this->cercle(6, 66, 1.2, $c1, 0.7);
         $this->cercle(27, 30, 14.4, '#ffffff');
         $this->anneau(27, 30, 13.5, 0.3, $c1);
@@ -221,7 +228,6 @@ class FondCarte
         $this->forme([['M', 0, 0], ['L', 22, 0], ['C', 20, 5, 13, 6, 9, 10], ['C', 6, 13, 3, 13, 0, 14], ['Z']], [$c2, $c1], 'diagonale');
         $this->forme([['M', 54, 85.6], ['L', 54, 66], ['C', 48, 68, 46, 74, 39, 76], ['C', 32, 78, 30, 82, 26, 85.6], ['Z']], [$c1, $c2], 'diagonale');
         $this->cercle(49, 8, 1.4, $c1, 0.8);
-        $this->cercle(8, 79, 1.6, $c2);
     }
 
     // ------------------------------------------------------------------ outils
@@ -238,9 +244,22 @@ class FondCarte
         imagefilledrectangle($this->image, 0, 0, $this->largeurPx, $this->hauteurPx, $this->couleur($this->image, $hex));
     }
 
+    /** Longueur en mm vers des pixels. */
     private function px(float $mm): int
     {
         return (int) round($mm * $this->echelle);
+    }
+
+    /** Position sur la carte (mm) vers des pixels du dessin, qui a le fond perdu autour. */
+    private function pos(float $mm): int
+    {
+        return $this->px($mm + self::FOND_PERDU);
+    }
+
+    /** Un point posé sur un bord de la carte est repoussé jusqu'au bout du fond perdu. */
+    private function auBord(float $v, float $max): float
+    {
+        return $v <= 0 ? -self::FOND_PERDU : ($v >= $max ? $max + self::FOND_PERDU : $v);
     }
 
     /**
@@ -255,14 +274,17 @@ class FondCarte
             switch ($c[0]) {
                 case 'M': case 'L':
                     [$x, $y] = [$c[1], $c[2]];
-                    array_push($points, $this->px($x), $this->px($y));
+                    array_push($points, $this->pos($this->auBord($x, $this->largeurMm)), $this->pos($this->auBord($y, $this->hauteurMm)));
                     break;
                 case 'C':
                     for ($i = 1; $i <= 24; $i++) {
                         $t = $i / 24; $u = 1 - $t;
                         $px = $u ** 3 * $x + 3 * $u * $u * $t * $c[1] + 3 * $u * $t * $t * $c[3] + $t ** 3 * $c[5];
                         $py = $u ** 3 * $y + 3 * $u * $u * $t * $c[2] + 3 * $u * $t * $t * $c[4] + $t ** 3 * $c[6];
-                        array_push($points, $this->px($px), $this->px($py));
+                        $fin = $i === 24;
+                        array_push($points,
+                            $this->pos($fin ? $this->auBord($px, $this->largeurMm) : $px),
+                            $this->pos($fin ? $this->auBord($py, $this->hauteurMm) : $py));
                     }
                     [$x, $y] = [$c[5], $c[6]];
                     break;
@@ -314,13 +336,13 @@ class FondCarte
 
     private function cercle(float $x, float $y, float $rayon, string $hex, float $opacite = 1): void
     {
-        imagefilledellipse($this->image, $this->px($x), $this->px($y), $this->px(2 * $rayon), $this->px(2 * $rayon), $this->couleur($this->image, $hex, $opacite));
+        imagefilledellipse($this->image, $this->pos($x), $this->pos($y), $this->px(2 * $rayon), $this->px(2 * $rayon), $this->couleur($this->image, $hex, $opacite));
     }
 
     private function anneau(float $x, float $y, float $rayon, float $epaisseur, string $hex, float $opacite = 1): void
     {
         imagesetthickness($this->image, max(1, $this->px($epaisseur)));
-        imagearc($this->image, $this->px($x), $this->px($y), $this->px(2 * $rayon), $this->px(2 * $rayon), 0, 360, $this->couleur($this->image, $hex, $opacite));
+        imagearc($this->image, $this->pos($x), $this->pos($y), $this->px(2 * $rayon), $this->px(2 * $rayon), 0, 360, $this->couleur($this->image, $hex, $opacite));
         imagesetthickness($this->image, 1);
     }
 
@@ -342,9 +364,9 @@ class FondCarte
         for ($n = 0; $n < $nombre; $n++) {
             $base = $haut + ($bas - $haut) * ($n + 0.5) / $nombre - ($bas - $haut) * 0.35;
             $precedent = null;
-            for ($x = 0; $x <= $this->largeurMm; $x += 0.6) {
+            for ($x = -self::FOND_PERDU; $x <= $this->largeurMm + self::FOND_PERDU; $x += 0.6) {
                 $y = $base + 3.2 * sin(($x / $this->largeurMm) * 2 * M_PI * 1.2 + $n * 1.3) + 1.2 * sin(($x / $this->largeurMm) * 2 * M_PI * 3 + $n);
-                $point = [$this->px($x), $this->px($y)];
+                $point = [$this->pos($x), $this->pos($y)];
                 if ($precedent) {
                     imageline($this->image, $precedent[0], $precedent[1], $point[0], $point[1], $c);
                 }

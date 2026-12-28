@@ -2,6 +2,7 @@
 @php
     $vertical = \App\Support\FondCarte::vertical($modele);
     [$L, $H] = $vertical ? [54, 85.6] : [85.6, 54];
+    $P = \App\Support\FondCarte::FOND_PERDU;
 @endphp
 <!DOCTYPE html>
 <html lang="fr">
@@ -15,7 +16,7 @@
     .faces { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; padding: 12px; zoom: 1.2; }
     .face { text-align: center; }
     .face p { margin: 0 0 6px; font-size: 11px; color: #6b7280; }
-    .faces .carte { position: relative; text-align: left; box-shadow: 0 4px 14px rgba(17, 24, 39, 0.14); outline: none; }
+    .faces .carte { position: relative; overflow: hidden; text-align: left; box-shadow: 0 4px 14px rgba(17, 24, 39, 0.14); outline: none; }
     @media (max-width: 520px) { .faces { zoom: 0.72; gap: 14px; padding: 8px; } }
     @include('cartes._style')
 </style>
@@ -26,7 +27,7 @@
         <div class="face">
             <p>{{ $titre }}</p>
             <div class="carte">
-                @if ($fonds[$face] ?? null)<img class="abs fond" src="{{ $fonds[$face] }}" alt="">@endif
+                <img class="abs fond" src="{{ $fonds[$face] }}" alt="">
                 @include('cartes.modeles.' . $modele, ['face' => $face])
             </div>
         </div>

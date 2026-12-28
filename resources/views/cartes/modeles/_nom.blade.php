@@ -1,0 +1,3 @@
+{{-- Nom et prénom de l'élève, réduits si besoin pour tenir sur une ligne. --}}
+<div class="abs {{ $classe ?? '' }}" style="left: {{ $x }}mm; top: {{ $y }}mm; width: {{ $l }}mm; font-size: {{ \App\Support\TexteCarte::taille($carte['nom'], $l, $max ?? 9, 6) }}pt; font-weight: bold; color: {{ $fonce }};">{{ \Illuminate\Support\Str::limit($carte['nom'], 30) }}</div>
+<div class="abs {{ $classe ?? '' }}" style="left: {{ $x }}mm; top: {{ $y + 4.4 }}mm; width: {{ $l }}mm; font-size: {{ \App\Support\TexteCarte::taille($carte['prenom'], $l, ($max ?? 9) - 1.6, 5.4, false) }}pt; color: #374151;">{{ \Illuminate\Support\Str::limit($carte['prenom'], 36) }}</div>
