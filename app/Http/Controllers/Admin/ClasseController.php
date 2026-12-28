@@ -3,12 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+
 use App\Models\Classe;
 use App\Models\AnneeScolaire;
 use App\Models\Inscription;
 use App\Models\Eleve;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\ClassesExport;
@@ -20,46 +20,36 @@ class ClasseController extends Controller
      */
     public function index(Request $request)
     {
-        // Récupérer l'année scolaire active
-        $anneeScolaire = AnneeScolaire::where('active', true)->first();
-        
-        // Construire la requête de base
         $query = Classe::query()->with('anneeScolaire');
         
-        // Appliquer les filtres de recherche
-        if ($request->has('search') && !empty($request->search)) {
+        // Recherche
+        if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function($q) use ($search) {
-                $q->where('nom', 'like', '%' . $search . '%')
-                  ->orWhere('niveau', 'like', '%' . $search . '%')
-                  ->orWhere('serie', 'like', '%' . $search . '%');
+                $q->where('nom', 'like', "%{$search}%")
+                  ->orWhere('niveau', 'like', "%{$search}%")
+                  ->orWhere('serie', 'like', "%{$search}%");
             });
         }
         
         // Filtre par niveau
-        if ($request->has('niveau') && !empty($request->niveau)) {
+        if ($request->filled('niveau')) {
             $query->where('niveau', $request->niveau);
         }
         
         // Filtre par année scolaire
-        if ($request->has('annee_scolaire_id') && !empty($request->annee_scolaire_id)) {
+        if ($request->filled('annee_scolaire_id')) {
             $query->where('annee_scolaire_id', $request->annee_scolaire_id);
-        } elseif ($anneeScolaire) {
-            // Par défaut, filtrer par année scolaire active
-            $query->where('annee_scolaire_id', $anneeScolaire->id);
         }
         
-        // Récupérer les classes avec pagination
-        $classes = $query->orderBy('niveau')
-            ->orderBy('nom')
-            ->paginate(\App\Support\Pagination::parPage())->withQueryString();
+        $classes = $query->orderBy('niveau')->orderBy('nom')->paginate(\App\Support\Pagination::parPage())->withQueryString();
         
-        // ✅ Calculer le nombre d'élèves pour chaque classe
+        // ✅ Calculer le nombre d'élèves pour chaque classe et les totaux
         $totalEleves = 0;
         $totalCapacite = 0;
         
         foreach ($classes as $classe) {
-            $classe->setAttribute('eleves_count', Inscription::where('classe_id', $classe->id)
+            $classe->setAttribute('eleves_count', Inscription::query()->where('classe_id', $classe->id)
                 ->where('annee_scolaire_id', $classe->annee_scolaire_id)
                 ->whereIn('statut', ['inscrit', 'active', '1', 1, true]) // Seulement les inscriptions actives
                 ->count());
@@ -71,9 +61,9 @@ class ClasseController extends Controller
         // ✅ Calculer le taux d'occupation global
         $tauxOccupationGlobal = $totalCapacite > 0 ? round(($totalEleves / $totalCapacite) * 100) : 0;
         
-        // Récupérer toutes les années scolaires pour le filtre
+        $anneeScolaire = AnneeScolaire::query()->where('active', true)->first();
         $anneesScolaires = AnneeScolaire::query()->orderBy('nom', 'desc')->get();
-
+        
         return view('admin.classes.index', compact(
             'classes', 
             'anneeScolaire', 
@@ -89,15 +79,8 @@ class ClasseController extends Controller
      */
     public function create()
     {
-        // Récupérer l'année scolaire active
-        $anneeScolaire = AnneeScolaire::where('active', true)->first();
-        
-        if (!$anneeScolaire) {
-            return redirect()->route('admin.classes.index')
-                ->with('error', 'Vous devez d\'abord créer une année scolaire active.');
-        }
-
-        return view('admin.classes.create', compact('anneeScolaire'));
+        $anneesScolaires = AnneeScolaire::query()->orderBy('nom', 'desc')->get();
+        return view('admin.classes.create', compact('anneesScolaires'));
     }
 
     /**
@@ -105,56 +88,18 @@ class ClasseController extends Controller
      */
     public function store(Request $request)
     {
-        $validated = $request->validate([
+        $request->validate([
+            'nom' => 'required|string|max:255',
             'niveau' => 'required|string|max:50',
-            'nom' => 'required|string|max:50',
-            'serie' => 'nullable|string|max:10',
-            'capacite' => 'required|integer|min:1|max:100',
-            'active' => 'boolean'
+            'serie' => 'nullable|string|max:50',
+            'capacite' => 'required|integer|min:1|max:60',
+            'annee_scolaire_id' => 'required|exists:annee_scolaires,id',
         ]);
 
-        try {
-            DB::beginTransaction();
+        Classe::create($request->all());
 
-            // Récupérer l'année scolaire active
-            $anneeScolaire = AnneeScolaire::where('active', true)->first();
-            
-            if (!$anneeScolaire) {
-                return back()->withInput()
-                    ->with('error', 'Aucune année scolaire active trouvée.');
-            }
-
-            // Vérifier si une classe avec le même nom existe déjà pour cette année
-            $existingClasse = Classe::where('nom', $validated['nom'])
-                ->where('niveau', $validated['niveau'])
-                ->where('annee_scolaire_id', $anneeScolaire->id)
-                ->first();
-
-            if ($existingClasse) {
-                return back()->withInput()
-                    ->with('error', 'Une classe avec ce nom et ce niveau existe déjà pour cette année scolaire.');
-            }
-
-            // Créer la classe
-            $classe = Classe::create([
-                'niveau' => $validated['niveau'],
-                'nom' => $validated['nom'],
-                'serie' => $validated['serie'] ?? null,
-                'capacite' => $validated['capacite'],
-                'active' => $validated['active'] ?? true,
-                'annee_scolaire_id' => $anneeScolaire->id
-            ]);
-
-            DB::commit();
-
-            return redirect()->route('admin.classes.index')
-                ->with('success', 'Classe créée avec succès.');
-
-        } catch (\Exception $e) {
-            DB::rollBack();
-            return back()->withInput()
-                ->with('error', 'Une erreur est survenue lors de la création de la classe.');
-        }
+        return redirect()->route('admin.classes.index')
+            ->with('success', 'Classe créée avec succès.');
     }
 
     /**
@@ -162,16 +107,15 @@ class ClasseController extends Controller
      */
     public function show(Classe $classe)
     {
-        // Charger les relations
-        $classe->load(['anneeScolaire']);
+        $classe->load('anneeScolaire');
         
-        // Récupérer les élèves via les inscriptions
-        $inscriptions = Inscription::where('classe_id', $classe->id)
+        // Ne récupérer que les inscriptions actives
+        $inscriptions = $classe->inscriptions()
+            ->with('eleve')
             ->where('annee_scolaire_id', $classe->annee_scolaire_id)
             ->whereIn('statut', ['inscrit', 'active', '1', 1, true])
-            ->with('eleve')
             ->get();
-
+        
         // Calculer les statistiques
         $totalEleves = $inscriptions->count();
         $placesDisponibles = $classe->capacite - $totalEleves;
@@ -188,7 +132,7 @@ class ClasseController extends Controller
                 return $inscription->eleve && strtolower($inscription->eleve->genre) === 'f';
             })->count(),
         ];
-
+        
         return view('admin.classes.show', compact('classe', 'inscriptions', 'stats'));
     }
 
@@ -197,9 +141,7 @@ class ClasseController extends Controller
      */
     public function edit(Classe $classe)
     {
-        // Récupérer toutes les années scolaires pour le sélecteur
         $anneesScolaires = AnneeScolaire::query()->orderBy('nom', 'desc')->get();
-        
         return view('admin.classes.edit', compact('classe', 'anneesScolaires'));
     }
 
@@ -208,61 +150,29 @@ class ClasseController extends Controller
      */
     public function update(Request $request, Classe $classe)
     {
-        $validated = $request->validate([
+        $request->validate([
+            'nom' => 'required|string|max:255',
             'niveau' => 'required|string|max:50',
-            'nom' => 'required|string|max:50',
-            'serie' => 'nullable|string|max:10',
-            'capacite' => 'required|integer|min:1|max:100',
-            'active' => 'boolean',
-            'annee_scolaire_id' => 'required|exists:annee_scolaires,id'
+            'serie' => 'nullable|string|max:50',
+            'capacite' => 'required|integer|min:1|max:60',
+            'annee_scolaire_id' => 'required|exists:annee_scolaires,id',
         ]);
 
-        try {
-            DB::beginTransaction();
-
-            // Vérifier si une autre classe avec le même nom existe (sauf celle-ci)
-            $existingClasse = Classe::where('nom', $validated['nom'])
-                ->where('niveau', $validated['niveau'])
-                ->where('annee_scolaire_id', $validated['annee_scolaire_id'])
-                ->where('id', '!=', $classe->id)
-                ->first();
-
-            if ($existingClasse) {
-                return back()->withInput()
-                    ->with('error', 'Une autre classe avec ce nom et ce niveau existe déjà pour cette année scolaire.');
-            }
-
-            // Vérifier que la nouvelle capacité est suffisante pour les élèves existants
-            $nbEleves = Inscription::where('classe_id', $classe->id)
-                ->where('annee_scolaire_id', $classe->annee_scolaire_id)
-                ->whereIn('statut', ['inscrit', 'active', '1', 1, true])
-                ->count();
-                
-            if ($validated['capacite'] < $nbEleves) {
-                return back()->withInput()
-                    ->with('error', 'La capacité ne peut pas être inférieure au nombre d\'élèves actuellement inscrits (' . $nbEleves . ' élèves).');
-            }
-
-            // Mettre à jour la classe
-            $classe->update([
-                'niveau' => $validated['niveau'],
-                'nom' => $validated['nom'],
-                'serie' => $validated['serie'] ?? null,
-                'capacite' => $validated['capacite'],
-                'active' => $validated['active'] ?? true,
-                'annee_scolaire_id' => $validated['annee_scolaire_id']
-            ]);
-
-            DB::commit();
-
-            return redirect()->route('admin.classes.index')
-                ->with('success', 'Classe mise à jour avec succès.');
-
-        } catch (\Exception $e) {
-            DB::rollBack();
+        // Vérifier que la capacité est suffisante
+        $nbEleves = Inscription::query()->where('classe_id', $classe->id)
+            ->where('annee_scolaire_id', $classe->annee_scolaire_id)
+            ->whereIn('statut', ['inscrit', 'active', '1', 1, true])
+            ->count();
+            
+        if ($request->capacite < $nbEleves) {
             return back()->withInput()
-                ->with('error', 'Une erreur est survenue lors de la mise à jour de la classe.');
+                ->with('error', 'La capacité ne peut pas être inférieure au nombre d\'élèves actuellement inscrits (' . $nbEleves . ' élèves).');
         }
+
+        $classe->update($request->all());
+
+        return redirect()->route('admin.classes.show', $classe)
+            ->with('success', 'Classe mise à jour avec succès.');
     }
 
     /**
@@ -270,35 +180,16 @@ class ClasseController extends Controller
      */
     public function destroy(Classe $classe)
     {
-        try {
-            DB::beginTransaction();
-
-            // Vérifier si la classe a des élèves via les inscriptions
-            $nbEleves = Inscription::where('classe_id', $classe->id)
-                ->where('annee_scolaire_id', $classe->annee_scolaire_id)
-                ->whereIn('statut', ['inscrit', 'active', '1', 1, true])
-                ->count();
-                
-            if ($nbEleves > 0) {
-                return back()->with('error', 'Impossible de supprimer une classe qui contient des élèves.');
-            }
-
-            // Vérifier si la classe a des emplois du temps
-            if ($classe->emploisDuTemps()->count() > 0) {
-                return back()->with('error', 'Impossible de supprimer une classe qui a des emplois du temps associés.');
-            }
-
-            $classe->delete();
-
-            DB::commit();
-
+        // Vérifier s'il y a des inscriptions actives dans cette classe
+        if ($classe->inscriptions()->whereIn('statut', ['inscrit', 'active', '1', 1, true])->exists()) {
             return redirect()->route('admin.classes.index')
-                ->with('success', 'Classe supprimée avec succès.');
-
-        } catch (\Exception $e) {
-            DB::rollBack();
-            return back()->with('error', 'Une erreur est survenue lors de la suppression de la classe.');
+                ->with('error', 'Impossible de supprimer cette classe car elle contient des élèves inscrits.');
         }
+
+        $classe->delete();
+
+        return redirect()->route('admin.classes.index')
+            ->with('success', 'Classe supprimée avec succès.');
     }
 
     /**
@@ -306,10 +197,10 @@ class ClasseController extends Controller
      */
     public function eleves(Classe $classe)
     {
-        $inscriptions = Inscription::where('classe_id', $classe->id)
+        $inscriptions = $classe->inscriptions()
+            ->with('eleve')
             ->where('annee_scolaire_id', $classe->annee_scolaire_id)
             ->whereIn('statut', ['inscrit', 'active', '1', 1, true])
-            ->with('eleve')
             ->paginate(\App\Support\Pagination::parPage())->withQueryString();
 
         return view('admin.classes.eleves', compact('classe', 'inscriptions'));
@@ -335,17 +226,15 @@ class ClasseController extends Controller
     public function duplicate(Classe $classe)
     {
         try {
-            DB::beginTransaction();
-
             // Récupérer la nouvelle année scolaire active
-            $nouvelleAnnee = AnneeScolaire::where('active', true)->first();
+            $nouvelleAnnee = AnneeScolaire::query()->where('active', true)->first();
             
             if (!$nouvelleAnnee) {
                 return back()->with('error', 'Aucune année scolaire active trouvée.');
             }
 
             // Vérifier si une classe similaire n'existe pas déjà
-            $existingClasse = Classe::where('nom', $classe->nom)
+            $existingClasse = Classe::query()->where('nom', $classe->nom)
                 ->where('niveau', $classe->niveau)
                 ->where('annee_scolaire_id', $nouvelleAnnee->id)
                 ->first();
@@ -364,13 +253,10 @@ class ClasseController extends Controller
                 'annee_scolaire_id' => $nouvelleAnnee->id
             ]);
 
-            DB::commit();
-
             return redirect()->route('admin.classes.edit', $nouvelleClasse)
                 ->with('success', 'Classe dupliquée avec succès pour la nouvelle année scolaire.');
 
         } catch (\Exception $e) {
-            DB::rollBack();
             return back()->with('error', 'Une erreur est survenue lors de la duplication de la classe.');
         }
     }
@@ -382,43 +268,34 @@ class ClasseController extends Controller
      */
     public function exportPdf(Request $request)
     {
-        // Construire la requête avec les filtres
         $query = Classe::query()->with('anneeScolaire');
         
-        // Appliquer les filtres de recherche
-        if ($request->has('search') && !empty($request->search)) {
+        // Appliquer les filtres
+        if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function($q) use ($search) {
-                $q->where('nom', 'like', '%' . $search . '%')
-                  ->orWhere('niveau', 'like', '%' . $search . '%')
-                  ->orWhere('serie', 'like', '%' . $search . '%');
+                $q->where('nom', 'like', "%{$search}%")
+                  ->orWhere('niveau', 'like', "%{$search}%")
+                  ->orWhere('serie', 'like', "%{$search}%");
             });
         }
-        
-        // Filtre par niveau
-        if ($request->has('niveau') && !empty($request->niveau)) {
+
+        if ($request->filled('niveau')) {
             $query->where('niveau', $request->niveau);
         }
-        
-        // Filtre par année scolaire
-        if ($request->has('annee_scolaire_id') && !empty($request->annee_scolaire_id)) {
+
+        if ($request->filled('annee_scolaire_id')) {
             $query->where('annee_scolaire_id', $request->annee_scolaire_id);
-        } else {
-            // Par défaut, filtrer par année scolaire active
-            $anneeScolaire = AnneeScolaire::where('active', true)->first();
-            if ($anneeScolaire) {
-                $query->where('annee_scolaire_id', $anneeScolaire->id);
-            }
         }
-        
+
         $classes = $query->orderBy('niveau')->orderBy('nom')->get();
-        
+
         // Calculer le nombre d'élèves pour chaque classe via les inscriptions
         $totalEleves = 0;
         $totalCapacite = 0;
         
         foreach ($classes as $classe) {
-            $classe->setAttribute('eleves_count', Inscription::where('classe_id', $classe->id)
+            $classe->setAttribute('eleves_count', Inscription::query()->where('classe_id', $classe->id)
                 ->where('annee_scolaire_id', $classe->annee_scolaire_id)
                 ->whereIn('statut', ['inscrit', 'active', '1', 1, true])
                 ->count());
@@ -426,7 +303,7 @@ class ClasseController extends Controller
             $totalEleves += $classe->eleves_count;
             $totalCapacite += $classe->capacite;
         }
-        
+
         // Calculer les statistiques
         $stats = [
             'total' => $classes->count(),
@@ -438,24 +315,24 @@ class ClasseController extends Controller
                 ? round(($totalEleves / $totalCapacite) * 100) 
                 : 0
         ];
-        
+
         // Récupérer l'année scolaire pour le titre
         $anneeScolaire = null;
-        if ($request->has('annee_scolaire_id') && !empty($request->annee_scolaire_id)) {
+        if ($request->filled('annee_scolaire_id')) {
             $anneeScolaire = AnneeScolaire::find($request->annee_scolaire_id);
         } else {
-            $anneeScolaire = AnneeScolaire::where('active', true)->first();
+            $anneeScolaire = AnneeScolaire::query()->where('active', true)->first();
         }
-        
+
         $pdf = Pdf::loadView('admin.classes.exports.pdf', compact('classes', 'stats', 'anneeScolaire'));
-        
+
         // Personnaliser le nom du fichier
         $filename = 'classes';
         if ($anneeScolaire) {
             $filename .= '_' . str_replace('/', '-', $anneeScolaire->nom);
         }
         $filename .= '_' . date('Y-m-d') . '.pdf';
-        
+
         return $pdf->download($filename);
     }
 
@@ -466,14 +343,13 @@ class ClasseController extends Controller
     {
         $filename = 'classes';
         
-        // Ajouter le filtre d'année au nom du fichier
-        if ($request->has('annee_scolaire_id') && !empty($request->annee_scolaire_id)) {
+        if ($request->filled('annee_scolaire_id')) {
             $anneeScolaire = AnneeScolaire::find($request->annee_scolaire_id);
             if ($anneeScolaire) {
                 $filename .= '_' . str_replace('/', '-', $anneeScolaire->nom);
             }
         } else {
-            $anneeScolaire = AnneeScolaire::where('active', true)->first();
+            $anneeScolaire = AnneeScolaire::query()->where('active', true)->first();
             if ($anneeScolaire) {
                 $filename .= '_' . str_replace('/', '-', $anneeScolaire->nom);
             }
@@ -489,11 +365,10 @@ class ClasseController extends Controller
      */
     public function generatePdf(Classe $classe)
     {
-        // Charger les relations nécessaires
         $classe->load('anneeScolaire');
         
         // Récupérer les élèves via les inscriptions
-        $inscriptions = Inscription::where('classe_id', $classe->id)
+        $inscriptions = Inscription::query()->where('classe_id', $classe->id)
             ->where('annee_scolaire_id', $classe->annee_scolaire_id)
             ->whereIn('statut', ['inscrit', 'active', '1', 1, true])
             ->with('eleve')
@@ -507,24 +382,25 @@ class ClasseController extends Controller
             ['prenom', 'asc']
         ]);
         
-        // Calculer les statistiques
         $totalEleves = $eleves->count();
         $placesDisponibles = $classe->capacite - $totalEleves;
         $tauxOccupation = $classe->capacite > 0 ? round(($totalEleves / $classe->capacite) * 100) : 0;
         
-        // Statistiques supplémentaires
+        // Compter par genre
+        $garcons = $eleves->filter(fn($e) => strtolower($e->genre) === 'm')->count();
+        $filles = $eleves->filter(fn($e) => strtolower($e->genre) === 'f')->count();
+        
         $stats = [
             'total_eleves' => $totalEleves,
             'places_disponibles' => $placesDisponibles,
             'taux_occupation' => $tauxOccupation,
             'capacite' => $classe->capacite,
-            'garcons' => $eleves->filter(fn($e) => strtolower($e->genre) === 'm')->count(),
-            'filles' => $eleves->filter(fn($e) => strtolower($e->genre) === 'f')->count(),
+            'garcons' => $garcons,
+            'filles' => $filles,
         ];
         
         $pdf = Pdf::loadView('admin.classes.exports.single-pdf', compact('classe', 'stats', 'eleves'));
         
-        // Personnaliser le nom du fichier
         $filename = 'classe_' . $classe->niveau . '_' . $classe->nom;
         if ($classe->serie) {
             $filename .= '_' . $classe->serie;
@@ -539,11 +415,11 @@ class ClasseController extends Controller
      */
     public function exportElevesPdf(Classe $classe)
     {
-        // Utiliser une jointure (recommandée pour les grandes tables)
-        $eleves = Eleve::join('inscriptions', 'eleves.id', '=', 'inscriptions.eleve_id')
+        // Utiliser une jointure pour trier directement
+        $eleves = Eleve::query()->join('inscriptions', 'eleves.id', '=', 'inscriptions.eleve_id')
             ->where('inscriptions.classe_id', $classe->id)
             ->where('inscriptions.annee_scolaire_id', $classe->annee_scolaire_id)
-            ->where('inscriptions.statut', true)
+            ->whereIn('inscriptions.statut', ['inscrit', 'active', '1', 1, true])
             ->orderBy('eleves.nom')
             ->orderBy('eleves.prenom')
             ->select('eleves.*')
@@ -554,11 +430,11 @@ class ClasseController extends Controller
             'garcons' => $eleves->filter(fn($e) => strtolower($e->genre) === 'm')->count(),
             'filles' => $eleves->filter(fn($e) => strtolower($e->genre) === 'f')->count(),
         ];
-
+        
         $pdf = Pdf::loadView('admin.classes.exports.eleves-pdf', compact('classe', 'stats', 'eleves'));
-
+        
         $filename = 'eleves_' . $classe->niveau . '_' . $classe->nom . '_' . date('Y-m-d') . '.pdf';
-
+        
         return $pdf->download($filename);
     }
 
@@ -569,10 +445,10 @@ class ClasseController extends Controller
     {
         $query = Classe::query();
         
-        if ($request && $request->has('annee_scolaire_id') && !empty($request->annee_scolaire_id)) {
+        if ($request && $request->filled('annee_scolaire_id')) {
             $query->where('annee_scolaire_id', $request->annee_scolaire_id);
         } else {
-            $anneeScolaire = AnneeScolaire::where('active', true)->first();
+            $anneeScolaire = AnneeScolaire::query()->where('active', true)->first();
             if ($anneeScolaire) {
                 $query->where('annee_scolaire_id', $anneeScolaire->id);
             }
@@ -580,10 +456,10 @@ class ClasseController extends Controller
         
         $classes = $query->get();
         
-        // Calculer le nombre d'élèves pour chaque classe via les inscriptions
+        // Compter les élèves via les inscriptions
         $totalEleves = 0;
         foreach ($classes as $classe) {
-            $classe->setAttribute('eleves_count', Inscription::where('classe_id', $classe->id)
+            $classe->setAttribute('eleves_count', Inscription::query()->where('classe_id', $classe->id)
                 ->where('annee_scolaire_id', $classe->annee_scolaire_id)
                 ->whereIn('statut', ['inscrit', 'active', '1', 1, true])
                 ->count());
@@ -601,7 +477,7 @@ class ClasseController extends Controller
                 ->map(function ($item) {
                     return [
                         'count' => $item->count(),
-                        'eleves' => $item->sum('eleves_count'),
+                        'eleves' => $item->sum(function($c) { return $c->eleves_count ?? 0; }),
                         'capacite' => $item->sum('capacite')
                     ];
                 }),

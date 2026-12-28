@@ -1,6 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Enseignant;
+
+use App\Http\Controllers\Controller;
 
 use App\Services\CalculBulletinService;
 use App\Models\EmploiDuTemps;
@@ -13,7 +15,7 @@ use App\Models\Absence;
 use App\Models\Note;
 use App\Models\Inscription;
 
-class EnseignantController extends Controller
+class EspaceController extends Controller
 {
     /**
      * Middleware pour s'assurer que l'utilisateur est connecté et est un enseignant
@@ -100,67 +102,6 @@ class EnseignantController extends Controller
             ->get();
 
         return view('enseignant.classes', compact('classes', 'enseignant'));
-    }
-
-    /**
-     * Affiche les évaluations de l'enseignant
-     */
-    public function evaluations()
-    {
-        $enseignant = $this->getEnseignantConnecte();
-
-        if (!$enseignant) {
-            return redirect('/')
-                ->with('error', 'Aucun profil enseignant associé à votre compte.');
-        }
-
-        $evaluations = Evaluation::query()->where('enseignant_id', $enseignant->id)
-            ->with(['classe', 'matiere', 'anneeScolaire'])
-            ->orderBy('date_evaluation', 'desc')
-            ->get();
-
-        return view('enseignant.evaluations', compact('evaluations', 'enseignant'));
-    }
-
-    /**
-     * Affiche le formulaire de saisie des notes
-     */
-    public function saisirNotes()
-    {
-        $enseignant = $this->getEnseignantConnecte();
-
-        if (!$enseignant) {
-            return redirect('/')
-                ->with('error', 'Aucun profil enseignant associé à votre compte.');
-        }
-
-        $classes = EnseignantMatiereClasse::query()->where('enseignant_id', $enseignant->id)
-            ->with(['classe', 'matiere'])
-            ->get();
-
-        return view('enseignant.notes', compact('classes', 'enseignant'));
-    }
-
-    /**
-     * Affiche les absences de l'enseignant
-     */
-    public function absences()
-    {
-        $enseignant = $this->getEnseignantConnecte();
-
-        if (!$enseignant) {
-            return redirect('/')
-                ->with('error', 'Aucun profil enseignant associé à votre compte.');
-        }
-
-        $absences = Absence::query()->whereHas('matiere.enseignantMatiereClasses', function ($query) use ($enseignant) {
-                $query->where('enseignant_id', $enseignant->id);
-            })
-            ->with(['eleve', 'matiere'])
-            ->orderBy('date_absence', 'desc')
-            ->get();
-
-        return view('enseignant.absences', compact('absences', 'enseignant'));
     }
 
     /**

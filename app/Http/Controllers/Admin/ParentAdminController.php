@@ -310,30 +310,6 @@ class ParentAdminController extends Controller
     }
 
     /**
-     * Activer un parent
-     */
-    public function activer(ParentEleve $parent)
-    {
-        $parent->update(['statut' => true]);
-        
-        return redirect()
-            ->back()
-            ->with('success', 'Parent activé avec succès.');
-    }
-
-    /**
-     * Désactiver un parent
-     */
-    public function desactiver(ParentEleve $parent)
-    {
-        $parent->update(['statut' => false]);
-        
-        return redirect()
-            ->back()
-            ->with('success', 'Parent désactivé avec succès.');
-    }
-
-    /**
      * Export de la liste des parents en CSV
      */
     public function exportCsv(Request $request)

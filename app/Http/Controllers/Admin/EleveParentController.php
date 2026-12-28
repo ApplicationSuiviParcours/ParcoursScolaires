@@ -1,6 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
 
 use App\Models\Eleve;
 use App\Models\Classe; // Ajouté
@@ -269,64 +271,6 @@ class EleveParentController extends Controller
     }
 
     /**
-     * Exporter les relations filtrées par élève.
-     */
-    public function exportByElevePdf(Eleve $eleve)
-    {
-        $relations = EleveParent::query()->with(['parentEleve'])
-            ->where('eleve_id', $eleve->id)
-            ->get()
-            ->map(function($relation) use ($eleve) {
-                $relation->classe_eleve = $eleve->classe_actuelle;
-                return $relation;
-            });
-        
-        $pdf = Pdf::loadView('admin.eleve_parents.exports.by-eleve-pdf', compact('relations', 'eleve'));
-        
-        return $pdf->download('relations-' . $eleve->nom . '-' . $eleve->prenom . '-' . date('Y-m-d') . '.pdf');
-    }
-
-    /**
-     * Exporter les relations filtrées par parent.
-     */
-    public function exportByParentPdf(ParentEleve $parent)
-    {
-        $relations = EleveParent::query()->with(['eleve.inscriptionActive'])
-            ->where('parent_eleve_id', $parent->id)
-            ->get()
-            ->map(function($relation) {
-                $relation->classe_eleve = $relation->eleve->classe_actuelle;
-                return $relation;
-            });
-        
-        $pdf = Pdf::loadView('admin.eleve_parents.exports.by-parent-pdf', compact('relations', 'parent'));
-        
-        return $pdf->download('relations-' . $parent->nom . '-' . $parent->prenom . '-' . date('Y-m-d') . '.pdf');
-    }
-
-    /**
-     * Prévisualiser le PDF avant téléchargement.
-     */
-    public function previewPdf()
-    {
-        PdfListe::verifier(EleveParent::query()->count(), 'Utilisez l\'export Excel.');
-
-        $relations = EleveParent::query()->with(['eleve.inscriptionActive', 'parentEleve'])
-            ->orderBy('created_at', 'desc')
-            ->get()
-            ->map(function($relation) {
-                $relation->classe_eleve = $relation->eleve->classe_actuelle;
-                return $relation;
-            });
-        
-        $stats = $this->getExportStats();
-        
-        $pdf = Pdf::loadView('admin.eleve_parents.exports.pdf', compact('relations', 'stats'));
-        
-        return $pdf->stream('apercu-relations-' . date('Y-m-d') . '.pdf');
-    }
-
-    /**
      * Obtenir les statistiques pour les exports.
      */
     private function getExportStats()
@@ -346,11 +290,4 @@ class EleveParentController extends Controller
         ];
     }
 
-    /**
-     * AJOUT: Récupérer toutes les classes pour le filtre (API)
-     */
-    public function getClasses()
-    {
-        return response()->json(Classe::all());
-    }
 }

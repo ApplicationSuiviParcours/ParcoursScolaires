@@ -14,7 +14,6 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use App\Mail\CompteUtilisateurCree;
 
-
 class EnseignantAdminController extends Controller
 {
     /**
@@ -228,18 +227,6 @@ class EnseignantAdminController extends Controller
 
         return redirect()->route('admin.enseignants.index')
             ->with('success', 'Enseignant supprimé avec succès.');
-    }
-
-    public function toggleStatut(Enseignant $enseignant)
-    {
-        $enseignant->update(['statut' => !$enseignant->statut]);
-        
-        $message = $enseignant->statut 
-            ? 'Enseignant activé avec succès.' 
-            : 'Enseignant désactivé avec succès.';
-        
-        return redirect()->route('admin.enseignants.show', $enseignant)
-            ->with('success', $message);
     }
 
     /**

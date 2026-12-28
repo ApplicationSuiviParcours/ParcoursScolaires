@@ -301,14 +301,4 @@ class EvaluationController extends Controller
         return view('enseignant.evaluations-statistiques', compact('evaluation', 'stats'));
     }
 
-    /**
-     * Récupère les élèves d'une classe pour une évaluation
-     */
-    public function getElevesByClasse($classeId)
-    {
-        $classe = Classe::findOrFail($classeId);
-        $eleves = $classe->eleves()->get();
-
-        return response()->json($eleves);
-    }
 }

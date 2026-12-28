@@ -730,47 +730,6 @@ class EleveAdminController extends Controller
     }
 
     /**
-     * Renvoyer les identifiants par email à un élève
-     */
-    public function renvoyerIdentifiants(Eleve $eleve)
-    {
-        if (!$eleve->user) {
-            return redirect()->back()
-                ->with('error', 'Cet élève n\'a pas de compte utilisateur.');
-        }
-
-        if (empty($eleve->email) || !filter_var($eleve->email, FILTER_VALIDATE_EMAIL)) {
-            return redirect()->back()
-                ->with('error', 'L\'élève n\'a pas d\'email valide. Veuillez d\'abord renseigner son email.');
-        }
-
-        try {
-            // Générer un nouveau mot de passe
-            $nouveauMotDePasse = $eleve->user->attribuerMotDePasseProvisoire();
-            $eleve->user->signalerMotDePasseProvisoire($nouveauMotDePasse, $eleve->matricule);
-
-            // Envoyer l'email
-            Mail::to($eleve->email)->send(new CompteUtilisateurCree(
-                $eleve->prenom . ' ' . $eleve->nom,
-                $eleve->email,
-                $nouveauMotDePasse,
-                'eleve',
-                $eleve->matricule
-            ));
-
-            Log::info('Identifiants renvoyés à : ' . $eleve->email);
-
-            return redirect()->back()
-                ->with('success', 'Identifiants renvoyés avec succès à ' . $eleve->email);
-
-        } catch (\Exception $e) {
-            Log::error('Erreur renvoi identifiants : ' . $e->getMessage());
-            return redirect()->back()
-                ->with('error', 'Erreur lors du renvoi : ' . $e->getMessage());
-        }
-    }
-
-    /**
      * Affiche le calendrier des absences d'un élève
      */
     public function calendrierAbsences(Eleve $eleve, Request $request)

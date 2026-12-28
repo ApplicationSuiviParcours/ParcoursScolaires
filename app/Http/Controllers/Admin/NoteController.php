@@ -486,40 +486,4 @@ class NoteController extends Controller
         );
     }
 
-    /**
-     * API : Obtenir les notes d'un élève
-     */
-    public function getNotesEleve(Eleve $eleve, Request $request)
-    {
-        $query = Note::query()->where('eleve_id', $eleve->id)
-            ->with(['evaluation.matiere']);
-
-        if ($request->filled('annee_scolaire_id')) {
-            $query->whereHas('evaluation', function($q) use ($request) {
-                $q->where('annee_scolaire_id', $request->annee_scolaire_id);
-            });
-        }
-
-        if ($request->filled('periode')) {
-            $query->whereHas('evaluation', function($q) use ($request) {
-                $q->where('periode', $request->periode);
-            });
-        }
-
-        $notes = $query->get()->sortByDesc(function($note) {
-            return $note->evaluation->date_evaluation ?? null;
-        })->values();
-
-        return response()->json($notes);
-    }
-
-    /**
-     * API : Obtenir les statistiques rapides
-     */
-    public function getQuickStats()
-    {
-        $stats = Note::statistiquesSur20();
-
-        return response()->json($stats);
-    }
 }

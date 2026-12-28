@@ -6,12 +6,12 @@ use App\Http\Controllers\Admin\MonEtablissementController;
 use App\Http\Controllers\AvatarController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\EnseignantController;
-use App\Http\Controllers\ClasseController;
+use App\Http\Controllers\Enseignant\EspaceController;
+use App\Http\Controllers\Admin\ClasseController;
 use App\Http\Controllers\Plateforme\CompteController;
 use App\Http\Controllers\Plateforme\EtablissementController as PlateformeEtablissementController;
-use App\Http\Controllers\MatiereController;
-use App\Http\Controllers\InscriptionController;
+use App\Http\Controllers\Admin\MatiereController;
+use App\Http\Controllers\Admin\InscriptionController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\Admin\EleveAdminController;
 use App\Http\Controllers\Admin\EnseignantAdminController;
@@ -24,7 +24,7 @@ use App\Http\Controllers\Admin\EmploiDuTempsController;
 use App\Http\Controllers\Admin\ParentAdminController;
 use App\Http\Controllers\Admin\ClasseMatiereController;
 use App\Http\Controllers\Admin\UserController;
-use App\Http\Controllers\EleveParentController;
+use App\Http\Controllers\Admin\EleveParentController;
 use App\Http\Controllers\Admin\EvaluationAdminController;
 use App\Http\Controllers\Admin\EnseignantMatiereClasseAdminController;
 use App\Http\Controllers\Admin\MessageController;
@@ -408,10 +408,10 @@ Route::middleware(['auth', 'role:administrateur'])->group(function () {
     Route::middleware(['auth', 'role:enseignant'])->prefix('enseignant')->name('enseignant.')->group(function () {
 
     // Dashboard
-    Route::get('/dashboard', [EnseignantController::class, 'dashboard'])->name('dashboard');
+    Route::get('/dashboard', [EspaceController::class, 'dashboard'])->name('dashboard');
 
     // Classes
-    Route::get('/classes', [EnseignantController::class, 'mesClasses'])->name('classes');
+    Route::get('/classes', [EspaceController::class, 'mesClasses'])->name('classes');
 
     // Supports de cours
     Route::put('/cours/chapitres', [\App\Http\Controllers\Enseignant\CoursController::class, 'chapitres'])->name('cours.chapitres');
@@ -465,9 +465,9 @@ Route::middleware(['auth', 'role:administrateur'])->group(function () {
     });
 
     // Profil et autres
-    Route::get('/profil', [EnseignantController::class, 'profil'])->name('profil');
-    Route::get('/emploi-du-temps', [EnseignantController::class, 'emploiDuTemps'])->name('emploi-du-temps');
-    Route::get('/statistiques', [EnseignantController::class, 'statistiques'])->name('statistiques');
+    Route::get('/profil', [EspaceController::class, 'profil'])->name('profil');
+    Route::get('/emploi-du-temps', [EspaceController::class, 'emploiDuTemps'])->name('emploi-du-temps');
+    Route::get('/statistiques', [EspaceController::class, 'statistiques'])->name('statistiques');
 });
 
 // ============================================

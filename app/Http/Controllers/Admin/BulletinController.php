@@ -417,36 +417,6 @@ class BulletinController extends Controller
     }
 
     /**
-     * API: Obtenir les statistiques rapides
-     */
-    public function getQuickStats()
-    {
-        $stats = [
-            'total' => Bulletin::count(),
-            'moyenne_generale' => round(Bulletin::avg('moyenne_generale') ?? 0, 2),
-            'admis' => Bulletin::where('moyenne_generale', '>=', 10)->count(),
-            'par_periode' => Bulletin::select('periode', DB::raw('count(*) as total'))
-                ->groupBy('periode')
-                ->get(),
-        ];
-
-        return response()->json($stats);
-    }
-
-    /**
-     * API: Obtenir les bulletins pour un élève
-     */
-    public function getForEleve(Eleve $eleve)
-    {
-        $bulletins = $eleve->bulletins()
-            ->with(['classe', 'anneeScolaire'])
-            ->orderBy('date_bulletin', 'desc')
-            ->get();
-
-        return response()->json($bulletins);
-    }
-
-    /**
      * Imprimer un bulletin
      */
     public function print(Bulletin $bulletin, \App\Services\BulletinDocument $document)

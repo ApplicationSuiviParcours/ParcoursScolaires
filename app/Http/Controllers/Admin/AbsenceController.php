@@ -358,25 +358,6 @@ class AbsenceController extends Controller
     }
 
     /**
-     * API : Obtenir les statistiques rapides
-     */
-    public function getQuickStats()
-    {
-        $stats = [
-            'total' => Absence::count(),
-            'justifiees' => Absence::where('justifiee', true)->count(),
-            'non_justifiees' => Absence::where('justifiee', false)->count(),
-            'aujourd_hui' => Absence::whereDate('date_absence', now()->toDateString())->count(),
-            'ce_mois' => Absence::whereMonth('date_absence', now()->month)
-                ->whereYear('date_absence', now()->year)
-                ->count(),
-            'taux_justification' => $this->calculerTauxJustification(),
-        ];
-
-        return response()->json($stats);
-    }
-
-    /**
      * Calcule le taux de justification global
      */
     private function calculerTauxJustification(): float
@@ -390,24 +371,4 @@ class AbsenceController extends Controller
         return round(($justifiees / $total) * 100, 2);
     }
 
-    /**
-     * API : Obtenir les absences pour un élève
-     */
-    public function getAbsencesEleve(Eleve $eleve, Request $request)
-    {
-        $query = Absence::query()->where('eleve_id', $eleve->id)
-            ->with(['matiere']);
-
-        if ($request->filled('annee_scolaire_id')) {
-            $query->where('annee_scolaire_id', $request->annee_scolaire_id);
-        }
-
-        if ($request->filled('justifiee')) {
-            $query->where('justifiee', $request->justifiee === 'oui');
-        }
-
-        $absences = $query->orderBy('date_absence', 'desc')->get();
-
-        return response()->json($absences);
-    }
 }
