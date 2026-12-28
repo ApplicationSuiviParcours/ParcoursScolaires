@@ -44,7 +44,7 @@ class DocumentService
     }
 
     /** Nouveau document : courrier à en-tête de l'école, document Word vide ou classeur Excel vide. */
-    public function creerVide(string $titre, string $modele, User $auteur): Document
+    public function creerVide(string $titre, string $modele, User $auteur, ?int $dossierId = null): Document
     {
         $contenu = match ($modele) {
             'courrier' => CourrierEnTete::contenu(Etablissement::findOrFail($auteur->etablissement_id)),
@@ -52,24 +52,25 @@ class DocumentService
             'xlsx' => $this->excelVide(),
         };
 
-        return $this->creer($titre, self::NOUVEAUX[$modele][1], $contenu, $auteur);
+        return $this->creer($titre, self::NOUVEAUX[$modele][1], $contenu, $auteur, $dossierId);
     }
 
-    public function envoyer(UploadedFile $fichier, ?string $titre, User $auteur): Document
+    public function envoyer(UploadedFile $fichier, ?string $titre, User $auteur, ?int $dossierId = null): Document
     {
         $extension = strtolower($fichier->getClientOriginalExtension());
         $titre = trim((string) $titre) ?: pathinfo($fichier->getClientOriginalName(), PATHINFO_FILENAME);
 
-        return $this->creer(Str::limit($titre, 150, ''), $extension, (string) file_get_contents($fichier->getRealPath()), $auteur);
+        return $this->creer(Str::limit($titre, 150, ''), $extension, (string) file_get_contents($fichier->getRealPath()), $auteur, $dossierId);
     }
 
-    private function creer(string $titre, string $extension, string $contenu, User $auteur): Document
+    private function creer(string $titre, string $extension, string $contenu, User $auteur, ?int $dossierId = null): Document
     {
         $chemin = $this->nouveauChemin($auteur->etablissement_id, $extension);
         Storage::disk(self::DISQUE)->put($chemin, $contenu);
 
         return Document::create([
             'titre' => $titre,
+            'dossier_id' => $dossierId,
             'extension' => $extension,
             'chemin' => $chemin,
             'taille' => strlen($contenu),

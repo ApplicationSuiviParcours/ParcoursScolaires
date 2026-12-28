@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\AppartientAEtablissement;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -19,9 +20,30 @@ class Document extends Model
         'pptx' => ['PowerPoint', 'slide'],
     ];
 
-    protected $fillable = ['titre', 'extension', 'chemin', 'taille', 'version', 'cle', 'cree_par', 'modifie_par'];
+    protected $fillable = ['titre', 'extension', 'chemin', 'taille', 'version', 'cle', 'cree_par', 'modifie_par', 'dossier_id', 'prive'];
 
-    protected $casts = ['taille' => 'integer', 'version' => 'integer'];
+    protected $casts = ['taille' => 'integer', 'version' => 'integer', 'prive' => 'boolean', 'cree_par' => 'integer', 'dossier_id' => 'integer'];
+
+    public function dossier(): BelongsTo
+    {
+        return $this->belongsTo(DocumentDossier::class, 'dossier_id');
+    }
+
+    /**
+     * Documents que ce compte peut voir : ceux partagés avec l'équipe, et ses documents privés.
+     * Un document privé dont l'auteur n'a plus de compte revient à l'administrateur.
+     */
+    public function scopeVisiblesPour(Builder $query, User $utilisateur): Builder
+    {
+        return $query->where(fn ($q) => $q->where('prive', false)
+            ->orWhere('cree_par', $utilisateur->id)
+            ->when($utilisateur->isAdmin(), fn ($q) => $q->orWhereNull('cree_par')));
+    }
+
+    public function visiblePour(User $utilisateur): bool
+    {
+        return !$this->prive || $this->cree_par === $utilisateur->id || ($this->cree_par === null && $utilisateur->isAdmin());
+    }
 
     public function versions(): HasMany
     {

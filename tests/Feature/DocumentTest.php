@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Models\{Document, Etablissement, User};
+use App\Models\{Document, DocumentDossier, Etablissement, User};
 use App\Services\DocumentService;
 use App\Support\EtablissementCourant;
 use App\Support\JetonOnlyOffice;
@@ -298,5 +298,93 @@ class DocumentTest extends TestCase
         $this->assertStringContainsString('EPJP', $zip->getFromName('word/header1.xml'));
         $this->assertStringContainsString('Le ' . now()->locale('fr')->isoFormat('D MMMM YYYY'), $zip->getFromName('word/document.xml'));
         $this->assertNotFalse(simplexml_load_string($zip->getFromName('word/header1.xml')));
+    }
+
+    public function test_document_prive_visible_seulement_par_son_auteur(): void
+    {
+        $comptable = $this->compte('comptable');
+        $this->actingAs($comptable)->post(route('documents.nouveau'), ['modele' => 'docx', 'titre' => 'Brouillon du budget']);
+        $document = Document::query()->sole();
+        $this->assertFalse($document->prive);
+
+        // Seul l'auteur peut le rendre privé
+        $this->actingAs($this->admin)->patch(route('documents.confidentialite', $document), ['prive' => 1])->assertForbidden();
+        $this->actingAs($comptable)->patch(route('documents.confidentialite', $document), ['prive' => 1])->assertRedirect();
+        $this->assertTrue($document->fresh()->prive);
+        $this->get(route('documents.index'))->assertSee('Brouillon du budget')->assertSee('Privé');
+
+        // Pour les autres comptes, il n'existe pas
+        $this->actingAs($this->admin);
+        $this->get(route('documents.index'))->assertDontSee('Brouillon du budget');
+        foreach (['documents.show', 'documents.editeur', 'documents.telecharger'] as $route) {
+            $this->get(route($route, $document))->assertNotFound();
+        }
+        $this->patch(route('documents.renommer', $document), ['titre' => 'X'])->assertNotFound();
+        $this->delete(route('documents.destroy', $document))->assertNotFound();
+
+        // Partagé de nouveau : tout le monde le voit
+        $this->actingAs($comptable)->patch(route('documents.confidentialite', $document), ['prive' => 0]);
+        $this->actingAs($this->admin)->get(route('documents.index'))->assertSee('Brouillon du budget');
+    }
+
+    public function test_document_prive_dont_le_compte_n_existe_plus_reste_visible_par_l_administrateur(): void
+    {
+        $this->post(route('documents.nouveau'), ['modele' => 'docx', 'titre' => 'Ancien document']);
+        Document::query()->sole()->forceFill(['prive' => true, 'cree_par' => null])->save();
+        $document = Document::query()->sole();
+
+        $this->get(route('documents.show', $document))->assertOk();
+        $this->actingAs($this->compte('comptable'))->get(route('documents.show', $document))->assertNotFound();
+    }
+
+    public function test_dossiers_creer_renommer_ranger_et_supprimer(): void
+    {
+        $this->post(route('documents.dossiers.store'), ['nom' => '  Finances  '])->assertRedirect();
+        $dossier = DocumentDossier::query()->sole();
+        $this->assertSame('Finances', $dossier->nom);
+        $this->assertSame($this->ecole->id, $dossier->etablissement_id);
+        $this->post(route('documents.dossiers.store'), ['nom' => 'Finances'])->assertSessionHasErrors('nom', null, 'dossier');
+        $this->post(route('documents.dossiers.store'), ['nom' => ''])->assertSessionHasErrors('nom', null, 'dossier');
+
+        // Créé directement dans le dossier, ou rangé ensuite
+        $this->post(route('documents.nouveau'), ['modele' => 'xlsx', 'titre' => 'Budget 2027', 'dossier_id' => $dossier->id]);
+        $this->post(route('documents.nouveau'), ['modele' => 'docx', 'titre' => 'Note libre']);
+        [$budget, $note] = Document::query()->orderBy('id')->get();
+        $this->assertSame($dossier->id, $budget->dossier_id);
+        $this->assertNull($note->dossier_id);
+
+        $this->get(route('documents.index', ['dossier' => $dossier->id]))->assertOk()->assertSee('Budget 2027')->assertDontSee('Note libre');
+        $this->get(route('documents.index', ['dossier' => 'aucun']))->assertOk()->assertSee('Note libre')->assertDontSee('Budget 2027');
+
+        $this->patch(route('documents.deplacer', $note), ['dossier_id' => $dossier->id])->assertRedirect();
+        $this->assertSame($dossier->id, $note->fresh()->dossier_id);
+        $this->patch(route('documents.deplacer', $note), ['dossier_id' => null]);
+        $this->assertNull($note->fresh()->dossier_id);
+
+        $this->patch(route('documents.dossiers.update', $dossier), ['nom' => 'Comptabilité'])->assertRedirect();
+        $this->assertSame('Comptabilité', $dossier->fresh()->nom);
+
+        // Supprimer le dossier garde ses documents
+        $this->delete(route('documents.dossiers.destroy', $dossier))->assertRedirect(route('documents.index'));
+        $this->assertSame(0, DocumentDossier::query()->count());
+        $this->assertNull($budget->fresh()->dossier_id);
+        $this->assertSame(2, Document::query()->count());
+    }
+
+    public function test_les_dossiers_d_une_autre_ecole_sont_invisibles(): void
+    {
+        $autre = Etablissement::create(['nom' => 'Autre école', 'prefixe_matricule' => 'AE']);
+        $etranger = app(EtablissementCourant::class)->pour($autre, fn () => DocumentDossier::create(['nom' => 'Secret']));
+        $this->post(route('documents.nouveau'), ['modele' => 'docx']);
+        $document = Document::query()->sole();
+
+        $this->get(route('documents.index'))->assertDontSee('Secret');
+        $this->patch(route('documents.deplacer', $document), ['dossier_id' => $etranger->id])->assertSessionHasErrors('dossier_id');
+        $this->post(route('documents.nouveau'), ['modele' => 'docx', 'dossier_id' => $etranger->id])->assertSessionHasErrors('dossier_id');
+        $this->patch(route('documents.dossiers.update', $etranger), ['nom' => 'Pris'])->assertNotFound();
+        $this->delete(route('documents.dossiers.destroy', $etranger))->assertNotFound();
+        $this->assertSame('Secret', $etranger->fresh()->nom);
+        // Le même nom reste possible dans cette école
+        $this->post(route('documents.dossiers.store'), ['nom' => 'Secret'])->assertSessionHasNoErrors();
     }
 }

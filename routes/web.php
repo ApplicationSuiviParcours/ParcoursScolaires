@@ -533,6 +533,11 @@ Route::middleware(['auth', 'role:administrateur|comptable'])->prefix('documents'
     Route::get('/', [\App\Http\Controllers\DocumentController::class, 'index'])->name('index');
     Route::post('/', [\App\Http\Controllers\DocumentController::class, 'store'])->name('store');
     Route::post('/nouveau', [\App\Http\Controllers\DocumentController::class, 'nouveau'])->name('nouveau');
+    Route::post('/dossiers', [\App\Http\Controllers\DocumentController::class, 'creerDossier'])->name('dossiers.store');
+    Route::patch('/dossiers/{dossier}', [\App\Http\Controllers\DocumentController::class, 'renommerDossier'])->name('dossiers.update');
+    Route::delete('/dossiers/{dossier}', [\App\Http\Controllers\DocumentController::class, 'supprimerDossier'])->name('dossiers.destroy');
+    Route::patch('/{document}/deplacer', [\App\Http\Controllers\DocumentController::class, 'deplacer'])->name('deplacer');
+    Route::patch('/{document}/confidentialite', [\App\Http\Controllers\DocumentController::class, 'confidentialite'])->name('confidentialite');
     Route::get('/{document}', [\App\Http\Controllers\DocumentController::class, 'show'])->name('show');
     Route::get('/{document}/modifier', [\App\Http\Controllers\DocumentController::class, 'editeur'])->name('editeur');
     Route::patch('/{document}', [\App\Http\Controllers\DocumentController::class, 'renommer'])->name('renommer');

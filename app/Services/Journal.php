@@ -28,6 +28,7 @@ class Journal
         Models\Classe::class => 'Classe',
         Models\Cours::class => 'Cours',
         Models\Document::class => 'Document',
+        Models\DocumentDossier::class => 'Dossier de documents',
         Models\Eleve::class => 'Élève',
         Models\EleveParent::class => 'Lien parent-élève',
         Models\EmploiDuTemps::class => 'Emploi du temps',
