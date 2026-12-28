@@ -159,7 +159,7 @@ class Etablissement extends Model
      */
     public function note(float|int|string|null $sur20): string
     {
-        return number_format((float) $sur20 * $this->note_max / 20, 2);
+        return number_format((float) $sur20 * $this->note_max / 20, 2, ',', '');
     }
 
     public function noteAvecMax(float|int|string|null $sur20): string

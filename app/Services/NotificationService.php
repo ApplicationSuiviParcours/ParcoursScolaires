@@ -108,7 +108,7 @@ class NotificationService
 
             $user = $parentEleve->user;
             $periode = $bulletin->periode ?? 'la période';
-            $moyenne = number_format($bulletin->moyenne_generale ?? 0, 2);
+            $moyenne = number_format($bulletin->moyenne_generale ?? 0, 2, ',', '');
             $mention = $bulletin->mention ?? '';
 
             $this->envoyer($user, [

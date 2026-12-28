@@ -17,9 +17,9 @@
 <div class="max-w-2xl space-y-6">
     <form method="POST" action="{{ route('enseignant.notes.update', $note->id) }}">
         @csrf @method('PUT')
-        <x-ui.carte :titre="$evaluation->nom" :sous-titre="collect([$evaluation->classe?->nom, $evaluation->matiere?->nom, $evaluation->date_evaluation?->format('d/m/Y'), 'noté sur ' . $chiffre($bareme)])->filter()->implode(' · ')">
+        <x-ui.carte :titre="$evaluation->nom" :sous-titre="collect([$evaluation->classe?->nom, $evaluation->matiere?->nom, $evaluation->date_evaluation?->format('d/m/Y'), 'noté sur ' . str_replace('.', ',', $chiffre($bareme))])->filter()->implode(' · ')">
             <div class="grid grid-cols-1 gap-5 sm:grid-cols-[10rem_1fr]">
-                <x-ui.champ :label="'Note / ' . $chiffre($bareme)" nom="note" requis>
+                <x-ui.champ :label="'Note / ' . str_replace('.', ',', $chiffre($bareme))" nom="note" requis>
                     <input id="note" name="note" type="number" step="0.25" min="0" max="{{ $chiffre($bareme) }}" required inputmode="decimal"
                            value="{{ old('note', $chiffre($note->note)) }}" class="{{ Ui::CHAMP }} text-center text-lg font-semibold tabular-nums">
                 </x-ui.champ>

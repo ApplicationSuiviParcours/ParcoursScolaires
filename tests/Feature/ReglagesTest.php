@@ -70,7 +70,7 @@ class ReglagesTest extends TestCase
     public function test_les_valeurs_par_defaut_sont_celles_d_avant(): void
     {
         $this->assertSame(['Trimestre 1', 'Trimestre 2', 'Trimestre 3'], $this->ecole->periodes());
-        $this->assertSame('15.50/20', $this->ecole->noteAvecMax(15.5));
+        $this->assertSame('15,50/20', $this->ecole->noteAvecMax(15.5));
         $this->assertSame(10.0, $this->ecole->seuil_sur20);
     }
 
@@ -80,7 +80,7 @@ class ReglagesTest extends TestCase
 
         $ecole = $this->ecole->fresh();
         $this->assertSame(['Semestre 1', 'Semestre 2'], $ecole->periodes());
-        $this->assertSame('7.75/10', $ecole->noteAvecMax(15.5));
+        $this->assertSame('7,75/10', $ecole->noteAvecMax(15.5));
         $this->assertSame(12.0, $ecole->seuil_sur20);
         $this->assertSame('CSM', $ecole->prefixe_matricule);
         $this->get(route('admin.evaluations.create'))->assertOk()->assertSee('Semestre 2')->assertDontSee('Trimestre')->assertSee('value="10"', false);
@@ -154,7 +154,7 @@ class ReglagesTest extends TestCase
         Note::create(['eleve_id' => $s['eleve']->id, 'evaluation_id' => $evaluation->id, 'note' => 5.5]);
         $bulletin = $this->bulletin($s, 'Semestre 1', 11);
 
-        $this->get(route('admin.bulletins.print', $bulletin))->assertOk()->assertSee('5.50')->assertSee('MOY. Semestre 2')->assertDontSee('11.00')->assertDontSee('Trimestre');
+        $this->get(route('admin.bulletins.print', $bulletin))->assertOk()->assertSee('5,50')->assertSee('MOY. Semestre 2')->assertDontSee('11,00')->assertDontSee('Trimestre');
 
         // 5,5/10 : admis avec un seuil de 5, pas avec un seuil de 6
         $this->assertFalse($bulletin->est_admis);

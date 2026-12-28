@@ -8,7 +8,7 @@
 @endphp
 
 @section('title', 'Saisie des notes')
-@section('sous-titre', $evaluation->nom . ' · ' . collect([$evaluation->classe?->nom, $evaluation->matiere?->nom, 'noté sur ' . $chiffre($bareme), 'coefficient ' . $chiffre($evaluation->coefficient)])->filter()->implode(' · '))
+@section('sous-titre', $evaluation->nom . ' · ' . collect([$evaluation->classe?->nom, $evaluation->matiere?->nom, 'noté sur ' . str_replace('.', ',', $chiffre($bareme)), 'coefficient ' . str_replace('.', ',', $chiffre($evaluation->coefficient))])->filter()->implode(' · '))
 @section('actions')
     <x-ui.bouton genre="secondaire" :href="route('enseignant.evaluations.show', $evaluation)">Voir l'évaluation</x-ui.bouton>
 @endsection
@@ -29,7 +29,7 @@
             <table class="{{ Ui::TABLEAU }}">
                 <thead class="{{ Ui::TETE }}"><tr>
                     <th class="{{ Ui::TH }}">Élève</th>
-                    <th class="{{ Ui::TH }} w-32">Note / {{ $chiffre($bareme) }}</th>
+                    <th class="{{ Ui::TH }} w-32">Note / {{ str_replace('.', ',', $chiffre($bareme)) }}</th>
                     <th class="{{ Ui::TH }}">Appréciation <span class="font-normal normal-case text-gray-400">(facultatif)</span></th>
                 </tr></thead>
                 <tbody class="{{ Ui::LIGNES }}">

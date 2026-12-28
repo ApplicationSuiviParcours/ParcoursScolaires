@@ -557,7 +557,7 @@ class EleveAdminController extends Controller
             $anneeScolaire = $eleve->inscriptionActive?->anneeScolaire?->nom ?? 'N/A';
             $age = $eleve->date_naissance->age . ' ans';
             $moyenne = $calcul->moyenneGenerale($calcul->anneeActive($eleve->notes));
-            $moyenneFormatted = $moyenne ? number_format($moyenne, 2) . '/20' : 'N/A';
+            $moyenneFormatted = $moyenne ? number_format($moyenne, 2, ',', '') . '/20' : 'N/A';
 
             fputcsv($handle, [
                 $eleve->id,

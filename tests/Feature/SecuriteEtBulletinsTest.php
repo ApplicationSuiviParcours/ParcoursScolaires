@@ -277,7 +277,7 @@ class SecuriteEtBulletinsTest extends TestCase
         $this->actingAs($this->parent, 'sanctum')->get("/api/parent/eleve/$id/bulletins/{$bulletin->id}/pdf")->assertOk()->assertHeader('content-type', 'application/pdf');
         $this->actingAs($this->autreParent, 'sanctum')->get("/api/parent/eleve/$id/bulletins/{$bulletin->id}/pdf")->assertForbidden();
         $this->actingAs($eleve, 'sanctum')->get("/api/eleve/bulletins/{$bulletin->id}/pdf")->assertOk()->assertHeader('content-type', 'application/pdf');
-        $this->actingAs($this->admin, 'web')->get("/admin/bulletins/{$bulletin->id}/print")->assertOk()->assertSee('18.00');
+        $this->actingAs($this->admin, 'web')->get("/admin/bulletins/{$bulletin->id}/print")->assertOk()->assertSee('18,00');
         $this->actingAs($this->parent, 'sanctum')->getJson("/api/parent/eleve/$id/bulletins/{$bulletin->id}")->assertOk()->assertJsonPath('notes.0.coefficient', 5);
         $this->actingAs($eleve, 'sanctum')->getJson("/api/eleve/bulletins/{$bulletin->id}")->assertOk()->assertJsonPath('data.notes.0.coefficient', 5);
     }
