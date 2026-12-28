@@ -230,4 +230,72 @@ class CarteScolaireTest extends TestCase
         $this->assertLessThan($court, $long);
         $this->assertGreaterThanOrEqual(4.8, $long);
     }
+
+    public function test_carte_declaree_perdue(): void
+    {
+        $eleve = $this->eleve();
+        $ancienne = $this->adresse($eleve);
+        $this->assertMatchesRegularExpression('#/carte/\d+/\d+/[0-9a-f]{16}$#', $ancienne, 'la première carte n\'a pas de numéro');
+
+        $this->get(route('admin.eleves.show', $eleve))->assertSee(route('admin.eleves.carte.perdue', $eleve), false);
+        $this->post(route('admin.eleves.carte.perdue', $eleve))->assertRedirect()->assertSessionHas('success');
+
+        $nouvelle = $this->adresse($eleve);
+        $this->assertStringEndsWith('/2', $nouvelle);
+        $this->assertDatabaseHas('cartes_perdues', ['eleve_id' => $eleve->id, 'annee_scolaire_id' => $this->annee->id, 'numero' => 1, 'declaree_par' => $this->admin->id]);
+        $this->assertDatabaseHas('journal_actions', ['action' => 'carte_perdue', 'objet' => 'Carte scolaire']);
+
+        // La carte du choix des élèves indique le nouveau numéro
+        $this->get(route('admin.classes.cartes.choix', $this->classe))->assertOk()->assertSee('Carte n° 2');
+
+        auth()->logout();
+        $this->get($ancienne)->assertOk()->assertSee('Carte déclarée perdue')->assertSee('Awa');
+        $this->get($nouvelle)->assertOk()->assertSee('Carte valable');
+
+        // Un numéro ajouté à la main sur l'ancienne empreinte est refusé
+        $this->get($ancienne . '/3')->assertSee('Carte non valable');
+        $this->get(substr($nouvelle, 0, -1) . '1')->assertSee('Carte non valable');
+
+        // Deuxième perte : la carte n° 2 n'est plus valable à son tour
+        $this->actingAs($this->admin)->post(route('admin.eleves.carte.perdue', $eleve));
+        auth()->logout();
+        $this->get($nouvelle)->assertSee('Carte déclarée perdue');
+        $this->assertStringEndsWith('/3', $this->adresse($eleve));
+    }
+
+    public function test_seule_l_administration_declare_une_carte_perdue(): void
+    {
+        $eleve = $this->eleve();
+        $this->actingAs($this->compte('enseignant'));
+        $this->post(route('admin.eleves.carte.perdue', $eleve))->assertForbidden();
+        $this->get(route('admin.classes.cartes.choix', $this->classe))->assertForbidden();
+        $this->assertDatabaseCount('cartes_perdues', 0);
+
+        // Élève d'une autre école : introuvable
+        $autre = Etablissement::create(['nom' => 'Autre école', 'prefixe_matricule' => 'AE']);
+        $this->actingAs($this->compte('administrateur', $autre));
+        $this->post(route('admin.eleves.carte.perdue', $eleve))->assertNotFound();
+    }
+
+    public function test_choix_des_eleves_a_imprimer(): void
+    {
+        $a = $this->eleve();
+        $b = $this->eleve();
+        $this->eleve();
+        $ailleurs = $this->eleve(Classe::create(['nom' => '6e B', 'niveau' => '6e', 'capacite' => 30, 'annee_scolaire_id' => $this->annee->id]));
+
+        $this->get(route('admin.classes.cartes.choix', $this->classe))->assertOk()
+            ->assertSee($a->matricule)->assertSee($b->matricule)->assertDontSee($ailleurs->matricule)
+            ->assertSee('Imprimante de cartes');
+
+        // Deux élèves cochés : une planche (recto + verso) ; en imprimante, 4 pages
+        $reponse = $this->get(route('admin.classes.cartes', ['classe' => $this->classe, 'eleves' => [$a->id, $b->id]]))->assertOk();
+        $this->assertStringContainsString('/Count 2', $reponse->getContent());
+        $reponse = $this->get(route('admin.classes.cartes', ['classe' => $this->classe, 'eleves' => [$a->id, $b->id], 'format' => 'imprimante']))->assertOk();
+        $this->assertStringContainsString('/Count 4', $reponse->getContent());
+
+        // Un élève d'une autre classe est ignoré ; sans élève valable, retour au choix
+        $this->get(route('admin.classes.cartes', ['classe' => $this->classe, 'eleves' => [$ailleurs->id]]))
+            ->assertRedirect(route('admin.classes.cartes.choix', $this->classe))->assertSessionHas('error');
+    }
 }

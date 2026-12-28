@@ -29,5 +29,5 @@
     <div class="abs centre mention" style="left: 3mm; top: 67.4mm; width: 26mm;">Scannez pour vérifier</div>
     @include('cartes.modeles._signature', ['x' => 29, 'y' => 48, 'l' => 20, 'h' => 11])
 
-    <div class="abs" style="left: 5mm; top: 73.6mm; width: 30mm;"><div class="lib">Matricule</div><div class="val">{{ $carte['matricule'] }}</div></div>
+    <div class="abs" style="left: 5mm; top: 73.6mm; width: 30mm;"><div class="lib">Matricule</div><div class="val">{{ $carte['matricule'] }}</div>@include('cartes.modeles._numero')</div>
 @endif

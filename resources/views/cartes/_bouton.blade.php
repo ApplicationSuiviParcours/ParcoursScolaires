@@ -16,5 +16,20 @@
             <span class="block font-medium">Imprimante de cartes</span>
             <span class="block text-xs text-gray-600">Une carte par page, au format exact</span>
         </a>
+        @isset($choix)
+            <a href="{{ $choix }}" class="block rounded-md px-3 py-2 text-sm text-gray-800 hover:bg-gray-100">
+                <span class="block font-medium">Choisir les élèves…</span>
+                <span class="block text-xs text-gray-600">Pour refaire seulement quelques cartes</span>
+            </a>
+        @endisset
+        @isset($perdue)
+            <form method="POST" action="{{ $perdue }}" onsubmit="return confirm('La carte actuelle de cet élève ne sera plus valable au scan. Continuer ?')">
+                @csrf
+                <button class="block w-full rounded-md px-3 py-2 text-left text-sm text-red-700 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10">
+                    <span class="block font-medium">Déclarer la carte perdue</span>
+                    <span class="block text-xs opacity-80">L'ancienne carte ne sera plus valable</span>
+                </button>
+            </form>
+        @endisset
     </div>
 </div>

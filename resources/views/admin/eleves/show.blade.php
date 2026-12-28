@@ -88,7 +88,7 @@
                                 Parcours Académique
                             </a>
 
-                            @include('cartes._bouton', ['adresse' => route('admin.eleves.carte', $eleve), 'libelle' => 'Carte scolaire', 'classes' => 'w-full sm:w-auto md:px-4 md:py-2 md:text-sm inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400'])
+                            @include('cartes._bouton', ['adresse' => route('admin.eleves.carte', $eleve), 'perdue' => route('admin.eleves.carte.perdue', $eleve), 'libelle' => 'Carte scolaire', 'classes' => 'w-full sm:w-auto md:px-4 md:py-2 md:text-sm inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400'])
 
                             @if($eleve->inscriptions->count() == 0)
                                 <form action="{{ route('admin.eleves.destroy', $eleve) }}" method="POST" class="w-full sm:w-auto inline delete-form">

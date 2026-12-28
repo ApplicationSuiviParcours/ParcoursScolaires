@@ -20,6 +20,7 @@ class Cloisonnement
     public const INDIRECTES = [
         'absences' => ['eleve_id', 'eleves'],
         'bulletins' => ['eleve_id', 'eleves'],
+        'cartes_perdues' => ['eleve_id', 'eleves'],
         'chapitres' => ['matiere_id', 'matieres'],
         'classe_matieres' => ['classe_id', 'classes'],
         'cours_classe' => ['classe_id', 'classes'],

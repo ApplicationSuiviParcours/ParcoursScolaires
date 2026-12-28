@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\AnneeScolaire;
+use App\Models\CartePerdue;
 use App\Models\Classe;
 use App\Models\Eleve;
 use App\Models\Etablissement;
@@ -15,6 +16,8 @@ use chillerlan\QRCode\Output\QROutputInterface;
 use chillerlan\QRCode\QRCode;
 use chillerlan\QRCode\QROptions;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -38,14 +41,53 @@ class CarteScolaireService
     /** Côté de la photo ronde, en pixels. */
     private const PHOTO_PX = 360;
 
-    public function empreinte(int $eleveId, int $anneeId): string
+    /** Empreinte du QR code. La première carte de l'année n'a pas de numéro dans son calcul. */
+    public function empreinte(int $eleveId, int $anneeId, int $numero = 1): string
     {
-        return substr(hash_hmac('sha256', "carte|$eleveId|$anneeId", (string) config('app.key')), 0, 16);
+        $sujet = $numero > 1 ? "carte|$eleveId|$anneeId|$numero" : "carte|$eleveId|$anneeId";
+
+        return substr(hash_hmac('sha256', $sujet, (string) config('app.key')), 0, 16);
     }
 
-    public function adresseVerification(Eleve $eleve, AnneeScolaire $annee): string
+    public function adresseVerification(Eleve $eleve, AnneeScolaire $annee, ?int $numero = null): string
     {
-        return route('carte.verifier', ['eleve' => $eleve->id, 'annee' => $annee->id, 'empreinte' => $this->empreinte($eleve->id, $annee->id)]);
+        $numero ??= $this->numero($eleve, $annee);
+
+        return route('carte.verifier', array_filter([
+            'eleve' => $eleve->id,
+            'annee' => $annee->id,
+            'empreinte' => $this->empreinte($eleve->id, $annee->id, $numero),
+            'numero' => $numero > 1 ? $numero : null,
+        ]));
+    }
+
+    /** Numéro de la carte en cours : 1, puis un de plus à chaque carte déclarée perdue. */
+    public function numero(Eleve $eleve, AnneeScolaire $annee): int
+    {
+        return 1 + (int) CartePerdue::query()->where('eleve_id', $eleve->id)->where('annee_scolaire_id', $annee->id)->max('numero');
+    }
+
+    /**
+     * Déclare perdue la carte en cours : elle n'est plus valable au scan.
+     * Renvoie le numéro de la nouvelle carte à imprimer.
+     */
+    public function declarerPerdue(Eleve $eleve, AnneeScolaire $annee): int
+    {
+        return DB::transaction(function () use ($eleve, $annee) {
+            Eleve::query()->whereKey($eleve->id)->lockForUpdate()->first();
+            $numero = $this->numero($eleve, $annee);
+
+            $perdue = CartePerdue::create([
+                'eleve_id' => $eleve->id,
+                'annee_scolaire_id' => $annee->id,
+                'numero' => $numero,
+                'declaree_par' => Auth::id(),
+            ]);
+
+            app(Journal::class)->ecrire('carte_perdue', $perdue, "Carte n° $numero de {$eleve->prenom} " . Str::upper($eleve->nom) . " ({$annee->nom}) déclarée perdue");
+
+            return $numero + 1;
+        });
     }
 
     /** Année des cartes : l'année active de l'école, sinon la plus récente. */
@@ -78,8 +120,12 @@ class CarteScolaireService
     public function pdf(Collection $eleves, AnneeScolaire $annee, ?Classe $classe = null, string $format = 'a4'): \Barryvdh\DomPDF\PDF
     {
         $ecole = Etablissement::duDocument($eleves->first());
-        $cartes = $eleves->map(function (Eleve $eleve) use ($annee, $classe) {
+        $perdues = CartePerdue::query()->where('annee_scolaire_id', $annee->id)->whereIn('eleve_id', $eleves->pluck('id'))
+            ->groupBy('eleve_id')->selectRaw('eleve_id, max(numero) as dernier')->pluck('dernier', 'eleve_id');
+
+        $cartes = $eleves->map(function (Eleve $eleve) use ($annee, $classe, $perdues) {
             $nomClasse = $classe?->nom ?? $this->inscription($eleve, $annee)?->classe?->nom;
+            $numero = 1 + (int) ($perdues[$eleve->id] ?? 0);
 
             return [
                 'nom' => Str::upper($eleve->nom),
@@ -89,7 +135,8 @@ class CarteScolaireService
                 'naissance' => $eleve->date_naissance ? \Illuminate\Support\Carbon::parse($eleve->date_naissance)->format('d/m/Y') : null,
                 'photo_ronde' => $this->photoRonde($eleve->photo),
                 'initiales' => Str::upper(mb_substr((string) $eleve->prenom, 0, 1) . mb_substr((string) $eleve->nom, 0, 1)),
-                'qr' => $this->qr($this->adresseVerification($eleve, $annee)),
+                'numero' => $numero,
+                'qr' => $this->qr($this->adresseVerification($eleve, $annee, $numero)),
             ];
         })->values();
 
@@ -199,9 +246,9 @@ class CarteScolaireService
      *
      * @return array{etat: string, eleve?: Eleve, classe?: ?string, annee?: AnneeScolaire, ecole?: Etablissement}
      */
-    public function verifier(int $eleveId, int $anneeId, string $empreinte): array
+    public function verifier(int $eleveId, int $anneeId, string $empreinte, int $numero = 1): array
     {
-        if (!hash_equals($this->empreinte($eleveId, $anneeId), $empreinte)) {
+        if ($numero < 1 || !hash_equals($this->empreinte($eleveId, $anneeId, $numero), $empreinte)) {
             return ['etat' => 'invalide'];
         }
 
@@ -211,7 +258,7 @@ class CarteScolaireService
             return ['etat' => 'invalide'];
         }
 
-        return app(EtablissementCourant::class)->pour((int) $eleve->etablissement_id, function () use ($eleve, $anneeId) {
+        return app(EtablissementCourant::class)->pour((int) $eleve->etablissement_id, function () use ($eleve, $anneeId, $numero) {
             $annee = AnneeScolaire::query()->find($anneeId);
             $inscription = $annee ? $this->inscription($eleve, $annee) : null;
 
@@ -220,9 +267,14 @@ class CarteScolaireService
             }
 
             $enCours = $this->anneeEnCours();
+            $etat = match (true) {
+                $numero < $this->numero($eleve, $annee) => 'perdue',
+                $enCours && $enCours->id === $annee->id => 'valable',
+                default => 'expiree',
+            };
 
             return [
-                'etat' => $enCours && $enCours->id === $annee->id ? 'valable' : 'expiree',
+                'etat' => $etat,
                 'eleve' => $eleve,
                 'classe' => $inscription->classe?->nom,
                 'annee' => $annee,

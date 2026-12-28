@@ -96,7 +96,7 @@
                             PDF
                         </a>
 
-                        @include('cartes._bouton', ['adresse' => route('admin.classes.cartes', $classe), 'libelle' => 'Cartes scolaires', 'classes' => 'w-full sm:w-auto inline-flex items-center justify-center px-4 py-2 md:py-2.5 bg-primary-600 hover:bg-primary-700 text-white rounded-full transition-all text-xs font-medium shadow-sm group'])
+                        @include('cartes._bouton', ['adresse' => route('admin.classes.cartes', $classe), 'choix' => route('admin.classes.cartes.choix', $classe), 'libelle' => 'Cartes scolaires', 'classes' => 'w-full sm:w-auto inline-flex items-center justify-center px-4 py-2 md:py-2.5 bg-primary-600 hover:bg-primary-700 text-white rounded-full transition-all text-xs font-medium shadow-sm group'])
 
                         <a href="{{ route('admin.classes.edit', $classe) }}"
                            class="w-full sm:w-auto md:py-2.5 group inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">

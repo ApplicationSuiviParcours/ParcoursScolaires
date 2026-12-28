@@ -8,6 +8,7 @@
     $etats = [
         'valable' => ['coche-rond', 'text-green-600 dark:text-green-400', __('Carte valable'), __('L\'élève est inscrit(e) pour l\'année scolaire en cours.')],
         'expiree' => ['horloge', 'text-amber-600 dark:text-amber-400', __('Carte expirée'), __('Cette carte n\'est plus valable : elle concernait une année scolaire passée.')],
+        'perdue' => ['croix-rond', 'text-red-600 dark:text-red-400', __('Carte déclarée perdue'), __('Cette carte a été déclarée perdue ou remplacée par l\'école : elle n\'est plus valable.')],
         'invalide' => ['croix-rond', 'text-red-600 dark:text-red-400', __('Carte non valable'), __('Cette carte ne correspond à aucun élève inscrit. Elle a peut-être été modifiée.')],
     ];
     [$icone, $ton, $titre, $texte] = $etats[$resultat['etat']];

@@ -23,6 +23,7 @@
         <div class="texte" style="font-style: italic; margin-top: 0.6mm;">En cas de perte, merci de la rapporter à l'école.</div>
         <div class="lib" style="margin-top: 1.6mm;">Matricule</div>
         <div class="val">{{ $carte['matricule'] }}</div>
+        @include('cartes.modeles._numero')
     </div>
     @include('cartes.modeles._signature', ['x' => 28.5, 'y' => 31.4, 'l' => 22, 'h' => 9])
 

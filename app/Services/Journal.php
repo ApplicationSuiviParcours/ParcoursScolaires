@@ -24,6 +24,7 @@ class Journal
         Models\Absence::class => 'Absence',
         Models\AnneeScolaire::class => 'Année scolaire',
         Models\Bulletin::class => 'Bulletin',
+        Models\CartePerdue::class => 'Carte scolaire',
         Models\Classe::class => 'Classe',
         Models\Cours::class => 'Cours',
         Models\Eleve::class => 'Élève',

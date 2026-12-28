@@ -33,7 +33,7 @@
     <div class="abs" style="left: 5mm; top: 25mm; width: 20mm; height: 20mm;"><img src="{{ $carte['qr'] }}" alt="" style="width: 20mm; height: 20mm;"></div>
     <div class="abs centre mention" style="left: 2mm; top: 45.6mm; width: 26mm;">Scannez pour vérifier</div>
     @include('cartes.modeles._signature', ['x' => 28, 'y' => 25.6, 'l' => 21, 'h' => 10])
-    <div class="abs centre" style="left: 28mm; top: 41mm; width: 21mm;"><div class="lib">Matricule</div><div class="val">{{ $carte['matricule'] }}</div></div>
+    <div class="abs centre" style="left: 28mm; top: 41mm; width: 21mm;"><div class="lib">Matricule</div><div class="val">{{ $carte['matricule'] }}</div>@include('cartes.modeles._numero')</div>
 
     @include('cartes.modeles._ecole', ['x' => 4, 'y' => 66, 'l' => 46, 'classe' => 'centre blanc'])
     @include('cartes.modeles._coordonnees', ['x' => 4, 'y' => 72, 'l' => 46, 'classe' => 'centre', 'style' => 'color: #ffffff;'])
