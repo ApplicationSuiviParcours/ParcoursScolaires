@@ -73,6 +73,9 @@ class EmploiDuTemps extends Model
         'heure_fin' => 'string',
     ];
 
+    /** Les jours de la semaine (1 = lundi … 7 = dimanche, comme la colonne « jour »). */
+    public const JOURS = [1 => 'Lundi', 2 => 'Mardi', 3 => 'Mercredi', 4 => 'Jeudi', 5 => 'Vendredi', 6 => 'Samedi', 7 => 'Dimanche'];
+
     public function classe(): BelongsTo
     {
         return $this->belongsTo(Classe::class);

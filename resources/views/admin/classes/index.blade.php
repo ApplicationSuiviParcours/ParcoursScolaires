@@ -1,295 +1,90 @@
-﻿{{-- resources/views/admin/classes/index.blade.php --}}
 @extends('layouts.app')
 
+@php
+    use App\Support\Ui;
+    $anneeFiltre = $anneesScolaires->firstWhere('id', (int) request('annee_scolaire_id'));
+    $actifs = [
+        'search' => request('search') ? 'Recherche : « ' . request('search') . ' »' : null,
+        'niveau' => request('niveau') ? 'Niveau : ' . request('niveau') : null,
+        'annee_scolaire_id' => $anneeFiltre ? 'Année : ' . $anneeFiltre->nom : null,
+    ];
+@endphp
+
 @section('title', 'Classes')
-
-
-@section('header')
-            <div class="rounded-xl md:rounded-2xl mb-6 md:mb-8 overflow-hidden relative group border-b border-gray-100 bg-white">
-                <div class="absolute inset-0 bg-gradient-to-r from-white/10 to-transparent"></div>
-
-                <div class="relative px-4 sm:px-6 md:px-8 py-4 md:py-6">
-                    <div class="flex flex-col gap-4">
-                        <!-- Ligne 1: Titre et Info -->
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                            <div class="flex items-center space-x-3 md:space-x-4">
-                                <div class="bg-primary-50 text-primary-700 p-2 md:p-3 rounded-lg md:rounded-xl backdrop-blur-sm flex-shrink-0">
-                                    <svg class="w-6 h-6 md:w-8 md:h-8 text-gray-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
-                                    </svg>
-                                </div>
-                                <div class="min-w-0"> {{-- min-w-0 permet au texte de wrap correctement --}}
-                                    <h1 class="text-xl sm:text-2xl font-bold text-gray-900 truncate">Liste des Classes</h1>
-                                    @if(isset($anneeScolaire) && $anneeScolaire)
-                                        <p class="text-gray-500 flex items-center text-xs sm:text-sm mt-1">
-                                            <svg class="w-3 h-3 sm:w-4 sm:h-4 mr-1 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                                            </svg>
-                                            <span class="truncate">{{ $anneeScolaire->nom }}</span>
-                                        </p>
-                                    @endif
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Ligne 2: Boutons d'action -->
-                        <div class="flex flex-col sm:flex-row gap-2 sm:gap-3 sm:justify-end">
-                            <a href="{{ route('admin.classes.exports.pdf', request()->query()) }}"
-                               class="w-full sm:w-auto inline-flex items-center justify-center px-4 py-2.5 bg-red-500 rounded-lg text-xs font-semibold text-white hover:bg-red-600 transition shadow-sm">
-                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3M3 17V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"></path>
-                                </svg>
-                                PDF
-                            </a>
-
-                            <a href="{{ route('admin.classes.exports.excel', request()->query()) }}"
-                               class="w-full sm:w-auto inline-flex items-center justify-center px-4 py-2.5 bg-emerald-500 rounded-lg text-xs font-semibold text-white hover:bg-emerald-600 transition shadow-sm">
-                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-                                </svg>
-                                Excel
-                            </a>
-
-                            <a href="{{ route('admin.classes.create') }}"
-                               class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">
-                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
-                                </svg>
-                                Nouvelle Classe
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
+@section('sous-titre', 'Les classes de chaque année, avec leur remplissage.')
+@section('actions')
+    <x-ui.bouton genre="secondaire" :href="route('admin.classes.exports.excel', request()->query())">Excel</x-ui.bouton>
+    <x-ui.bouton genre="secondaire" :href="route('admin.classes.exports.pdf', request()->query())">PDF</x-ui.bouton>
+    <x-ui.bouton icone="plus" :href="route('admin.classes.create')">Nouvelle classe</x-ui.bouton>
 @endsection
 
 @section('content')
-    {{-- Container avec padding horizontal responsive --}}
-    <div class="">
-        <div class="">
+<div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+    <x-ui.stat libelle="Classes" :valeur="$classes->total()" :aide="$anneeScolaire ? 'année active : ' . $anneeScolaire->nom : null" />
+    <x-ui.stat libelle="Élèves inscrits" :valeur="$totalEleves" aide="dans les classes affichées" />
+    <x-ui.stat libelle="Remplissage" :valeur="$tauxOccupationGlobal . ' %'" :aide="$totalEleves . ' / ' . $totalCapacite . ' places'" :ton="$tauxOccupationGlobal > 95 ? 'alerte' : null" />
+</div>
 
-            <!-- En-tête moderne -->
+<x-ui.tableau :liste="$classes" :actifs="$actifs">
+    <x-slot:outils>
+        <x-ui.recherche texte="Nom, niveau, série…" />
+        <x-ui.filtres :actifs="count(array_filter(array_diff_key($actifs, ['search' => 1])))">
+            <x-ui.champ label="Niveau" nom="niveau">
+                <select id="niveau" name="niveau" class="{{ Ui::CHAMP }}">
+                    <option value="">Tous</option>
+                    @foreach(\App\Models\Classe::NIVEAUX as $n)<option @selected(request('niveau') === $n)>{{ $n }}</option>@endforeach
+                </select>
+            </x-ui.champ>
+            <x-ui.champ label="Année scolaire" nom="annee_scolaire_id">
+                <select id="annee_scolaire_id" name="annee_scolaire_id" class="{{ Ui::CHAMP }}">
+                    <option value="">Toutes</option>
+                    @foreach($anneesScolaires as $a)<option value="{{ $a->id }}" @selected(request('annee_scolaire_id') == $a->id)>{{ $a->nom }}</option>@endforeach
+                </select>
+            </x-ui.champ>
+        </x-ui.filtres>
+    </x-slot:outils>
 
-            <!-- Cartes statistiques -->
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
-                <!-- Total Classes -->
-                <x-ui.stat accent libelle="Total classes" :valeur="($classes->total())" />
+    <x-slot:tete>
+        <th class="{{ Ui::TH }}">Classe</th>
+        <th class="{{ Ui::TH }} hidden md:table-cell">Année</th>
+        <th class="{{ Ui::TH }}">Remplissage</th>
+        <th class="{{ Ui::TH }} text-right"><span class="sr-only">Actions</span></th>
+    </x-slot:tete>
 
-                <!-- Capacité totale -->
-                <x-ui.stat libelle="Capacité totale" :valeur="($classes->sum('capacite'))" />
-
-                <!-- Élèves inscrits -->
-                <x-ui.stat libelle="Élèves inscrits" :valeur="($classes->sum('eleves_count'))" />
-
-                <!-- Taux d'occupation -->
-                @php
-                        $totalCapacite = $classes->sum('capacite');
-                        $totalEleves = $classes->sum('eleves_count');
-                        $tauxOccupation = $totalCapacite > 0 ? round(($totalEleves / $totalCapacite) * 100) : 0;
-                    @endphp
-                <x-ui.stat libelle="Taux occupation" :valeur="($tauxOccupation) . '%'" />
-            </div>
-
-            <!-- Filtres -->
-            <div class="bg-white rounded-xl shadow mb-6 overflow-hidden">
-                <div class="p-4 border-b bg-gray-50">
-                    <h4 class="font-semibold text-gray-800 text-sm">Filtres et recherche</h4>
+    @foreach($classes as $classe)
+        @php $taux = $classe->capacite ? min(100, round(100 * $classe->eleves_count / $classe->capacite)) : 0; @endphp
+        <tr class="hover:bg-gray-50/70 dark:hover:bg-white/[0.02]">
+            <td class="{{ Ui::TD }}">
+                <a href="{{ route('admin.classes.show', $classe) }}" class="font-medium text-gray-900 hover:text-primary-700 dark:text-white dark:hover:text-primary-300">{{ $classe->nom }}</a>
+                <p class="text-xs text-gray-500">{{ $classe->niveau }}{{ $classe->serie ? ' · série ' . $classe->serie : '' }}</p>
+            </td>
+            <td class="{{ Ui::TD }} hidden md:table-cell">
+                {{ $classe->anneeScolaire?->nom ?? '—' }}
+                @if($classe->anneeScolaire?->active) <x-ui.badge couleur="vert" class="ml-1">Active</x-ui.badge>@endif
+            </td>
+            <td class="{{ Ui::TD }} w-64">
+                <div class="flex items-center gap-3">
+                    <div class="h-2 flex-1 rounded-full bg-gray-100 dark:bg-white/10" aria-hidden="true"><div class="h-2 rounded-full {{ $taux >= 100 ? 'bg-red-500' : ($taux >= 90 ? 'bg-amber-500' : 'bg-primary-500') }}" style="width: {{ $taux }}%"></div></div>
+                    <span class="w-14 text-right text-xs tabular-nums text-gray-600 dark:text-gray-400">{{ $classe->eleves_count }} / {{ $classe->capacite }}</span>
                 </div>
-                <div class="p-4">
-                    <form method="GET" action="{{ route('admin.classes.index') }}">
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                            <div class="sm:col-span-2 lg:col-span-1">
-                                <input type="text" name="search" value="{{ request('search') }}" placeholder="Rechercher..." class="w-full px-3 py-2 border rounded-lg text-sm focus:ring-indigo-500">
-                            </div>
-                            <div>
-                                <select name="niveau" class="w-full px-3 py-2 border rounded-lg text-sm focus:ring-indigo-500">
-                                    <option value="">Tous niveaux</option>
-                                    <option value="P1" {{ request('niveau') == 'P1' ? 'selected' : '' }}>P1</option>
-                                    <option value="P2" {{ request('niveau') == 'P2' ? 'selected' : '' }}>P2</option>
-                                    <option value="P3" {{ request('niveau') == 'P3' ? 'selected' : '' }}>P3</option>
-                                    <option value="CP" {{ request('niveau') == 'CP' ? 'selected' : '' }}>CP</option>
-                                    <option value="CE1" {{ request('niveau') == 'CE1' ? 'selected' : '' }}>CE1</option>
-                                    <option value="CE2" {{ request('niveau') == 'CE2' ? 'selected' : '' }}>CE2</option>
-                                    <option value="CM1" {{ request('niveau') == 'CM1' ? 'selected' : '' }}>CM1</option>
-                                    <option value="CM2" {{ request('niveau') == 'CM2' ? 'selected' : '' }}>CM2</option>
-                                    <option value="6ème" {{ request('niveau') == '6ème' ? 'selected' : '' }}>6ème</option>
-                                    <option value="5ème" {{ request('niveau') == '5ème' ? 'selected' : '' }}>5ème</option>
-                                    <option value="4ème" {{ request('niveau') == '4ème' ? 'selected' : '' }}>4ème</option>
-                                    <option value="3ème" {{ request('niveau') == '3ème' ? 'selected' : '' }}>3ème</option>
-                                    <option value="SecondeG" {{ request('niveau') == 'SecondeG' ? 'selected' : '' }}>Seconde (Générale)</option>
-                                    <option value="PremièreG" {{ request('niveau') == 'PremièreG' ? 'selected' : '' }}>Première (Générale)</option>
-                                    <option value="TerminaleG" {{ request('niveau') == 'TerminaleG' ? 'selected' : '' }}>Terminale (Générale)</option>
-                                    <option value="SecondeT" {{ request('niveau') == 'SecondeT' ? 'selected' : '' }}>Seconde (Technique)</option>
-                                    <option value="PremièreT" {{ request('niveau') == 'PremièreT' ? 'selected' : '' }}>Première (Technique)</option>
-                                    <option value="TerminaleT" {{ request('niveau') == 'TerminaleT' ? 'selected' : '' }}>Terminale (Technique)</option>
-                                </select>
-                            </div>
-                            <div>
-                                <select name="annee_scolaire_id" class="w-full px-3 py-2 border rounded-lg text-sm focus:ring-indigo-500">
-                                    <option value="">Toutes années</option>
-                                    @if(isset($anneesScolaires))
-                                        @foreach($anneesScolaires as $annee)
-                                            <option value="{{ $annee->id }}" {{ request('annee_scolaire_id') == $annee->id ? 'selected' : '' }}>{{ $annee->nom }}</option>
-                                        @endforeach
-                                    @endif
-                                </select>
-                            </div>
-                        </div>
-                        <div class="mt-4 flex flex-col sm:flex-row gap-2 sm:justify-end">
-                            <a href="{{ route('admin.classes.index') }}" class="w-full sm:w-auto px-4 py-2 bg-gray-100 text-gray-600 rounded-lg text-sm text-center hover:bg-gray-200">Réinitialiser</a>
-                            <button type="submit" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">Filtrer</button>
-                        </div>
+            </td>
+            <td class="{{ Ui::TD }} whitespace-nowrap text-right">
+                <x-ui.action :href="route('admin.classes.show', $classe)" icone="voir" titre="Voir" />
+                <x-ui.action :href="route('admin.classes.pdf', $classe)" icone="pdf" titre="Fiche PDF" />
+                <x-ui.action :href="route('admin.classes.edit', $classe)" icone="modifier" titre="Modifier" />
+                @unless($classe->eleves_count)
+                    <form method="POST" action="{{ route('admin.classes.destroy', $classe) }}" class="inline" onsubmit="return confirm('Supprimer la classe {{ e(addslashes($classe->nom)) }} ?')">
+                        @csrf @method('DELETE') <x-ui.action type="submit" icone="supprimer" titre="Supprimer" danger />
                     </form>
-                </div>
-            </div>
+                @endunless
+            </td>
+        </tr>
+    @endforeach
 
-            <!-- Alertes -->
-            @if(session('success'))
-                <div class="mb-4 p-3 bg-green-50 border-l-4 border-green-500 text-green-700 rounded text-sm">{{ session('success') }}</div>
-            @endif
-            @if(session('error'))
-                <div class="mb-4 p-3 bg-red-50 border-l-4 border-red-500 text-red-700 rounded text-sm">{{ session('error') }}</div>
-            @endif
-
-            <!-- Tableau -->
-            <div class="bg-white rounded-xl shadow overflow-hidden">
-                {{-- overflow-x-auto permet le scroll horizontal SEULEMENT si nécessaire sur très petit écran --}}
-                <div class="overflow-x-auto">
-                    <table class="min-w-full w-full">
-                        <thead class="bg-gray-50">
-                            <tr>
-                                {{-- Checkbox caché sur très petit mobile pour gagner de la place --}}
-                                <th class="px-2 py-3 text-left hidden sm:table-cell">
-                                    <input type="checkbox" id="selectAll" class="rounded">
-                                </th>
-                                <th class="px-3 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Niveau</th>
-                                <th class="px-3 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Classe</th>
-                                {{-- Caché sur mobile --}}
-                                <th class="px-3 py-3 text-left text-xs font-semibold text-gray-500 uppercase hidden md:table-cell">Série</th>
-                                <th class="px-3 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Capacité</th>
-                                {{-- Caché sur mobile --}}
-                                <th class="px-3 py-3 text-left text-xs font-semibold text-gray-500 uppercase hidden lg:table-cell">Année</th>
-                                <th class="px-3 py-3 text-right text-xs font-semibold text-gray-500 uppercase">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-gray-100">
-                            @forelse($classes as $classe)
-                                <tr class="hover:bg-gray-50">
-                                    <td class="px-2 py-3 hidden sm:table-cell">
-                                        <input type="checkbox" class="row-checkbox rounded" value="{{ $classe->id }}">
-                                    </td>
-                                    <td class="px-3 py-3 whitespace-nowrap">
-                                        <div class="flex items-center gap-2">
-                                            <div class="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                                                <span class="text-blue-900 font-bold text-xs">{{ mb_strtoupper(mb_substr($classe->niveau, 0, 2)) }}</span>
-                                            </div>
-                                            <span class="text-xs sm:text-sm font-medium text-gray-900">{{ $classe->niveau }}</span>
-                                        </div>
-                                    </td>
-                                    <td class="px-3 py-3 whitespace-nowrap">
-                                        <div class="text-xs sm:text-sm text-gray-900 font-bold">{{ $classe->nom_complet }}</div>
-                                    </td>
-                                    <td class="px-3 py-3 whitespace-nowrap hidden md:table-cell">
-                                        @if($classe->serie)
-                                            <span class="px-2 py-1 text-xs rounded-full bg-violet-100 text-violet-700">{{ $classe->serie }}</span>
-                                        @else
-                                            <span class="text-gray-300">-</span>
-                                        @endif
-                                    </td>
-                                    <td class="px-3 py-3 whitespace-nowrap">
-                                        <div class="text-xs sm:text-sm text-gray-600">{{ $classe->eleves_count }}/{{ $classe->capacite }}</div>
-                                    </td>
-                                    <td class="px-3 py-3 whitespace-nowrap hidden lg:table-cell">
-                                        <span class="text-xs sm:text-sm text-gray-500">{{ $classe->anneeScolaire->nom ?? '-' }}</span>
-                                    </td>
-                                    <td class="px-3 py-3 whitespace-nowrap text-right">
-                                        <div class="flex items-center justify-end gap-1 md:gap-2 whitespace-nowrap">
-                                            <a href="{{ route('admin.classes.show', $classe) }}" class="p-1.5 md:p-2 text-blue-900 bg-transparent hover:bg-blue-50 rounded-lg transition-colors border-none" title="Voir">
-                                                <svg class="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
-                                            </a>
-                                            <a href="{{ route('admin.classes.edit', $classe) }}" class="p-1.5 md:p-2 text-amber-600 bg-transparent hover:bg-amber-50 rounded-lg transition-colors border-none" title="Modifier">
-                                                <svg class="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
-                                            </a>
-
-                                            {{-- Boutons secondaires cachés sur très petit écran --}}
-                                            <a href="{{ route('admin.classes.pdf', $classe) }}" class="p-1.5 md:p-2 text-green-600 bg-transparent hover:bg-green-50 rounded-lg transition-colors border-none hidden sm:block" title="PDF">
-                                                <svg class="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3M3 17V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"></path></svg>
-                                            </a>
-
-                                            <form action="{{ route('admin.classes.destroy', $classe) }}" method="POST" class="inline m-0 p-0 delete-form">
-                                                @csrf @method('DELETE')
-                                                <button type="submit" class="p-1.5 md:p-2 text-red-600 bg-transparent hover:bg-red-50 rounded-lg transition-colors border-none flex items-center justify-center cursor-pointer" title="Supprimer" onclick="return confirm('Êtes-vous sûr de vouloir supprimer cet élément ?')">
-                                                    <svg class="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                                                </button>
-                                            </form>
-                                        </div>
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="7" class="text-center py-10">
-                                        <p class="text-gray-500 mb-4">Aucune classe trouvée</p>
-                                        <a href="{{ route('admin.classes.create') }}" class="inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:bg-primary-500 dark:hover:bg-primary-400">Créer une classe</a>
-                                    </td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
-
-                <!-- Pagination -->
-                <x-pagination :liste="$classes" />
-            </div>
-        </div>
-    </div>
+    <x-slot:vide>
+        <x-ui.vide :titre="array_filter($actifs) ? 'Aucune classe ne correspond' : 'Aucune classe'" :texte="array_filter($actifs) ? 'Retirez un filtre.' : 'Créez les classes de l\'année avant d\'inscrire les élèves.'">
+            @unless(array_filter($actifs))<x-ui.bouton icone="plus" :href="route('admin.classes.create')">Nouvelle classe</x-ui.bouton>@endunless
+        </x-ui.vide>
+    </x-slot:vide>
+</x-ui.tableau>
 @endsection
-
-@push('styles')
-<style>
-    /* Pagination compacte sur mobile */
-    .pagination { display: flex; gap: 0.25rem; justify-content: center; flex-wrap: wrap; }
-    .pagination .page-item { list-style: none; }
-    .pagination .page-link {
-        display: flex; align-items: center; justify-content: center;
-        min-width: 32px; height: 32px; padding: 0 8px;
-        border-radius: 6px; background: white; border: 1px solid #e5e7eb;
-        font-size: 0.75rem; color: #374151;
-    }
-    .pagination .active .page-link { background: #4f46e5; color: white; border-color: #4f46e5; }
-</style>
-@endpush
-
-@push('scripts')
-<script src="{{ asset('vendor/sweetalert2-11.26.28/sweetalert2.all.min.js') }}"></script>
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        // Checkbox select all
-        const selectAll = document.getElementById('selectAll');
-        const checkboxes = document.querySelectorAll('.row-checkbox');
-        if(selectAll) {
-            selectAll.addEventListener('change', (e) => {
-                checkboxes.forEach(cb => cb.checked = e.target.checked);
-            });
-        }
-
-        // Delete confirmation
-        document.querySelectorAll('.delete-form').forEach(form => {
-            form.addEventListener('submit', function(e) {
-                e.preventDefault();
-                Swal.fire({
-                    title: 'Confirmer ?',
-                    text: "Voulez-vous vraiment supprimer cette classe ?",
-                    icon: 'warning',
-                    showCancelButton: true,
-                    confirmButtonColor: '#d33',
-                    cancelButtonColor: '#6b7280',
-                    confirmButtonText: 'Oui, supprimer',
-                    cancelButtonText: 'Annuler'
-                }).then((result) => {
-                    if (result.isConfirmed) this.submit();
-                });
-            });
-        });
-    });
-</script>
-@endpush

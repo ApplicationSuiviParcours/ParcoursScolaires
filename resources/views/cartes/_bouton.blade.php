@@ -7,19 +7,19 @@
         {{ $libelle }}
         <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
     </button>
-    <div x-show="ouvert" x-cloak x-transition.opacity class="absolute right-0 z-20 mt-2 w-64 rounded-lg bg-white p-1 shadow-lg ring-1 ring-black/5 dark:ring-white/10">
-        <a href="{{ $adresse }}" class="block rounded-md px-3 py-2 text-sm text-gray-800 hover:bg-gray-100">
+    <div x-show="ouvert" x-cloak x-transition.opacity class="absolute right-0 z-20 mt-2 w-64 rounded-lg bg-white p-1 shadow-lg ring-1 ring-black/5 dark:bg-[#1c2128] dark:ring-white/10">
+        <a href="{{ $adresse }}" class="block rounded-md px-3 py-2 text-sm text-gray-800 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-white/5">
             <span class="block font-medium">Feuille A4 à découper</span>
-            <span class="block text-xs text-gray-600">Recto-verso, avec repères de coupe</span>
+            <span class="block text-xs text-gray-600 dark:text-gray-400">Recto-verso, avec repères de coupe</span>
         </a>
-        <a href="{{ $adresse }}?format=imprimante" class="block rounded-md px-3 py-2 text-sm text-gray-800 hover:bg-gray-100">
+        <a href="{{ $adresse }}?format=imprimante" class="block rounded-md px-3 py-2 text-sm text-gray-800 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-white/5">
             <span class="block font-medium">Imprimante de cartes</span>
-            <span class="block text-xs text-gray-600">Une carte par page, au format exact</span>
+            <span class="block text-xs text-gray-600 dark:text-gray-400">Une carte par page, au format exact</span>
         </a>
         @isset($choix)
-            <a href="{{ $choix }}" class="block rounded-md px-3 py-2 text-sm text-gray-800 hover:bg-gray-100">
+            <a href="{{ $choix }}" class="block rounded-md px-3 py-2 text-sm text-gray-800 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-white/5">
                 <span class="block font-medium">Choisir les élèves…</span>
-                <span class="block text-xs text-gray-600">Pour refaire seulement quelques cartes</span>
+                <span class="block text-xs text-gray-600 dark:text-gray-400">Pour refaire seulement quelques cartes</span>
             </a>
         @endisset
         @isset($perdue)

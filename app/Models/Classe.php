@@ -95,6 +95,12 @@ class Classe extends Model
         return $this->belongsTo(AnneeScolaire::class);
     }
 
+    /** Niveaux et séries proposés dans le formulaire de classe. */
+    public const NIVEAUX = ['P1', 'P2', 'P3', 'CP', 'CE1', 'CE2', 'CM1', 'CM2', '6ème', '5ème', '4ème', '3ème',
+        'Seconde Générale', 'Première Générale', 'Terminale Générale', 'Seconde Technique', 'Première Technique', 'Terminale Technique'];
+
+    public const SERIES = ['A', 'C', 'D', 'S', 'F1', 'F2', 'F3', 'F4', 'G1', 'G2', 'G3', 'H1', 'H2'];
+
     /**
      * Relation avec les élèves via les inscriptions (RECOMMANDÉ)
      */

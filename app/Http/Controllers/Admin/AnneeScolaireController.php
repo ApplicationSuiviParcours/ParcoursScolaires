@@ -58,7 +58,7 @@ class AnneeScolaireController extends Controller
      */
     public function create()
     {
-        return view('admin.annee_scolaires.create');
+        return view('admin.annee_scolaires.formulaire', ['anneeScolaire' => new AnneeScolaire()]);
     }
 
     /**
@@ -139,7 +139,7 @@ class AnneeScolaireController extends Controller
      */
     public function edit(AnneeScolaire $anneeScolaire)
     {
-        return view('admin.annee_scolaires.edit', compact('anneeScolaire'));
+        return view('admin.annee_scolaires.formulaire', compact('anneeScolaire'));
     }
 
     /**

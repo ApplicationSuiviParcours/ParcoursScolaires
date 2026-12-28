@@ -80,7 +80,7 @@ class ClasseController extends Controller
     public function create()
     {
         $anneesScolaires = AnneeScolaire::query()->orderBy('nom', 'desc')->get();
-        return view('admin.classes.create', compact('anneesScolaires'));
+        return view('admin.classes.formulaire', ['classe' => new Classe()] + compact('anneesScolaires'));
     }
 
     /**
@@ -142,7 +142,7 @@ class ClasseController extends Controller
     public function edit(Classe $classe)
     {
         $anneesScolaires = AnneeScolaire::query()->orderBy('nom', 'desc')->get();
-        return view('admin.classes.edit', compact('classe', 'anneesScolaires'));
+        return view('admin.classes.formulaire', compact('classe', 'anneesScolaires'));
     }
 
     /**
