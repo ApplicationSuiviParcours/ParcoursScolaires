@@ -19,23 +19,22 @@ class SearchController extends Controller
             'enseignants' => [],
         ];
         
-        if ($query && strlen($query) >= 2) {
-            $results['eleves'] = Eleve::query()->where('nom', 'like', "%{$query}%")
-                ->orWhere('prenom', 'like', "%{$query}%")
-                ->orWhere('matricule', 'like', "%{$query}%")
-                ->limit(5)
-                ->get();
-                
-            $results['classes'] = Classe::query()->where('nom', 'like', "%{$query}%")
-                ->limit(5)
-                ->get();
-                
-            $results['enseignants'] = Enseignant::query()->where('nom', 'like', "%{$query}%")
-                ->orWhere('prenom', 'like', "%{$query}%")
-                ->limit(5)
-                ->get();
+        if ($query && mb_strlen($query) >= 2) {
+            $motif = '%' . $query . '%';
+            $results['eleves'] = Eleve::query()
+                ->where(fn ($q) => $q->where('nom', 'like', $motif)->orWhere('prenom', 'like', $motif)->orWhere('matricule', 'like', $motif))
+                ->with(['inscriptions' => fn ($q) => $q->actives()->with('classe:id,nom')])
+                ->orderBy('nom')->limit(10)->get();
+
+            $results['classes'] = Classe::query()->where('nom', 'like', $motif)
+                ->with('anneeScolaire:id,nom,active')->withCount(['inscriptions' => fn ($q) => $q->actives()])
+                ->orderByDesc('annee_scolaire_id')->limit(10)->get();
+
+            $results['enseignants'] = Enseignant::query()
+                ->where(fn ($q) => $q->where('nom', 'like', $motif)->orWhere('prenom', 'like', $motif)->orWhere('matricule', 'like', $motif))
+                ->orderBy('nom')->limit(10)->get();
         }
-        
+
         return view('search.results', compact('results', 'query'));
     }
     

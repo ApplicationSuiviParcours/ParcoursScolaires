@@ -1,25 +1,38 @@
 @extends('layouts.app')
+
+@php
+    use App\Support\Ui;
+    $champ = Ui::CHAMP;
+@endphp
+
 @section('title', 'Formules')
-@php $champ = 'w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-900 bg-white'; @endphp
+@section('sous-titre', 'Les abonnements proposés aux écoles. Une école sans abonnement n\'a aucune limite ; à la fin d\'un abonnement, tout fonctionne encore ' . config('abonnement.tolerance_jours') . ' jours, puis l\'école passe en lecture seule jusqu\'au renouvellement.')
+
 @section('content')
 <div class="space-y-6">
-    <p class="text-sm text-gray-700 dark:text-gray-300">Abonnements encaissés en {{ now()->year }} : <strong>{{ \App\Models\Abonnement::prix((int) $recettes) }}</strong></p>
-    <section class="bg-white rounded-xl border border-gray-200 shadow-sm">
-        @foreach($errors->all() as $m)<p class="px-5 pt-4 text-sm text-red-600">{{ $m }}</p>@endforeach
-        <div class="divide-y divide-gray-100">
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <x-ui.stat accent libelle="Encaissé en {{ now()->year }}" :valeur="\App\Models\Abonnement::prix((int) $recettes)" />
+        <x-ui.stat libelle="Formules proposées" :valeur="$formules->where('actif', true)->count()" />
+        <x-ui.stat libelle="Formules retirées" :valeur="$formules->where('actif', false)->count()" />
+    </div>
+
+    @if($errors->any())<x-ui.alerte type="erreur">{{ $errors->first() }}</x-ui.alerte>@endif
+
+    <x-ui.carte titre="Formules" serre>
+        <div class="divide-y divide-gray-100 dark:divide-white/10">
             @foreach($formules->push(new \App\Models\Formule(['duree_mois' => 12, 'actif' => true])) as $f)
-                <form method="POST" action="{{ $f->exists ? route('plateforme.formules.update', $f) : route('plateforme.formules.store') }}" class="p-5 grid grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6 gap-3 items-end">
+                @php $i = $f->id ?? 'nouvelle'; @endphp
+                <form method="POST" action="{{ $f->exists ? route('plateforme.formules.update', $f) : route('plateforme.formules.store') }}" class="grid grid-cols-2 items-end gap-3 px-5 py-4 lg:grid-cols-3 2xl:grid-cols-6 {{ $f->exists ? '' : 'bg-gray-50/60 dark:bg-white/[0.02]' }}">
                     @csrf @if($f->exists) @method('PUT') @endif
-                    <label class="col-span-2 lg:col-span-1 text-xs font-semibold text-gray-700">{{ $f->exists ? 'Nom' : 'Nouvelle formule' }}<input name="nom" required maxlength="60" value="{{ $f->nom }}" @unless($f->exists) placeholder="Exemple : Essentielle" @endunless class="mt-1 {{ $champ }}"></label>
-                    <label class="text-xs font-semibold text-gray-700">Prix ({{ config('abonnement.monnaie') }})<input name="prix" type="number" min="0" required value="{{ $f->prix }}" class="mt-1 {{ $champ }}"></label>
-                    <label class="text-xs font-semibold text-gray-700">Durée (mois)<input name="duree_mois" type="number" min="1" max="60" required value="{{ $f->duree_mois }}" class="mt-1 {{ $champ }}"></label>
-                    <label class="text-xs font-semibold text-gray-700">Élèves maximum<input name="max_eleves" type="number" min="1" value="{{ $f->max_eleves }}" placeholder="Sans limite" class="mt-1 {{ $champ }}"></label>
-                    <label class="flex items-center gap-2 pb-2.5 text-sm text-gray-800"><input type="hidden" name="actif" value="0"><input type="checkbox" name="actif" value="1" @checked($f->actif) class="rounded border-gray-300"> Proposée</label>
-                    <button class="px-4 py-2.5 text-sm font-semibold rounded-lg {{ $f->exists ? 'border border-blue-900 text-blue-900 hover:bg-blue-50' : 'bg-primary-600 text-white hover:bg-blue-800' }}">{{ $f->exists ? 'Enregistrer' : 'Ajouter' }}</button>
+                    <div class="col-span-2 lg:col-span-1"><label for="nom-{{ $i }}" class="{{ Ui::ETIQUETTE }}">{{ $f->exists ? 'Nom' : 'Nouvelle formule' }}</label><input id="nom-{{ $i }}" name="nom" required maxlength="60" value="{{ $f->nom }}" @unless($f->exists) placeholder="Exemple : Essentielle" @endunless class="{{ $champ }}"></div>
+                    <div><label for="prix-{{ $i }}" class="{{ Ui::ETIQUETTE }}">Prix ({{ config('abonnement.monnaie') }})</label><input id="prix-{{ $i }}" name="prix" type="number" min="0" required value="{{ $f->prix }}" class="{{ $champ }}"></div>
+                    <div><label for="duree-{{ $i }}" class="{{ Ui::ETIQUETTE }}">Durée (mois)</label><input id="duree-{{ $i }}" name="duree_mois" type="number" min="1" max="60" required value="{{ $f->duree_mois }}" class="{{ $champ }}"></div>
+                    <div><label for="max-{{ $i }}" class="{{ Ui::ETIQUETTE }}">Élèves maximum</label><input id="max-{{ $i }}" name="max_eleves" type="number" min="1" value="{{ $f->max_eleves }}" placeholder="Sans limite" class="{{ $champ }}"></div>
+                    <label class="flex items-center gap-2 pb-2.5 text-sm text-gray-700 dark:text-gray-300"><input type="hidden" name="actif" value="0"><input type="checkbox" name="actif" value="1" @checked($f->actif) class="h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500"> Proposée</label>
+                    <x-ui.bouton :genre="$f->exists ? 'secondaire' : 'principal'" type="submit">{{ $f->exists ? 'Enregistrer' : 'Ajouter' }}</x-ui.bouton>
                 </form>
             @endforeach
         </div>
-    </section>
-    <p class="text-sm text-gray-700 dark:text-gray-300">Une école sans abonnement n'a aucune limite. À la fin d'un abonnement, tout fonctionne encore {{ config('abonnement.tolerance_jours') }} jours, puis l'école passe en lecture seule jusqu'au renouvellement.</p>
+    </x-ui.carte>
 </div>
 @endsection

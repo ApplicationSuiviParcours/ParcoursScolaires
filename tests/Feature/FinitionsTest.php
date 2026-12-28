@@ -266,6 +266,17 @@ class FinitionsTest extends TestCase
         }
     }
 
+    public function test_recherche_et_notifications(): void
+    {
+        $this->eleve('Zebulon');
+        $this->get(route('search', ['q' => 'Zebu']))->assertOk()->assertSee('Élèves (1)')->assertSee('Zebulon');
+        $this->get(route('search', ['q' => 'introuvable']))->assertOk()->assertSee('Aucun résultat');
+
+        \App\Models\Notification::create(['user_id' => $this->admin->id, 'type' => 'warning', 'title' => 'Réunion de rentrée', 'message' => 'Lundi', 'read' => false]);
+        $this->get(route('notifications.index'))->assertOk()->assertSee('Réunion de rentrée')->assertSee('1 non lue(s)');
+        $this->get(route('notifications.index', ['statut' => 'lu']))->assertOk()->assertSee('Aucune notification ne correspond');
+    }
+
     public function test_une_seule_page_pour_le_compte(): void
     {
         $this->get(route('settings.index'))->assertRedirect('/profile');
