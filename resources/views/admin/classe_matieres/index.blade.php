@@ -152,7 +152,7 @@
                         </div>
                         <select name="classe_id" class="w-full pl-10 sm:pl-12 pr-4 py-2 sm:py-2.5 rounded-lg sm:rounded-xl border-2 border-gray-200 focus:border-blue-900 focus:ring-2 focus:ring-indigo-200 appearance-none bg-white text-sm">
                             <option value="">Toutes les classes</option>
-                            @foreach($classes as $classe)
+                            @foreach($toutesClasses as $classe)
                                 <option value="{{ $classe->id }}" {{ $classeId == $classe->id ? 'selected' : '' }}>
                                     {{ $classe->nom_complet }}
                                 </option>
@@ -309,6 +309,7 @@
                 </a>
             </div>
         @endforelse
+        {{ $classes->links() }}
     </div>
 </div>
 @endsection

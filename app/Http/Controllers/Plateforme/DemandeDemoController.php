@@ -16,7 +16,7 @@ class DemandeDemoController extends Controller
         $demandes = DemandeDemo::query()
             ->when($vue === 'traitees', fn ($q) => $q->whereNotNull('traitee_le'), fn ($q) => $q->whereNull('traitee_le'))
             ->latest()
-            ->paginate(20)
+            ->paginate(\App\Support\Pagination::parPage())
             ->withQueryString();
 
         $aTraiter = DemandeDemo::whereNull('traitee_le')->count();

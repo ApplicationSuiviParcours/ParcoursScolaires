@@ -585,20 +585,7 @@
         </div>
 
         {{-- Pagination --}}
-        @if($reinscriptions->hasPages())
-            <div class="bg-gray-50 px-3 sm:px-4 md:px-6 lg:px-8 py-3 sm:py-4 md:py-5 border-t border-gray-200 mt-4 sm:mt-5">
-                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-3">
-                    <p class="text-[10px] sm:text-xs text-gray-600">
-                        Affichage de <span class="font-medium">{{ $reinscriptions->firstItem() }}</span> à
-                        <span class="font-medium">{{ $reinscriptions->lastItem() }}</span> sur
-                        <span class="font-medium">{{ $reinscriptions->total() }}</span> résultats
-                    </p>
-                    <div class="overflow-x-auto w-full sm:w-auto">
-                        {{ $reinscriptions->withQueryString()->links('pagination::tailwind') }}
-                    </div>
-                </div>
-            </div>
-        @endif
+        <x-pagination :liste="$reinscriptions" />
     </div>
 
     {{-- ── MODAL SUPPRESSION ─────────────────────────────────────────── --}}

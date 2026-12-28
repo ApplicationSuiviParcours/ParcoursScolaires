@@ -226,16 +226,7 @@
                 </div>
 
                 <!-- Pagination -->
-                @if($eleves->hasPages())
-                <div class="p-3 md:p-4 border-t bg-gray-50">
-                    <div class="flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-gray-600">
-                        <span>Aff. {{ $eleves->firstItem() }} à {{ $eleves->lastItem() }} / {{ $eleves->total() }}</span>
-                        <div class="flex gap-1 flex-wrap justify-center">
-                            {{ $eleves->appends(request()->query())->links('pagination::tailwind') }}
-                        </div>
-                    </div>
-                </div>
-                @endif
+                <x-pagination :liste="$eleves" />
             </div>
         </div>
     </div>

@@ -123,7 +123,7 @@ class MessageController extends Controller
             });
         }
 
-        $notifications = $query->paginate(20)->appends($request->query());
+        $notifications = $query->paginate(\App\Support\Pagination::parPage())->appends($request->query());
 
         return view('admin.messages.historique', compact('notifications'));
     }

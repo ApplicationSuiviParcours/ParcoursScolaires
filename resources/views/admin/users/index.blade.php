@@ -410,11 +410,7 @@
                     </div>
                 @endif
 
-                @if($users->hasPages())
-                    <div class="px-3 sm:px-4 md:px-5 lg:px-6 py-3 sm:py-4 border-t border-gray-200 bg-gradient-to-r from-gray-50 to-white">
-                        {{ $users->links() }}
-                    </div>
-                @endif
+                <x-pagination :liste="$users" />
             </div>
         </div>
     </div>

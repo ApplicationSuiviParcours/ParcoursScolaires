@@ -39,7 +39,7 @@ class EvaluationAdminController extends Controller
             ->with(['classe', 'matiere', 'anneeScolaire', 'enseignant'])
             ->withCount('notes')
             ->orderBy('date_evaluation', 'desc')
-            ->paginate(15)
+            ->paginate(\App\Support\Pagination::parPage())
             ->withQueryString();
 
         $totalEvaluations = $evaluations->total();
@@ -181,7 +181,7 @@ class EvaluationAdminController extends Controller
         $evaluations = Evaluation::with(['classe', 'matiere'])
             ->upcoming()
             ->orderBy('date_evaluation')
-            ->paginate(15);
+            ->paginate(\App\Support\Pagination::parPage())->withQueryString();
 
         return view('admin.evaluations.upcoming', compact('evaluations'));
     }
@@ -194,7 +194,7 @@ class EvaluationAdminController extends Controller
         $evaluations = Evaluation::with(['classe', 'matiere'])
             ->past()
             ->orderBy('date_evaluation', 'desc')
-            ->paginate(15);
+            ->paginate(\App\Support\Pagination::parPage())->withQueryString();
 
         return view('admin.evaluations.past', compact('evaluations'));
     }

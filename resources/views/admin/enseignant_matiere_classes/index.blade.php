@@ -305,18 +305,7 @@
         </div>
 
         <!-- Pagination -->
-        @if($affectations->hasPages())
-            <div class="px-4 md:px-6 py-3 md:py-4 border-t border-gray-200 bg-gray-50 flex flex-col sm:flex-row items-center justify-between gap-3">
-                <div class="text-xs md:text-sm text-gray-600 order-2 sm:order-1">
-                    Affichage de <span class="font-medium">{{ $affectations->firstItem() }}</span> à 
-                    <span class="font-medium">{{ $affectations->lastItem() }}</span> sur 
-                    <span class="font-medium">{{ $affectations->total() }}</span>
-                </div>
-                <div class="order-1 sm:order-2">
-                    {{ $affectations->withQueryString()->links() }}
-                </div>
-            </div>
-        @endif
+        <x-pagination :liste="$affectations" />
     </div>
 </div>
 @endsection

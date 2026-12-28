@@ -27,7 +27,7 @@ class EtablissementController extends Controller
                 ->orWhere('ville', 'like', "%$recherche%")
                 ->orWhere('prefixe_matricule', 'like', "%$recherche%")))
             ->orderBy('nom')
-            ->paginate(20)
+            ->paginate(\App\Support\Pagination::parPage())
             ->withQueryString();
 
         return view('plateforme.index', [

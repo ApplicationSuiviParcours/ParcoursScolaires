@@ -21,7 +21,7 @@ class RetardController extends FinancesController
 
         return view('finances.retards', [
             'annee' => $annee,
-            'eleves' => $this->requete($request, $bilan, $annee->id)->with('parents')->paginate(30)->withQueryString(),
+            'eleves' => $this->requete($request, $bilan, $annee->id)->with('parents')->paginate(\App\Support\Pagination::parPage())->withQueryString(),
             'total' => $bilan->annee($annee->id)['retard'],
             'classes' => Classe::query()->where('annee_scolaire_id', $annee->id)->orderBy('niveau')->orderBy('nom')->get(),
         ]);

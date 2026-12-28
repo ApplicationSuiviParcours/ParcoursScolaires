@@ -41,7 +41,7 @@ class ParentAdminController extends Controller
             })
             ->orderBy('nom')
             ->orderBy('prenom')
-            ->paginate(15);
+            ->paginate(\App\Support\Pagination::parPage())->withQueryString();
 
         // Statistiques pour l'en-tête
         $stats = [

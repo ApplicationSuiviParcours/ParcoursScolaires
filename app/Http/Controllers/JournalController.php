@@ -32,7 +32,7 @@ class JournalController extends Controller
                 ->when($filtres['du'], fn ($q, $v) => $q->where('created_at', '>=', "$v 00:00:00"))
                 ->when($filtres['au'], fn ($q, $v) => $q->where('created_at', '<=', "$v 23:59:59"))
                 ->when($filtres['q'], fn ($q, $v) => $q->where(fn ($q) => $q->where('description', 'like', "%$v%")->orWhere('auteur', 'like', "%$v%")))
-                ->orderByDesc('created_at')->orderByDesc('id')->paginate(50)->withQueryString(),
+                ->orderByDesc('created_at')->orderByDesc('id')->paginate(\App\Support\Pagination::parPage())->withQueryString(),
         ]);
     }
 }

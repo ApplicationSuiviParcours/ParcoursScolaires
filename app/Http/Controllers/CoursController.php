@@ -50,7 +50,7 @@ class CoursController extends Controller
     {
         $cours = Cours::query()->filtrer($request->only('matiere', 'classe', 'periode', 'q'))
             ->when($request->query('etat') === 'masque', fn ($q) => $q->whereNotNull('cours.masque_le'))
-            ->with(['matiere', 'chapitre', 'classes', 'enseignant', 'anneeScolaire'])->withCount('consultations')->latest('cours.id')->paginate(30)->withQueryString();
+            ->with(['matiere', 'chapitre', 'classes', 'enseignant', 'anneeScolaire'])->withCount('consultations')->latest('cours.id')->paginate(\App\Support\Pagination::parPage())->withQueryString();
 
         return view('admin.cours.index', [
             'cours' => $cours,

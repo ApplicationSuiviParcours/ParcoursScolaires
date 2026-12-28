@@ -41,7 +41,7 @@ class DocumentController extends Controller
             ->when($sansDossier, fn ($q) => $q->whereNull('dossier_id'))
             ->when($recherche !== '', fn ($q) => $q->where('titre', 'like', '%' . addcslashes($recherche, '%_\\') . '%'))
             ->when(array_key_exists((string) $request->query('type'), Document::TYPES), fn ($q) => $q->where('extension', $request->query('type')))
-            ->latest('updated_at')->paginate(20)->withQueryString();
+            ->latest('updated_at')->paginate(\App\Support\Pagination::parPage())->withQueryString();
 
         return view('documents.index', [
             'documents' => $liste,

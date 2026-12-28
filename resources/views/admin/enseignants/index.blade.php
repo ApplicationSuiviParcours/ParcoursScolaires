@@ -380,11 +380,7 @@
                     sur <span class="font-semibold text-gray-900">{{ $enseignants->total() }}</span> enseignants
                 </div>
                 
-                @if($enseignants->hasPages())
-                    <div class="flex items-center space-x-2">
-                        {{ $enseignants->appends(request()->query())->links('pagination::tailwind') }}
-                    </div>
-                @endif
+                <x-pagination :liste="$enseignants" />
             </div>
         </div>
         

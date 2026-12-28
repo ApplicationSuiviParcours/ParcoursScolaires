@@ -47,7 +47,7 @@ class UserController extends Controller
             $query->where('is_active', false);
         }
 
-        $users = $query->orderBy('name')->paginate(15);
+        $users = $query->orderBy('name')->paginate(\App\Support\Pagination::parPage())->withQueryString();
 
         // Statistiques
         $totalUsers = User::count();
@@ -669,7 +669,7 @@ class UserController extends Controller
      */
     public function notifications(User $user)
     {
-        $notifications = $user->notifications()->latest()->paginate(20);
+        $notifications = $user->notifications()->latest()->paginate(\App\Support\Pagination::parPage())->withQueryString();
         return view('admin.users.notifications', compact('user', 'notifications'));
     }
 

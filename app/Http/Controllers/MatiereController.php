@@ -41,7 +41,7 @@ class MatiereController extends Controller
         $query->orderBy($orderBy, $orderDir);
 
         $matieres = $query->withCount(['evaluations', 'absences', 'classeMatieres'])
-                         ->paginate(15)
+                         ->paginate(\App\Support\Pagination::parPage())
                          ->appends($request->query());
 
         // Statistiques

@@ -73,7 +73,7 @@ class PaiementController extends FinancesController
 
         return view('finances.journal', [
             'filtres' => $filtres,
-            'paiements' => $requete->paginate(30)->withQueryString(),
+            'paiements' => $requete->paginate(\App\Support\Pagination::parPage())->withQueryString(),
             'total' => (int) (clone $valides)->sum('montant'),
             'parMode' => (clone $valides)->toBase()->selectRaw('mode, SUM(montant) as total, COUNT(*) as nombre')->groupBy('mode')->get(),
             'parCaissier' => (clone $valides)->toBase()->selectRaw('caissier, SUM(montant) as total, COUNT(*) as nombre')->groupBy('caissier')->get(),

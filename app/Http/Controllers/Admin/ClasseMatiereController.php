@@ -30,7 +30,9 @@ class ClasseMatiereController extends Controller
                 return $query->where('id', $classeId);
             })
             ->orderBy('nom')
-            ->get();
+            ->paginate(\App\Support\Pagination::parPage())
+            ->withQueryString();
+        $toutesClasses = Classe::query()->orderBy('nom')->get();
 
         // Statistiques
         $stats = [
@@ -40,7 +42,7 @@ class ClasseMatiereController extends Controller
             'classes_avec_matieres' => Classe::has('matieres')->count(),
         ];
 
-        return view('admin.classe_matieres.index', compact('classes', 'stats', 'search', 'classeId'));
+        return view('admin.classe_matieres.index', compact('classes', 'toutesClasses', 'stats', 'search', 'classeId'));
     }
 
     /**

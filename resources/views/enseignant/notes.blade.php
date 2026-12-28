@@ -235,11 +235,7 @@
             </div>
 
             <!-- Pagination -->
-            @if(method_exists($notes, 'links') && $notes->hasPages())
-                <div class="p-6 border-t border-gray-100 bg-gray-50">
-                    {{ $notes->links() }}
-                </div>
-            @endif
+            <x-pagination :liste="$notes" />
         </div>
     </div>
 </div>

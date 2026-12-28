@@ -47,7 +47,7 @@ class AnneeScolaireController extends Controller
 
         $anneeScolaires = $query->withCount(['inscriptions', 'evaluations', 'emploiDuTemps'])
             ->orderBy('date_debut', 'desc')
-            ->paginate(15)
+            ->paginate(\App\Support\Pagination::parPage())
             ->withQueryString();
 
         return view('admin.annee_scolaires.index', compact('anneeScolaires', 'stats'));

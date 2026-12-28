@@ -270,31 +270,9 @@
                 </div>
 
                 <!-- Pagination -->
-                @if($inscriptions->hasPages())
-                    <div class="px-4 sm:px-6 py-4 border-t border-gray-200 bg-gray-50">
-                        <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
-                            <div class="text-xs sm:text-sm text-gray-600 order-2 sm:order-1">
-                                Affichage de <span class="font-medium">{{ $inscriptions->firstItem() }}</span> à <span class="font-medium">{{ $inscriptions->lastItem() }}</span>
-                            </div>
-
-                            <div class="order-1 sm:order-2">
-                                {{ $inscriptions->links() }}
-                            </div>
-
-                            <div class="flex items-center space-x-2 order-3">
-                                <select id="per-page" class="text-xs sm:text-sm border-gray-300 rounded-lg py-1 px-2">
-                                    <option value="15" {{ request('per_page', 15) == 15 ? 'selected' : '' }}>15</option>
-                                    <option value="25" {{ request('per_page') == 25 ? 'selected' : '' }}>25</option>
-                                    <option value="50" {{ request('per_page') == 50 ? 'selected' : '' }}>50</option>
-                                </select>
-                                <span class="text-xs sm:text-sm text-gray-600">/ page</span>
-                            </div>
-                        </div>
-                    </div>
-                @else
-                    <div class="px-4 sm:px-6 py-4 border-t border-gray-200 bg-gray-50 text-center text-xs sm:text-sm text-gray-600">
-                        <span class="font-medium">{{ $inscriptions->total() }}</span> inscription(s) au total
-                    </div>
+                <x-pagination :liste="$inscriptions" class="bg-gray-50" />
+                @if($inscriptions->total() <= \App\Support\Pagination::CHOIX[0])
+                    <p class="px-4 sm:px-6 py-3 border-t border-gray-200 bg-gray-50 text-center text-xs sm:text-sm text-gray-600"><span class="font-medium">{{ $inscriptions->total() }}</span> inscription(s) au total</p>
                 @endif
             </div>
         </div>
@@ -322,11 +300,6 @@
                 }, 5000);
             }
 
-            document.getElementById('per-page')?.addEventListener('change', function() {
-                const url = new URL(window.location.href);
-                url.searchParams.set('per_page', this.value);
-                window.location.href = url.toString();
-            });
         });
         </script>
     @endpush

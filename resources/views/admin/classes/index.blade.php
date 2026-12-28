@@ -238,16 +238,7 @@
                 </div>
 
                 <!-- Pagination -->
-                @if($classes->hasPages())
-                <div class="p-4 border-t bg-gray-50">
-                    <div class="flex flex-col sm:flex-row justify-between items-center gap-2">
-                        <p class="text-xs text-gray-500">{{ $classes->total() }} résultats</p>
-                        <div class="w-full sm:w-auto overflow-x-auto">
-                            {{ $classes->links() }}
-                        </div>
-                    </div>
-                </div>
-                @endif
+                <x-pagination :liste="$classes" />
             </div>
         </div>
     </div>

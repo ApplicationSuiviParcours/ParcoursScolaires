@@ -37,7 +37,7 @@ class InscriptionController extends Controller
             $query->where('statut', $request->statut);
         }
         
-        $inscriptions = $query->orderBy('created_at', 'desc')->paginate(15);
+        $inscriptions = $query->orderBy('created_at', 'desc')->paginate(\App\Support\Pagination::parPage())->withQueryString();
         
         $classes = Classe::orderBy('nom')->get();
         $anneesScolaires = AnneeScolaire::orderBy('nom', 'desc')->get();

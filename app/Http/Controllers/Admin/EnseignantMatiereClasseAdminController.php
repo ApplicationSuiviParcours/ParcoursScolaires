@@ -59,7 +59,7 @@ class EnseignantMatiereClasseAdminController extends Controller
                 return $query->where('annee_scolaire_id', $annee_scolaire_id);
             })
             ->orderBy('created_at', 'desc')
-            ->paginate(15);
+            ->paginate(\App\Support\Pagination::parPage())->withQueryString();
 
         // ✅ STATISTIQUES COMPLÈTES (avec les clés manquantes ajoutées)
         $stats = [

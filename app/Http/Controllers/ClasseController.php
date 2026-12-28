@@ -40,7 +40,7 @@ class ClasseController extends Controller
             $query->where('annee_scolaire_id', $request->annee_scolaire_id);
         }
         
-        $classes = $query->orderBy('niveau')->orderBy('nom')->paginate(15);
+        $classes = $query->orderBy('niveau')->orderBy('nom')->paginate(\App\Support\Pagination::parPage())->withQueryString();
         
         // ✅ Calculer le nombre d'élèves pour chaque classe et les totaux
         $totalEleves = 0;
@@ -199,7 +199,7 @@ class ClasseController extends Controller
             ->with('eleve')
             ->where('annee_scolaire_id', $classe->annee_scolaire_id)
             ->whereIn('statut', ['inscrit', 'active', '1', 1, true])
-            ->paginate(15);
+            ->paginate(\App\Support\Pagination::parPage())->withQueryString();
 
         return view('admin.classes.eleves', compact('classe', 'inscriptions'));
     }

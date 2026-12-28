@@ -45,7 +45,7 @@ class ReinscriptionController extends Controller
         // Tri
         $query->orderBy('created_at', 'desc');
 
-        $reinscriptions = $query->paginate(15);
+        $reinscriptions = $query->paginate(\App\Support\Pagination::parPage())->withQueryString();
 
         // Données pour les filtres
         $anneesScolaires = AnneeScolaire::orderBy('nom', 'desc')->get();

@@ -128,11 +128,7 @@
             </table>
         </div>
 
-        @if($notifications->hasPages())
-            <div class="px-6 py-4 border-t border-gray-200 bg-gray-50">
-                {{ $notifications->links() }}
-            </div>
-        @endif
+        <x-pagination :liste="$notifications" />
     </div>
 </div>
 @endsection

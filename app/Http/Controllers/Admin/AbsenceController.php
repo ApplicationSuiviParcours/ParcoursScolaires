@@ -79,7 +79,7 @@ class AbsenceController extends Controller
         /** @var \Illuminate\Pagination\LengthAwarePaginator $absences */
         $absences = $query->orderBy('date_absence', 'desc')
                          ->orderBy('created_at', 'desc')
-                         ->paginate(20);
+                         ->paginate(\App\Support\Pagination::parPage())->withQueryString();
         
         $absences->withQueryString();
 

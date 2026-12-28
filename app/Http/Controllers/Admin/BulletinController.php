@@ -85,7 +85,7 @@ class BulletinController extends Controller
 
         $bulletins = $query->orderBy('date_bulletin', 'desc')
                           ->orderBy('created_at', 'desc')
-                          ->paginate(15)
+                          ->paginate(\App\Support\Pagination::parPage())
                           ->withQueryString();
 
         // Données pour les filtres

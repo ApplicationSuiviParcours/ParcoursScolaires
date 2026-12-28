@@ -484,20 +484,7 @@
         </div>
 
         {{-- Pagination --}}
-        @if($parents->hasPages())
-            <div class="px-4 sm:px-6 py-4 border-t border-gray-200 bg-gray-50">
-                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs sm:text-sm text-gray-600">
-                    <div>
-                        Affichage de <span class="font-medium">{{ $parents->firstItem() }}</span> à
-                        <span class="font-medium">{{ $parents->lastItem() }}</span> sur
-                        <span class="font-medium">{{ $parents->total() }}</span> parents
-                    </div>
-                    <div class="overflow-x-auto">
-                        {{ $parents->withQueryString()->links() }}
-                    </div>
-                </div>
-            </div>
-        @endif
+        <x-pagination :liste="$parents" />
     </div>
 
     {{-- ── OPTIONS D'EXPORT ─────────────────────────────────────────── --}}

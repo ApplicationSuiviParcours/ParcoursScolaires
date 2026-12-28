@@ -22,7 +22,6 @@ class InscriptionController extends Controller
      */
     public function index(Request $request)
     {
-        $perPage = $request->get('per_page', 15);
         
         $query = Inscription::query()->with(['eleve', 'classe', 'anneeScolaire']);
         
@@ -39,7 +38,7 @@ class InscriptionController extends Controller
             $query->where('statut', $request->statut);
         }
         
-        $inscriptions = $query->orderBy('date_inscription', 'desc')->paginate($perPage);
+        $inscriptions = $query->orderBy('date_inscription', 'desc')->paginate(\App\Support\Pagination::parPage())->withQueryString();
         
         // Pour les filtres
         $classes = Classe::query()->orderBy('nom')->get();

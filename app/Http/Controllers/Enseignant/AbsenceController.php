@@ -90,7 +90,7 @@ class AbsenceController extends Controller
               ->orderBy('heure_debut', 'desc');
 
         // Pagination
-        $absences = $query->paginate(15)->withQueryString();
+        $absences = $query->paginate(\App\Support\Pagination::parPage())->withQueryString();
 
         // Données pour les filtres
         $classes = Classe::query()->whereIn('id', $classeIds)->get();

@@ -92,7 +92,7 @@ class EleveAdminController extends Controller
         // Pagination
         $eleves = $query->orderBy('nom')
             ->orderBy('prenom')
-            ->paginate(15)
+            ->paginate(\App\Support\Pagination::parPage())
             ->withQueryString();
 
         // Récupérer toutes les classes

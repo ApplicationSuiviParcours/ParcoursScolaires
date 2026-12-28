@@ -42,7 +42,7 @@ class EnseignantAdminController extends Controller
             })
             ->orderBy('nom')
             ->orderBy('prenom')
-            ->paginate(15);
+            ->paginate(\App\Support\Pagination::parPage())->withQueryString();
 
         $specialites = Enseignant::whereNotNull('specialite')
                                  ->distinct()

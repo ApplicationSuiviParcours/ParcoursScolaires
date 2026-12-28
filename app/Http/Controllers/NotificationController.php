@@ -37,7 +37,7 @@ class NotificationController extends Controller
             $query->where('type', $request->type);
         }
 
-        $notifications = $query->paginate(15)->appends($request->query());
+        $notifications = $query->paginate(\App\Support\Pagination::parPage())->appends($request->query());
         $unreadCount   = $user->unreadNotifications()->count();
 
         return view('notifications.index', compact('notifications', 'unreadCount'));

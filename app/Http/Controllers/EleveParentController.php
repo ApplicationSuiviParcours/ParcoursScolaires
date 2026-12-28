@@ -44,7 +44,7 @@ class EleveParentController extends Controller
             });
         }
         
-        $relations = $query->paginate(15);
+        $relations = $query->paginate(\App\Support\Pagination::parPage())->withQueryString();
         
         // Récupérer les classes pour le filtre
         $classes = Classe::all();

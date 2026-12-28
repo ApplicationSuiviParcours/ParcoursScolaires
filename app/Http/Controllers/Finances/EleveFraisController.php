@@ -32,7 +32,7 @@ class EleveFraisController extends FinancesController
             ->when($request->integer('classe'), fn ($q, $c) => $q->whereHas('inscriptions', fn ($q) => $q->actives()->where('annee_scolaire_id', $annee->id)->where('classe_id', $c)))
             ->when($request->query('etat') === 'retard', fn ($q) => $q->whereIn('eleves.id', FraisEleve::query()->enRetard()->where('annee_scolaire_id', $annee->id)->select('eleve_id')))
             ->when($request->query('etat') === 'solde', fn ($q) => $q->whereNotIn('eleves.id', FraisEleve::query()->nonSoldes()->where('annee_scolaire_id', $annee->id)->select('eleve_id')))
-            ->paginate(25)->withQueryString();
+            ->paginate(\App\Support\Pagination::parPage())->withQueryString();
 
         return view('finances.eleves', [
             'annee' => $annee,

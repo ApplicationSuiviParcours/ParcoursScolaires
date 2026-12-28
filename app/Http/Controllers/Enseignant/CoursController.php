@@ -35,7 +35,7 @@ class CoursController extends Controller
             'annee' => $annee,
             'affectations' => $annee ? $this->service->affectations($enseignant, $annee->id) : collect(),
             'chapitres' => Chapitre::query()->where('enseignant_id', $enseignant->id)->where('annee_scolaire_id', $annee?->id)->with('matiere')->orderBy('matiere_id')->orderBy('ordre')->get(),
-            'cours' => $this->liste($request, $enseignant)->where('cours.annee_scolaire_id', $annee?->id)->paginate(30)->withQueryString(),
+            'cours' => $this->liste($request, $enseignant)->where('cours.annee_scolaire_id', $annee?->id)->paginate(\App\Support\Pagination::parPage())->withQueryString(),
         ]);
     }
 

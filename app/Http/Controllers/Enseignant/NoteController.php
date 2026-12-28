@@ -88,7 +88,7 @@ class NoteController extends Controller
         $query->orderBy('created_at', 'desc');
 
         // Pagination
-        $notes = $query->paginate(15)->withQueryString();
+        $notes = $query->paginate(\App\Support\Pagination::parPage())->withQueryString();
 
         // Données pour les filtres et statistiques
         $classes = Classe::query()->whereIn('id', $classeIds)->get();

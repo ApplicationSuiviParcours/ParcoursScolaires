@@ -84,7 +84,7 @@ class NoteController extends Controller
         $stats = Note::statistiquesSur20();
 
         $notes = $query->orderBy('created_at', 'desc')
-                      ->paginate(20)
+                      ->paginate(\App\Support\Pagination::parPage())
                       ->withQueryString();
 
         // Données pour les filtres
