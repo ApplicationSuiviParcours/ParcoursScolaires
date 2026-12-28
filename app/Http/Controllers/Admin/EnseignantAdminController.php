@@ -64,7 +64,7 @@ class EnseignantAdminController extends Controller
     public function create()
     {
         $users = User::whereDoesntHave('enseignant')->get();
-        return view('admin.enseignants.create', compact('users'));
+        return view('admin.enseignants.formulaire', ['enseignant' => new Enseignant()] + compact('users'));
     }
 
     public function store(Request $request)
@@ -171,7 +171,7 @@ class EnseignantAdminController extends Controller
                      ->orWhere('id', $enseignant->user_id)
                      ->get();
         
-        return view('admin.enseignants.edit', compact('enseignant', 'users'));
+        return view('admin.enseignants.formulaire', compact('enseignant', 'users'));
     }
 
     public function update(Request $request, Enseignant $enseignant)
