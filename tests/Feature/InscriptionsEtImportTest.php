@@ -256,6 +256,16 @@ class InscriptionsEtImportTest extends TestCase
             'eleve_id' => $eleve->id, 'classe_id' => $this->classe->id, 'annee_scolaire_id' => $this->annee->id,
             'date_reinscription' => '2026-10-01', 'statut' => 'confirmee',
         ])->assertRedirect(route('admin.reinscriptions.index'))->assertSessionHasNoErrors();
+
+        $reinscription = \App\Models\Reinscription::query()->where('eleve_id', $eleve->id)->sole();
+        $this->get(route('admin.reinscriptions.index', ['statut' => 'confirmee']))->assertOk()->assertSee('Filtres actifs');
+        $this->get(route('admin.reinscriptions.create'))->assertOk();
+        $this->get(route('admin.reinscriptions.show', $reinscription))->assertOk();
+        $this->get(route('admin.reinscriptions.edit', $reinscription))->assertOk();
+        $this->put(route('admin.reinscriptions.update', $reinscription), [
+            'classe_id' => $this->autreClasse->id, 'date_reinscription' => '2026-10-01', 'statut' => 'confirmee',
+        ])->assertRedirect(route('admin.reinscriptions.show', $reinscription));
+        $this->assertSame($this->autreClasse->id, $reinscription->fresh()->classe_id);
     }
 
     // ---------- Import et export des notes ----------

@@ -51,12 +51,14 @@ class ReinscriptionController extends Controller
         $anneesScolaires = AnneeScolaire::orderBy('nom', 'desc')->get();
         $classes = Classe::orderBy('nom')->get();
         $statuts = Reinscription::STATUTS;
+        $parStatut = Reinscription::query()->selectRaw('statut, count(*) as n')->groupBy('statut')->pluck('n', 'statut');
 
         return view('admin.reinscriptions.index', compact(
-            'reinscriptions', 
-            'anneesScolaires', 
-            'classes', 
-            'statuts'
+            'reinscriptions',
+            'anneesScolaires',
+            'classes',
+            'statuts',
+            'parStatut'
         ));
     }
 
@@ -65,12 +67,22 @@ class ReinscriptionController extends Controller
      */
     public function create()
     {
-        $eleves = Eleve::orderBy('nom')->orderBy('prenom')->get();
-        $classes = Classe::orderBy('nom')->get();
-        $anneesScolaires = AnneeScolaire::orderBy('nom', 'desc')->get();
-        $statuts = Reinscription::STATUTS;
+        $anneesScolaires = AnneeScolaire::orderBy('date_debut', 'desc')->get();
+        // Par défaut, l'année la plus récente : on réinscrit pour l'année qui vient.
+        $reinscription = new Reinscription([
+            'eleve_id' => request('eleve_id'),
+            'annee_scolaire_id' => $anneesScolaires->first()?->id,
+            'date_reinscription' => now(),
+            'statut' => 'en_attente',
+        ]);
 
-        return view('admin.reinscriptions.create', compact('eleves', 'classes', 'anneesScolaires', 'statuts'));
+        return view('admin.reinscriptions.formulaire', [
+            'reinscription' => $reinscription,
+            'eleves' => Eleve::orderBy('nom')->orderBy('prenom')->get(),
+            'classes' => $this->classes(),
+            'anneesScolaires' => $anneesScolaires,
+            'statuts' => Reinscription::STATUTS,
+        ]);
     }
 
     /**
@@ -111,8 +123,9 @@ class ReinscriptionController extends Controller
     public function show(Reinscription $reinscription)
     {
         $reinscription->load(['eleve', 'classe', 'anneeScolaire']);
-        
-        return view('admin.reinscriptions.show', compact('reinscription'));
+        $decision = $reinscription->decisionPrecedente();
+
+        return view('admin.reinscriptions.show', compact('reinscription', 'decision'));
     }
 
     /**
@@ -120,11 +133,19 @@ class ReinscriptionController extends Controller
      */
     public function edit(Reinscription $reinscription)
     {
-        $classes = Classe::orderBy('nom')->get();
-        $anneesScolaires = AnneeScolaire::orderBy('nom', 'desc')->get();
-        $statuts = Reinscription::STATUTS;
+        return view('admin.reinscriptions.formulaire', [
+            'reinscription' => $reinscription->load(['eleve', 'anneeScolaire']),
+            'eleves' => collect(),
+            'classes' => $this->classes(),
+            'anneesScolaires' => AnneeScolaire::orderBy('date_debut', 'desc')->get(),
+            'statuts' => Reinscription::STATUTS,
+        ]);
+    }
 
-        return view('admin.reinscriptions.edit', compact('reinscription', 'classes', 'anneesScolaires', 'statuts'));
+    /** Les classes, chacune avec son année, pour filtrer la liste dans le formulaire. */
+    private function classes()
+    {
+        return Classe::orderBy('nom')->get()->map(fn ($c) => ['id' => $c->id, 'nom' => $c->nom, 'annee' => $c->annee_scolaire_id]);
     }
 
     /**
@@ -153,7 +174,7 @@ class ReinscriptionController extends Controller
         }
 
         return redirect()
-            ->route('admin.reinscriptions.index')
+            ->route('admin.reinscriptions.show', $reinscription)
             ->with('success', 'Réinscription mise à jour avec succès.' . $this->suite($validated['statut'], $inscrit));
     }
 
