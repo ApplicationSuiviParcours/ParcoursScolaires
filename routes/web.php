@@ -232,6 +232,8 @@ Route::middleware(['auth', 'role:administrateur'])->group(function () {
     Route::get('/admin/eleves/{eleve}/releve-notes', [EleveAdminController::class, 'releveNotes'])->name('admin.eleves.releve-notes');
     Route::get('/admin/eleves/{eleve}/parcours', [EleveAdminController::class, 'parcours'])->name('admin.eleves.parcours');
     Route::get('/admin/eleves/{eleve}/profil-pdf', [EleveAdminController::class, 'exportProfilPdf'])->name('admin.eleves.exports.profil-pdf');
+    Route::get('/admin/eleves/{eleve}/carte-scolaire', [\App\Http\Controllers\Admin\CarteScolaireController::class, 'eleve'])->name('admin.eleves.carte');
+    Route::get('/admin/classes/{classe}/cartes-scolaires', [\App\Http\Controllers\Admin\CarteScolaireController::class, 'classe'])->name('admin.classes.cartes');
     Route::get('/admin/eleves/{eleve}/releve-notes-pdf', [EleveAdminController::class, 'exportReleveNotesPdf'])->name('admin.eleves.releve-notes-pdf');
     Route::get('/admin/eleves/{eleve}/certificat', [EleveAdminController::class, 'exportCertificatPdf'])->name('admin.eleves.certificat');
     Route::get('/admin/eleves/{eleve}/livret', [\App\Http\Controllers\Admin\ParcoursController::class, 'livret'])->name('admin.eleves.livret');
@@ -468,6 +470,11 @@ Route::middleware(['auth', 'role:administrateur'])->group(function () {
 // ÉLÈVES ET PARENTS : application mobile seulement (voir ReserverWebAuPersonnel)
 // ============================================
 Route::view('/application-mobile', 'site.application')->name('application-mobile');
+
+// Vérification publique d'une carte scolaire (QR code imprimé au verso)
+Route::get('/carte/{eleve}/{annee}/{empreinte}', function (int $eleve, int $annee, string $empreinte, \App\Services\CarteScolaireService $cartes) {
+    return response()->view('cartes.verification', ['resultat' => $cartes->verifier($eleve, $annee, $empreinte)])->header('X-Robots-Tag', 'noindex');
+})->whereNumber(['eleve', 'annee'])->where('empreinte', '[0-9a-f]{16}')->middleware('throttle:30,1')->name('carte.verifier');
 
 // Recherche globale : réservée à l'administration (données de tous les élèves)
 Route::middleware(['auth', 'role:administrateur'])->group(function () {
