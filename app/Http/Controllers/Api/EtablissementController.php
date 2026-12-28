@@ -19,6 +19,11 @@ class EtablissementController extends Controller
             'nom' => $ecole->nom, 'sigle' => $ecole->sigle, 'devise' => $ecole->devise, 'ville' => $ecole->ville, 'telephone' => $ecole->telephone, 'email' => $ecole->email,
             'logo' => $ecole->logo ? $ecole->image('logo') : null,
             'monnaie' => $ecole->monnaie, 'periodes' => $ecole->periodes(),
+            // Couleur de l'école, en nuances déjà calculées comme sur le site : boutons en clair (600), en sombre (400).
+            'couleurs' => [
+                'claire' => \App\Support\Palette::hex($ecole->couleurPrincipale(), 600),
+                'sombre' => \App\Support\Palette::hex($ecole->couleurPrincipale(), 400),
+            ],
         ]);
     }
 }

@@ -37,21 +37,16 @@ class DashboardController extends Controller
         $annee = $eleve->inscriptionActive?->anneeScolaire ?? ($classe?->anneeScolaire);
 
         // Recent data
-        $notes = Note::query()->where('eleve_id', $eleve->id)
-            ->with(['evaluation.matiere'])
-            ->latest()
-            ->limit(10)
-            ->get();
-
         $absences = Absence::query()->where('eleve_id', $eleve->id)
             ->with(['matiere'])
             ->latest('date_absence')
             ->limit(10)
             ->get();
 
+        // Les plus récents d'abord, par date du bulletin (plusieurs peuvent être créés au même instant).
         $bulletins = Bulletin::query()->where('eleve_id', $eleve->id)
             ->with(['classe', 'anneeScolaire'])
-            ->latest()
+            ->orderByDesc('date_bulletin')->orderByDesc('id')
             ->limit(3)
             ->get();
 
@@ -61,6 +56,9 @@ class DashboardController extends Controller
         $allNotes = Note::query()->where('eleve_id', $eleve->id)
             ->with('evaluation.matiere')
             ->get();
+
+        // Dernières notes : par date de l'évaluation, pas par date de saisie.
+        $notes = $allNotes->sortByDesc(fn ($n) => [$n->evaluation?->date_evaluation?->format('Y-m-d'), $n->id])->take(10)->values();
 
         $calcul = app(CalculBulletinService::class);
         $notesAnnee = $calcul->anneeActive($allNotes);

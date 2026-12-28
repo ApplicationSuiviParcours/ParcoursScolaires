@@ -52,8 +52,9 @@ class DashboardController extends Controller
                 ->limit(5)
                 ->get();
 
+            // Le plus récent : par date du bulletin (plusieurs peuvent être créés au même instant).
             $bulletinCourant = Bulletin::query()->where('eleve_id', $enfant->id)
-                ->latest()
+                ->orderByDesc('date_bulletin')->orderByDesc('id')
                 ->first();
 
             $classeId = $enfant->inscriptionActive?->classe_id ?? $enfant->classe_id;
@@ -67,7 +68,7 @@ class DashboardController extends Controller
                 'total_bulletins' => $enfant->bulletins()->count(),
                 'absences_non_justifiees' => $enfant->absences()->where('justifiee', false)->count(),
                 'moyennes_par_matiere' => $moyennesParMatiere,
-                'dernieres_notes' => NoteResource::collection($allNotes->take(5)),
+                'dernieres_notes' => NoteResource::collection($allNotes->sortByDesc(fn ($n) => [$n->evaluation?->date_evaluation?->format('Y-m-d'), $n->id])->take(5)->values()),
                 'dernieres_absences' => AbsenceResource::collection($absences),
                 'dernier_bulletin' => $bulletinCourant ? [
                     'periode' => $bulletinCourant->periode,

@@ -330,7 +330,8 @@ class CoursTest extends TestCase
         Sanctum::actingAs($this->eleveA);
         $this->getJson('/api/eleve/cours')->assertOk()->assertJsonPath('cours.0.titre', 'Les fractions')->assertJsonMissingPath('cours.0.fichier_chemin');
         $this->get("/api/cours/$cours->id/fichier")->assertOk()->assertHeader('content-type', 'application/pdf');
-        $this->getJson('/api/etablissement')->assertOk()->assertJsonPath('nom', $this->ecole->nom)->assertJsonMissingPath('prefixe_matricule');
+        $this->getJson('/api/etablissement')->assertOk()->assertJsonPath('nom', $this->ecole->nom)->assertJsonMissingPath('prefixe_matricule')
+            ->assertJsonPath('couleurs.claire', \App\Support\Palette::hex($this->ecole->couleurPrincipale(), 600));
         $this->postJson('/api/enseignant/cours', $this->donnees())->assertForbidden();
 
         Sanctum::actingAs($parent);

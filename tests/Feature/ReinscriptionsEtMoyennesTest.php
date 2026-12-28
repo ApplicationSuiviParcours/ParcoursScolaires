@@ -178,6 +178,13 @@ class ReinscriptionsEtMoyennesTest extends TestCase
         $this->eleve->parents()->attach($fiche->id, ['lien_parental' => 'Mère']);
         $this->actingAs($parent, 'sanctum')->getJson('/api/parent/dashboard')->assertOk()->assertJsonPath('data.0.stats.moyenne_generale', 14);
 
+        // Le dernier bulletin est le plus récent par sa date, même enregistré avant un plus ancien
+        $ids = ['eleve_id' => $this->eleve->id, 'classe_id' => $this->sixieme->id, 'annee_scolaire_id' => $this->annee->id, 'moyenne_generale' => 12, 'status' => 'publie'];
+        \App\Models\Bulletin::create($ids + ['periode' => 'Trimestre 2', 'date_bulletin' => '2027-03-20']);
+        \App\Models\Bulletin::create($ids + ['periode' => 'Trimestre 1', 'date_bulletin' => '2026-12-18']);
+        $this->getJson('/api/parent/dashboard')->assertOk()->assertJsonPath('data.0.stats.dernier_bulletin.periode', 'Trimestre 2');
+        $this->actingAs($compteEleve, 'sanctum')->getJson('/api/eleve/dashboard')->assertOk()->assertJsonPath('bulletin_recent.periode', 'Trimestre 2');
+
         $this->actingAs($this->admin, 'web');
         $this->assertSame(14.0, $this->get("/admin/eleves/{$this->eleve->id}")->assertOk()->viewData('stats')['moyenne_generale']);
         $this->assertSame(16.0, $this->get('/admin/notes/by-classe?' . http_build_query(['classe_id' => $this->sixieme->id, 'annee_scolaire_id' => $this->annee->id, 'periode' => 'Trimestre 1']))
