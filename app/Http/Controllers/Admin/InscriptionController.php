@@ -37,16 +37,33 @@ class InscriptionController extends Controller
         }
         
         if ($request->filled('statut')) {
-            $query->where('statut', $request->statut);
+            // « inscrit », « active » et « 1 » comptent tous comme actives
+            $request->statut === '1'
+                ? $query->actives()
+                : $query->whereNotIn('statut', Inscription::STATUTS_ACTIFS);
         }
-        
+
+        if ($request->filled('search')) {
+            $mot = $request->search;
+            $query->whereHas('eleve', fn ($q) => $q->where(fn ($q) => $q->where('nom', 'like', "%{$mot}%")
+                ->orWhere('prenom', 'like', "%{$mot}%")->orWhere('matricule', 'like', "%{$mot}%")));
+        }
+
         $inscriptions = $query->orderBy('date_inscription', 'desc')->paginate(\App\Support\Pagination::parPage())->withQueryString();
-        
+
         // Pour les filtres
         $classes = Classe::query()->orderBy('nom')->get();
         $anneesScolaires = AnneeScolaire::query()->orderBy('nom', 'desc')->get();
-        
-        return view('admin.inscriptions.index', compact('inscriptions', 'classes', 'anneesScolaires'));
+
+        $anneeActive = $anneesScolaires->firstWhere('active', true);
+        $stats = [
+            'total' => Inscription::count(),
+            'actives' => Inscription::query()->actives()->count(),
+            'annee_active' => $anneeActive ? Inscription::query()->actives()->where('annee_scolaire_id', $anneeActive->id)->count() : null,
+            'annee_nom' => $anneeActive?->nom,
+        ];
+
+        return view('admin.inscriptions.index', compact('inscriptions', 'classes', 'anneesScolaires', 'stats'));
     }
 
     /**
@@ -54,27 +71,34 @@ class InscriptionController extends Controller
      */
     public function create(Request $request)
     {
-        $anneesScolaires = AnneeScolaire::query()->orderBy('nom', 'desc')->get();
-        $classes = Classe::all();
-        $eleves = Eleve::query()->where('statut', true)->orderBy('nom')->get();
-        $parents = ParentEleve::orderBy('nom')->orderBy('prenom')->get();
-        
-        // Récupérer l'année scolaire active
-        $anneeScolaireActive = AnneeScolaire::query()->where('active', true)->first();
-        
-        // Récupérer les paramètres de l'URL pour présélectionner
-        $classe_id = $request->get('classe_id');
-        $eleve_id = $request->get('eleve_id');
-        
-        return view('admin.inscriptions.create', compact(
-            'anneesScolaires', 
-            'classes', 
-            'eleves',
-            'parents',
-            'anneeScolaireActive',
-            'classe_id',
-            'eleve_id'
-        ));
+        $anneeActive = AnneeScolaire::query()->where('active', true)->first();
+        $inscription = new Inscription([
+            'eleve_id' => $request->get('eleve_id'),
+            'classe_id' => $request->get('classe_id'),
+            'annee_scolaire_id' => $anneeActive?->id,
+            'date_inscription' => now(),
+            'statut' => '1',
+        ]);
+
+        return view('admin.inscriptions.formulaire', $this->donneesFormulaire($inscription) + [
+            'parents' => ParentEleve::orderBy('nom')->orderBy('prenom')->get(),
+        ]);
+    }
+
+    /** Listes du formulaire ; chaque classe porte son année et ses places occupées. */
+    private function donneesFormulaire(Inscription $inscription): array
+    {
+        $classes = Classe::query()->withCount(['inscriptions as inscrits' => fn ($q) => $q->actives()->when($inscription->exists, fn ($q) => $q->whereKeyNot($inscription->id))])
+            ->orderBy('nom')->get()
+            ->map(fn ($c) => ['id' => $c->id, 'nom' => $c->nom, 'annee' => $c->annee_scolaire_id, 'places' => $c->capacite ? max(0, $c->capacite - $c->inscrits) : null]);
+
+        return [
+            'inscription' => $inscription,
+            'anneesScolaires' => AnneeScolaire::query()->orderBy('date_debut', 'desc')->get(),
+            'classes' => $classes,
+            'eleves' => Eleve::query()->where(fn ($q) => $q->where('statut', true)->when($inscription->eleve_id, fn ($q) => $q->orWhere('id', $inscription->eleve_id)))
+                ->orderBy('nom')->orderBy('prenom')->get(),
+        ];
     }
 
     /**
@@ -385,7 +409,7 @@ class InscriptionController extends Controller
      */
     public function show(Inscription $inscription)
     {
-        $inscription->load(['eleve', 'classe', 'anneeScolaire']);
+        $inscription->load(['eleve.parents', 'classe', 'anneeScolaire']);
         return view('admin.inscriptions.show', compact('inscription'));
     }
 
@@ -394,11 +418,7 @@ class InscriptionController extends Controller
      */
     public function edit(Inscription $inscription)
     {
-        $anneesScolaires = AnneeScolaire::query()->orderBy('nom', 'desc')->get();
-        $classes = Classe::all();
-        $eleves = Eleve::query()->where('statut', true)->orderBy('nom')->get();
-        
-        return view('admin.inscriptions.edit', compact('inscription', 'anneesScolaires', 'classes', 'eleves'));
+        return view('admin.inscriptions.formulaire', $this->donneesFormulaire($inscription));
     }
 
     /**

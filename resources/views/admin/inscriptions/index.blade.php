@@ -1,327 +1,92 @@
-﻿@extends('layouts.app')
+@extends('layouts.app')
 
-@section('header')
-    <h2 class="font-semibold text-lg sm:text-xl text-gray-800 leading-tight">
-        {{ __('Inscriptions') }}
-    </h2>
+@php
+    use App\Support\Ui;
+    $nomDe = fn ($liste, $id) => optional($liste->firstWhere('id', $id))->nom;
+    $actifs = [
+        'search' => request('search') ? 'Recherche : « ' . request('search') . ' »' : null,
+        'classe_id' => request('classe_id') ? 'Classe : ' . $nomDe($classes, request('classe_id')) : null,
+        'annee_scolaire_id' => request('annee_scolaire_id') ? 'Année : ' . $nomDe($anneesScolaires, request('annee_scolaire_id')) : null,
+        'statut' => request()->filled('statut') ? (request('statut') === '1' ? 'Actives' : 'Closes ou en attente') : null,
+    ];
+@endphp
+
+@section('title', 'Inscriptions')
+@section('sous-titre', 'Chaque inscription place un élève dans une classe pour une année scolaire.')
+@section('actions')
+    <x-ui.bouton icone="plus" :href="route('admin.inscriptions.create')">Nouvelle inscription</x-ui.bouton>
 @endsection
 
 @section('content')
-    <div class="">
-        <div class="">
+<div class="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-3">
+    @if($stats['annee_nom'])<x-ui.stat :libelle="'Inscrits en ' . $stats['annee_nom']" :valeur="$stats['annee_active']" />@endif
+    <x-ui.stat libelle="Inscriptions actives" :valeur="$stats['actives']" aide="toutes années" />
+    <x-ui.stat libelle="Closes ou en attente" :valeur="$stats['total'] - $stats['actives']" />
+</div>
 
-            @php
-                // Solution temporaire : récupérer les données si elles ne sont pas fournies par le contrôleur
-                if (!isset($classes) || !$classes) {
-                    $classes = App\Models\Classe::orderBy('nom')->get();
-                }
-                if (!isset($anneesScolaires) || !$anneesScolaires) {
-                    $anneesScolaires = App\Models\AnneeScolaire::orderBy('nom', 'desc')->get();
-                }
-            @endphp
+<x-ui.tableau :liste="$inscriptions" :actifs="$actifs">
+    <x-slot:outils>
+        <x-ui.recherche texte="Nom ou matricule de l'élève…" />
+        <x-ui.filtres :actifs="count(array_filter(array_diff_key($actifs, ['search' => 1])))">
+            <x-ui.champ label="Année scolaire" nom="annee_scolaire_id">
+                <select id="annee_scolaire_id" name="annee_scolaire_id" class="{{ Ui::CHAMP }}"><option value="">Toutes</option>
+                    @foreach($anneesScolaires as $a)<option value="{{ $a->id }}" @selected(request('annee_scolaire_id') == $a->id)>{{ $a->nom }}{{ $a->active ? ' (active)' : '' }}</option>@endforeach
+                </select>
+            </x-ui.champ>
+            <x-ui.champ label="Classe" nom="classe_id">
+                <select id="classe_id" name="classe_id" class="{{ Ui::CHAMP }}"><option value="">Toutes</option>
+                    @foreach($classes as $c)<option value="{{ $c->id }}" @selected(request('classe_id') == $c->id)>{{ $c->nom }}</option>@endforeach
+                </select>
+            </x-ui.champ>
+            <x-ui.champ label="Statut" nom="statut">
+                <select id="statut" name="statut" class="{{ Ui::CHAMP }}"><option value="">Tous</option>
+                    <option value="1" @selected(request('statut') === '1')>Actives</option>
+                    <option value="0" @selected(request('statut') === '0')>Closes ou en attente</option>
+                </select>
+            </x-ui.champ>
+        </x-ui.filtres>
+    </x-slot:outils>
 
-            <!-- Messages de succès -->
-            @if(session('success'))
-                <div class="mb-4 bg-green-100 border-l-4 border-green-500 text-green-700 px-4 py-3 rounded-lg shadow-md text-sm" role="alert">
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center">
-                            <svg class="h-5 w-5 text-green-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                            </svg>
-                            <span class="font-medium">{{ session('success') }}</span>
-                        </div>
-                        <button onclick="this.parentElement.parentElement.remove()" class="p-1 hover:bg-green-200 rounded">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                        </button>
-                    </div>
+    <x-slot:tete>
+        <th class="{{ Ui::TH }}">Élève</th>
+        <th class="{{ Ui::TH }}">Classe</th>
+        <th class="{{ Ui::TH }} hidden md:table-cell">Année</th>
+        <th class="{{ Ui::TH }} hidden lg:table-cell">Date</th>
+        <th class="{{ Ui::TH }}">Statut</th>
+        <th class="{{ Ui::TH }} text-right"><span class="sr-only">Actions</span></th>
+    </x-slot:tete>
+
+    @foreach($inscriptions as $inscription)
+        <tr class="hover:bg-gray-50/70 dark:hover:bg-white/[0.02]">
+            <td class="{{ Ui::TD }}">
+                @if($inscription->eleve)
+                    <a href="{{ route('admin.eleves.show', $inscription->eleve) }}" class="font-medium text-gray-900 hover:text-primary-700 dark:text-white dark:hover:text-primary-300">{{ $inscription->eleve->nom }} {{ $inscription->eleve->prenom }}</a>
+                    <p class="text-xs text-gray-500">{{ $inscription->eleve->matricule }}</p>
+                @else <span class="text-gray-400">Élève supprimé</span> @endif
+            </td>
+            <td class="{{ Ui::TD }}">{{ $inscription->classe?->nom ?? '—' }}</td>
+            <td class="{{ Ui::TD }} hidden md:table-cell">{{ $inscription->anneeScolaire?->nom ?? '—' }}</td>
+            <td class="{{ Ui::TD }} hidden whitespace-nowrap lg:table-cell">{{ $inscription->date_inscription?->format('d/m/Y') }}</td>
+            <td class="{{ Ui::TD }}">
+                <div class="flex flex-wrap gap-1">
+                    @if($inscription->estActive())<x-ui.badge couleur="vert">Active</x-ui.badge>@else<x-ui.badge>Close</x-ui.badge>@endif
+                    @if($inscription->decision_libelle)<x-ui.badge couleur="primaire">{{ $inscription->decision_libelle }}</x-ui.badge>@endif
                 </div>
-            @endif
+            </td>
+            <td class="{{ Ui::TD }} whitespace-nowrap text-right">
+                <x-ui.action :href="route('admin.inscriptions.show', $inscription)" icone="voir" titre="Voir" />
+                <x-ui.action :href="route('admin.inscriptions.edit', $inscription)" icone="modifier" titre="Modifier" />
+                <form method="POST" action="{{ route('admin.inscriptions.destroy', $inscription) }}" class="inline" onsubmit="return confirm('Supprimer cette inscription ? L\'élève ne sera plus dans cette classe.')">
+                    @csrf @method('DELETE') <x-ui.action type="submit" icone="supprimer" titre="Supprimer" danger />
+                </form>
+            </td>
+        </tr>
+    @endforeach
 
-            <!-- Statistiques rapides -->
-            <div class="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 mb-6">
-                <x-ui.stat accent libelle="Inscriptions" :valeur="$inscriptions->total()" aide="Selon les filtres choisis" />
-                <x-ui.stat libelle="Classes" :valeur="$classes->count()" />
-                <x-ui.stat libelle="Actives sur cette page" :valeur="$inscriptions->filter(fn ($i) => $i->estActive())->count()" />
-                <x-ui.stat libelle="Années scolaires" :valeur="$anneesScolaires->count()" />
-            </div>
-
-            <!-- En-tête avec filtres -->
-            <div class="bg-white rounded-xl shadow-lg mb-6 overflow-hidden border border-gray-200">
-                <div class="px-4 sm:px-6 py-4 border-b border-gray-100 bg-white">
-                    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                        <div class="flex items-center space-x-3">
-                            <div class="p-2 bg-primary-50 text-primary-700 rounded-lg backdrop-filter backdrop-blur-lg">
-                                <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                                </svg>
-                            </div>
-                            <div>
-                                <h3 class="text-xl sm:text-2xl font-bold text-gray-900">Liste des inscriptions</h3>
-                                <p class="text-gray-500 text-xs sm:text-sm hidden sm:block">Gérez toutes les inscriptions des élèves</p>
-                            </div>
-                        </div>
-                        <div class="flex gap-2 justify-end">
-                            <button onclick="resetFilters()" class="inline-flex items-center px-3 sm:px-4 py-2 bg-primary-50 text-primary-700 hover:bg-primary-50 text-primary-700 rounded-lg transition duration-200 text-xs sm:text-sm font-medium">
-                                <svg class="w-4 h-4 mr-1 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
-                                </svg>
-                                Réinitialiser
-                            </button>
-                            <a href="{{ route('admin.inscriptions.create') }}" class="inline-flex items-center px-3 sm:px-4 py-2 bg-white text-green-600 hover:bg-green-50 rounded-lg font-semibold text-xs sm:text-sm transition duration-200 shadow-lg">
-                                <svg class="w-4 h-4 sm:w-5 sm:h-5 mr-1 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
-                                </svg>
-                                Nouveau
-                            </a>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Filtres avancés -->
-                <div class="p-4 sm:p-6 bg-gray-50 border-b border-gray-200">
-                    <form method="GET" action="{{ route('admin.inscriptions.index') }}" id="filter-form" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
-                        <div class="space-y-1">
-                            <label class="block text-xs sm:text-sm font-medium text-gray-700">Classe</label>
-                            <div class="relative">
-                                <select name="classe_id" class="w-full rounded-lg border-gray-300 focus:border-green-500 focus:ring-2 focus:ring-green-200 appearance-none bg-white pl-3 pr-10 py-2 text-xs sm:text-sm">
-                                    <option value="">Toutes les classes</option>
-                                    @forelse($classes as $classe)
-                                        <option value="{{ $classe->id }}" {{ request('classe_id') == $classe->id ? 'selected' : '' }}>
-                                            {{ $classe->nom_complet }}
-                                        </option>
-                                    @empty
-                                        <option value="" disabled>Aucune classe</option>
-                                    @endforelse
-                                </select>
-                                <div class="absolute inset-y-0 right-0 flex items-center px-2 pointer-events-none">
-                                    <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="space-y-1">
-                            <label class="block text-xs sm:text-sm font-medium text-gray-700">Année scolaire</label>
-                            <div class="relative">
-                                <select name="annee_scolaire_id" class="w-full rounded-lg border-gray-300 focus:border-green-500 focus:ring-2 focus:ring-green-200 appearance-none bg-white pl-3 pr-10 py-2 text-xs sm:text-sm">
-                                    <option value="">Toutes les années</option>
-                                    @forelse($anneesScolaires as $annee)
-                                        <option value="{{ $annee->id }}" {{ request('annee_scolaire_id') == $annee->id ? 'selected' : '' }}>
-                                            {{ $annee->nom }}
-                                        </option>
-                                    @empty
-                                        <option value="" disabled>Aucune année</option>
-                                    @endforelse
-                                </select>
-                                <div class="absolute inset-y-0 right-0 flex items-center px-2 pointer-events-none">
-                                    <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="space-y-1">
-                            <label class="block text-xs sm:text-sm font-medium text-gray-700">Statut</label>
-                            <div class="relative">
-                                <select name="statut" class="w-full rounded-lg border-gray-300 focus:border-green-500 focus:ring-2 focus:ring-green-200 appearance-none bg-white pl-3 pr-10 py-2 text-xs sm:text-sm">
-                                    <option value="">Tous</option>
-                                    <option value="1" {{ request('statut') === '1' ? 'selected' : '' }}>Actif</option>
-                                    <option value="0" {{ request('statut') === '0' ? 'selected' : '' }}>Inactif</option>
-                                </select>
-                                <div class="absolute inset-y-0 right-0 flex items-center px-2 pointer-events-none">
-                                    <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="flex items-end gap-2">
-                            <button type="submit" class="flex-1 px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg transition duration-200 font-medium text-xs sm:text-sm">
-                                Filtrer
-                            </button>
-                            <a href="{{ route('admin.inscriptions.index') }}" class="px-3 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg transition duration-200 text-xs sm:text-sm">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                            </a>
-                        </div>
-                    </form>
-                </div>
-
-                <!-- Résultats de la recherche -->
-                <div class="px-4 sm:px-6 py-3 bg-white border-b border-gray-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
-                    <p class="text-xs sm:text-sm text-gray-600">
-                        <span class="font-medium">{{ $inscriptions->firstItem() ?? 0 }}</span> - 
-                        <span class="font-medium">{{ $inscriptions->lastItem() ?? 0 }}</span> sur 
-                        <span class="font-medium">{{ $inscriptions->total() }}</span>
-                    </p>
-                    <div class="flex items-center space-x-2">
-                        <span class="text-xs text-gray-500 hidden sm:inline">Trier par:</span>
-                        <select class="text-xs border-gray-300 rounded-lg focus:border-green-500 py-1 px-2">
-                            <option>Date récente</option>
-                            <option>Nom élève</option>
-                        </select>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Tableau des inscriptions -->
-            <div class="bg-white rounded-xl shadow-lg overflow-hidden border border-gray-200">
-                <div class="overflow-x-auto">
-                    <table class="min-w-full w-full">
-                        <thead class="bg-gray-100">
-                            <tr>
-                                <th class="px-3 sm:px-6 py-3 sm:py-4 text-left text-xs font-semibold text-gray-600 uppercase">Élève</th>
-                                <th class="px-3 sm:px-6 py-3 sm:py-4 text-left text-xs font-semibold text-gray-600 uppercase">Classe</th>
-                                <th class="px-3 sm:px-6 py-3 sm:py-4 text-left text-xs font-semibold text-gray-600 uppercase hidden md:table-cell">Année</th>
-                                <th class="px-3 sm:px-6 py-3 sm:py-4 text-left text-xs font-semibold text-gray-600 uppercase hidden sm:table-cell">Date</th>
-                                <th class="px-3 sm:px-6 py-3 sm:py-4 text-left text-xs font-semibold text-gray-600 uppercase">Statut</th>
-                                <th class="px-3 sm:px-6 py-3 sm:py-4 text-left text-xs font-semibold text-gray-600 uppercase hidden lg:table-cell">Observation</th>
-                                <th class="px-3 sm:px-6 py-3 sm:py-4 text-left text-xs font-semibold text-gray-600 uppercase">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody class="bg-white divide-y divide-gray-200">
-                            @forelse($inscriptions as $inscription)
-                                <tr class="hover:bg-green-50 transition-colors duration-200 group">
-                                    <td class="px-3 sm:px-6 py-3 sm:py-4 whitespace-nowrap">
-                                        <div class="flex items-center">
-                                            <div class="flex-shrink-0 h-8 w-8 sm:h-10 sm:w-10 bg-primary-600 rounded-full flex items-center justify-center shadow-md">
-                                                <span class="text-white font-semibold text-xs sm:text-sm">
-                                                    {{ mb_substr($inscription->eleve->prenom ?? 'N', 0, 1) }}{{ mb_substr($inscription->eleve->nom ?? 'A', 0, 1) }}
-                                                </span>
-                                            </div>
-                                            <div class="ml-2 sm:ml-4">
-                                                <div class="text-xs sm:text-sm font-semibold text-gray-900">
-                                                    {{ $inscription->eleve->nom ?? 'N/A' }} {{ $inscription->eleve->prenom ?? '' }}
-                                                </div>
-                                                <div class="text-xs text-gray-500">
-                                                    {{ $inscription->eleve->matricule ?? 'N/A' }}
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td class="px-3 sm:px-6 py-3 sm:py-4 whitespace-nowrap">
-                                        <div class="text-xs sm:text-sm font-medium text-gray-900">{{ $inscription->classe->nom ?? 'N/A' }}</div>
-                                        <div class="text-xs text-gray-500 hidden sm:block">{{ $inscription->classe->niveau ?? '' }}</div>
-                                    </td>
-                                    <td class="px-3 sm:px-6 py-3 sm:py-4 whitespace-nowrap hidden md:table-cell">
-                                        <div class="text-xs sm:text-sm text-gray-900">{{ $inscription->anneeScolaire->nom ?? 'N/A' }}</div>
-                                    </td>
-                                    <td class="px-3 sm:px-6 py-3 sm:py-4 whitespace-nowrap hidden sm:table-cell">
-                                        <div class="text-xs sm:text-sm text-gray-900">{{ $inscription->date_inscription ? \Carbon\Carbon::parse($inscription->date_inscription)->format('d/m/Y') : 'N/A' }}</div>
-                                    </td>
-                                    <td class="px-3 sm:px-6 py-3 sm:py-4 whitespace-nowrap">
-                                        <span class="px-2 sm:px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full {{ $inscription->statut ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' }}">
-                                            {{ $inscription->statut ? 'Actif' : 'Inactif' }}
-                                        </span>
-                                    </td>
-                                    <td class="px-3 sm:px-6 py-3 sm:py-4 hidden lg:table-cell">
-                                        <div class="text-xs sm:text-sm text-gray-500 max-w-xs truncate">
-                                            {{ Str::limit($inscription->observation, 20) ?? '-' }}
-                                        </div>
-                                    </td>
-                                    <td class="px-3 sm:px-6 py-3 sm:py-4 whitespace-nowrap text-sm font-medium">
-                                        <div class="flex items-center justify-end gap-1 md:gap-2 whitespace-nowrap">
-                                            <a href="{{ route('admin.inscriptions.show', $inscription) }}" class="p-1.5 md:p-2 text-blue-900 bg-transparent hover:bg-blue-50 rounded-lg transition-colors border-none" title="Voir">
-                                                <svg class="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
-                                            </a>
-                                            <a href="{{ route('admin.inscriptions.edit', $inscription) }}" class="p-1.5 md:p-2 text-amber-600 bg-transparent hover:bg-amber-50 rounded-lg transition-colors border-none" title="Modifier">
-                                                <svg class="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
-                                            </a>
-                                            <form action="{{ route('admin.inscriptions.toggle-status', $inscription) }}" method="POST" class="inline toggle-status-form m-0 p-0">
-                                                @csrf @method('PATCH')
-                                                <button type="submit" class="p-1.5 md:p-2 {{ $inscription->statut ? 'text-red-600 hover:bg-red-50' : 'text-green-600 hover:bg-green-50' }} bg-transparent rounded-lg transition-colors border-none flex items-center justify-center cursor-pointer toggle-status-btn" title="{{ $inscription->statut ? 'Désactiver' : 'Activer' }}">
-                                                    <svg class="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        @if($inscription->statut)
-                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"></path>
-                                                        @else
-                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                                                        @endif
-                                                    </svg>
-                                                </button>
-                                            </form>
-                                            <button type="button" class="p-1.5 md:p-2 text-red-600 bg-transparent hover:bg-red-50 rounded-lg transition-colors border-none flex items-center justify-center cursor-pointer" title="Supprimer" onclick="confirmDelete({{ $inscription->id }})">
-                                                <svg class="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                                            </button>
-                                            <form id="delete-form-{{ $inscription->id }}" action="{{ route('admin.inscriptions.destroy', $inscription) }}" method="POST" class="hidden">
-                                                @csrf @method('DELETE')
-                                            </form>
-                                        </div>
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="7" class="px-6 py-12 text-center">
-                                        <div class="flex flex-col items-center justify-center text-gray-400">
-                                            <svg class="w-16 h-16 mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                                            </svg>
-                                            <p class="text-base sm:text-xl font-medium text-gray-500 mb-2">Aucune inscription trouvée</p>
-                                            <p class="text-xs sm:text-sm text-gray-400 mb-6">Créez une nouvelle inscription ou ajustez vos filtres</p>
-                                            <div class="flex flex-col sm:flex-row gap-3">
-                                                <button onclick="resetFilters()" class="px-6 py-3 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg text-sm font-medium">
-                                                    Réinitialiser
-                                                </button>
-                                                <a href="{{ route('admin.inscriptions.create') }}" class="px-6 py-3 bg-primary-600 hover:bg-primary-700 text-white rounded-lg text-sm font-medium shadow-lg">
-                                                    Nouvelle inscription
-                                                </a>
-                                            </div>
-                                        </div>
-                                    </td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
-
-                <!-- Pagination -->
-                <x-pagination :liste="$inscriptions" class="bg-gray-50" />
-                @if($inscriptions->total() <= \App\Support\Pagination::CHOIX[0])
-                    <p class="px-4 sm:px-6 py-3 border-t border-gray-200 bg-gray-50 text-center text-xs sm:text-sm text-gray-600"><span class="font-medium">{{ $inscriptions->total() }}</span> inscription(s) au total</p>
-                @endif
-            </div>
-        </div>
-    </div>
-
-    @push('scripts')
-        <script>
-        function confirmDelete(id) {
-            if (confirm('Êtes-vous sûr de vouloir supprimer cette inscription ?')) {
-                document.getElementById('delete-form-' + id).submit();
-            }
-        }
-
-        function resetFilters() {
-            window.location.href = "{{ route('admin.inscriptions.index') }}";
-        }
-
-        document.addEventListener('DOMContentLoaded', function() {
-            const alert = document.querySelector('[role="alert"]');
-            if (alert) {
-                setTimeout(() => {
-                    alert.style.transition = 'opacity 0.5s';
-                    alert.style.opacity = '0';
-                    setTimeout(() => alert.remove(), 500);
-                }, 5000);
-            }
-
-        });
-        </script>
-    @endpush
-
-    @push('styles')
-        <style>
-            /* Pagination styling */
-            .pagination { display: flex; gap: 0.25rem; flex-wrap: wrap; justify-content: center; }
-            .pagination .page-item { display: inline-block; }
-            .pagination .page-link {
-                padding: 0.4rem 0.75rem; border-radius: 0.5rem; background-color: white;
-                color: #374151; font-weight: 500; transition: all 0.2s; border: 1px solid #e5e7eb;
-                font-size: 0.75rem; /* smaller font for pagination */
-            }
-            .pagination .page-link:hover { background-color: #f3f4f6; border-color: #10b981; }
-            .pagination .active .page-link { background-color: #10b981; color: white; border-color: #10b981; }
-            
-            /* Responsive text size adjustments if needed */
-            @media (max-width: 640px) {
-                .pagination .page-link { padding: 0.3rem 0.5rem; }
-            }
-        </style>
-    @endpush
-
+    <x-slot:vide>
+        <x-ui.vide :titre="array_filter($actifs) ? 'Aucune inscription ne correspond' : 'Aucune inscription'" :texte="array_filter($actifs) ? 'Retirez un filtre.' : 'Inscrivez vos élèves dans leurs classes.'">
+            @unless(array_filter($actifs))<x-ui.bouton icone="plus" :href="route('admin.inscriptions.create')">Nouvelle inscription</x-ui.bouton>@endunless
+        </x-ui.vide>
+    </x-slot:vide>
+</x-ui.tableau>
 @endsection

@@ -217,6 +217,37 @@ class InscriptionsEtImportTest extends TestCase
         $this->get(route('admin.parents.index', ['statut' => '1']))->assertOk()->assertDontSee('Mbemba');
     }
 
+    public function test_inscription_d_un_nouvel_eleve_avec_un_nouveau_parent(): void
+    {
+        \Illuminate\Support\Facades\Mail::fake();
+        $this->actingAs($this->admin);
+        $this->get(route('admin.inscriptions.create'))->assertOk()->assertSee('Nouvel élève');
+
+        $this->post(route('admin.inscriptions.store'), [
+            'is_new_eleve' => '1', 'nom' => 'Okemba', 'prenom' => 'Jade', 'date_naissance' => '2014-05-06', 'lieu_naissance' => 'Pointe-Noire',
+            'genre' => 'f', 'adresse' => 'Rue 4', 'classe_id' => $this->classe->id, 'annee_scolaire_id' => $this->annee->id,
+            'date_inscription' => '2026-10-02', 'statut' => '1',
+            'is_new_parent' => '1', 'parent_nom' => 'Okemba', 'parent_prenom' => 'Marc', 'parent_genre' => 'm', 'parent_telephone' => '060000000', 'parent_adresse' => 'Rue 4',
+        ])->assertRedirect(route('admin.inscriptions.index'))->assertSessionHasNoErrors();
+
+        $eleve = Eleve::query()->where('prenom', 'Jade')->sole();
+        $inscription = $eleve->inscriptions()->sole();
+        $this->assertTrue($inscription->estActive());
+        $this->assertSame(['Marc'], $eleve->parents()->pluck('prenom')->all());
+
+        // Le filtre « actives » reconnaît aussi les statuts « inscrit » et « active »
+        $this->get(route('admin.inscriptions.index', ['statut' => '1', 'search' => 'Okemba']))->assertOk()->assertSee('Jade');
+        $this->get(route('admin.inscriptions.index', ['statut' => '0', 'search' => 'Okemba']))->assertOk()->assertDontSee('Jade');
+        $this->get(route('admin.inscriptions.show', $inscription))->assertOk()->assertSee('Marc');
+        $this->get(route('admin.inscriptions.edit', $inscription))->assertOk();
+
+        $this->put(route('admin.inscriptions.update', $inscription), [
+            'eleve_id' => $eleve->id, 'classe_id' => $this->autreClasse->id, 'annee_scolaire_id' => $this->annee->id,
+            'date_inscription' => '2026-10-02', 'statut' => '1',
+        ])->assertRedirect(route('admin.inscriptions.show', $inscription));
+        $this->assertSame($this->autreClasse->id, $inscription->fresh()->classe_id);
+    }
+
     public function test_creation_d_une_reinscription(): void
     {
         $eleve = $this->eleve('2026A0001');
