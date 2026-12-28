@@ -36,7 +36,7 @@ class ParentAdminController extends Controller
                       ->orWhere('email', 'like', "%{$search}%");
                 });
             })
-            ->when($statut !== null, function ($query) use ($statut) {
+            ->when($statut !== null && $statut !== '', function ($query) use ($statut) {
                 return $statut ? $query->whereIn('statut', ['inscrit', 'active', '1', 1, true]) : $query->where('statut', false);
             })
             ->orderBy('nom')
@@ -60,15 +60,11 @@ class ParentAdminController extends Controller
      */
     public function create()
     {
-        $users = User::whereDoesntHave('roles')
-                     ->orderBy('name')
-                     ->get();
-        
         $eleves = Eleve::query()->with('classe')->orderBy('nom')
                        ->orderBy('prenom')
                        ->get();
         
-        return view('admin.parents.create', compact('users', 'eleves'));
+        return view('admin.parents.formulaire', ['parent' => new ParentEleve(), 'elevesIds' => [], 'liensExistants' => []] + compact('eleves'));
     }
 
     /**
@@ -211,11 +207,6 @@ class ParentAdminController extends Controller
      */
     public function edit(ParentEleve $parent)
     {
-        $users = User::whereDoesntHave('roles')
-                     ->orWhere('id', $parent->user_id)
-                     ->orderBy('name')
-                     ->get();
-        
         $eleves = Eleve::query()->with('classe')->orderBy('nom')
                        ->orderBy('prenom')
                        ->get();
@@ -227,7 +218,7 @@ class ParentAdminController extends Controller
         
         $liensExistants = $relations->pluck('lien_parental', 'eleve_id')->toArray();
         
-        return view('admin.parents.edit', compact('parent', 'users', 'eleves', 'elevesIds', 'liensExistants'));
+        return view('admin.parents.formulaire', compact('parent', 'eleves', 'elevesIds', 'liensExistants'));
     }
 
     /**

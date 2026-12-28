@@ -187,6 +187,36 @@ class InscriptionsEtImportTest extends TestCase
         $this->assertSame('Rue 2', $eleve->fresh()->adresse);
     }
 
+    public function test_formulaire_parent_relie_ses_enfants(): void
+    {
+        \Illuminate\Support\Facades\Mail::fake();
+        $a = $this->eleve('2026A0001');
+        $b = $this->eleve('2026N0002', 'N\'Goma', 'Élise');
+        $this->actingAs($this->admin);
+        $this->get(route('admin.parents.create'))->assertOk()->assertSee('Créer le parent');
+
+        $this->post(route('admin.parents.store'), [
+            'nom' => 'Mbemba', 'prenom' => 'Paul', 'genre' => 'm', 'telephone' => '+242 06 000 00 00', 'adresse' => 'Rue 3',
+            'statut' => '1', 'eleve_ids' => [$a->id], 'liens_parentaux' => [$a->id => 'pere'],
+        ])->assertSessionHasNoErrors();
+        $parent = \App\Models\ParentEleve::query()->where('nom', 'Mbemba')->sole();
+        $this->assertSame(['pere'], $parent->eleves()->pluck('lien_parental')->all());
+
+        $this->get(route('admin.parents.show', $parent))->assertOk()->assertSee($a->prenom);
+        $this->get(route('admin.parents.edit', $parent))->assertOk();
+        // Un enfant retiré, un autre ajouté comme tuteur ; le parent devient inactif
+        $this->put(route('admin.parents.update', $parent), [
+            'nom' => 'Mbemba', 'prenom' => 'Paul', 'genre' => 'm', 'telephone' => '+242 06 000 00 00', 'adresse' => 'Rue 3',
+            'statut' => '0', 'eleve_ids' => [$b->id], 'liens_parentaux' => [$b->id => 'tuteur'],
+        ])->assertRedirect(route('admin.parents.show', $parent));
+        $this->assertSame([$b->id => 'tuteur'], $parent->eleves()->pluck('lien_parental', 'eleves.id')->all());
+        $this->assertFalse($parent->fresh()->statut);
+
+        // « Tous » dans le filtre ne doit pas masquer les inactifs
+        $this->get(route('admin.parents.index', ['statut' => '']))->assertOk()->assertSee('Mbemba');
+        $this->get(route('admin.parents.index', ['statut' => '1']))->assertOk()->assertDontSee('Mbemba');
+    }
+
     public function test_creation_d_une_reinscription(): void
     {
         $eleve = $this->eleve('2026A0001');
